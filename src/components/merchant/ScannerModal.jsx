@@ -100,9 +100,10 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                 });
 
                 if (error) throw error;
-                if (!data.success) throw new Error(data.message);
+                if (!data.success) throw new Error(data.error || data.message || 'Redemption failed');
 
-                toast.success(`🎉 Coupon Redeemed! ${data.coupon_details.item_name || 'Discount Applied'}`);
+                const offerLabel = data.coupon_details?.item_name || data.coupon_details?.title || 'Discount Applied';
+                toast.success(`🎉 Coupon Redeemed! ${offerLabel}`);
                 setScanStatus('success');
 
             } else if (targetUserId) {
@@ -125,12 +126,14 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                     }
                     if (!data.success) throw new Error(data.error);
 
-                    // Store scan result for display
                     setScanResult(data);
+                    setScanStatus('success');
+                    toast.success(`Gader awarded! (+${data.points_awarded || 5})`);
+                    return;
                 }
 
                 setScanStatus('success');
-                toast.success(`Gader Points awarded! (+${scanResult?.points_awarded || 5})`);
+                toast.success('Gader awarded! (+5)');
             }
 
         } catch (err) {
@@ -159,8 +162,8 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                     p_merchant_id: businessId
                 });
                 if (error) throw error;
-                if (!data.success) throw new Error(data.message);
-                toast.success(`🎉 Coupon Redeemed! ${data.coupon_details?.item_name || 'Discount Applied'}`);
+                if (!data.success) throw new Error(data.error || data.message || 'Redemption failed');
+                toast.success(`🎉 Coupon Redeemed! ${data.coupon_details?.item_name || data.coupon_details?.title || 'Discount Applied'}`);
                 setScanStatus('success');
             }
             // Check if it's a VIP-XXXXX user ID
@@ -170,7 +173,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                     .from('profiles')
                     .select('id')
                     .eq('user_id', code)
-                    .single();
+                    .maybeSingle();
                 if (profileErr || !profile) throw new Error('User not found with that VIP code.');
 
                 const { data, error } = await supabase.rpc('award_scan_points', {
