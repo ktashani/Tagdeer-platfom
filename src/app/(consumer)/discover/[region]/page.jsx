@@ -78,7 +78,7 @@ export default async function RegionDiscoverHubPage({ params, searchParams }) {
         let query = supabase
             .from('storefronts')
             .select(
-                'slug, description, seo_metadata, businesses!inner ( id, name, region, category, display_score, recommends, complains, is_shielded )'
+                'slug, description, seo_metadata, businesses!inner ( id, name, region, neighborhood, category, display_score, recommends, complains, is_shielded )'
             )
             .eq('status', 'published')
             .limit(120);

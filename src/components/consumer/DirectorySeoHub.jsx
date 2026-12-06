@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight, MapPin, ShieldCheck, Store, PlusCircle, Sparkles } from 'lucide-react';
 import { SEO_CATEGORIES, SEO_REGIONS, resolveCategoryByDbName, resolveRegionByDbName } from '@/lib/seoTaxonomy';
 import { buildHubItemListJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
+import { formatBusinessLocation } from '@/lib/locationDisplay';
 
 export default function DirectorySeoHub({ region, category = null, storefronts = [], lang = 'ar' }) {
     const isRTL = lang !== 'en';
@@ -214,6 +215,13 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                                 const bizRegion = resolveRegionByDbName(b.region);
                                 const bizCat = resolveCategoryByDbName(b.category);
                                 const englishName = sf.seo_metadata?.english_name;
+                                const location = formatBusinessLocation({
+                                    region: b.region,
+                                    neighborhood: b.neighborhood,
+                                    seoMetadata: sf.seo_metadata,
+                                    contextRegion: region.slug,
+                                    lang,
+                                });
 
                                 return (
                                     <li key={sf.slug}>
@@ -237,11 +245,28 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                                                                 {englishName}
                                                             </p>
                                                         )}
-                                                        <p className="text-xs font-bold text-emerald-700 mt-1">
-                                                            {isRTL
-                                                                ? `${bizCat ? bizCat.ar : b.category} • ${bizRegion.ar}`
-                                                                : `${bizCat ? bizCat.en : b.category} • ${bizRegion.en}`}
-                                                        </p>
+                                                        <div className="flex flex-wrap items-center gap-2 mt-2">
+                                                            {location.primary && (
+                                                                <span
+                                                                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold ${
+                                                                        location.neighborhood
+                                                                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200/70'
+                                                                            : 'bg-slate-100 text-slate-600'
+                                                                    }`}
+                                                                >
+                                                                    <MapPin className={`w-3 h-3 shrink-0 ${location.neighborhood ? 'text-emerald-600' : 'text-slate-400'}`} aria-hidden="true" />
+                                                                    <span>{location.primary}</span>
+                                                                    {location.secondary && (
+                                                                        <span className="opacity-75 font-medium">
+                                                                            {isRTL ? `، ${location.secondary}` : `, ${location.secondary}`}
+                                                                        </span>
+                                                                    )}
+                                                                </span>
+                                                            )}
+                                                            <span className="text-xs font-bold text-slate-500">
+                                                                {isRTL ? (bizCat ? bizCat.ar : b.category) : (bizCat ? bizCat.en : b.category)}
+                                                            </span>
+                                                        </div>
                                                     </div>
 
                                                     {score != null ? (

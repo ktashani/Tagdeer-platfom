@@ -25,6 +25,7 @@ import {
     buildGuideJsonLd,
 } from '@/lib/libyaGuides';
 import { getSiteUrl, serializeJsonLd } from '@/lib/seo';
+import { formatBusinessLocation } from '@/lib/locationDisplay';
 import GuideShareButton from '@/components/consumer/GuideShareButton';
 
 export const revalidate = 60;
@@ -87,7 +88,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                 description,
                 seo_metadata,
                 businesses!inner (
-                    id, name, region, category, recommends, complains, display_score, claimed_by, status
+                    id, name, region, neighborhood, category, recommends, complains, display_score, claimed_by, status
                 )
             `)
             .eq('status', 'published')
@@ -130,6 +131,8 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                 name: biz.name,
                 englishName: seoMeta.english_name || null,
                 region: biz.region,
+                neighborhood: biz.neighborhood || null,
+                seoMetadata: seoMeta,
                 category: biz.category,
                 logoUrl: sf.logo_url || null,
                 isClaimed: Boolean(biz.claimed_by),
@@ -300,6 +303,15 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                         ? 'bg-slate-200 text-slate-800 border-slate-300'
                                         : 'bg-orange-200 text-orange-900 border-orange-300';
 
+                            const placeLocation = formatBusinessLocation({
+                                region: place.region,
+                                neighborhood: place.neighborhood,
+                                neighborhoodAr: place.seoMetadata?.neighborhood_ar || place.neighborhoodAr,
+                                neighborhoodEn: place.seoMetadata?.neighborhood_en || place.neighborhoodEn,
+                                contextRegion: guide.citySlug === 'libya' ? null : guide.citySlug,
+                                lang,
+                            });
+
                             return (
                                 <li
                                     key={place.slug}
@@ -342,10 +354,17 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                                 )}
 
                                                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
-                                                        <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
-                                                        {isRTL ? place.neighborhoodAr : place.neighborhoodEn}
-                                                    </span>
+                                                    {placeLocation.primary && (
+                                                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">
+                                                            <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                                                            <span>{placeLocation.primary}</span>
+                                                            {placeLocation.secondary && (
+                                                                <span className="text-slate-500 font-medium">
+                                                                    {isRTL ? `، ${placeLocation.secondary}` : `, ${placeLocation.secondary}`}
+                                                                </span>
+                                                            )}
+                                                        </span>
+                                                    )}
                                                     <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-100 font-semibold">
                                                         {isRTL ? place.vibeAr : place.vibeEn}
                                                     </span>
