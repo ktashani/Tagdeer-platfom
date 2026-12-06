@@ -1,7 +1,16 @@
 'use client';
 
-import { useState, useEffect, Fragment } from 'react'
+import { useState, useEffect, useMemo, Fragment } from 'react'
 import { Wallet, CreditCard, Image as ImageIcon, CheckCircle2, TrendingUp, DollarSign, ExternalLink, ShieldCheck, Loader2, ChevronDown, Building, Tag, Store, XCircle, ScrollText, AlertTriangle } from 'lucide-react'
+import {
+    ResponsiveContainer,
+    BarChart,
+    Bar,
+    XAxis,
+    YAxis,
+    Tooltip,
+    CartesianGrid,
+} from 'recharts'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { Copy } from 'lucide-react'
@@ -11,6 +20,7 @@ import { SkeletonTable } from '@/components/ui/SkeletonLoaders'
 export default function FinancialsPage() {
     const { supabase, showToast } = useTagdeer()
     const [transfers, setTransfers] = useState([])
+    const [allTransactions, setAllTransactions] = useState([])
     const [subscriptions, setSubscriptions] = useState([])
     const [businesses, setBusinesses] = useState([])
     const [isLoading, setIsLoading] = useState(true)
@@ -57,13 +67,18 @@ export default function FinancialsPage() {
 
         const fetchData = async () => {
             setIsLoading(true)
-            const [txnData, profilesData, bizData, subsData, campaignsData] = await Promise.all([
+            const [txnData, allTxnData, profilesData, bizData, subsData, campaignsData] = await Promise.all([
                 supabase.from('transactions').select('*, businesses(name), owner:profiles!owner_id(email, full_name)').eq('status', 'pending').order('created_at', { ascending: false }),
+                supabase.from('transactions').select('id, amount, currency, exchange_rate, status, payment_gateway, requested_tier, created_at, confirmed_at').order('created_at', { ascending: true }).limit(2000),
                 supabase.from('profiles').select('id, full_name, email').eq('role', 'merchant'),
                 supabase.from('businesses').select('id, name, claimed_by').not('claimed_by', 'is', null).order('name', { ascending: true }),
                 supabase.from('subscriptions').select('*'),
                 supabase.from('trial_campaigns').select('*').order('created_at', { ascending: false })
             ])
+
+            if (allTxnData.data) {
+                setAllTransactions(allTxnData.data)
+            }
 
             if (txnData.data) {
                 setTransfers(txnData.data.map(t => ({
@@ -80,7 +95,7 @@ export default function FinancialsPage() {
                     paymentMethod: t.payment_method,
                     gateway: t.payment_gateway || 'manual_bank',
                     date: new Date(t.created_at).toLocaleDateString(),
-                    screenshotUrl: t.screenshot_url || "https://placehold.co/400x600?text=No+Receipt",
+                    screenshotUrl: t.screenshot_url || t.proof_url || "https://placehold.co/400x600?text=No+Receipt",
                     status: t.status
                 })))
             }
@@ -196,6 +211,63 @@ export default function FinancialsPage() {
         .reduce((sum, s) => sum + (parseFloat(s.quotas?.price) || 0), 0);
     const activePaid = subscriptions.filter(s => s.tier !== 'Free' && s.status === 'Active').length;
     const computedARPU = activePaid > 0 ? (computedMRR / activePaid).toFixed(1) : '0';
+
+    const revenueAnalytics = useMemo(() => {
+        const toLyd = (t) => {
+            const raw = Number(t.amount) || 0;
+            if ((t.currency || 'LYD').toUpperCase() === 'USDT') {
+                return raw * (Number(t.exchange_rate) || 6.2);
+            }
+            return raw;
+        };
+
+        const now = new Date();
+        const buckets = new Map();
+        for (let i = 5; i >= 0; i--) {
+            const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+            const label = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+            buckets.set(key, { key, month: label, collectedLyd: 0, pendingLyd: 0 });
+        }
+
+        let totalCollectedLyd = 0;
+        let pendingPipelineLyd = 0;
+        const gatewayCounts = {};
+
+        allTransactions.forEach((t) => {
+            const lyd = Math.round(toLyd(t) * 100) / 100;
+            const gwKey = t.payment_gateway || 'manual_bank';
+            gatewayCounts[gwKey] = (gatewayCounts[gwKey] || 0) + 1;
+
+            if (t.status === 'completed') totalCollectedLyd += lyd;
+            if (t.status === 'pending') pendingPipelineLyd += lyd;
+
+            const ts = t.confirmed_at || t.created_at;
+            if (!ts) return;
+            const dt = new Date(ts);
+            if (Number.isNaN(dt.getTime())) return;
+            const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+            if (buckets.has(key)) {
+                const entry = buckets.get(key);
+                if (t.status === 'completed') entry.collectedLyd = Math.round((entry.collectedLyd + lyd) * 100) / 100;
+                if (t.status === 'pending') entry.pendingLyd = Math.round((entry.pendingLyd + lyd) * 100) / 100;
+            }
+        });
+
+        const tierCounts = subscriptions.reduce((acc, s) => {
+            const key = s.isTrial ? `${s.tier} (Trial)` : (s.tier || 'Free');
+            acc[key] = (acc[key] || 0) + 1;
+            return acc;
+        }, {});
+
+        return {
+            monthlySeries: Array.from(buckets.values()),
+            totalCollectedLyd: Math.round(totalCollectedLyd),
+            pendingPipelineLyd: Math.round(pendingPipelineLyd),
+            gatewayCounts,
+            tierCounts,
+        };
+    }, [allTransactions, subscriptions]);
 
     const GATEWAY_LABELS = {
         manual_bank: { label: 'Bank Transfer', color: 'text-amber-400 bg-amber-400/10' },
@@ -846,34 +918,106 @@ export default function FinancialsPage() {
                 {/* 3. Revenue Reports */}
                 {activeTab === 'reports' && (
                     <div className="w-full space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                             <div className="bg-slate-800/50 border border-emerald-500/30 p-6 rounded-2xl relative overflow-hidden">
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl -mr-10 -mt-10"></div>
-                                <h3 className="text-sm font-medium text-slate-400 mb-2">Total MRR (Monthly Recurring Revenue)</h3>
-                                <div className="text-4xl font-bold text-white mb-2">{computedMRR.toLocaleString()} <span className="text-xl text-slate-500">LYD</span></div>
-                                <div className="text-slate-400 text-sm font-medium">From active Pro & Enterprise subscriptions</div>
+                                <h3 className="text-sm font-medium text-slate-400 mb-2">Total MRR</h3>
+                                <div className="text-3xl font-bold text-white mb-2">{computedMRR.toLocaleString()} <span className="text-lg text-slate-500">LYD</span></div>
+                                <div className="text-slate-400 text-xs font-medium">Active Pro &amp; Enterprise recurring</div>
+                            </div>
+                            <div className="bg-slate-800/50 border border-blue-500/30 p-6 rounded-2xl">
+                                <h3 className="text-sm font-medium text-slate-400 mb-2">Total Collected</h3>
+                                <div className="text-3xl font-bold text-white mb-2">{revenueAnalytics.totalCollectedLyd.toLocaleString()} <span className="text-lg text-slate-500">LYD</span></div>
+                                <div className="text-amber-400 text-xs font-medium">+{revenueAnalytics.pendingPipelineLyd.toLocaleString()} LYD pending review</div>
                             </div>
                             <div className="bg-slate-800/50 border border-slate-700 p-6 rounded-2xl">
                                 <h3 className="text-sm font-medium text-slate-400 mb-2">Active Paid Accounts</h3>
-                                <div className="text-4xl font-bold text-white mb-2">{activePaid}</div>
-                                <div className="text-slate-400 text-sm font-medium">Accounts on Pro or Enterprise</div>
+                                <div className="text-3xl font-bold text-white mb-2">{activePaid}</div>
+                                <div className="text-slate-400 text-xs font-medium">Accounts on Pro or Enterprise</div>
                             </div>
                             <div className="bg-slate-800/50 border border-slate-700 p-6 rounded-2xl">
-                                <h3 className="text-sm font-medium text-slate-400 mb-2">ARPU (Avg Rev Per User)</h3>
-                                <div className="text-4xl font-bold text-white mb-2">{computedARPU} <span className="text-xl text-slate-500">LYD</span></div>
-                                <div className="text-slate-400 text-sm font-medium">Across all paid accounts</div>
-                            </div>
-                            <div className="bg-slate-800/50 border border-indigo-500/30 p-6 rounded-2xl">
-                                <h3 className="text-sm font-medium text-slate-400 mb-2">ERP Sync Queue</h3>
-                                <div className="text-4xl font-bold text-white mb-2">—</div>
-                                <div className="text-indigo-400 text-sm font-medium">Not connected (Odoo integration pending)</div>
+                                <h3 className="text-sm font-medium text-slate-400 mb-2">ARPU (Avg Rev / Paid)</h3>
+                                <div className="text-3xl font-bold text-white mb-2">{computedARPU} <span className="text-lg text-slate-500">LYD</span></div>
+                                <div className="text-slate-400 text-xs font-medium">Across all active paid accounts</div>
                             </div>
                         </div>
 
-                        <div className="bg-slate-800/30 border border-slate-700/50 rounded-2xl p-6 h-64 flex flex-col items-center justify-center text-slate-500">
-                            <TrendingUp className="w-12 h-12 text-slate-600 mb-3" />
-                            <p className="font-medium text-slate-400">Revenue Chart Placeholder</p>
-                            <p className="text-sm mt-1">Monthly collection visualization goes here.</p>
+                        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                            {/* Monthly LYD Revenue Collection Chart */}
+                            <div className="xl:col-span-2 bg-slate-800/30 border border-slate-700/50 rounded-2xl p-6">
+                                <div className="flex items-center justify-between mb-4">
+                                    <div>
+                                        <h3 className="font-bold text-white text-base flex items-center gap-2">
+                                            <TrendingUp className="w-4 h-4 text-emerald-400" /> Monthly Revenue Collection (LYD)
+                                        </h3>
+                                        <p className="text-xs text-slate-400 mt-0.5">
+                                            Approved LYD collections vs. pending verification pipeline (last 6 months)
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-4 text-xs text-slate-400">
+                                        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block" /> Collected</span>
+                                        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" /> Pending</span>
+                                    </div>
+                                </div>
+                                <div className="h-64 w-full">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={revenueAnalytics.monthlySeries} margin={{ top: 10, right: 10, left: -12, bottom: 0 }}>
+                                            <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                                            <XAxis dataKey="month" stroke="#94a3b8" fontSize={12} />
+                                            <YAxis stroke="#94a3b8" fontSize={12} />
+                                            <Tooltip
+                                                contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', color: '#f8fafc' }}
+                                            />
+                                            <Bar dataKey="collectedLyd" name="Collected (LYD)" fill="#10b981" radius={[4, 4, 0, 0]} />
+                                            <Bar dataKey="pendingLyd" name="Pending (LYD)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </div>
+
+                            {/* Subscription Tier & Gateway Breakdown */}
+                            <div className="bg-slate-800/30 border border-slate-700/50 rounded-2xl p-6 space-y-5">
+                                <div>
+                                    <h3 className="font-bold text-white text-base">Tier Distribution</h3>
+                                    <p className="text-xs text-slate-400 mt-0.5">Current merchant account mix</p>
+                                </div>
+                                <div className="space-y-3">
+                                    {Object.keys(revenueAnalytics.tierCounts).length === 0 ? (
+                                        <p className="text-xs text-slate-500">No merchant subscriptions yet.</p>
+                                    ) : (
+                                        Object.entries(revenueAnalytics.tierCounts).map(([tierName, count]) => {
+                                            const pct = subscriptions.length > 0 ? Math.round((count / subscriptions.length) * 100) : 0;
+                                            return (
+                                                <div key={tierName} className="space-y-1">
+                                                    <div className="flex justify-between text-xs">
+                                                        <span className="text-slate-200 font-medium">{tierName}</span>
+                                                        <span className="text-slate-400">{count} ({pct}%)</span>
+                                                    </div>
+                                                    <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden">
+                                                        <div className="bg-emerald-500 h-2 rounded-full" style={{ width: `${pct}%` }} />
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+
+                                <div className="pt-4 border-t border-slate-700/50">
+                                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Transactions by Gateway</h4>
+                                    {Object.keys(revenueAnalytics.gatewayCounts).length === 0 ? (
+                                        <p className="text-xs text-slate-500">No transactions recorded yet.</p>
+                                    ) : (
+                                        <div className="space-y-2">
+                                            {Object.entries(revenueAnalytics.gatewayCounts).map(([gwKey, cnt]) => (
+                                                <div key={gwKey} className="flex items-center justify-between text-xs bg-slate-900/60 px-3 py-2 rounded-lg">
+                                                    <span className="text-slate-300">{GATEWAY_LABELS[gwKey]?.label || gwKey}</span>
+                                                    <span className="font-bold text-white">{cnt}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
                         </div>
                     </div>
                 )}
