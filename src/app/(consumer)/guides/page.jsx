@@ -72,6 +72,7 @@ const ICON_MAP = {
     flame: Flame,
     shopping: ShoppingBag,
     landmark: Landmark,
+    globe: Globe,
 };
 
 const ACCENT_MAP = {
@@ -171,6 +172,12 @@ export default async function LibyaGuidesIndexPage({ searchParams }) {
                             className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-colors shadow-lg"
                         >
                             {isRTL ? '🍽️ مطاعم طرابلس' : '🍽️ Tripoli Dining'}
+                        </Link>
+                        <Link
+                            href={`/guides/best-international-restaurants-libya${langSuffix}`}
+                            className="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm transition-colors shadow-lg"
+                        >
+                            {isRTL ? '🌍 المطاعم العالمية' : '🌍 International Dining'}
                         </Link>
                         <Link
                             href={`/guides/best-cafes-restaurants-benghazi${langSuffix}`}

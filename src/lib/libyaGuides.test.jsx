@@ -11,10 +11,10 @@ import {
 import GuideShareButton from '@/components/consumer/GuideShareButton';
 
 describe('libyaGuides SEO Catalog & Community Ranking', () => {
-    it('defines 8 unique curated guides including UNESCO & Libya landmarks with real photo credits, Arabic/English titles, and FAQs', () => {
-        expect(LIBYA_GUIDES.length).toBe(8);
+    it('defines 9 unique curated guides including UNESCO landmarks and International Dining with real photo credits', () => {
+        expect(LIBYA_GUIDES.length).toBe(9);
         const slugs = new Set(LIBYA_GUIDES.map((g) => g.slug));
-        expect(slugs.size).toBe(8);
+        expect(slugs.size).toBe(9);
 
         for (const guide of LIBYA_GUIDES) {
             expect(guide.titleAr.length).toBeGreaterThan(10);
@@ -32,6 +32,12 @@ describe('libyaGuides SEO Catalog & Community Ranking', () => {
             expect(place.photoCredit?.author).toBeTruthy();
             expect(place.photoCredit?.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
         }
+
+        const intlGuide = getGuideBySlug('best-international-restaurants-libya');
+        expect(intlGuide).not.toBeNull();
+        expect(intlGuide.places.some((p) => p.slug === 'al-safeer-indian-tripoli')).toBe(true);
+        expect(intlGuide.places.length).toBeGreaterThanOrEqual(10);
+        expect(intlGuide.photoCredit?.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
     });
 
     it('resolves guides cleanly by slug and returns null for unknown slugs', () => {

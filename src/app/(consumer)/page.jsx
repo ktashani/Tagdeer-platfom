@@ -133,7 +133,7 @@ export default function HomePage() {
             </p>
           </div>
           <Link href={lang === 'en' ? '/guides?lang=en' : '/guides'} className="text-sm font-bold text-emerald-700 hover:text-emerald-800 hover:underline">
-            {lang === 'ar' ? 'تصفح كل الأدلة (8) ←' : 'Browse All Guides (8) →'}
+            {lang === 'ar' ? 'تصفح كل الأدلة (9) ←' : 'Browse All Guides (9) →'}
           </Link>
         </div>
 

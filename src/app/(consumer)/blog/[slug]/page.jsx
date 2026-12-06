@@ -21,6 +21,8 @@ import {
     ArrowRight,
     Camera,
     ExternalLink,
+    Navigation as NavigationIcon,
+    Utensils,
 } from 'lucide-react';
 import {
     LIBYA_BLOG_POSTS,
@@ -71,9 +73,17 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
         notFound();
     }
 
-    // Single batched query for live Tagdeer venues featured in this editorial article
+    // Collect all unique place slugs from top-level featuredPlaceSlugs AND inline section tryAtPlaces (single batched query)
+    const sectionPlaceSlugs = (post.sections || []).flatMap((sec) =>
+        Array.isArray(sec.tryAtPlaces) ? sec.tryAtPlaces.map((p) => p.slug).filter(Boolean) : []
+    );
+    const allQuerySlugs = Array.from(
+        new Set([...(Array.isArray(post.featuredPlaceSlugs) ? post.featuredPlaceSlugs : []), ...sectionPlaceSlugs])
+    );
+
     let featuredPlaces = [];
-    if (Array.isArray(post.featuredPlaceSlugs) && post.featuredPlaceSlugs.length > 0) {
+    const placeBySlug = new Map();
+    if (allQuerySlugs.length > 0) {
         try {
             const { data: rows } = await supabase
                 .from('storefronts')
@@ -82,47 +92,55 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                     logo_url,
                     seo_metadata,
                     businesses!inner (
-                        id, name, region, neighborhood, category, recommends, complains, display_score, claimed_by
+                        id, name, region, neighborhood, category, google_maps_url, recommends, complains, display_score, claimed_by
                     )
                 `)
                 .eq('status', 'published')
-                .in('slug', post.featuredPlaceSlugs);
+                .in('slug', allQuerySlugs);
 
             if (Array.isArray(rows)) {
-                const bySlug = new Map(rows.map((r) => [r.slug, r]));
-                featuredPlaces = post.featuredPlaceSlugs
-                    .map((s) => bySlug.get(s))
-                    .filter((row) => row?.slug && row?.businesses)
-                    .map((row) => {
-                        const biz = row.businesses;
-                        const recommends = biz.recommends || 0;
-                        const complains = biz.complains || 0;
-                        const totalVotes = recommends + complains;
-                        const gaderScore =
-                            biz.display_score != null && totalVotes > 0
-                                ? Math.round(biz.display_score)
-                                : totalVotes > 0
-                                    ? Math.round((recommends / totalVotes) * 100)
-                                    : null;
-                        const loc = formatBusinessLocation({
-                            region: biz.region,
-                            neighborhood: biz.neighborhood,
-                            seoMetadata: row.seo_metadata,
-                            contextRegion: null,
-                            lang,
-                        });
-                        return {
-                            slug: row.slug,
-                            name: biz.name,
-                            englishName: row.seo_metadata?.english_name || null,
-                            locationLabel: loc.fullLabel,
-                            isClaimed: Boolean(biz.claimed_by),
-                            recommends,
-                            complains,
-                            totalVotes,
-                            gaderScore,
-                        };
+                rows.forEach((row) => {
+                    if (!row?.slug || !row?.businesses) return;
+                    const biz = row.businesses;
+                    const recommends = biz.recommends || 0;
+                    const complains = biz.complains || 0;
+                    const totalVotes = recommends + complains;
+                    const gaderScore =
+                        biz.display_score != null && totalVotes > 0
+                            ? Math.round(biz.display_score)
+                            : totalVotes > 0
+                                ? Math.round((recommends / totalVotes) * 100)
+                                : null;
+                    const loc = formatBusinessLocation({
+                        region: biz.region,
+                        neighborhood: biz.neighborhood,
+                        seoMetadata: row.seo_metadata,
+                        contextRegion: null,
+                        lang,
                     });
+                    const englishName = row.seo_metadata?.english_name || null;
+                    const mapsUrl =
+                        biz.google_maps_url ||
+                        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                            [englishName || biz.name, biz.neighborhood, biz.region || 'Libya', 'Libya'].filter(Boolean).join(', ')
+                        )}`;
+                    placeBySlug.set(row.slug, {
+                        slug: row.slug,
+                        name: biz.name,
+                        englishName,
+                        locationLabel: loc.fullLabel,
+                        mapsUrl,
+                        isClaimed: Boolean(biz.claimed_by),
+                        recommends,
+                        complains,
+                        totalVotes,
+                        gaderScore,
+                    });
+                });
+
+                featuredPlaces = (post.featuredPlaceSlugs || [])
+                    .map((s) => placeBySlug.get(s))
+                    .filter(Boolean);
             }
         } catch (err) {
             console.error(`[blog/${slug}] Failed to fetch featured places:`, err);
@@ -287,6 +305,87 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                             </p>
                                         </aside>
                                     )}
+
+                                    {/* Inline "Where to Try This Experience" Place Cards */}
+                                    {Array.isArray(section.tryAtPlaces) && section.tryAtPlaces.length > 0 && (() => {
+                                        const resolved = section.tryAtPlaces
+                                            .map((item) => {
+                                                const live = placeBySlug.get(item.slug);
+                                                return live ? { ...live, dishNoteAr: item.dishNoteAr, dishNoteEn: item.dishNoteEn } : null;
+                                            })
+                                            .filter(Boolean);
+                                        if (resolved.length === 0) return null;
+                                        return (
+                                            <div className="mt-5 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 p-4 sm:p-5 space-y-3">
+                                                <div className="flex items-center gap-2 text-xs font-black text-emerald-900 uppercase tracking-wide">
+                                                    <Utensils className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                                                    <span>
+                                                        {isRTL
+                                                            ? 'أين تجرّب هذه التجربة الآن؟'
+                                                            : 'Where to Try This Experience Now'}
+                                                    </span>
+                                                </div>
+                                                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0 m-0">
+                                                    {resolved.map((p) => {
+                                                        const pName = isRTL ? p.name : (p.englishName || p.name);
+                                                        const dishNote = isRTL ? p.dishNoteAr : p.dishNoteEn;
+                                                        return (
+                                                            <li
+                                                                key={p.slug}
+                                                                className="bg-white rounded-xl border border-emerald-100 p-3.5 shadow-xs flex flex-col justify-between gap-2.5"
+                                                            >
+                                                                <div>
+                                                                    <div className="flex items-start justify-between gap-2">
+                                                                        <Link
+                                                                            href={`/b/${p.slug}${langSuffix}`}
+                                                                            className="font-extrabold text-sm text-slate-900 hover:text-emerald-700 leading-snug transition-colors"
+                                                                        >
+                                                                            {pName}
+                                                                        </Link>
+                                                                        {p.gaderScore != null ? (
+                                                                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-black">
+                                                                                {p.gaderScore}%
+                                                                            </span>
+                                                                        ) : (
+                                                                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                                                                                {isRTL ? 'قيّمه' : 'Rate'}
+                                                                            </span>
+                                                                        )}
+                                                                    </div>
+                                                                    <p className="text-[11px] font-semibold text-emerald-700 inline-flex items-center gap-1 mt-1">
+                                                                        <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                                                        <span>{p.locationLabel}</span>
+                                                                    </p>
+                                                                    {dishNote && (
+                                                                        <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                                                                            {dishNote}
+                                                                        </p>
+                                                                    )}
+                                                                </div>
+                                                                <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                                                                    <Link
+                                                                        href={`/b/${p.slug}${langSuffix}#storefront-vote-section`}
+                                                                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] text-center transition-colors"
+                                                                    >
+                                                                        {isRTL ? 'أعطِ تقديرك' : 'Give Tagdeer'}
+                                                                    </Link>
+                                                                    <a
+                                                                        href={p.mapsUrl}
+                                                                        target="_blank"
+                                                                        rel="noopener noreferrer"
+                                                                        className="py-1.5 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] inline-flex items-center gap-1 transition-colors"
+                                                                    >
+                                                                        <NavigationIcon className="w-3 h-3" aria-hidden="true" />
+                                                                        <span>{isRTL ? 'خريطة' : 'Maps'}</span>
+                                                                    </a>
+                                                                </div>
+                                                            </li>
+                                                        );
+                                                    })}
+                                                </ul>
+                                            </div>
+                                        );
+                                    })()}
                                 </section>
                             ))}
                         </div>
@@ -312,16 +411,20 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0">
                                                     <h3 className="font-extrabold text-slate-900 leading-snug flex items-center gap-1.5 flex-wrap">
-                                                        <Link href={`/b/${place.slug}`} className="hover:text-emerald-700 transition-colors">
-                                                            {place.name}
+                                                        <Link href={`/b/${place.slug}${langSuffix}`} className="hover:text-emerald-700 transition-colors">
+                                                            {isRTL ? place.name : (place.englishName || place.name)}
                                                         </Link>
                                                         {place.isClaimed && (
                                                             <BadgeCheck className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
                                                         )}
                                                     </h3>
-                                                    {place.englishName && (
-                                                        <p className="text-xs font-semibold text-slate-400 mt-0.5" lang="en" dir="ltr">
-                                                            {place.englishName}
+                                                    {(isRTL ? place.englishName : (place.englishName && place.englishName !== place.name ? place.name : null)) && (
+                                                        <p
+                                                            className="text-xs font-semibold text-slate-400 mt-0.5"
+                                                            lang={isRTL ? 'en' : 'ar'}
+                                                            dir={isRTL ? 'ltr' : 'rtl'}
+                                                        >
+                                                            {isRTL ? place.englishName : place.name}
                                                         </p>
                                                     )}
                                                     <p className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 mt-2">
@@ -347,18 +450,27 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
 
                                             <div className="flex items-center gap-2 pt-3 border-t border-slate-100">
                                                 <Link
-                                                    href={`/b/${place.slug}#storefront-vote-section`}
+                                                    href={`/b/${place.slug}${langSuffix}#storefront-vote-section`}
                                                     className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center inline-flex items-center justify-center gap-1.5 transition-colors"
                                                 >
                                                     <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
                                                     <span>{isRTL ? 'أعطِ تقديرك' : 'Give Tagdeer'}</span>
                                                 </Link>
                                                 <Link
-                                                    href={`/b/${place.slug}`}
+                                                    href={`/b/${place.slug}${langSuffix}`}
                                                     className="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-colors"
                                                 >
                                                     {isRTL ? 'التفاصيل' : 'Profile'}
                                                 </Link>
+                                                <a
+                                                    href={place.mapsUrl}
+                                                    target="_blank"
+                                                    rel="noopener noreferrer"
+                                                    aria-label={isRTL ? 'الاتجاهات' : 'Directions'}
+                                                    className="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors"
+                                                >
+                                                    <NavigationIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                                                </a>
                                             </div>
                                         </li>
                                     ))}
