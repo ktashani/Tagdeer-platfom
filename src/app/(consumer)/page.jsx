@@ -117,6 +117,85 @@ export default function HomePage() {
                 </section>
             )}
 
+      {/* Libya Trending Hangout & Dining Guides Strip */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10" dir={isRTL ? 'rtl' : 'ltr'} aria-labelledby="home-guides-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 id="home-guides-heading" className="text-2xl font-extrabold text-slate-900">
+              {lang === 'ar' ? '📍 أدلة تقدير: أشهر المقاهي والمطاعم في ليبيا' : '📍 Tagdeer Guides: Libya’s Trending Cafés & Restaurants'}
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              {lang === 'ar'
+                ? 'استكشف أكثر الأماكن زيارة في طرابلس وبنغازي ومصراتة وشارك تقديرك لترتيب الأفضل'
+                : 'Explore Libya’s busiest coffee shops, restaurants, and hangouts and share your Tagdeer to rank them live'}
+            </p>
+          </div>
+          <Link href="/guides" className="text-sm font-bold text-emerald-700 hover:text-emerald-800 hover:underline">
+            {lang === 'ar' ? 'تصفح كل الأدلة (7) ←' : 'Browse All Guides (7) →'}
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            {
+              href: '/guides/best-cafes-tripoli',
+              emoji: '☕',
+              titleAr: 'أفضل مقاهي طرابلس',
+              titleEn: 'Best Cafés in Tripoli',
+              descAr: 'حي الأندلس، قرقارش وبن عاشور — قهوة مختصة وجلسات',
+              descEn: 'Hay Al-Andalus, Gargaresh & Ben Ashour specialty coffee',
+              badge: 'bg-amber-50 border-amber-200 hover:border-amber-400',
+            },
+            {
+              href: '/guides/best-restaurants-tripoli',
+              emoji: '🍽️',
+              titleAr: 'أفضل مطاعم طرابلس',
+              titleEn: 'Best Restaurants in Tripoli',
+              descAr: 'بحري، بيتزا، برجر، شاورما ومطاعم المدينة القديمة',
+              descEn: 'Seafood, stone-oven pizza, burgers & Old City gems',
+              badge: 'bg-emerald-50 border-emerald-200 hover:border-emerald-400',
+            },
+            {
+              href: '/guides/best-cafes-restaurants-benghazi',
+              emoji: '✨',
+              titleAr: 'دليل بنغازي',
+              titleEn: 'Benghazi Dining & Cafés',
+              descAr: 'شارع فينيسيا، الفويهات والحدائق — مقاهي ومشاوي وبحري',
+              descEn: 'Venezia Street, Fuwaihat & Al-Hadayeq hotspots',
+              badge: 'bg-blue-50 border-blue-200 hover:border-blue-400',
+            },
+            {
+              href: '/guides/best-cafes-restaurants-misrata',
+              emoji: '🧭',
+              titleAr: 'دليل مصراتة والحلويات',
+              titleEn: 'Misrata Cafés & Dining',
+              descAr: 'شارع طرابلس وقصر أحمد — مقاهي، آيس كريم وأسماك طازجة',
+              descEn: 'Tripoli Street & Qasr Ahmed cafés, gelato & seafood',
+              badge: 'bg-teal-50 border-teal-200 hover:border-teal-400',
+            },
+          ].map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className={`rounded-2xl border p-5 transition-all hover:shadow-md flex flex-col justify-between ${card.badge}`}
+            >
+              <div>
+                <span className="text-2xl mb-2 inline-block" aria-hidden="true">{card.emoji}</span>
+                <h3 className="font-extrabold text-slate-900 text-base mb-1">
+                  {lang === 'ar' ? card.titleAr : card.titleEn}
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {lang === 'ar' ? card.descAr : card.descEn}
+                </p>
+              </div>
+              <span className="text-xs font-extrabold text-emerald-700 mt-4 inline-block">
+                {lang === 'ar' ? 'ابدأ الترتيب الآن ←' : 'Start Ranking →'}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Content Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid lg:grid-cols-2 gap-8">
