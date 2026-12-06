@@ -68,8 +68,16 @@ export default function AddBusinessRoute() {
     }, [newBizInput, checkDuplicates]);
 
     const handleSubmit = async () => {
-        if (!newBizInput.trim()) {
+        const trimmedName = newBizInput.trim();
+        if (!trimmedName) {
             return showToast(isAr ? 'يرجى إدخال اسم النشاط التجاري' : 'Please enter a business name');
+        }
+        if (/https?:\/\/|www\.|facebook\.com|instagram\.com/i.test(trimmedName)) {
+            return showToast(
+                isAr
+                    ? 'يرجى كتابة اسم النشاط التجاري فقط وليس رابط صفحة فيسبوك أو موقع إلكتروني.'
+                    : 'Please enter the business name itself, not a website or Facebook URL.'
+            );
         }
         if (!agreedToTerms) {
             return showToast(isAr ? 'يرجى الموافقة على شروط الدليل المجتمعي' : 'Please agree to the community directory terms');

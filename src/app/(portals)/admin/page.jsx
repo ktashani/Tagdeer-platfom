@@ -25,23 +25,38 @@ export default function AdminDashboard() {
 
         const loadStats = async () => {
             try {
-                // Fetch VIP users count
-                const { count: vipCount } = await supabase
-                    .from('profiles')
-                    .select('*', { count: 'exact', head: true })
-                    .gt('gader_points', 1000)
-
-                // Fetch pending claims count
-                const { count: claimsCount } = await supabase
-                    .from('business_claims')
-                    .select('*', { count: 'exact', head: true })
-                    .eq('status', 'pending')
-
-                // Fetch pending disputes
-                const { count: disputesCount } = await supabase
-                    .from('disputes')
-                    .select('*', { count: 'exact', head: true })
-                    .eq('status', 'pending_admin_review')
+                const [
+                    vipRes,
+                    claimsRes,
+                    flaggedLogsRes,
+                    openThreadsRes,
+                    redeemedRes,
+                    bizScoresRes,
+                ] = await Promise.all([
+                    supabase
+                        .from('profiles')
+                        .select('*', { count: 'exact', head: true })
+                        .gte('gader_points', 1000),
+                    supabase
+                        .from('business_claims')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('status', 'pending'),
+                    supabase
+                        .from('logs')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('is_flagged', true),
+                    supabase
+                        .from('resolution_threads')
+                        .select('*', { count: 'exact', head: true })
+                        .neq('status', 'resolved'),
+                    supabase
+                        .from('user_coupons')
+                        .select('*', { count: 'exact', head: true })
+                        .eq('status', 'REDEEMED'),
+                    supabase
+                        .from('businesses')
+                        .select('display_score, shadow_score'),
+                ]);
 
                 // MRR Approximation based on Shield Config Prices
                 let calculatedMrr = 0;
@@ -53,30 +68,29 @@ export default function AdminDashboard() {
                         return acc;
                     }, 0);
 
-                    // Grab newest claimed businesses for the table
                     topApprovals = [...businesses]
                         .filter(b => b.isClaimed)
-                        .slice(0, 5); // Just top 5
+                        .slice(0, 5);
                 }
 
-                // Fetch total redeemed coupons (amount - remaining across all pools)
-                let totalCouponsRedeemed = 0;
-                try {
-                    const { data: pools } = await supabase
-                        .from('platform_coupon_pools')
-                        .select('amount, remaining');
-                    if (pools) {
-                        totalCouponsRedeemed = pools.reduce((sum, p) => sum + ((p.amount || 0) - (p.remaining || 0)), 0);
-                    }
-                } catch (_) { /* table may not exist yet */ }
+                const bizRows = bizScoresRes.data || [];
+                const avgGaderIndex =
+                    bizRows.length > 0
+                        ? Math.round(
+                              bizRows.reduce(
+                                  (sum, b) => sum + Number(b.display_score ?? b.shadow_score ?? 50),
+                                  0
+                              ) / bizRows.length
+                          )
+                        : null;
 
                 setStats({
                     mrr: calculatedMrr,
-                    vipUsers: vipCount || 0,
-                    pendingClaims: claimsCount || 0,
-                    openDisputes: disputesCount || 0,
-                    couponsRedeemed: totalCouponsRedeemed,
-                    systemHealth: null // Will be computed when monitoring is set up
+                    vipUsers: vipRes.count || 0,
+                    pendingClaims: claimsRes.count || 0,
+                    openDisputes: (flaggedLogsRes.count || 0) + (openThreadsRes.count || 0),
+                    couponsRedeemed: redeemedRes.count || 0,
+                    systemHealth: avgGaderIndex,
                 });
                 setRecentApprovals(topApprovals);
 
@@ -127,10 +141,10 @@ export default function AdminDashboard() {
 
                 <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-6 rounded-2xl hover:bg-slate-800 transition-all group">
                     <div className="flex items-center justify-between mb-4">
-                        <h3 className="text-sm font-medium text-slate-400">Coupon Burn Rate</h3>
+                        <h3 className="text-sm font-medium text-slate-400">Coupons Redeemed</h3>
                         <Activity className="w-5 h-5 text-blue-400 opacity-80 group-hover:opacity-100 transition-opacity" />
                     </div>
-                    <div className="text-3xl font-bold text-white">{stats.couponsRedeemed || '—'} <span className="text-lg text-slate-500">/day</span></div>
+                    <div className="text-3xl font-bold text-white">{stats.couponsRedeemed} <span className="text-lg text-slate-500">total</span></div>
                     {stats.couponsRedeemed > 0 && <div className="mt-2 text-xs font-medium text-amber-400 bg-amber-400/10 inline-block px-2 py-1 rounded-md">Active usage</div>}
                 </div>
 
