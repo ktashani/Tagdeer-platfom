@@ -13,6 +13,7 @@ import {
 import StorefrontGalleryUI from '@/components/consumer/StorefrontGalleryUI';
 import StorefrontProductsUI from '@/components/consumer/StorefrontProductsUI';
 import WhatsAppShareButton from '@/components/consumer/WhatsAppShareButton';
+import ReportListingButton from '@/components/consumer/ReportListingButton';
 import {
     buildFaqJsonLd,
     buildStorefrontBreadcrumbJsonLd,
@@ -458,16 +459,17 @@ export default async function PublicStorefront({ params, searchParams }) {
                     </div>
                 )}
 
-                {/* ═══ LEGAL DISCLAIMER ═══ */}
+                {/* ═══ LEGAL DISCLAIMER & REPORT PERSON-BASED RECORD ═══ */}
                 <div className="mt-6 bg-slate-100 dark:bg-slate-800/50 rounded-xl p-4 border border-slate-200 dark:border-slate-700">
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex items-start gap-2">
                         <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                         <span>
                             {isRTL
-                                ? 'التقييمات والمراجعات المعروضة هنا مقدمة من أعضاء مجتمع تقدير وتمثل آراءهم الشخصية. لا تتحقق تقدير من هذا المحتوى أو تؤيده أو تتحمل مسؤوليته.'
-                                : 'The evaluations and ratings shown here are submitted by Tagdeer community members and represent their personal opinions. Tagdeer does not verify, endorse, or take responsibility for this content.'}
+                                ? 'منصة تقدير مخصصة لتقييم الأنشطة التجارية والمؤسسات فقط وليس الأشخاص الطبيعيين، وتحتفظ بالحق في إزالة أي سجل يخص شخصاً طبيعياً فور الإبلاغ عنه. التقييمات المعروضة تمثل آراء أعضاء المجتمع الشخصية.'
+                                : 'Tagdeer is strictly for evaluating businesses and institutions — never real persons — and reserves the right to remove any person-based record upon reporting. Evaluations represent personal opinions of community members.'}
                         </span>
                     </p>
+                    <ReportListingButton businessId={business.id} businessName={business.name} isRTL={isRTL} />
                 </div>
 
                 {/* Community listing notice for unclaimed businesses */}
