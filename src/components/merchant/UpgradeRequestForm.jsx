@@ -7,7 +7,6 @@ import { getPresignedUploadUrl } from '@/app/actions/storage';
 import {
     getActivePaymentGateways,
     calculateGatewayAmount,
-    buildR2PublicUrl,
 } from '@/lib/paymentGateways';
 
 /**
@@ -111,7 +110,7 @@ export default function UpgradeRequestForm({
         setUploadingProof(true);
         try {
             const { uploadUrl, objectKey } = await getPresignedUploadUrl({
-                folder: 'payment-receipts',
+                folder: 'payment_receipts',
                 filename: file.name,
                 contentType: file.type || 'application/octet-stream',
             });
@@ -126,7 +125,8 @@ export default function UpgradeRequestForm({
                 throw new Error(`Upload failed (${putRes.status})`);
             }
 
-            setProofUrl(buildR2PublicUrl(objectKey));
+            // Store private R2 objectKey directly; viewed via authenticated /api/storage/view
+            setProofUrl(objectKey);
             setUploadedFileName(file.name);
         } catch (err) {
             console.error('[UpgradeRequestForm] R2 upload error:', err);

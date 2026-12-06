@@ -4,6 +4,8 @@ import {
     normalizePaymentGateways,
     getActivePaymentGateways,
     calculateGatewayAmount,
+    extractR2ObjectKey,
+    resolveReceiptHref,
     buildR2PublicUrl,
 } from './paymentGateways';
 
@@ -56,6 +58,22 @@ describe('paymentGateways helpers', () => {
     it('preserves full http URLs in buildR2PublicUrl', () => {
         expect(buildR2PublicUrl('https://cdn.example.com/receipt.png')).toBe(
             'https://cdn.example.com/receipt.png'
+        );
+    });
+
+    it('resolves private R2 object keys and legacy r2.dev URLs to /api/storage/view', () => {
+        expect(extractR2ObjectKey('payment_receipts/abc.png')).toBe('payment_receipts/abc.png');
+        expect(extractR2ObjectKey('https://pub-1234.r2.dev/payment_receipts/abc.png')).toBe(
+            'payment_receipts/abc.png'
+        );
+        expect(resolveReceiptHref('payment_receipts/abc.png')).toBe(
+            '/api/storage/view?key=payment_receipts%2Fabc.png'
+        );
+        expect(resolveReceiptHref('https://pub-1234.r2.dev/payment-receipts/xyz.pdf')).toBe(
+            '/api/storage/view?key=payment-receipts%2Fxyz.pdf'
+        );
+        expect(resolveReceiptHref('https://external.example.com/slip.jpg')).toBe(
+            'https://external.example.com/slip.jpg'
         );
     });
 });

@@ -320,8 +320,7 @@ export default function StorefrontBuilder() {
             if (!uploadInit?.success || !uploadInit.uploadUrl) throw new Error("Failed to initialize upload");
             const response = await fetch(uploadInit.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
             if (!response.ok) throw new Error("Upload failed");
-            const publicUrlBase = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL || 'https://pub-2e291b2cd42547b5957eac5e913acd6e.r2.dev').replace(/\/$/, '');
-            const fullUrl = `${publicUrlBase}/${uploadInit.objectKey}`;
+            const fullUrl = `/api/storage/view?key=${encodeURIComponent(uploadInit.objectKey)}`;
             setStorefront(prev => ({ ...prev, gallery_images: [...(prev.gallery_images || []), fullUrl] }));
             showToast('Image uploaded!', 'success');
         } catch (err) {
@@ -343,8 +342,7 @@ export default function StorefrontBuilder() {
             if (!uploadInit?.success || !uploadInit.uploadUrl) throw new Error("Failed to initialize upload");
             const response = await fetch(uploadInit.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
             if (!response.ok) throw new Error("Upload failed");
-            const publicUrlBase = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL || 'https://pub-2e291b2cd42547b5957eac5e913acd6e.r2.dev').replace(/\/$/, '');
-            const fullUrl = `${publicUrlBase}/${uploadInit.objectKey}`;
+            const fullUrl = `/api/storage/view?key=${encodeURIComponent(uploadInit.objectKey)}`;
             setStorefront(prev => ({ ...prev, [`${type}_url`]: fullUrl }));
             showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} uploaded!`, 'success');
         } catch (err) {
@@ -366,8 +364,7 @@ export default function StorefrontBuilder() {
             if (!uploadInit?.success || !uploadInit.uploadUrl) throw new Error("Failed to initialize upload");
             const response = await fetch(uploadInit.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
             if (!response.ok) throw new Error("Upload failed");
-            const publicUrlBase = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL || 'https://pub-2e291b2cd42547b5957eac5e913acd6e.r2.dev').replace(/\/$/, '');
-            const fullUrl = `${publicUrlBase}/${uploadInit.objectKey}`;
+            const fullUrl = `/api/storage/view?key=${encodeURIComponent(uploadInit.objectKey)}`;
             setEditingItem(prev => ({ ...prev, image_url: fullUrl }));
             showToast('Product image uploaded!', 'success');
         } catch (err) {

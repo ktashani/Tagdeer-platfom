@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { buildStorefrontJsonLd, serializeJsonLd, getSiteUrl } from './seo';
+import { buildStorefrontJsonLd, serializeJsonLd, sanitizeTrackingIds, getSiteUrl } from './seo';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 
@@ -77,5 +77,31 @@ describe('SEO helpers, sitemap, and robots', () => {
     it('uses http protocol for localhost domains in getSiteUrl', () => {
         vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'localhost:3000');
         expect(getSiteUrl()).toBe('http://localhost:3000');
+    });
+
+    it('accepts valid Meta Pixel, Google Ads, and GTM IDs and blocks XSS payloads', () => {
+        expect(
+            sanitizeTrackingIds({
+                meta_pixel_id: '123456789012345',
+                google_ads_id: 'AW-123456789',
+                gtm_id: 'GTM-ABCD123',
+            })
+        ).toEqual({
+            metaPixelId: '123456789012345',
+            googleAdsId: 'AW-123456789',
+            gtmId: 'GTM-ABCD123',
+        });
+
+        expect(
+            sanitizeTrackingIds({
+                meta_pixel_id: "12345'); alert(document.cookie); //",
+                google_ads_id: 'javascript:alert(1)',
+                gtm_id: 'GTM-123<script>evil()</script>',
+            })
+        ).toEqual({
+            metaPixelId: null,
+            googleAdsId: null,
+            gtmId: null,
+        });
     });
 });

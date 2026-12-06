@@ -13,7 +13,7 @@ import {
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import UpgradeRequestForm from '@/components/merchant/UpgradeRequestForm';
-import { getActivePaymentGateways } from '@/lib/paymentGateways';
+import { getActivePaymentGateways, resolveReceiptHref } from '@/lib/paymentGateways';
 
 const STATUS_CONFIG = {
     pending:   { label: 'Pending Review', labelAr: 'قيد المراجعة', color: 'bg-amber-500/10 text-amber-600 border-amber-500/20', icon: Clock },
@@ -294,7 +294,7 @@ export default function MerchantBilling() {
                             {transactions.map((txn) => {
                                 const cfg = STATUS_CONFIG[txn.status] || STATUS_CONFIG.pending;
                                 const StatusIcon = cfg.icon;
-                                const receiptHref = txn.proof_url || txn.screenshot_url;
+                                const receiptHref = resolveReceiptHref(txn.proof_url || txn.screenshot_url);
                                 return (
                                     <div
                                         key={txn.id}

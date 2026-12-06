@@ -16,6 +16,7 @@ import { useTagdeer } from '@/context/TagdeerContext'
 import { Copy } from 'lucide-react'
 import Pagination from '@/components/ui/PaginationNav'
 import { SkeletonTable } from '@/components/ui/SkeletonLoaders'
+import { resolveReceiptHref } from '@/lib/paymentGateways'
 
 export default function FinancialsPage() {
     const { supabase, showToast } = useTagdeer()
@@ -95,7 +96,7 @@ export default function FinancialsPage() {
                     paymentMethod: t.payment_method,
                     gateway: t.payment_gateway || 'manual_bank',
                     date: new Date(t.created_at).toLocaleDateString(),
-                    screenshotUrl: t.screenshot_url || t.proof_url || "https://placehold.co/400x600?text=No+Receipt",
+                    screenshotUrl: resolveReceiptHref(t.screenshot_url || t.proof_url) || "https://placehold.co/400x600?text=No+Receipt",
                     status: t.status
                 })))
             }

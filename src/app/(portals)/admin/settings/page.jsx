@@ -252,10 +252,17 @@ export default function SettingsPage() {
     const handleSaveGateways = async () => {
         setIsSaving(true);
         try {
+            // Never persist webhook secrets in public platform_config
+            const sanitizedGateways = (paymentGateways || []).map((gw) => {
+                if (!gw?.config) return gw;
+                const { webhook_secret: _removed, ...safeConfig } = gw.config;
+                return { ...gw, config: safeConfig };
+            });
             const { error } = await supabase
                 .from('platform_config')
-                .upsert({ key: 'payment_gateways', value: paymentGateways }, { onConflict: 'key' });
+                .upsert({ key: 'payment_gateways', value: sanitizedGateways }, { onConflict: 'key' });
             if (error) throw error;
+            setPaymentGateways(sanitizedGateways);
             showToast('Payment gateways saved!');
         } catch (err) {
             console.error(err);
@@ -1058,16 +1065,9 @@ export default function SettingsPage() {
                                                     </div>
                                                     <div className="space-y-1">
                                                         <label className="text-[10px] text-slate-400">Webhook Secret</label>
-                                                        <input
-                                                            type="password"
-                                                            value={gw.config?.webhook_secret || ''}
-                                                            onChange={e => {
-                                                                const updated = [...paymentGateways];
-                                                                updated[idx] = { ...gw, config: { ...gw.config, webhook_secret: e.target.value } };
-                                                                setPaymentGateways(updated);
-                                                            }}
-                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white font-mono"
-                                                        />
+                                                        <div className="w-full bg-slate-900/60 border border-amber-500/30 rounded p-1.5 text-[11px] text-amber-300">
+                                                            Managed via server env var (<code className="font-mono">TLYNC_WEBHOOK_SECRET</code>) — never stored in public config.
+                                                        </div>
                                                     </div>
                                                 </div>
                                             )}
