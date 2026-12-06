@@ -1,12 +1,30 @@
 import { createClient } from '@supabase/supabase-js';
+import { getSiteUrl } from '@/lib/seo';
+
+const siteUrl = getSiteUrl();
+const discoverOgImage = `${siteUrl}/api/og?name=${encodeURIComponent('دليل الأنشطة التجارية في ليبيا')}&region=${encodeURIComponent('ليبيا')}&category=${encodeURIComponent('مؤشر القَدْر')}`;
 
 export const metadata = {
-    title: 'Discover Businesses — Tagdeer تقدير',
-    description: 'Find and evaluate trusted businesses in Tripoli, Benghazi, and across Libya. Read real community evaluations and share your experience on Tagdeer.',
+    title: 'استكشف دليل الشركات، المقاهي والمطاعم في ليبيا | تقدير',
+    description:
+        'ابحث وقيّم أشهر الشركات، المقاهي، المطاعم، المصحات والمصارف في طرابلس وبنغازي ومصراتة وجميع المدن الليبية عبر مؤشر القَدْر الموثّق.',
+    alternates: {
+        canonical: `${siteUrl}/discover`,
+    },
     openGraph: {
-        title: 'Discover Businesses — Tagdeer',
-        description: 'Find and evaluate trusted businesses across Libya.',
+        title: 'استكشف دليل الأنشطة التجارية في ليبيا — تقدير',
+        description: 'اطلع على تجارب العملاء الحقيقية ومؤشر القَدْر لأكثر من 130 نشاطاً تجارياً في ليبيا.',
+        url: `${siteUrl}/discover`,
+        siteName: 'تقدير | Tagdeer Libya',
+        locale: 'ar_LY',
         type: 'website',
+        images: [{ url: discoverOgImage, width: 1200, height: 630, alt: 'دليل تقدير ليبيا' }],
+    },
+    twitter: {
+        card: 'summary_large_image',
+        title: 'استكشف دليل الأنشطة التجارية في ليبيا — تقدير',
+        description: 'تقييمات حقيقية ومؤشر القَدْر للشركات والمطاعم والمقاهي في ليبيا.',
+        images: [discoverOgImage],
     },
 };
 
@@ -35,13 +53,12 @@ export default async function DiscoverLayout({ children }) {
     return (
         <>
             {children}
-            {/* SEO fallback for crawlers that don't execute JavaScript */}
+            {/* No-JS crawler fallback (uses h2 so child SSR hubs keep a single clean h1) */}
             <noscript>
                 <div style={{ padding: '2rem', maxWidth: '800px', margin: '0 auto' }}>
-                    <h1>Discover Businesses on Tagdeer</h1>
-                    <p>Community-verified business evaluations in Libya</p>
+                    <h2>دليل الأنشطة التجارية الموثّقة على تقدير ليبيا</h2>
                     <ul>
-                        {businesses.map(b => {
+                        {businesses.map((b) => {
                             const slug = Array.isArray(b.storefronts) && b.storefronts[0]?.slug;
                             return (
                                 <li key={b.id}>
@@ -51,7 +68,6 @@ export default async function DiscoverLayout({ children }) {
                                         <span>{b.name}</span>
                                     )}
                                     {' — '}{b.category}, {b.region}
-                                    {' ('}{b.recommends || 0}{' recommends, '}{b.complains || 0}{' complains)'}
                                 </li>
                             );
                         })}

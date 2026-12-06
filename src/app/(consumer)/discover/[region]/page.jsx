@@ -29,6 +29,8 @@ export async function generateMetadata({ params, searchParams }) {
 
     const description = isEn ? region.introEn : region.introAr;
 
+    const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isEn ? `Top Businesses ${region.enIn}` : `دليل الأنشطة ${region.arIn}`)}&region=${encodeURIComponent(isEn ? region.en : region.ar)}&category=${encodeURIComponent(isEn ? 'Gader Index' : 'مؤشر القَدْر')}`;
+
     return {
         title,
         description,
@@ -46,6 +48,13 @@ export async function generateMetadata({ params, searchParams }) {
             locale: isEn ? 'en_US' : 'ar_LY',
             siteName: 'تقدير | Tagdeer Libya',
             type: 'website',
+            images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: [ogImage],
         },
     };
 }

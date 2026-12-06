@@ -890,6 +890,7 @@ export function buildGuideMetadata(guide, lang = 'ar') {
     const title = isAr ? guide.seoTitleAr : guide.seoTitleEn;
     const description = isAr ? guide.seoDescAr : guide.seoDescEn;
     const canonical = `${siteUrl}/guides/${guide.slug}`;
+    const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isAr ? guide.titleAr : guide.titleEn)}&region=${encodeURIComponent(isAr ? guide.badgeAr : guide.badgeEn)}&category=${encodeURIComponent(isAr ? 'دليل تقدير ليبيا' : 'Tagdeer Libya Guide')}`;
 
     return {
         title,
@@ -903,11 +904,13 @@ export function buildGuideMetadata(guide, lang = 'ar') {
             siteName: 'تقدير | Tagdeer',
             locale: isAr ? 'ar_LY' : 'en_US',
             type: 'article',
+            images: [{ url: ogImage, width: 1200, height: 630, alt: isAr ? guide.titleAr : guide.titleEn }],
         },
         twitter: {
             card: 'summary_large_image',
             title,
             description,
+            images: [ogImage],
         },
         robots: { index: true, follow: true },
     };
