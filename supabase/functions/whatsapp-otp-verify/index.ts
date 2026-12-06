@@ -3,36 +3,55 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
+function normalizeInternationalPhone(raw: unknown): string | null {
+    if (typeof raw !== "string") return null;
+    const cleaned = raw
+        .replace(/[\u200E\u200F\u202A-\u202E\s\-().]/g, "")
+        .replace(/^00/, "+");
+    const digitsOnly = cleaned.replace(/^\+/, "");
+    if (!/^\d{8,15}$/.test(digitsOnly)) return null;
+    return `+${digitsOnly}`;
+}
+
+function generateVipCode(): string {
+    const randomBytes = new Uint8Array(4);
+    crypto.getRandomValues(randomBytes);
+    const randomAlphanumeric = Array.from(randomBytes)
+        .map((b) => b.toString(36))
+        .join("")
+        .substring(0, 5)
+        .toUpperCase();
+    return `VIP-${randomAlphanumeric}`;
+}
+
 serve(async (req) => {
-    // ✅ SEC-06 FIX: Dynamic CORS based on request origin
     const corsHeaders = getCorsHeaders(req);
 
-    // Handle CORS preflight
     if (req.method === "OPTIONS") {
         return new Response("ok", { headers: corsHeaders });
     }
 
     try {
-        const { phone, code } = await req.json();
+        const body = await req.json().catch(() => ({}));
+        const normalizedPhone = normalizeInternationalPhone(body?.phone);
+        const code = typeof body?.code === "string" ? body.code.replace(/\D/g, "") : "";
 
-        if (!phone || !code || code.length !== 6) {
+        if (!normalizedPhone || code.length !== 6) {
             return new Response(
                 JSON.stringify({ error: "Phone and 6-digit code are required" }),
                 { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
         }
 
-        const normalizedPhone = phone.startsWith("+") ? phone : `+${phone}`;
-
         const supabaseAdmin = createClient(
             Deno.env.get("SUPABASE_URL")!,
             Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
         );
 
-        // ✅ SEC-07 FIX: Rate limit — max 5 verify attempts per phone per 15 minutes
+        // Rate limit — max 5 verify attempts per phone per 15 minutes
         const { data: verifyAllowed, error: rlError } = await supabaseAdmin.rpc(
-            'check_otp_rate_limit',
-            { p_phone: normalizedPhone, p_action: 'verify', p_max_attempts: 5, p_window_minutes: 15 }
+            "check_otp_rate_limit",
+            { p_phone: normalizedPhone, p_action: "verify", p_max_attempts: 5, p_window_minutes: 15 }
         );
 
         if (rlError || !verifyAllowed) {
@@ -65,8 +84,13 @@ serve(async (req) => {
             .update({ verified: true })
             .eq("id", otpRecord.id);
 
-        // Step 3: Check/create profile in public.profiles
+        const phoneDigits = normalizedPhone.replace(/\D/g, "");
+        const shadowEmail = `wa_${phoneDigits}@phone.tagdeer.app`;
+
+        // Step 3: Check/create user in auth.users and public.profiles
         let isNewUser = false;
+        let authEmail = shadowEmail;
+
         let { data: profile, error: profileErr } = await supabaseAdmin
             .from("profiles")
             .select("*")
@@ -74,51 +98,60 @@ serve(async (req) => {
             .single();
 
         if (profileErr && profileErr.code === "PGRST116") {
-            // No profile found — create auth user FIRST, then profile
             isNewUser = true;
+            let authUserId: string | null = null;
 
-            // ✅ BUG-03 FIX: Create a real Supabase Auth user (phone-based)
             const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
                 phone: normalizedPhone,
+                email: shadowEmail,
                 phone_confirm: true,
-                user_metadata: { signup_method: 'whatsapp_otp' },
+                email_confirm: true,
+                user_metadata: { signup_method: "whatsapp_otp" },
             });
 
             if (authError) {
-                console.error("Error creating auth user:", authError);
-                return new Response(
-                    JSON.stringify({ error: "Failed to create user account" }),
-                    { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-                );
+                // Recover cleanly if auth user already existed from a prior partial attempt
+                const { data: existingLink } = await supabaseAdmin.auth.admin.generateLink({
+                    type: "magiclink",
+                    email: shadowEmail,
+                });
+                if (existingLink?.user?.id) {
+                    authUserId = existingLink.user.id;
+                } else {
+                    console.error("Error creating auth user:", authError);
+                    return new Response(
+                        JSON.stringify({ error: "Failed to create user account" }),
+                        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                    );
+                }
+            } else {
+                authUserId = authData.user.id;
             }
 
-            const authUserId = authData.user.id;
-
-            // ✅ BUG-03 FIX: Use crypto-secure random for VIP code (not Math.random)
-            const randomBytes = new Uint8Array(4);
-            crypto.getRandomValues(randomBytes);
-            const randomAlphanumeric = Array.from(randomBytes)
-                .map(b => b.toString(36))
-                .join('')
-                .substring(0, 5)
-                .toUpperCase();
-
-            // ✅ BUG-03 FIX: Profile.id = auth user id (FK-safe)
-            const { data: newProfile, error: insertErr } = await supabaseAdmin
+            // Upsert profile (on_auth_user_created trigger already inserts a skeleton row)
+            const { data: newProfile, error: upsertErr } = await supabaseAdmin
                 .from("profiles")
-                .insert([{
-                    id: authUserId,
-                    phone: normalizedPhone,
-                    user_id: `VIP-${randomAlphanumeric}`,
-                    gader_points: 20,
-                    vip_tier: "Bronze",
-                    role: "consumer",
-                }])
+                .upsert(
+                    [
+                        {
+                            id: authUserId,
+                            phone: normalizedPhone,
+                            email: null,
+                            phone_verified: true,
+                            user_id: generateVipCode(),
+                            gader_points: 20,
+                            vip_tier: "Bronze",
+                            role: "user",
+                            status: "Active",
+                        },
+                    ],
+                    { onConflict: "id" }
+                )
                 .select()
                 .single();
 
-            if (insertErr) {
-                console.error("Error creating profile:", insertErr);
+            if (upsertErr) {
+                console.error("Error upserting profile:", upsertErr);
                 return new Response(
                     JSON.stringify({ error: "Failed to create user profile" }),
                     { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -131,32 +164,80 @@ serve(async (req) => {
                 JSON.stringify({ error: "Database error" }),
                 { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
+        } else if (profile) {
+            // Existing profile: ensure phone_verified = true
+            if (!profile.phone_verified) {
+                const { data: updatedProfile } = await supabaseAdmin
+                    .from("profiles")
+                    .update({ phone_verified: true })
+                    .eq("id", profile.id)
+                    .select()
+                    .single();
+                if (updatedProfile) profile = updatedProfile;
+            }
+
+            // Ensure auth user has an email so generateLink can mint a real JWT session
+            const { data: authUserRes } = await supabaseAdmin.auth.admin.getUserById(profile.id);
+            if (authUserRes?.user?.email) {
+                authEmail = authUserRes.user.email;
+            } else {
+                await supabaseAdmin.auth.admin.updateUserById(profile.id, {
+                    email: shadowEmail,
+                    email_confirm: true,
+                });
+                authEmail = shadowEmail;
+            }
         }
 
-        // Step 4: Return the profile + isNewUser flag
+        // Step 4: Mint a real Supabase Auth magiclink token_hash so the client creates a real JWT session
+        let sessionTokenHash: string | null = null;
+        try {
+            const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+                type: "magiclink",
+                email: authEmail,
+            });
+            if (!linkErr && linkData?.properties?.hashed_token) {
+                sessionTokenHash = linkData.properties.hashed_token;
+            } else if (linkErr) {
+                console.error("generateLink error:", linkErr);
+            }
+        } catch (linkEx) {
+            console.error("generateLink exception:", linkEx);
+        }
+
+        const publicEmail =
+            profile.email && !String(profile.email).endsWith("@phone.tagdeer.app")
+                ? profile.email
+                : null;
+
         return new Response(
             JSON.stringify({
                 success: true,
                 isNewUser,
+                session_token_hash: sessionTokenHash,
                 profile: {
                     id: profile.id,
                     phone: profile.phone,
+                    email: publicEmail,
+                    phone_verified: true,
                     user_id: profile.user_id,
                     gader_points: profile.gader_points,
                     vip_tier: profile.vip_tier,
+                    role: profile.role || "user",
                     full_name: profile.full_name,
                     city: profile.city,
                     gender: profile.gender,
                     birth_date: profile.birth_date,
-                }
+                    weekly_log_count: profile.weekly_log_count || 0,
+                    coupon_difficulty_level: profile.coupon_difficulty_level || 0,
+                },
             }),
             { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
-
     } catch (err) {
         console.error("Function error:", err);
         return new Response(
-            JSON.stringify({ error: err.message }),
+            JSON.stringify({ error: (err as Error)?.message || "Internal function error" }),
             { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
     }

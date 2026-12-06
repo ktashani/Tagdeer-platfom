@@ -51,15 +51,17 @@ export function AuthProvider({ children }) {
 
             if (session?.user) {
                 const su = session.user;
+                const displayEmail = su.email && !su.email.endsWith('@phone.tagdeer.app') ? su.email : null;
+                const defaultName = displayEmail ? displayEmail.split('@')[0] : 'Tagdeer User';
                 setUser(prev => {
                     // Don't overwrite an already-enriched profile with minimal data
                     if (prev?.id === su.id && prev?.gader !== undefined) return prev;
                     return {
                         id: su.id,
-                        email: su.email,
+                        email: displayEmail,
                         phone: su.phone,
-                        role: prev?.id === su.id ? (prev?.role || 'consumer') : 'consumer',
-                        full_name: prev?.id === su.id ? (prev?.full_name || su.email?.split('@')[0] || 'User') : (su.email?.split('@')[0] || 'User'),
+                        role: prev?.id === su.id ? (prev?.role || 'user') : 'user',
+                        full_name: prev?.id === su.id ? (prev?.full_name || defaultName) : defaultName,
                         isDevBypass: false,
                     };
                 });
@@ -149,7 +151,10 @@ export function AuthProvider({ children }) {
                             city: profile.city,
                             gender: profile.gender,
                             birth_date: profile.birth_date,
-                            profile_email: profile.email || prev.email,
+                            profile_email: (() => {
+                                const em = profile.email || prev.email;
+                                return em && !em.endsWith('@phone.tagdeer.app') ? em : null;
+                            })(),
                         };
                         localStorage.setItem('tagdeer-user', JSON.stringify(enriched));
                         return enriched;
@@ -296,17 +301,42 @@ export function AuthProvider({ children }) {
         });
 
         if (functionError || !data || data.error) {
-            console.error("OTP Verification Error:", functionError || data?.error);
-            throw new Error((data && data.error) || (lang === 'ar' ? 'رمز غير صحيح أو منتهي الصلاحية' : 'Invalid or expired code'));
+            let errDetail = data?.error;
+            if (!errDetail && functionError?.context && typeof functionError.context.json === 'function') {
+                try {
+                    const errBody = await functionError.context.json();
+                    errDetail = errBody?.error;
+                } catch {
+                    // Ignore non-JSON error body
+                }
+            }
+            console.error("OTP Verification Error:", functionError || errDetail);
+            throw new Error(errDetail || (lang === 'ar' ? 'رمز غير صحيح أو منتهي الصلاحية' : 'Invalid or expired code'));
+        }
+
+        // Hydrate a real persistent Supabase Auth JWT session so auth.uid() matches profile.id
+        if (data.session_token_hash) {
+            const { error: sessionErr } = await supabase.auth.verifyOtp({
+                token_hash: data.session_token_hash,
+                type: 'magiclink',
+            });
+            if (sessionErr) {
+                console.warn('[AuthProvider] verifyOtp session hydration warning:', sessionErr);
+            }
         }
 
         const profile = data.profile;
         if (profile) {
+            const displayEmail =
+                profile.email && !String(profile.email).endsWith('@phone.tagdeer.app')
+                    ? profile.email
+                    : null;
             setUser({
                 id: profile.id,
                 phone: profile.phone,
-                email: profile.email,
-                profile_email: profile.email,
+                email: displayEmail,
+                profile_email: displayEmail,
+                phone_verified: profile.phone_verified ?? true,
                 userId: profile.user_id,
                 gader: profile.gader_points ?? 20,
                 vipTier: profile.vip_tier || calculateTier(profile.gader_points ?? 20, lang).name,
@@ -314,14 +344,14 @@ export function AuthProvider({ children }) {
                 city: profile.city,
                 gender: profile.gender,
                 birth_date: profile.birth_date,
-                role: profile.role,
+                role: profile.role || 'user',
                 weekly_log_count: profile.weekly_log_count || 0,
                 coupon_difficulty_level: profile.coupon_difficulty_level || 0,
             });
             setShowLoginModal(false);
 
             if (data.isNewUser) {
-                showToast(lang === 'ar' ? 'مرحباً بك في تقدير! حصلت على +20 نقطة مكافأة' : 'Welcome to Tagdeer! You earned +20 bonus points');
+                showToast(lang === 'ar' ? 'مرحباً بك في تقدير! حصلت على +20 قَدْر مكافأة' : 'Welcome to Tagdeer! You earned +20 Gader bonus');
             } else {
                 showToast(lang === 'ar' ? 'تم تسجيل الدخول بنجاح' : 'Successfully logged in');
             }
