@@ -3,16 +3,114 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock TagdeerContext
+const rawUsersData = [
+    { id: '1', full_name: 'John Consumer', email: 'john@test.com', phone: '+218111', gader_points: 100, role: 'user', status: 'Active', created_at: '2026-01-01T00:00:00Z' },
+    { id: '2', full_name: 'Sarah Merchant', email: 'sarah@biz.com', phone: '+218222', gader_points: 5500, role: 'merchant', status: 'Active', created_at: '2026-01-02T00:00:00Z' },
+    { id: '3', full_name: 'Bad Actor', email: 'bad@test.com', phone: '+218333', gader_points: 0, role: 'user', status: 'Banned', created_at: '2026-01-03T00:00:00Z' },
+    { id: '4', full_name: 'Flagged Merchant', email: 'flag@biz.com', phone: '+218444', gader_points: 200, role: 'merchant', status: 'Restricted', created_at: '2026-01-04T00:00:00Z' },
+];
+
+class QueryBuilder {
+    constructor(tableName, data) {
+        this.tableName = tableName;
+        this.data = data ? [...data] : [];
+        this.filters = [];
+        this.selectOptions = {};
+        this.orderBy = null;
+        this.rangeVal = null;
+        this.limitVal = null;
+    }
+
+    select(columns, options = {}) {
+        this.selectOptions = options;
+        return this;
+    }
+
+    eq(column, value) {
+        this.filters.push({ type: 'eq', column, value });
+        return this;
+    }
+
+    or(expression) {
+        this.filters.push({ type: 'or', expression });
+        return this;
+    }
+
+    order(column, options = {}) {
+        this.orderBy = { column, options };
+        return this;
+    }
+
+    range(from, to) {
+        this.rangeVal = { from, to };
+        return this;
+    }
+
+    limit(value) {
+        this.limitVal = value;
+        return this;
+    }
+
+    then(onFulfilled) {
+        let resultData = [...this.data];
+
+        // Apply filters
+        for (const filter of this.filters) {
+            if (filter.type === 'eq') {
+                resultData = resultData.filter(item => item[filter.column] === filter.value);
+            } else if (filter.type === 'or') {
+                const match = filter.expression.match(/ilike\.%([^%]+)%/);
+                if (match) {
+                    const searchVal = match[1].toLowerCase();
+                    resultData = resultData.filter(item => 
+                        (item.full_name && item.full_name.toLowerCase().includes(searchVal)) ||
+                        (item.email && item.email.toLowerCase().includes(searchVal)) ||
+                        (item.phone && item.phone.toLowerCase().includes(searchVal))
+                    );
+                }
+            }
+        }
+
+        const count = resultData.length;
+
+        // Apply ordering
+        if (this.orderBy) {
+            const { column, options } = this.orderBy;
+            resultData.sort((a, b) => {
+                const valA = a[column];
+                const valB = b[column];
+                if (valA < valB) return options.ascending ? -1 : 1;
+                if (valA > valB) return options.ascending ? 1 : -1;
+                return 0;
+            });
+        }
+
+        // Apply pagination/limit
+        if (this.rangeVal) {
+            const { from, to } = this.rangeVal;
+            resultData = resultData.slice(from, to + 1);
+        } else if (this.limitVal !== null) {
+            resultData = resultData.slice(0, this.limitVal);
+        }
+
+        const response = {
+            data: this.selectOptions.head ? null : resultData,
+            count: count,
+            error: null
+        };
+
+        return Promise.resolve(response).then(onFulfilled);
+    }
+}
+
 const mockShowToast = vi.fn();
 const mockSupabase = {
-    from: vi.fn(() => ({
-        select: vi.fn(() => ({
-            order: vi.fn(() => ({
-                limit: vi.fn(() => Promise.resolve({ data: [], error: null }))
-            })),
-            eq: vi.fn(() => Promise.resolve({ data: [], error: null }))
-        }))
-    })),
+    from: vi.fn((tableName) => {
+        if (tableName === 'profiles') {
+            return new QueryBuilder('profiles', rawUsersData);
+        }
+        return new QueryBuilder(tableName, []);
+    }),
     rpc: vi.fn(() => Promise.resolve({ error: null }))
 };
 
@@ -54,22 +152,12 @@ global.ResizeObserver = class ResizeObserver {
 describe('Admin Users Page', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-
-        // Mock supabase.from('profiles').select('*').order(...)
-        mockSupabase.from.mockReturnValue({
-            select: vi.fn().mockReturnValue({
-                order: vi.fn().mockReturnValue(Promise.resolve({
-                    data: [
-                        { id: '1', full_name: 'John Consumer', email: 'john@test.com', phone: '+218111', gader_points: 100, role: 'user', status: 'Active', created_at: '2026-01-01T00:00:00Z' },
-                        { id: '2', full_name: 'Sarah Merchant', email: 'sarah@biz.com', phone: '+218222', gader_points: 5500, role: 'merchant', status: 'Active', created_at: '2026-01-02T00:00:00Z' },
-                        { id: '3', full_name: 'Bad Actor', email: 'bad@test.com', phone: '+218333', gader_points: 0, role: 'user', status: 'Banned', created_at: '2026-01-03T00:00:00Z' },
-                        { id: '4', full_name: 'Flagged Merchant', email: 'flag@biz.com', phone: '+218444', gader_points: 200, role: 'merchant', status: 'Restricted', created_at: '2026-01-04T00:00:00Z' },
-                    ],
-                    error: null
-                })),
-                eq: vi.fn()
+        global.fetch = vi.fn(() =>
+            Promise.resolve({
+                ok: true,
+                json: () => Promise.resolve({ authenticated: true, role: 'super_admin', email: 'admin@tagdeer.app' }),
             })
-        });
+        );
     });
 
     it('renders the page with header and tabs', async () => {
@@ -166,6 +254,7 @@ describe('Admin Users Page', () => {
     });
 
     it('search filters by user name', async () => {
+        vi.useFakeTimers();
         await act(async () => {
             render(<UsersPage />);
         });
@@ -175,7 +264,12 @@ describe('Admin Users Page', () => {
             fireEvent.change(searchInput, { target: { value: 'John' } });
         });
 
+        await act(async () => {
+            vi.advanceTimersByTime(250);
+        });
+
         expect(screen.getByText('John Consumer')).toBeDefined();
         expect(screen.queryByText('Sarah Merchant')).toBeNull();
+        vi.useRealTimers();
     });
 });

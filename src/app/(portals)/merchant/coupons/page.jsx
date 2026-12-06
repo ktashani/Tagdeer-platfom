@@ -20,6 +20,7 @@ export default function CouponCommandCenter() {
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
+    const [totalCount, setTotalCount] = useState(0);
     const PAGE_SIZE = 8;
     
     // Import state
@@ -45,19 +46,21 @@ export default function CouponCommandCenter() {
 
     const [campaigns, setCampaigns] = useState([]);
 
-    useEffect(() => {
-        if (!user || !supabase || !myBusiness) {
-            setIsLoading(false);
-            return;
-        }
+    const fetchCampaigns = async (page = currentPage) => {
+        if (!supabase || !myBusiness) return;
+        setIsLoading(true);
+        try {
+            const from = (page - 1) * PAGE_SIZE;
+            const to = from + PAGE_SIZE - 1;
 
-        const fetchCampaigns = async () => {
-            setIsLoading(true);
-            const { data, error } = await supabase
+            const { data, count, error } = await supabase
                 .from('merchant_coupons')
-                .select('*')
+                .select('*', { count: 'exact' })
                 .eq('business_id', myBusiness.id)
-                .order('created_at', { ascending: false });
+                .order('created_at', { ascending: false })
+                .range(from, to);
+
+            if (error) throw error;
 
             if (data) {
                 const mapped = data.map(c => ({
@@ -75,11 +78,23 @@ export default function CouponCommandCenter() {
                     expiry: new Date(c.expiry_date).toISOString().split('T')[0]
                 }));
                 setCampaigns(mapped);
+                setTotalCount(count || 0);
             }
+        } catch (err) {
+            console.error("Failed to fetch campaigns:", err);
+            showToast("Failed to fetch campaigns", "error");
+        } finally {
             setIsLoading(false);
-        };
-        fetchCampaigns();
-    }, [user, supabase, myBusiness]);
+        }
+    };
+
+    useEffect(() => {
+        if (!user || !supabase || !myBusiness) {
+            setIsLoading(false);
+            return;
+        }
+        fetchCampaigns(currentPage);
+    }, [user, supabase, myBusiness, currentPage]);
 
     const getStatusBadge = (status) => {
         switch (status) {
@@ -166,21 +181,8 @@ export default function CouponCommandCenter() {
         }
 
         if (data) {
-            const newCampaign = {
-                id: data.id,
-                businessId: data.business_id,
-                title: data.title,
-                targetTier: data.target_tier,
-                type: data.offer_type,
-                value: data.discount_value,
-                itemName: data.item_name,
-                rule: data.distribution_rule,
-                total: data.initial_quantity,
-                claimed: data.claimed_count || 0,
-                status: data.status,
-                expiry: new Date(data.expiry_date).toISOString().split('T')[0]
-            };
-            setCampaigns([newCampaign, ...campaigns]);
+            setCurrentPage(1);
+            fetchCampaigns(1);
             showToast("Campaign launched successfully!");
         }
 
@@ -253,21 +255,8 @@ export default function CouponCommandCenter() {
         }
 
         if (data) {
-            const newCampaign = {
-                id: data.id,
-                businessId: data.business_id,
-                title: data.title,
-                targetTier: data.target_tier,
-                type: data.offer_type,
-                value: data.discount_value,
-                itemName: data.item_name,
-                rule: data.distribution_rule,
-                total: data.initial_quantity,
-                claimed: data.claimed_count || 0,
-                status: data.status,
-                expiry: new Date(data.expiry_date).toISOString().split('T')[0]
-            };
-            setCampaigns([newCampaign, ...campaigns]);
+            setCurrentPage(1);
+            fetchCampaigns(1);
             showToast(`Imported ${qty} codes successfully!`);
         }
 
@@ -316,6 +305,7 @@ export default function CouponCommandCenter() {
 
         // Optimistic update
         setCampaigns(prev => prev.map(c => c.id === editingCampaign.id ? { ...c, ...editingCampaign } : c));
+        fetchCampaigns(currentPage);
         showToast("Campaign updated!");
         setIsEditOpen(false);
     }
@@ -327,8 +317,14 @@ export default function CouponCommandCenter() {
         // Optimistic UI update
         setCampaigns(prev => prev.map(c => c.id === id ? { ...c, status: nextStatus } : c));
 
-        await supabase.from('merchant_coupons').update({ status: nextStatus }).eq('id', id);
-        showToast(`Campaign ${nextStatus}`);
+        const { error } = await supabase.from('merchant_coupons').update({ status: nextStatus }).eq('id', id);
+        if (error) {
+            console.error("Failed to toggle status:", error);
+            showToast("Failed to toggle campaign status", "error");
+        } else {
+            showToast(`Campaign ${nextStatus}`);
+        }
+        fetchCampaigns(currentPage);
     };
 
     const deleteCampaign = async (id) => {
@@ -337,8 +333,20 @@ export default function CouponCommandCenter() {
         // Optimistic UI update
         setCampaigns(prev => prev.filter(c => c.id !== id));
 
-        await supabase.from('merchant_coupons').delete().eq('id', id);
+        const { error } = await supabase.from('merchant_coupons').delete().eq('id', id);
+        if (error) {
+            console.error("Failed to delete campaign:", error);
+            showToast("Failed to delete campaign", "error");
+            fetchCampaigns(currentPage);
+            return;
+        }
+
         showToast("Campaign deleted");
+        if (campaigns.length === 1 && currentPage > 1) {
+            setCurrentPage(prev => prev - 1);
+        } else {
+            fetchCampaigns(currentPage);
+        }
     };
 
     if (isLoading || user === undefined) {
@@ -637,7 +645,7 @@ export default function CouponCommandCenter() {
 
                 {/* Campaign List */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {campaigns.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map((campaign) => (
+                    {campaigns.map((campaign) => (
                         <Card key={campaign.id} className="border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col group relative">
 
                             <div className="absolute top-4 right-4 z-10">
@@ -711,10 +719,10 @@ export default function CouponCommandCenter() {
                     </button>
 
                 </div>
-                {campaigns.length > PAGE_SIZE && (
+                {totalCount > PAGE_SIZE && (
                     <Pagination
                         currentPage={currentPage}
-                        totalItems={campaigns.length}
+                        totalItems={totalCount}
                         pageSize={PAGE_SIZE}
                         onPageChange={setCurrentPage}
                         variant="light"

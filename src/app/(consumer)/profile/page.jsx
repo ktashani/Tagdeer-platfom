@@ -47,6 +47,26 @@ export default function ProfilePage() {
     // Real Log History State
     const [historyLogs, setHistoryLogs] = useState([]);
     const [isLoadingLogs, setIsLoadingLogs] = useState(true);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalLogsCount, setTotalLogsCount] = useState(0);
+    const PAGE_SIZE = 5;
+    const [searchQuery, setSearchQuery] = useState('');
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+    const [filterType, setFilterType] = useState('all'); // 'all', 'recommend', 'complain'
+
+    // Reset page when filterType changes
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [filterType]);
+
+    // Debounce search query
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedSearchQuery(searchQuery);
+            setCurrentPage(1);
+        }, 250);
+        return () => clearTimeout(handler);
+    }, [searchQuery]);
 
     // Sync state if user loads later
     useEffect(() => {
@@ -72,11 +92,34 @@ export default function ProfilePage() {
                 return;
             }
             try {
-                const { data, error } = await supabase
-                    .from('logs')
-                    .select('*, businesses(name)')
-                    .eq('profile_id', user.id)
-                    .order('created_at', { ascending: false });
+                let query;
+                if (debouncedSearchQuery) {
+                    query = supabase
+                        .from('logs')
+                        .select('*, businesses!inner(name)', { count: 'exact' });
+                } else {
+                    query = supabase
+                        .from('logs')
+                        .select('*, businesses(name)', { count: 'exact' });
+                }
+
+                query = query.eq('profile_id', user.id);
+
+                if (filterType !== 'all') {
+                    query = query.eq('interaction_type', filterType);
+                }
+
+                if (debouncedSearchQuery) {
+                    const term = `%${debouncedSearchQuery}%`;
+                    query = query.ilike('businesses.name', term);
+                }
+
+                const from = (currentPage - 1) * PAGE_SIZE;
+                const to = from + PAGE_SIZE - 1;
+
+                const { data, count, error } = await query
+                    .order('created_at', { ascending: false })
+                    .range(from, to);
 
                 if (!error && data) {
                     setHistoryLogs(data.map(log => ({
@@ -87,6 +130,9 @@ export default function ProfilePage() {
                         text: log.reason_text || (log.interaction_type === 'recommend' ? 'Recommended' : 'Complained'),
                         weight: log.weight || 1.0,
                     })));
+                    setTotalLogsCount(count || 0);
+                } else if (error) {
+                    throw error;
                 }
             } catch (err) {
                 console.error('Error fetching log history:', err);
@@ -95,7 +141,7 @@ export default function ProfilePage() {
             }
         };
         fetchLogs();
-    }, [user]);
+    }, [user, currentPage, debouncedSearchQuery, filterType, supabase]);
 
     const handleSaveProfile = async () => {
         if (!user || !user.id || (isDevEnv && (user.id === 'mock-uuid' || user.isDevBypass))) return;
@@ -632,6 +678,15 @@ export default function ProfilePage() {
                 lang={lang}
                 setActiveTab={setActiveTab}
                 setToastMessage={setToastMessage}
+                currentPage={currentPage}
+                setCurrentPage={setCurrentPage}
+                totalLogsCount={totalLogsCount}
+                setTotalLogsCount={setTotalLogsCount}
+                PAGE_SIZE={PAGE_SIZE}
+                searchQuery={searchQuery}
+                setSearchQuery={setSearchQuery}
+                filterType={filterType}
+                setFilterType={setFilterType}
             />
 
             {/* ═══ Gader Pass QR Modal ═══ */}

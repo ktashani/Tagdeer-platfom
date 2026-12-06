@@ -16,7 +16,9 @@ export default function UsersPage() {
     const [activeTab, setActiveTab] = useState('all') // 'all', 'consumers', 'merchants'
     const [statusFilter, setStatusFilter] = useState('all') // 'all', 'Active', 'Restricted', 'Banned'
     const [searchTerm, setSearchTerm] = useState('')
+    const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
     const [currentPage, setCurrentPage] = useState(1)
+    const [totalCount, setTotalCount] = useState(0)
     const PAGE_SIZE = 15
     const [selectedUser, setSelectedUser] = useState(null)
     const [userLogs, setUserLogs] = useState([])
@@ -35,6 +37,15 @@ export default function UsersPage() {
     // Track active admin from the cookie API
     const [activeAdmin, setActiveAdmin] = useState(null)
 
+    // Stats counts state
+    const [stats, setStats] = useState({
+        total: 0,
+        consumers: 0,
+        merchants: 0,
+        restricted: 0,
+        banned: 0
+    })
+
     // Check if current user is super admin
     const { user } = useTagdeer() // Fallback
     const currentUserProfile = activeAdmin || users.find(u => u.id === user?.id)
@@ -44,7 +55,16 @@ export default function UsersPage() {
     const ADMIN_ROLES = ['super_admin', 'admin', 'assistant_admin', 'support_agent']
     const canManageRoles = isSuperAdmin || isAdmin
 
-    // Fetch all users and active admin identity
+    // Debounce search term to prevent query spamming
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedSearchTerm(searchTerm)
+            setCurrentPage(1)
+        }, 250)
+        return () => clearTimeout(handler)
+    }, [searchTerm])
+
+    // Fetch active admin once on mount
     useEffect(() => {
         if (!supabase) return;
 
@@ -62,11 +82,63 @@ export default function UsersPage() {
             }
         }
         checkActiveAdmin()
+    }, [supabase])
 
-        const fetchUsers = async () => {
-            setIsLoading(true)
-            const { data, error } = await supabase.from('profiles').select('*').order('created_at', { ascending: false })
-            if (!error && data) {
+    // Fetch stats counts
+    const fetchStats = async () => {
+        if (!supabase) return;
+        try {
+            const [totalRes, consumersRes, merchantsRes, restrictedRes, bannedRes] = await Promise.all([
+                supabase.from('profiles').select('*', { count: 'exact', head: true }),
+                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'user'),
+                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('role', 'merchant'),
+                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('status', 'Restricted'),
+                supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('status', 'Banned')
+            ]);
+            setStats({
+                total: totalRes.count || 0,
+                consumers: consumersRes.count || 0,
+                merchants: merchantsRes.count || 0,
+                restricted: restrictedRes.count || 0,
+                banned: bannedRes.count || 0
+            });
+        } catch (err) {
+            console.error("Failed to fetch stats counts", err);
+        }
+    }
+
+    // Fetch paginated users
+    const fetchUsers = async (page = currentPage) => {
+        if (!supabase) return;
+        setIsLoading(true)
+        try {
+            let query = supabase.from('profiles').select('*', { count: 'exact' })
+
+            if (activeTab === 'consumers') {
+                query = query.eq('role', 'user')
+            } else if (activeTab === 'merchants') {
+                query = query.eq('role', 'merchant')
+            }
+
+            if (statusFilter !== 'all') {
+                query = query.eq('status', statusFilter)
+            }
+
+            if (debouncedSearchTerm) {
+                const term = `%${debouncedSearchTerm}%`
+                query = query.or(`full_name.ilike.${term},phone.ilike.${term},email.ilike.${term}`)
+            }
+
+            const from = (page - 1) * PAGE_SIZE
+            const to = from + PAGE_SIZE - 1
+
+            const { data, count, error } = await query
+                .order('created_at', { ascending: false })
+                .range(from, to)
+
+            if (error) throw error
+
+            if (data) {
                 const th = platformConfig?.vipThresholds || { guest: 0, bronze: 20, silver: 1000, gold: 5000, vip: 20000 };
 
                 const mapped = data.map(dbUser => {
@@ -83,7 +155,7 @@ export default function UsersPage() {
                         name: dbUser.full_name || 'Anonymous User',
                         email: dbUser.email || '-',
                         phone: dbUser.phone || '-',
-                        trustPoints: pts,
+                        gader: pts,
                         tier: tier,
                         flags: 0,
                         status: dbUser.status || 'Active',
@@ -92,10 +164,22 @@ export default function UsersPage() {
                     };
                 })
                 setUsers(mapped)
+                setTotalCount(count || 0)
             }
+        } catch (err) {
+            console.error("Failed to fetch users", err)
+        } finally {
             setIsLoading(false)
         }
-        fetchUsers()
+    }
+
+    // Trigger user fetching and stats on changes
+    useEffect(() => {
+        fetchUsers(currentPage)
+    }, [supabase, activeTab, statusFilter, debouncedSearchTerm, currentPage])
+
+    useEffect(() => {
+        fetchStats()
     }, [supabase])
 
     // Fetch user logs (from both interactions and logs tables)
@@ -156,31 +240,10 @@ export default function UsersPage() {
         fetchMerchantBusinesses()
     }, [selectedUser, supabase])
 
-    // Filter users by role tab, status, and search
-    const filteredUsers = users.filter(u => {
-        const matchesTab = activeTab === 'all' ? true :
-            activeTab === 'consumers' ? u.role === 'user' :
-                activeTab === 'merchants' ? u.role === 'merchant' : true
-        const matchesStatus = statusFilter === 'all' ? true : u.status === statusFilter
-        const matchesSearch = u.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            u.phone.includes(searchTerm) ||
-            u.email.toLowerCase().includes(searchTerm.toLowerCase())
-        return matchesTab && matchesStatus && matchesSearch
-    })
-
-    // Paginate filtered results
-    const totalPages = Math.ceil(filteredUsers.length / PAGE_SIZE)
-    const safePage = Math.min(currentPage, totalPages || 1)
-    const paginatedUsers = filteredUsers.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-
-    // Reset page when filters change
-    useEffect(() => { setCurrentPage(1) }, [activeTab, statusFilter, searchTerm])
-
-    // Count stats
-    const consumerCount = users.filter(u => u.role === 'user').length
-    const merchantCount = users.filter(u => u.role === 'merchant').length
-    const restrictedCount = users.filter(u => u.status === 'Restricted').length
-    const bannedCount = users.filter(u => u.status === 'Banned').length
+    // Reset page when tab or status filters change
+    useEffect(() => {
+        setCurrentPage(1)
+    }, [activeTab, statusFilter])
 
     const handlePurge = async () => {
         if (!supabase || !selectedUser) return;
@@ -190,8 +253,10 @@ export default function UsersPage() {
                 console.error('Purge RPC Error:', error);
                 showToast(error.message || "Failed to purge user data.");
             } else {
-                showToast(`User ${selectedUser.name} purged and reset to 0 points.`);
+                showToast(`User ${selectedUser.name} purged and reset to 0 Gader.`);
                 setSelectedUser(null);
+                fetchUsers(currentPage);
+                fetchStats();
             }
         }
     }
@@ -214,12 +279,13 @@ export default function UsersPage() {
         });
         if (error) {
             console.error('Adjustment RPC Error:', error);
-            showToast(error.hint || error.message || "Failed to adjust points.");
+            showToast(error.hint || error.message || "Failed to adjust Gader.");
         } else {
-            showToast(`${type === 'add' ? 'Awarded' : 'Deducted'} ${Math.abs(amount)} points.`);
-            const updatedUser = { ...selectedUser, trustPoints: Math.max((selectedUser.trustPoints || 0) + amount, 0) };
+            showToast(`${type === 'add' ? 'Awarded' : 'Deducted'} ${Math.abs(amount)} Gader.`);
+            const updatedUser = { ...selectedUser, gader: Math.max((selectedUser.gader || 0) + amount, 0) };
             setSelectedUser(updatedUser);
-            setUsers(users.map(u => u.id === selectedUser.id ? { ...u, trustPoints: updatedUser.trustPoints } : u));
+            setUsers(users.map(u => u.id === selectedUser.id ? { ...u, gader: updatedUser.gader } : u));
+            fetchStats();
         }
         setIsSaving(false);
         setAdjustmentAmount('')
@@ -258,6 +324,7 @@ export default function UsersPage() {
             showToast(`User status updated to ${newStatus}.${cascadeMsg}`);
             setSelectedUser(prev => ({ ...prev, status: newStatus }));
             setUsers(users.map(u => u.id === selectedUser.id ? { ...u, status: newStatus } : u));
+            fetchStats();
 
             // Refresh merchant businesses to show updated statuses
             if (selectedUser.role === 'merchant') {
@@ -310,6 +377,7 @@ export default function UsersPage() {
             const updated = { ...selectedUser, role: newRole };
             setSelectedUser(updated);
             setUsers(users.map(u => u.id === selectedUser.id ? { ...u, role: newRole } : u));
+            fetchStats();
         }
         setIsChangingRole(false);
     }
@@ -378,11 +446,11 @@ export default function UsersPage() {
                         className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors"
                     >
                         <option value="all">All Statuses</option>
-                        <option value="Active">Active ({users.filter(u => u.status === 'Active').length})</option>
-                        <option value="Restricted">Restricted ({restrictedCount})</option>
-                        <option value="Banned">Banned ({bannedCount})</option>
+                        <option value="Active">Active ({stats.total - stats.restricted - stats.banned})</option>
+                        <option value="Restricted">Restricted ({stats.restricted})</option>
+                        <option value="Banned">Banned ({stats.banned})</option>
                     </select>
-
+ 
                     <div className="relative w-full sm:w-auto">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                         <input
@@ -395,7 +463,7 @@ export default function UsersPage() {
                     </div>
                 </div>
             </div>
-
+ 
             {/* Role Tabs - Dropdown on mobile, buttons on desktop */}
             <div className="flex gap-2 mb-4 shrink-0 items-center">
                 {/* Mobile dropdown */}
@@ -404,11 +472,11 @@ export default function UsersPage() {
                     onChange={e => { setActiveTab(e.target.value); setSelectedUser(null) }}
                     className="md:hidden bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors"
                 >
-                    <option value="all">All Users ({users.length})</option>
-                    <option value="consumers">Consumers ({consumerCount})</option>
-                    <option value="merchants">Merchants ({merchantCount})</option>
+                    <option value="all">All Users ({stats.total})</option>
+                    <option value="consumers">Consumers ({stats.consumers})</option>
+                    <option value="merchants">Merchants ({stats.merchants})</option>
                 </select>
-
+ 
                 {/* Desktop buttons */}
                 <button
                     onClick={() => { setActiveTab('all'); setSelectedUser(null) }}
@@ -417,7 +485,7 @@ export default function UsersPage() {
                         : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 border border-slate-700/50'}`}
                 >
                     <Users className="w-4 h-4" /> All Users
-                    <span className="text-[10px] bg-slate-600/50 px-1.5 py-0.5 rounded-full">{users.length}</span>
+                    <span className="text-[10px] bg-slate-600/50 px-1.5 py-0.5 rounded-full">{stats.total}</span>
                 </button>
                 <button
                     onClick={() => { setActiveTab('consumers'); setSelectedUser(null) }}
@@ -426,7 +494,7 @@ export default function UsersPage() {
                         : 'bg-slate-800/50 text-slate-400 hover:text-emerald-300 border border-slate-700/50'}`}
                 >
                     <User className="w-4 h-4" /> Consumers
-                    <span className="text-[10px] bg-slate-600/50 px-1.5 py-0.5 rounded-full">{consumerCount}</span>
+                    <span className="text-[10px] bg-slate-600/50 px-1.5 py-0.5 rounded-full">{stats.consumers}</span>
                 </button>
                 <button
                     onClick={() => { setActiveTab('merchants'); setSelectedUser(null) }}
@@ -435,28 +503,28 @@ export default function UsersPage() {
                         : 'bg-slate-800/50 text-slate-400 hover:text-blue-300 border border-slate-700/50'}`}
                 >
                     <Store className="w-4 h-4" /> Merchants
-                    <span className="text-[10px] bg-slate-600/50 px-1.5 py-0.5 rounded-full">{merchantCount}</span>
+                    <span className="text-[10px] bg-slate-600/50 px-1.5 py-0.5 rounded-full">{stats.merchants}</span>
                 </button>
-
+ 
                 {/* Status summary badges */}
-                {(restrictedCount > 0 || bannedCount > 0) && (
+                {(stats.restricted > 0 || stats.banned > 0) && (
                     <div className="flex items-center gap-2 ml-auto">
-                        {restrictedCount > 0 && (
+                        {stats.restricted > 0 && (
                             <span className="text-[11px] text-amber-500 bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-lg font-medium">
-                                {restrictedCount} Restricted
+                                {stats.restricted} Restricted
                             </span>
                         )}
-                        {bannedCount > 0 && (
+                        {stats.banned > 0 && (
                             <span className="text-[11px] text-red-500 bg-red-500/10 border border-red-500/20 px-2 py-1 rounded-lg font-medium">
-                                {bannedCount} Banned
+                                {stats.banned} Banned
                             </span>
                         )}
                     </div>
                 )}
             </div>
-
+ 
             <div className="flex gap-6 flex-1 min-h-0 overflow-hidden">
-
+ 
                 {/* User List */}
                 <div className={`transition-all duration-300 flex flex-col min-h-0 ${selectedUser ? 'hidden md:flex md:w-1/2' : 'w-full'}`}>
                     <div className="bg-slate-800/30 border border-slate-700/50 rounded-2xl overflow-hidden flex flex-col flex-1">
@@ -474,7 +542,7 @@ export default function UsersPage() {
                                 <tbody>
                                     {isLoading ? (
                                         <tr><td colSpan={5} className="p-0"><SkeletonTable rows={8} cols={5} variant="dark" /></td></tr>
-                                    ) : paginatedUsers.length > 0 ? paginatedUsers.map((user) => (
+                                    ) : users.length > 0 ? users.map((user) => (
                                         <tr
                                             key={user.id}
                                             className={`border-b border-slate-700/50 transition-colors cursor-pointer ${selectedUser?.id === user.id
@@ -491,7 +559,7 @@ export default function UsersPage() {
                                                 {getRoleBadge(user.role)}
                                             </td>
                                             <td className="px-6 py-4 text-center">
-                                                <div className="font-bold text-white mb-1">{user.trustPoints} PTS</div>
+                                                <div className="font-bold text-white mb-1">{user.gader} Gader</div>
                                                 <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider ${user.tier === 'Gold' ? 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20' :
                                                     user.tier === 'Silver' ? 'bg-slate-300/10 text-slate-300 border border-slate-300/20' :
                                                         'bg-amber-700/10 text-amber-600 border border-amber-700/20'
@@ -516,10 +584,10 @@ export default function UsersPage() {
                                 </tbody>
                             </table>
                         </div>
-                        {!isLoading && filteredUsers.length > PAGE_SIZE && (
+                        {!isLoading && totalCount > PAGE_SIZE && (
                             <Pagination
-                                currentPage={safePage}
-                                totalItems={filteredUsers.length}
+                                currentPage={currentPage}
+                                totalItems={totalCount}
                                 pageSize={PAGE_SIZE}
                                 onPageChange={setCurrentPage}
                                 variant="dark"
@@ -565,7 +633,7 @@ export default function UsersPage() {
                             <div className="grid grid-cols-3 gap-4 mt-6">
                                 <div className="bg-slate-900 border border-slate-700 rounded-lg p-3 text-center">
                                     <div className="text-xs text-slate-500 font-medium mb-1">Gader</div>
-                                    <div className="text-xl font-bold text-emerald-400">{selectedUser.trustPoints}</div>
+                                    <div className="text-xl font-bold text-emerald-400">{selectedUser.gader}</div>
                                 </div>
                                 <div className="bg-slate-900 border border-slate-700 rounded-lg p-3 text-center">
                                     <div className="text-xs text-slate-500 font-medium mb-1">Current Tier</div>
@@ -776,12 +844,12 @@ export default function UsersPage() {
                             {/* Manual Adjustment */}
                             <div className="mb-8">
                                 <h3 className="font-semibold text-white mb-4 border-b border-slate-700 pb-2 flex items-center gap-2">
-                                    <Award className="w-4 h-4" /> Manual Points Adjustment
+                                    <Award className="w-4 h-4" /> Manual Gader Adjustment
                                 </h3>
                                 <div className="bg-slate-900 border border-slate-700 rounded-xl p-4 shadow-inner">
                                     <div className="flex gap-4 mb-3">
                                         <div className="flex-1">
-                                            <label className="block text-xs font-medium text-slate-400 mb-1">Amount (PTS)</label>
+                                            <label className="block text-xs font-medium text-slate-400 mb-1">Amount (Gader)</label>
                                             <input
                                                 type="number"
                                                 className="w-full bg-slate-800 border border-slate-700 rounded-md px-3 py-1.5 text-white text-sm focus:outline-none focus:border-emerald-500"
@@ -807,14 +875,14 @@ export default function UsersPage() {
                                             onClick={() => handleAdjustment('add')}
                                             className="flex-1 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 py-2 rounded-md transition-colors text-sm font-medium flex items-center justify-center gap-1.5 disabled:opacity-50"
                                         >
-                                            <TrendingUp className="w-4 h-4" /> {isSaving ? '...' : 'Award Points'}
+                                            <TrendingUp className="w-4 h-4" /> {isSaving ? '...' : 'Award Gader'}
                                         </button>
                                         <button
                                             disabled={isSaving}
                                             onClick={() => handleAdjustment('deduct')}
                                             className="flex-1 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-500 py-2 rounded-md transition-colors text-sm font-medium flex items-center justify-center gap-1.5 disabled:opacity-50"
                                         >
-                                            <TrendingDown className="w-4 h-4" /> {isSaving ? '...' : 'Deduct Penalty'}
+                                            <TrendingDown className="w-4 h-4" /> {isSaving ? '...' : 'Deduct Gader'}
                                         </button>
                                     </div>
                                 </div>
@@ -851,7 +919,7 @@ export default function UsersPage() {
                                                     </div>
                                                 </div>
                                                 <div className="text-slate-400 text-xs">
-                                                    At {log.businesses?.name || 'Unknown Business'} ({log.weight > 0 ? '+' : ''}{log.weight || 0} PTS)
+                                                    At {log.businesses?.name || 'Unknown Business'} ({log.weight > 0 ? '+' : ''}{log.weight || 0} Gader)
                                                     {log.reason_text && ` • "${log.reason_text}"`}
                                                 </div>
                                             </div>
@@ -868,7 +936,7 @@ export default function UsersPage() {
                                     onClick={handlePurge}
                                     className="w-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-bold py-2.5 rounded-lg transition-colors flex items-center justify-center gap-2 text-sm"
                                 >
-                                    <UserMinus className="w-4 h-4" /> Purge Logs & Reset Points
+                                    <UserMinus className="w-4 h-4" /> Purge Logs & Reset Gader
                                 </button>
                             </div>
 
