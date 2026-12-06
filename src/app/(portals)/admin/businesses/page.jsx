@@ -11,10 +11,15 @@ import Pagination from '@/components/ui/PaginationNav'
 import { SkeletonTable } from '@/components/ui/SkeletonLoaders'
 
 export default function BusinessRegistry() {
-    const { businesses, supabase, showToast } = useTagdeer()
-    const [searchTerm, setSearchTerm] = useState('')
+    const { supabase, showToast } = useTagdeer()
+    const [businesses, setBusinesses] = useState([])
+    const [isLoading, setIsLoading] = useState(true)
+    const [totalCount, setTotalCount] = useState(0)
     const [currentPage, setCurrentPage] = useState(1)
     const PAGE_SIZE = 15
+
+    const [searchTerm, setSearchTerm] = useState('')
+    const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
     const [isFilterOpen, setIsFilterOpen] = useState(false)
     const [filters, setFilters] = useState({
         category: 'All',
@@ -22,6 +27,9 @@ export default function BusinessRegistry() {
         city: 'All',
         claimed: 'All'
     })
+    const [categories, setCategories] = useState(['All'])
+    const [cities, setCities] = useState(['All'])
+
     const [isMergeMode, setIsMergeMode] = useState(false)
     const [selectedForMerge, setSelectedForMerge] = useState([])
     const [mergeStep, setMergeStep] = useState(1) // 1: Select both, 2: Choose master, 3: Confirm
@@ -39,6 +47,115 @@ export default function BusinessRegistry() {
     // Restrict Reason Modal State
     const [isRestrictModalOpen, setIsRestrictModalOpen] = useState(false)
     const [restrictionReason, setRestrictionReason] = useState('')
+
+    // Fetch unique categories and cities on mount
+    useEffect(() => {
+        if (!supabase) return;
+
+        const fetchFilterOptions = async () => {
+            try {
+                const { data, error } = await supabase
+                    .from('businesses')
+                    .select('category, region')
+
+                if (error) throw error;
+                if (data) {
+                    const uniqueCats = ['All', ...new Set(data.map(b => b.category).filter(Boolean))].sort()
+                    const uniqueCits = ['All', ...new Set(data.map(b => b.region).filter(Boolean))].sort()
+                    setCategories(uniqueCats)
+                    setCities(uniqueCits)
+                }
+            } catch (err) {
+                console.error("Failed to fetch filter options:", err)
+            }
+        }
+
+        fetchFilterOptions()
+    }, [supabase])
+
+    // Debounce search term to prevent query spamming
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedSearchTerm(searchTerm)
+            setCurrentPage(1)
+        }, 250)
+        return () => clearTimeout(handler)
+    }, [searchTerm])
+
+    // Reset page on filter changes
+    useEffect(() => {
+        setCurrentPage(1)
+    }, [filters])
+
+    // Fetch paginated businesses with server-side filters
+    const fetchBusinesses = async (page = currentPage) => {
+        if (!supabase) return;
+        setIsLoading(true)
+        try {
+            let query = supabase.from('businesses').select('*', { count: 'exact' })
+
+            if (filters.category !== 'All') {
+                query = query.eq('category', filters.category)
+            }
+
+            if (filters.status !== 'All') {
+                query = query.eq('status', filters.status)
+            }
+
+            if (filters.city !== 'All') {
+                query = query.eq('region', filters.city)
+            }
+
+            if (filters.claimed !== 'All') {
+                if (filters.claimed === 'Claimed') {
+                    query = query.not('claimed_by', 'is', null)
+                } else {
+                    query = query.is('claimed_by', null)
+                }
+            }
+
+            if (debouncedSearchTerm) {
+                const term = `%${debouncedSearchTerm}%`
+                query = query.ilike('name', term)
+            }
+
+            const from = (page - 1) * PAGE_SIZE
+            const to = from + PAGE_SIZE - 1
+
+            const { data, count, error } = await query
+                .order('created_at', { ascending: false })
+                .range(from, to)
+
+            if (error) throw error
+
+            if (data) {
+                const mapped = data.map(b => ({
+                    ...b,
+                    id: b.id,
+                    name: b.name,
+                    category: b.category || 'Unknown',
+                    city: b.region || 'Unknown',
+                    gaderIndex: b.display_score || b.shadow_score || 0,
+                    shieldStatus: b.shield_level === 2 ? 'Active' : (b.shield_level === 1 ? 'Warning' : 'Inactive'),
+                    claimed: !!b.claimed_by,
+                    owner_id: b.claimed_by,
+                    status: b.status || 'published'
+                }))
+                setBusinesses(mapped)
+                setTotalCount(count || 0)
+            }
+        } catch (err) {
+            console.error("Failed to fetch businesses", err)
+            showToast("Failed to fetch businesses", "error")
+        } finally {
+            setIsLoading(false)
+        }
+    }
+
+    // Fetch businesses whenever query states or current page changes
+    useEffect(() => {
+        fetchBusinesses(currentPage)
+    }, [supabase, debouncedSearchTerm, filters, currentPage])
 
     // Handle Merge Selection
     const toggleMergeSelection = (id) => {
@@ -71,7 +188,6 @@ export default function BusinessRegistry() {
         const duplicateId = selectedForMerge.find(id => id !== masterId);
 
         try {
-            // Optimistic deletion from context handles automatically when DB syncs via WebSockets
             const { error } = await supabase.rpc('admin_merge_businesses', {
                 master_uuid: masterId,
                 duplicate_uuid: duplicateId
@@ -85,45 +201,14 @@ export default function BusinessRegistry() {
 
             showToast('Merge successful! Logs transferred and duplicate deleted.');
             cancelMergeProcess();
+            fetchBusinesses(currentPage);
         } catch (err) {
             console.error(err);
             showToast("An unexpected error occurred during merge.");
         }
     }
 
-    const dynamicBusinesses = businesses.map(b => ({
-        id: b.id,
-        name: b.name,
-        category: b.category || 'Unknown',
-        city: b.region || 'Unknown',
-        healthScore: b.display_score || b.shadow_score || 0,
-        shieldStatus: b.shield_level === 2 ? 'Active' : (b.shield_level === 1 ? 'Warning' : 'Inactive'),
-        claimed: b.isClaimed,
-        status: b.status || 'published'
-    }));
-
-    const uniqueCategories = ['All', ...[...new Set(dynamicBusinesses.map(b => b.category))].filter(Boolean).sort()]
-    const uniqueCities = ['All', ...[...new Set(dynamicBusinesses.map(b => b.city))].filter(Boolean).sort()]
-
-    const filteredBusinesses = dynamicBusinesses.filter(b => {
-        const matchesSearch = b.name.toLowerCase().includes(searchTerm.toLowerCase())
-        const matchesCategory = filters.category === 'All' || b.category === filters.category
-        const matchesStatus = filters.status === 'All' || b.status === filters.status
-        const matchesCity = filters.city === 'All' || b.city === filters.city
-        const matchesClaimed = filters.claimed === 'All' || (filters.claimed === 'Claimed' ? b.claimed : !b.claimed)
-
-        return matchesSearch && matchesCategory && matchesStatus && matchesCity && matchesClaimed
-    })
-
     const activeFilterCount = Object.values(filters).filter(v => v !== 'All').length
-
-    // Paginate
-    const totalPages = Math.ceil(filteredBusinesses.length / PAGE_SIZE)
-    const safePage = Math.min(currentPage, totalPages || 1)
-    const paginatedBusinesses = filteredBusinesses.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
-
-    // Reset page on filter/search change
-    useEffect(() => { setCurrentPage(1) }, [searchTerm, filters])
 
     return (
         <div className="animate-in fade-in duration-500">
@@ -183,7 +268,7 @@ export default function BusinessRegistry() {
                                                     onChange={(e) => setFilters(prev => ({ ...prev, category: e.target.value }))}
                                                     className="w-full bg-slate-800 border border-slate-700 rounded-lg py-2 px-3 text-sm text-white outline-none focus:border-emerald-500"
                                                 >
-                                                    {uniqueCategories.map(c => <option key={c} value={c}>{c}</option>)}
+                                                    {categories.map(c => <option key={c} value={c}>{c}</option>)}
                                                 </select>
                                             </div>
 
@@ -209,7 +294,7 @@ export default function BusinessRegistry() {
                                                     onChange={(e) => setFilters(prev => ({ ...prev, city: e.target.value }))}
                                                     className="w-full bg-slate-800 border border-slate-700 rounded-lg py-2 px-3 text-sm text-white outline-none focus:border-emerald-500"
                                                 >
-                                                    {uniqueCities.map(c => <option key={c} value={c}>{c}</option>)}
+                                                    {cities.map(c => <option key={c} value={c}>{c}</option>)}
                                                 </select>
                                             </div>
 
@@ -271,9 +356,11 @@ export default function BusinessRegistry() {
                                 </tr>
                             </thead>
                             <tbody>
-                                {businesses.length === 0 ? (
-                                    <tr><td colSpan={6} className="p-0"><SkeletonTable rows={8} cols={5} variant="dark" /></td></tr>
-                                ) : paginatedBusinesses.map((business) => {
+                                {isLoading ? (
+                                    <tr><td colSpan={6} className="p-0"><SkeletonTable rows={8} cols={6} variant="dark" /></td></tr>
+                                ) : businesses.length === 0 ? (
+                                    <tr><td colSpan={6} className="text-center py-8 text-slate-500 font-medium bg-slate-800/10">لا توجد شركات مطابقة / No businesses found</td></tr>
+                                ) : businesses.map((business) => {
                                     const isSelected = selectedForMerge.includes(business.id)
                                     const isMaster = masterId === business.id
 
@@ -317,11 +404,11 @@ export default function BusinessRegistry() {
                                                 <div className="text-xs text-slate-500 mt-1">{business.city}</div>
                                             </td>
                                             <td className="px-6 py-4 text-center">
-                                                <div className={`inline-flex items-center justify-center w-10 h-10 rounded-full font-bold ${business.healthScore >= 80 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
-                                                    business.healthScore >= 50 ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
+                                                <div className={`inline-flex items-center justify-center w-10 h-10 rounded-full font-bold ${business.gaderIndex >= 80 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' :
+                                                    business.gaderIndex >= 50 ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' :
                                                         'bg-red-500/10 text-red-400 border border-red-500/20'
                                                     }`}>
-                                                    {business.healthScore}
+                                                    {business.gaderIndex}
                                                 </div>
                                             </td>
                                             <td className="px-6 py-4">
@@ -396,10 +483,10 @@ export default function BusinessRegistry() {
                                 })}
                             </tbody>
                         </table>
-                        {filteredBusinesses.length > PAGE_SIZE && (
+                        {totalCount > PAGE_SIZE && (
                             <Pagination
-                                currentPage={safePage}
-                                totalItems={filteredBusinesses.length}
+                                currentPage={currentPage}
+                                totalItems={totalCount}
                                 pageSize={PAGE_SIZE}
                                 onPageChange={setCurrentPage}
                                 variant="dark"
@@ -454,7 +541,7 @@ export default function BusinessRegistry() {
 
                                 <div className="space-y-3">
                                     {selectedForMerge.map(id => {
-                                        const b = dynamicBusinesses.find(x => x.id === id)
+                                        const b = businesses.find(x => x.id === id)
                                         const isMaster = masterId === id
                                         return (
                                             <div
@@ -470,10 +557,10 @@ export default function BusinessRegistry() {
                                                     : 'border-slate-700 bg-slate-900/50 hover:border-slate-500'
                                                     }`}
                                             >
-                                                <div className="font-medium text-white text-sm">{b.name}</div>
+                                                <div className="font-medium text-white text-sm">{b?.name}</div>
                                                 <div className="text-xs text-slate-500 flex justify-between mt-1">
-                                                    <span>Health: {b.healthScore}</span>
-                                                    <span>{b.claimed ? 'Claimed' : 'Unclaimed'}</span>
+                                                    <span>Gader Index: {b?.gaderIndex}</span>
+                                                    <span>{b?.claimed ? 'Claimed' : 'Unclaimed'}</span>
                                                 </div>
                                                 {isMaster && (
                                                     <div className="mt-2 text-[10px] text-amber-500 font-bold uppercase tracking-wider flex items-center gap-1">

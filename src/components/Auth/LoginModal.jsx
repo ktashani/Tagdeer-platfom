@@ -71,19 +71,26 @@ export function LoginModal() {
             return;
         }
 
-        const cleanPhone = phone.replace(/\s/g, '');
-        if (cleanPhone.length < 9) {
-            setError(lang === 'ar' ? 'يرجى إدخال رقم هاتف صحيح' : 'Please enter a valid phone number');
+        const cleanPhone = phone
+            .replace(/[\u200E\u200F\u202A-\u202E\s\-().]/g, '')
+            .replace(/^00/, '+');
+        const digitsOnly = cleanPhone.replace(/^\+/, '');
+        if (!/^\d{8,15}$/.test(digitsOnly)) {
+            setError(
+                lang === 'ar'
+                    ? 'يرجى إدخال رقم هاتف دولي صحيح مع رمز الدولة (مثال: +218 أو +90)'
+                    : 'Please enter a valid phone number with country code (e.g. +218 or +90)'
+            );
             return;
         }
 
         setIsLoading(true);
         try {
-            const formattedPhone = cleanPhone.startsWith('+') ? cleanPhone : `+${cleanPhone}`;
+            const formattedPhone = `+${digitsOnly}`;
 
             // DEV MODE: Mock Bypass (works in development OR on localhost)
             const isDevEnv = process.env.NODE_ENV === 'development' || (typeof window !== 'undefined' && window.location.hostname === 'localhost');
-            if (isDevEnv && (forceDevBypass || phone === '999999999')) {
+            if (isDevEnv && (forceDevBypass || digitsOnly === '999999999')) {
                 // Mock success
                 setPhone(formattedPhone);
                 setOtpChannel('whatsapp');
@@ -99,10 +106,19 @@ export function LoginModal() {
             });
 
             if (functionError || (data && data.error)) {
-                console.error("Edge function error:", functionError || data.error);
-                setError((data && data.error) || (lang === 'ar' ? 'فشل إرسال رسالة واتساب' : 'Failed to send WhatsApp message'));
+                let errDetail = data?.error;
+                if (!errDetail && functionError?.context && typeof functionError.context.json === 'function') {
+                    try {
+                        const errBody = await functionError.context.json();
+                        errDetail = errBody?.error;
+                    } catch {
+                        // Ignore non-JSON error body
+                    }
+                }
+                console.error("Edge function error:", functionError || errDetail);
+                setError(errDetail || (lang === 'ar' ? 'فشل إرسال رسالة واتساب' : 'Failed to send WhatsApp message'));
             } else {
-                setPhone(formattedPhone);
+                setPhone(data?.phone || formattedPhone);
                 setOtpChannel('whatsapp');
                 setStep('otp');
                 startCooldown();
@@ -320,10 +336,11 @@ export function LoginModal() {
                                 <Phone className={`absolute top-3.5 ${isRTL ? 'right-3' : 'left-3'} h-5 w-5 text-slate-400`} />
                                 <Input
                                     type="tel"
-                                    placeholder={lang === 'ar' ? '218 9X XXXXXXX+' : '+218 9X XXXXXXX'}
+                                    dir="ltr"
+                                    placeholder="+218 9X XXXXXXX / +90 5XX XXXXXXX"
                                     value={phone}
                                     onChange={(e) => setPhone(e.target.value)}
-                                    className={`h-12 text-lg ${isRTL ? 'pr-10 pl-3' : 'pl-10'}`}
+                                    className={`h-12 text-lg text-left ${isRTL ? 'pr-10 pl-3' : 'pl-10'}`}
                                     disabled={isLoading}
                                     autoFocus
                                 />

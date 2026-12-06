@@ -82,7 +82,7 @@ export default function AdminLogin() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 className="w-full bg-slate-900 border border-slate-700 rounded-lg pl-10 pr-4 py-2.5 text-white focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-colors"
-                                placeholder="admin@tagdeer.co"
+                                placeholder="admin@tagdeer.app"
                                 required
                             />
                         </div>

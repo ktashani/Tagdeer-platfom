@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, MessageSquare, Ticket, Settings, Bell, ChevronDown, Store, Plus, CheckCircle2, Lock, Wallet } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Ticket, Settings, Bell, ChevronDown, Store, Plus, CheckCircle2, Lock, Wallet, BarChart3 } from 'lucide-react';
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -53,25 +53,22 @@ export default function TopNav() {
     // Fetch actual pending resolution count for inbox badge
     const [inboxCount, setInboxCount] = useState(0);
     useEffect(() => {
-        if (!supabase || !user) return;
+        if (!supabase || !user?.id) return;
         const fetchInboxCount = async () => {
             try {
-                // Count complaint logs against businesses owned by this merchant that are pending resolution
-                const ownerBusinessIds = businesses?.filter(b => b.owner_id === user?.id).map(b => b.id) || [];
-                if (ownerBusinessIds.length === 0) return;
-                const { count } = await supabase
-                    .from('logs')
+                // Count open resolution threads for this merchant
+                const { count, error } = await supabase
+                    .from('resolution_threads')
                     .select('id', { count: 'exact', head: true })
-                    .eq('interaction_type', 'complain')
-                    .in('business_id', ownerBusinessIds)
-                    .is('resolved_at', null);
-                setInboxCount(count || 0);
+                    .eq('merchant_id', user.id)
+                    .neq('status', 'resolved');
+                if (!error) setInboxCount(count || 0);
             } catch (e) {
                 // Silently fail — badge stays 0
             }
         };
         fetchInboxCount();
-    }, [supabase, user, businesses]);
+    }, [supabase, user?.id]);
 
     // Derive the pending claim for the header display (when user has no approved businesses)
     const pendingClaim = useMemo(() => {
@@ -129,6 +126,7 @@ export default function TopNav() {
             requiresBusiness: true
         },
         { href: `${basePath}/coupons`, icon: Ticket, label: 'Coupons', requiresBusiness: true },
+        { href: `${basePath}/analytics`, icon: BarChart3, label: 'Analytics', requiresBusiness: true },
         { href: `${basePath}/billing`, icon: Wallet, label: 'Billing', requiresBusiness: false },
         { href: `${basePath}/settings`, icon: Settings, label: 'Settings', requiresBusiness: false },
     ];

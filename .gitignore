@@ -25,5 +25,12 @@ playwright-report/
 # Debug/test scripts (prevent future accumulation)
 test_*.js
 test_*.mjs
+test-*.js
+test-*.cjs
 kill_locks.js
 dump.sql
+build_result.log
+
+# Local Supabase CLI temp state & local credential notes
+supabase/.temp/
+ps.md

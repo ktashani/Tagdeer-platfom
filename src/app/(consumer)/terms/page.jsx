@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
-import { ShieldCheck, Scale, Users, FileText, Eye, BarChart3, Trash2 } from 'lucide-react';
+import { ShieldCheck, Scale, Users, FileText, Eye, BarChart3, Trash2, UserX } from 'lucide-react';
 
 export default function TermsPage() {
     const { lang, isRTL } = useTagdeer();
@@ -34,36 +34,44 @@ export default function TermsPage() {
             contentEn: 'Business listings on Tagdeer may be created by community members as part of a public interest directory. The appearance of a business name on Tagdeer does not imply endorsement, partnership, or commercial relationship. Business owners may claim and verify their listings through the Merchant Portal. Creating a community listing does not grant the creator any ownership or control over the listed business.',
         },
         {
+            icon: UserX,
+            color: 'rose',
+            titleAr: '4. سياسة قصر المنصة على الأنشطة التجارية (منع إدراج الأشخاص الطبيعيين)',
+            titleEn: '4. Businesses-Only Policy (No Real Persons)',
+            contentAr: 'منصة تقدير مخصصة حصرياً لتقييم الأنشطة التجارية، الشركات، المصحات، المتاجر، والمؤسسات، وليست منصة لتقييم الأفراد أو الأشخاص الطبيعيين. يُحظر تماماً إنشاء سجلات بأسماء أفراد أو شخصيات طبيعية خاصة. تحتفظ منصة تقدير بالحق الكامل والمطلق في إخفاء أو أرشفة أو حذف أي سجل يخص شخصاً طبيعياً فوراً عند استلام بلاغ من الشخص المعني أو من أي مستخدم أو بناءً على المراجعة الداخلية، ودون إشعار مسبق. يمكن لأي شخص الإبلاغ مباشرة عن أي سجل مخالف عبر زر «الإبلاغ عن سجل» في صفحة النشاط (دون الحاجة لتسجيل حساب) أو عبر البريد support@tagdeer.app.',
+            contentEn: 'Tagdeer is strictly a platform for evaluating commercial businesses, companies, clinics, shops, and institutions — NEVER private individuals or real persons. Creating listings targeting private individuals is strictly prohibited. Tagdeer reserves the absolute right to immediately hide, archive, or permanently remove any person-based record upon receiving a report from the affected individual, any visitor, or internal moderation review, without prior notice. Anyone may report a person-based listing directly via the "Report Listing" button on any profile (no account required) or via support@tagdeer.app.',
+        },
+        {
             icon: FileText,
             color: 'amber',
-            titleAr: '4. بند الاستدعاء القضائي والإفصاح القانوني',
-            titleEn: '4. Subpoena Clause & Legal Disclosure',
+            titleAr: '5. بند الاستدعاء القضائي والإفصاح القانوني',
+            titleEn: '5. Subpoena Clause & Legal Disclosure',
             contentAr: 'لا تخزن تقدير معلومات تعريف شخصية للمستخدمين المجهولين. البيانات الوصفية للنظام المجمعة لمنع الرسائل غير المرغوب فيها (معرفات الأجهزة المشفرة وبيانات الشبكة المشفرة) قد يتم تسليمها إذا طُلب ذلك قانونياً بموجب أمر محكمة صادر عن محكمة ليبية مختصة. يتم تخزين عناوين الشبكة بصيغة مشفرة أحادية الاتجاه (هاش) لا يمكن عكسها لتحديد هوية الأفراد.',
             contentEn: 'Tagdeer does not store personally identifiable information for anonymous users. System metadata collected for spam prevention purposes (hashed device identifiers, hashed network data) may be surrendered if legally compelled by a valid court order issued by a Libyan court of competent jurisdiction. Network addresses are stored as one-way cryptographic hashes that cannot be reversed to identify individuals.',
         },
         {
             icon: Eye,
             color: 'rose',
-            titleAr: '5. إدارة المحتوى وحياد المنصة',
-            titleEn: '5. Content Moderation & Platform Neutrality',
+            titleAr: '6. إدارة المحتوى وحياد المنصة',
+            titleEn: '6. Content Moderation & Platform Neutrality',
             contentAr: 'تستخدم تقدير فلاتر محتوى آلية ومراجعة بشرية لفرض معايير المجتمع. لن تقوم تقدير أبداً بتعديل محتوى المستخدم — يتم اتخاذ إجراءات ثنائية فقط: الإبقاء أو الإزالة. يتم تطبيق فلتر كلمات محظورة يشمل اللغة العربية والإنجليزية واللهجة الليبية لمنع المحتوى المسيء. المحتوى المزال قد يتم تعليمه أو إخفاؤه أو حذفه. هذه السياسة تحافظ على صفة تقدير كوسيط.',
             contentEn: 'Tagdeer employs automated content filters and human review to enforce community standards. Tagdeer will NEVER edit user content — only binary actions (keep/remove) are taken. A prohibited word filter covering Arabic, English, and Libyan dialect is enforced to prevent abusive content. Removed content may be flagged, hidden, or deleted. This policy preserves Tagdeer\'s intermediary status.',
         },
         {
             icon: BarChart3,
             color: 'violet',
-            titleAr: '6. شفافية نظام الترجيح (مؤشر القدر)',
-            titleEn: '6. Weighted Scoring Transparency (Gader Index)',
-            contentAr: 'يستخدم مؤشر القدر خوارزمية ترجيح حيث يحمل المستخدمون الموثقون تأثيراً أعلى بكثير من المستخدمين المجهولين. تصويتات المستخدمين المجهولين لها وزن تأثير جزئي (حالياً 50% من الوزن الأساسي). هذا النظام مصمم لتقليل تأثير المساهمات غير الموثقة وتعزيز جودة التقييمات المجتمعية.',
-            contentEn: 'The Gader Index uses a weighted algorithm where verified users carry significantly higher impact than anonymous users. Anonymous votes have a fractional impact weight (currently 50% of base weight). This system is designed to reduce the influence of unverified submissions and enhance the quality of community evaluations.',
+            titleAr: '7. شفافية نظام الترجيح (مؤشر القَدْر)',
+            titleEn: '7. Weighted Scoring Transparency (Gader Index)',
+            contentAr: 'يستخدم مؤشر القَدْر خوارزمية ترجيح تعتمد على فئات الثقة، حيث يحمل المستخدمون الموثقون تأثيراً أعلى بكثير (من 1.0x حتى 2.5x حسب مستوى القَدْر) مقارنة بالمستخدمين المجهولين (وزن 0.25x)، مع تطبيق قاعدة تناقص العائد على التكرار خلال 30 يوماً لضمان نزاهة التقييمات المجتمعية.',
+            contentEn: 'The Gader Index uses a tier-weighted algorithm where verified users carry significantly higher impact (1.0x up to 2.5x by Gader tier) compared to anonymous submissions (0.25x weight), with diminishing returns applied to repeated submissions within 30 days to safeguard evaluation integrity.',
         },
         {
             icon: Trash2,
             color: 'slate',
-            titleAr: '7. طلب إزالة النشاط التجاري',
-            titleEn: '7. Business Listing Removal Request',
-            contentAr: 'يحق لأصحاب الأنشطة التجارية الموثقين طلب إزالة قائمة نشاطهم التجاري من المنصة. يتم ذلك عبر: (أ) المطالبة بالنشاط التجاري عبر بوابة التاجر مع تقديم وثائق الملكية، (ب) تقديم طلب إزالة رسمي إلى support@tagdeer.app مع إثبات الملكية. سيتم مراجعة الطلب خلال 7 أيام عمل. عند الإزالة، يتم حذف القائمة وجميع التقييمات المرتبطة بها نهائياً. لا يمكن إزالة القوائم المُطالب بها والنشطة إلا من قبل المالك الموثق.',
-            contentEn: 'Verified business owners have the right to request removal of their business listing from the platform. This is done by: (a) claiming the business through the Merchant Portal with ownership documentation, (b) submitting a formal removal request to support@tagdeer.app with proof of ownership. Requests will be reviewed within 7 business days. Upon removal, the listing and all associated reviews are permanently deleted. Only verified owners can request removal of claimed, active listings.',
+            titleAr: '8. طلب إزالة النشاط التجاري أو السجلات المخالفة',
+            titleEn: '8. Listing Removal & Takedown Requests',
+            contentAr: 'يحق لأي شخص طبيعي الإبلاغ الفوري عن أي سجل يخصه شخصياً لإزالته بموجب سياسة قصر المنصة على الأنشطة التجارية. كما يحق لأصحاب الأنشطة التجارية الموثقين طلب إزالة قائمة نشاطهم عبر المطالبة بالنشاط في بوابة التاجر أو إرسال طلب رسمي إلى support@tagdeer.app مع إثبات الملكية، وتتم المراجعة خلال 7 أيام عمل.',
+            contentEn: 'Any private individual may immediately report a person-based listing for swift removal under our Businesses-Only Policy. Verified business owners may also request removal of their commercial listing by claiming it via the Merchant Portal or emailing support@tagdeer.app with proof of ownership; requests are reviewed within 7 business days.',
         },
     ];
 
@@ -91,7 +99,7 @@ export default function TermsPage() {
                         {isAr ? 'شروط الاستخدام' : 'Terms of Service'}
                     </h1>
                     <p className="text-gray-500 font-medium">
-                        {isAr ? 'تاريخ السريان: 17 مايو 2026 — الإصدار 1.0' : 'Effective Date: May 17, 2026 — Version 1.0'}
+                        {isAr ? 'تاريخ السريان: 6 ديسمبر 2026 — الإصدار 1.1' : 'Effective Date: December 6, 2026 — Version 1.1'}
                     </p>
                 </div>
 

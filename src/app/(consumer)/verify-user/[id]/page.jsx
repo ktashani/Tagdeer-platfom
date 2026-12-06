@@ -55,19 +55,25 @@ export default function VerifyUserPage() {
                     }
                 }
 
-                // Try matching by user_id (VIP-XXXXX) first, then by UUID
-                let { data, error: err } = await supabase
-                    .from('profiles')
-                    .select('*')
-                    .eq('user_id', targetId)
-                    .single();
+                // Try matching by user_id (VIP-XXXXX) first, then by UUID (using maybeSingle to avoid 406)
+                const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId);
+                let data = null;
+                let err = null;
 
-                if (err && err.code === 'PGRST116') {
+                if (isUuid) {
                     const result = await supabase
                         .from('profiles')
                         .select('*')
                         .eq('id', targetId)
-                        .single();
+                        .maybeSingle();
+                    data = result.data;
+                    err = result.error;
+                } else {
+                    const result = await supabase
+                        .from('profiles')
+                        .select('*')
+                        .eq('user_id', targetId)
+                        .maybeSingle();
                     data = result.data;
                     err = result.error;
                 }

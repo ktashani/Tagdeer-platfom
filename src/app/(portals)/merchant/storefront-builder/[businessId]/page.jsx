@@ -62,11 +62,12 @@ export default function StorefrontBuilder() {
                     .eq('business_id', businessId)
                     .eq('feature_type', 'storefront')
                     .eq('status', 'active')
-                    .single();
+                    .maybeSingle();
 
                 if (!allocation) {
                     showToast('Storefront feature not enabled for this business.', 'error');
-                    router.push('/merchant/settings');
+                    const isSub = typeof window !== 'undefined' && (window.location.hostname.startsWith('merchant.') || window.location.hostname.startsWith('business.'));
+                    router.push(isSub ? '/settings' : '/merchant/settings');
                     return;
                 }
 
@@ -320,8 +321,7 @@ export default function StorefrontBuilder() {
             if (!uploadInit?.success || !uploadInit.uploadUrl) throw new Error("Failed to initialize upload");
             const response = await fetch(uploadInit.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
             if (!response.ok) throw new Error("Upload failed");
-            const publicUrlBase = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL || 'https://pub-2e291b2cd42547b5957eac5e913acd6e.r2.dev').replace(/\/$/, '');
-            const fullUrl = `${publicUrlBase}/${uploadInit.objectKey}`;
+            const fullUrl = `/api/storage/view?key=${encodeURIComponent(uploadInit.objectKey)}`;
             setStorefront(prev => ({ ...prev, gallery_images: [...(prev.gallery_images || []), fullUrl] }));
             showToast('Image uploaded!', 'success');
         } catch (err) {
@@ -343,8 +343,7 @@ export default function StorefrontBuilder() {
             if (!uploadInit?.success || !uploadInit.uploadUrl) throw new Error("Failed to initialize upload");
             const response = await fetch(uploadInit.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
             if (!response.ok) throw new Error("Upload failed");
-            const publicUrlBase = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL || 'https://pub-2e291b2cd42547b5957eac5e913acd6e.r2.dev').replace(/\/$/, '');
-            const fullUrl = `${publicUrlBase}/${uploadInit.objectKey}`;
+            const fullUrl = `/api/storage/view?key=${encodeURIComponent(uploadInit.objectKey)}`;
             setStorefront(prev => ({ ...prev, [`${type}_url`]: fullUrl }));
             showToast(`${type.charAt(0).toUpperCase() + type.slice(1)} uploaded!`, 'success');
         } catch (err) {
@@ -366,8 +365,7 @@ export default function StorefrontBuilder() {
             if (!uploadInit?.success || !uploadInit.uploadUrl) throw new Error("Failed to initialize upload");
             const response = await fetch(uploadInit.uploadUrl, { method: 'PUT', body: file, headers: { 'Content-Type': file.type || 'application/octet-stream' } });
             if (!response.ok) throw new Error("Upload failed");
-            const publicUrlBase = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL || 'https://pub-2e291b2cd42547b5957eac5e913acd6e.r2.dev').replace(/\/$/, '');
-            const fullUrl = `${publicUrlBase}/${uploadInit.objectKey}`;
+            const fullUrl = `/api/storage/view?key=${encodeURIComponent(uploadInit.objectKey)}`;
             setEditingItem(prev => ({ ...prev, image_url: fullUrl }));
             showToast('Product image uploaded!', 'success');
         } catch (err) {
@@ -397,7 +395,10 @@ export default function StorefrontBuilder() {
                 {/* Header */}
                 <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md z-20">
                     <div className="flex items-center gap-3">
-                        <Button variant="ghost" size="icon" onClick={() => router.push('/merchant/settings')} className="h-8 w-8 rounded-full">
+                        <Button variant="ghost" size="icon" onClick={() => {
+                            const isSub = typeof window !== 'undefined' && (window.location.hostname.startsWith('merchant.') || window.location.hostname.startsWith('business.'));
+                            router.push(isSub ? '/settings' : '/merchant/settings');
+                        }} className="h-8 w-8 rounded-full">
                             <ArrowLeft className="w-4 h-4" />
                         </Button>
                         <div>

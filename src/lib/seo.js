@@ -1,0 +1,369 @@
+/**
+ * SEO & Structured Data helpers for Tagdeer Libya.
+ * Builds Google-crawlable Schema.org JSON-LD (LocalBusiness/subtype with Gader Index
+ * AggregateRating, BreadcrumbList, FAQPage, ItemList, WebSite SearchAction),
+ * high-CTR Arabic-default metadata, and safe serialization preventing </script> injection.
+ */
+
+import {
+    getSchemaTypeForBusiness,
+    resolveCategoryByDbName,
+    resolveRegionByDbName,
+} from './seoTaxonomy';
+
+export function getSiteUrl() {
+    const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'tagdeer.app';
+    if (rootDomain.startsWith('http://') || rootDomain.startsWith('https://')) {
+        return rootDomain.replace(/\/$/, '');
+    }
+    const protocol = rootDomain.includes('localhost') || rootDomain.includes('127.0.0.1') ? 'http' : 'https';
+    return `${protocol}://${rootDomain.replace(/\/$/, '')}`;
+}
+
+/**
+ * Generates Arabic-first, search-intent optimized metadata for /b/[slug] storefronts.
+ * Targets high-volume Libyan Google queries ("تقييم ...", "آراء وتجارب ...", "مؤشر القَدْر").
+ */
+export function buildStorefrontMetadata({ slug, storefront, business, lang = 'ar' }) {
+    const seo = storefront?.seo_metadata || {};
+    const siteUrl = getSiteUrl();
+    const canonicalUrl = `${siteUrl}/b/${slug}`;
+    const name = business?.name || slug;
+    const englishName = typeof seo.english_name === 'string' && seo.english_name.trim() ? seo.english_name.trim() : null;
+    const regionInfo = resolveRegionByDbName(business?.region);
+    const categoryInfo = resolveCategoryByDbName(business?.category);
+
+    const totalVotes = (business?.recommends || 0) + (business?.complains || 0);
+    const hasScore = business?.display_score != null && totalVotes > 0;
+    const roundedScore = hasScore ? Math.round(Number(business.display_score)) : null;
+
+    const dynamicOgParams = new URLSearchParams({
+        name,
+        region: business?.region || 'Libya',
+        category: business?.category || 'Business',
+        votes: String(totalVotes),
+    });
+    if (business?.display_score != null) {
+        dynamicOgParams.set('score', String(Math.round(business.display_score)));
+    }
+    const ogImageUrl = seo.og_image || `${siteUrl}/api/og?${dynamicOgParams.toString()}`;
+
+    const isEn = lang === 'en';
+    const displayNameWithAlias = englishName && !name.toLowerCase().includes(englishName.toLowerCase())
+        ? `${name} (${englishName})`
+        : name;
+
+    const defaultArTitle = hasScore
+        ? `تقييم ${name} ${regionInfo.arIn} — مؤشر القَدْر ${roundedScore}% وآراء العملاء | تقدير`
+        : `تقييم ${displayNameWithAlias} ${regionInfo.arIn} — الآراء والمعلومات | تقدير`;
+
+    const defaultEnTitle = hasScore
+        ? `${displayNameWithAlias} ${regionInfo.enIn} — ${roundedScore}% Gader Index & Community Tagdeer | Tagdeer`
+        : `${displayNameWithAlias} ${regionInfo.enIn} — Evaluations & Info | Tagdeer`;
+
+    const defaultArDesc =
+        storefront?.description ||
+        `اطلع على تقييمات وتجارب عملاء ${displayNameWithAlias}${categoryInfo ? ` (${categoryInfo.ar})` : ''} ${regionInfo.arIn}، مؤشر القَدْر الموثّق، وطرق التواصل، وشاركنا تقديرك الحقيقي على منصة تقدير ليبيا.`;
+
+    const defaultEnDesc =
+        storefront?.description ||
+        `Read verified community Tagdeer evaluations for ${displayNameWithAlias} ${regionInfo.enIn}, check its live Gader Index, and share your real experience on Tagdeer Libya.`;
+
+    const title = seo.title || (isEn ? defaultEnTitle : defaultArTitle);
+    const description = seo.description || (isEn ? defaultEnDesc : defaultArDesc);
+
+    const meta = {
+        title,
+        description,
+        alternates: {
+            canonical: canonicalUrl,
+            languages: {
+                'ar-LY': canonicalUrl,
+                'en-US': `${canonicalUrl}?lang=en`,
+            },
+        },
+        openGraph: {
+            title,
+            description,
+            url: canonicalUrl,
+            siteName: 'تقدير | Tagdeer Libya',
+            locale: isEn ? 'en_US' : 'ar_LY',
+            images: [{ url: ogImageUrl, width: 1200, height: 630, alt: `${name} - مؤشر القَدْر | تقدير` }],
+            type: 'website',
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: [ogImageUrl],
+        },
+    };
+
+    if (seo.search_console_id) {
+        meta.verification = { google: seo.search_console_id };
+    }
+
+    return meta;
+}
+
+export function buildStorefrontJsonLd({
+    slug,
+    storefront,
+    business,
+    contacts = {},
+    gaderScore = null,
+    totalVotes = 0,
+    logs = [],
+}) {
+    const siteUrl = getSiteUrl();
+    const canonicalUrl = `${siteUrl}/b/${slug}`;
+    const seo = storefront?.seo_metadata || {};
+    const regionInfo = resolveRegionByDbName(business?.region);
+    const schemaType = getSchemaTypeForBusiness(business);
+
+    const sameAs = [];
+    if (contacts.website) sameAs.push(contacts.website);
+    if (contacts.instagram) {
+        const ig = String(contacts.instagram);
+        sameAs.push(ig.startsWith('http') ? ig : `https://instagram.com/${ig.replace(/^@/, '')}`);
+    }
+    if (contacts.facebook) {
+        const fb = String(contacts.facebook);
+        sameAs.push(fb.startsWith('http') ? fb : `https://facebook.com/${fb}`);
+    }
+
+    const rawImage = storefront?.logo_url || storefront?.banner_url || undefined;
+    const resolvedImage = rawImage
+        ? rawImage.startsWith('/')
+            ? `${siteUrl}${rawImage}`
+            : rawImage
+        : undefined;
+
+    const validReviews = (Array.isArray(logs) ? logs : [])
+        .filter((l) => l && !l.is_flagged && typeof l.reason_text === 'string' && l.reason_text.trim().length >= 8)
+        .slice(0, 5)
+        .map((l) => ({
+            '@type': 'Review',
+            reviewBody: l.reason_text.trim(),
+            datePublished: l.created_at ? new Date(l.created_at).toISOString().split('T')[0] : undefined,
+            author: {
+                '@type': 'Person',
+                name: 'عضو في مجتمع تقدير',
+            },
+            reviewRating: {
+                '@type': 'Rating',
+                ratingValue: l.interaction_type === 'recommend' ? 100 : 20,
+                bestRating: 100,
+                worstRating: 0,
+            },
+        }));
+
+    const jsonLd = {
+        '@context': 'https://schema.org',
+        '@type': schemaType,
+        name: business?.name || storefront?.slug || 'Tagdeer Business',
+        ...(seo.english_name ? { alternateName: seo.english_name } : {}),
+        description:
+            storefront?.description ||
+            (business?.name
+                ? `تقييمات وتجارب عملاء ${business.name} ${regionInfo.arIn} ومؤشر القَدْر الموثّق على منصة تقدير ليبيا.`
+                : undefined),
+        image: resolvedImage,
+        url: canonicalUrl,
+        address: {
+            '@type': 'PostalAddress',
+            addressLocality: business?.region || 'Tripoli',
+            addressRegion: business?.region || 'Tripoli',
+            addressCountry: 'LY',
+        },
+        ...(contacts.phone ? { telephone: contacts.phone } : {}),
+        ...(sameAs.length > 0 ? { sameAs } : {}),
+        ...(gaderScore != null && totalVotes > 0
+            ? {
+                  aggregateRating: {
+                      '@type': 'AggregateRating',
+                      ratingValue: Math.max(0, Math.min(100, Math.round(Number(gaderScore)))),
+                      bestRating: 100,
+                      worstRating: 0,
+                      ratingCount: totalVotes,
+                  },
+              }
+            : {}),
+        ...(validReviews.length > 0 ? { review: validReviews } : {}),
+    };
+
+    return jsonLd;
+}
+
+export function buildStorefrontBreadcrumbJsonLd({ slug, business, lang = 'ar' }) {
+    const siteUrl = getSiteUrl();
+    const isEn = lang === 'en';
+    const regionInfo = resolveRegionByDbName(business?.region);
+    const categoryInfo = resolveCategoryByDbName(business?.category);
+
+    const items = [
+        {
+            '@type': 'ListItem',
+            position: 1,
+            name: isEn ? 'Tagdeer Libya' : 'الرئيسية — تقدير',
+            item: siteUrl,
+        },
+        {
+            '@type': 'ListItem',
+            position: 2,
+            name: isEn ? regionInfo.en : regionInfo.ar,
+            item: `${siteUrl}/discover/${regionInfo.slug}`,
+        },
+    ];
+
+    if (categoryInfo) {
+        items.push({
+            '@type': 'ListItem',
+            position: 3,
+            name: isEn ? categoryInfo.en : categoryInfo.ar,
+            item: `${siteUrl}/discover/${regionInfo.slug}/${categoryInfo.slug}`,
+        });
+    }
+
+    items.push({
+        '@type': 'ListItem',
+        position: items.length + 1,
+        name: business?.name || slug,
+        item: `${siteUrl}/b/${slug}`,
+    });
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: items,
+    };
+}
+
+export function buildStorefrontFaqItems({ business, gaderScore = null, totalVotes = 0, isClaimed = false, lang = 'ar' }) {
+    const name = business?.name || '';
+    const regionInfo = resolveRegionByDbName(business?.region);
+    const categoryInfo = resolveCategoryByDbName(business?.category);
+
+    if (lang === 'en') {
+        return [
+            {
+                q: `What is the current Gader Index for ${name} ${regionInfo.enIn}?`,
+                a:
+                    gaderScore != null && totalVotes > 0
+                        ? `${name} currently holds a Gader Index of ${Math.round(gaderScore)}% based on ${totalVotes} community Tagdeer logs on Tagdeer Libya.`
+                        : `${name} does not have enough community evaluations yet. If you have used their services, share the first Tagdeer to establish its Gader Index.`,
+            },
+            {
+                q: `How can I share my experience with ${name}?`,
+                a: `Choose Recommend or Complain directly on this page to leave your Tagdeer. Verified phone accounts carry higher Migdar weight (1.0x to 2.5x) and earn Gader points.`,
+            },
+            {
+                q: `Is ${name} officially verified on Tagdeer?`,
+                a: isClaimed
+                    ? `Yes, ${name} has been claimed by its official management on Tagdeer to reply directly to community feedback.`
+                    : `This is currently an open community ledger profile. If you represent ${name}, you can claim and verify it for free via Tagdeer Merchant Portal.`,
+            },
+        ];
+    }
+
+    return [
+        {
+            q: `ما هو مؤشر القَدْر الحالي لـ ${name} ${regionInfo.arIn}؟`,
+            a:
+                gaderScore != null && totalVotes > 0
+                    ? `حصل ${name}${categoryInfo ? ` (${categoryInfo.ar})` : ''} على مؤشر قَدْر يبلغ ${Math.round(gaderScore)}% بناءً على ${totalVotes} تقديراً موثّقاً من أعضاء مجتمع تقدير في ليبيا.`
+                    : `لم يسجّل ${name} تقييمات كافية لحساب مؤشر القَدْر بعد. إذا سبق لك التعامل معه ${regionInfo.arIn}، كن أول من يشارك تقديره ليساعد غيره قبل الدفع.`,
+        },
+        {
+            q: `كيف أضيف تقييمي أو تجربتي مع ${name}؟`,
+            a: `يمكنك الضغط مباشرة على «أنصح به» أو «لا أنصح به» في هذه الصفحة وكتابة تجربتك الحقيقية. التقييمات الموثّقة برقم واتساب تحمل وزناً أعلى في مقدار الثقة (من 1.0x حتى 2.5x) وتمنحك نقاط قَدْر.`,
+        },
+        {
+            q: `هل صفحة ${name} موثّقة من قبل إدارة النشاط على تقدير؟`,
+            a: isClaimed
+                ? `نعم، قام صاحب أو إدارة ${name} بتوثيق الصفحة رسمياً على منصة تقدير للرد المباشر على تجارب العملاء وحماية مصداقية التقييمات.`
+                : `هذه الصفحة مدرجة حالياً ضمن دليل الثقة المجتمعي المفتوح على تقدير. إذا كنت صاحب أو مدير ${name} يمكنك توثيق الصفحة مجاناً وإضافة بيانات التواصل الرسمية عبر بوابة التجار.`,
+        },
+    ];
+}
+
+export function buildFaqJsonLd(faqItems = []) {
+    if (!Array.isArray(faqItems) || faqItems.length === 0) return null;
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqItems.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.a,
+            },
+        })),
+    };
+}
+
+export function buildHubItemListJsonLd({ title, url, items = [] }) {
+    const siteUrl = getSiteUrl();
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: title,
+        url,
+        numberOfItems: items.length,
+        itemListElement: items.map((item, idx) => ({
+            '@type': 'ListItem',
+            position: idx + 1,
+            name: item.name,
+            url: `${siteUrl}/b/${item.slug}`,
+        })),
+    };
+}
+
+export function buildWebsiteJsonLd() {
+    const siteUrl = getSiteUrl();
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'تقدير ليبيا | Tagdeer',
+        alternateName: ['تقدير', 'Tagdeer Libya', 'Tagdeer'],
+        url: siteUrl,
+        inLanguage: ['ar-LY', 'en'],
+        description: 'أعطيهم تقديرك، واكسب قدرك — سجل الثقة الليبي الموثّق لتقييم الشركات، المصحات، المصارف، شركات الشحن والمطاعم عبر مؤشر القَدْر.',
+        potentialAction: {
+            '@type': 'SearchAction',
+            target: {
+                '@type': 'EntryPoint',
+                urlTemplate: `${siteUrl}/discover?q={search_term_string}`,
+            },
+            'query-input': 'required name=search_term_string',
+        },
+    };
+}
+
+/**
+ * Safely serializes JSON-LD so `</script>` sequences inside merchant text cannot break out of script tags.
+ */
+export function serializeJsonLd(data) {
+    return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+const META_PIXEL_RE = /^\d{5,20}$/;
+const GOOGLE_ADS_RE = /^(?:AW|G|GT)-[A-Z0-9]{5,20}$/i;
+const GTM_RE = /^GTM-[A-Z0-9]{4,12}$/i;
+
+/**
+ * Strictly validates merchant-supplied tracking IDs before embedding into inline <Script> blocks
+ * to prevent stored XSS on public /b/[slug] storefronts.
+ */
+export function sanitizeTrackingIds(seo = {}) {
+    const rawMeta = typeof seo?.meta_pixel_id === 'string' ? seo.meta_pixel_id.trim() : '';
+    const rawAds = typeof seo?.google_ads_id === 'string' ? seo.google_ads_id.trim() : '';
+    const rawGtm = typeof seo?.gtm_id === 'string' ? seo.gtm_id.trim() : '';
+
+    return {
+        metaPixelId: META_PIXEL_RE.test(rawMeta) ? rawMeta : null,
+        googleAdsId: GOOGLE_ADS_RE.test(rawAds) ? rawAds : null,
+        gtmId: GTM_RE.test(rawGtm) ? rawGtm : null,
+    };
+}

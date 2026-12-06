@@ -8,10 +8,11 @@ import { Input } from '@/components/ui/input';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { SkeletonStats, SkeletonCardGrid } from '@/components/ui/SkeletonLoaders';
 import { Badge } from '@/components/ui/badge';
-import { Search, ThumbsUp, ThumbsDown, Activity, Ticket, ArrowUpRight, ArrowDownRight, QrCode, MessageSquare, Flag, Play, Pause, AlertCircle, Clock, ShieldAlert, Store, AlertTriangle, Crown, Check, UploadCloud, File as FileIcon, Loader2 } from 'lucide-react';
+import { Search, ThumbsUp, ThumbsDown, Activity, Ticket, ArrowUpRight, ArrowDownRight, QrCode, MessageSquare, Flag, Play, Pause, AlertCircle, Clock, ShieldAlert, ShieldCheck, Store, AlertTriangle, Crown, Check, UploadCloud, File as FileIcon, Loader2, Printer } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
 import { DisputeButtonLocked, MessageUserButtonLocked } from '@/components/merchant/LockedFeatureOverlay';
 import ScannerModal from '@/components/merchant/ScannerModal';
+import PrintableQrKitModal from '@/components/merchant/PrintableQrKitModal';
 import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { PlatformHelp } from '@/components/profile/PlatformHelp';
@@ -72,6 +73,7 @@ export default function MerchantDashboard() {
     const trialCampaign = searchParams.get('trial_campaign');
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
+    const [isQrKitOpen, setIsQrKitOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
     // Real data state
@@ -644,10 +646,19 @@ export default function MerchantDashboard() {
                     />
                 </div>
 
-                <div className="w-full md:w-1/3 flex justify-end">
+                <div className="w-full md:w-1/3 flex flex-wrap justify-end gap-2">
+                    <Button
+                        variant="outline"
+                        onClick={() => setIsQrKitOpen(true)}
+                        disabled={!myBusiness}
+                        className="w-full sm:w-auto border-emerald-200 text-emerald-700 hover:bg-emerald-50 rounded-full h-11 px-4"
+                    >
+                        <Printer className="w-4 h-4 mr-2" />
+                        QR Standee Kit
+                    </Button>
                     <Button
                         onClick={() => setIsScannerOpen(true)}
-                        className="w-full md:w-auto bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 rounded-full h-11 px-6"
+                        className="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-500/20 rounded-full h-11 px-6"
                     >
                         <QrCode className="w-5 h-5 mr-2" />
                         Scan Customer VIP
@@ -896,12 +907,18 @@ export default function MerchantDashboard() {
             </div>
 
             {/* Platform Help & Feature Directory */}
-            <PlatformHelp defaultTab="merchant" />
+            <PlatformHelp defaultTab="merchant" role="merchant" />
 
             <ScannerModal
                 isOpen={isScannerOpen}
                 onClose={() => setIsScannerOpen(false)}
                 businessId={myBusiness?.id || ''}
+            />
+
+            <PrintableQrKitModal
+                isOpen={isQrKitOpen}
+                onClose={() => setIsQrKitOpen(false)}
+                business={myBusiness}
             />
 
         </div>

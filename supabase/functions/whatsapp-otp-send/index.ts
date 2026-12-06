@@ -3,29 +3,35 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
 
+function normalizeInternationalPhone(raw: unknown): string | null {
+    if (typeof raw !== "string") return null;
+    // Strip spaces, dashes, parentheses, and RTL marks; convert leading 00 to +
+    const cleaned = raw
+        .replace(/[\u200E\u200F\u202A-\u202E\s\-().]/g, "")
+        .replace(/^00/, "+");
+    const digitsOnly = cleaned.replace(/^\+/, "");
+    if (!/^\d{8,15}$/.test(digitsOnly)) return null;
+    return `+${digitsOnly}`;
+}
+
 serve(async (req) => {
-    // ✅ SEC-06 FIX: Dynamic CORS based on request origin
     const corsHeaders = getCorsHeaders(req);
 
-    // Handle CORS preflight
     if (req.method === "OPTIONS") {
         return new Response("ok", { headers: corsHeaders });
     }
 
     try {
-        const { phone } = await req.json();
+        const body = await req.json().catch(() => ({}));
+        const normalizedPhone = normalizeInternationalPhone(body?.phone);
 
-        if (!phone || phone.length < 9) {
+        if (!normalizedPhone) {
             return new Response(
-                JSON.stringify({ error: "Invalid phone number" }),
+                JSON.stringify({ error: "Invalid phone number. Include country code (e.g. +218... or +90...)." }),
                 { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
         }
 
-        // Normalize phone: ensure it starts with +
-        const normalizedPhone = phone.startsWith("+") ? phone : `+${phone}`;
-
-        // ✅ SEC-07 FIX: Rate limit — max 3 OTP sends per phone per 60 minutes
         const supabaseUrl = Deno.env.get("SUPABASE_URL");
         const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
@@ -35,9 +41,10 @@ serve(async (req) => {
 
         const supabaseAdmin = createClient(supabaseUrl, supabaseKey);
 
+        // Rate limit — max 3 OTP sends per phone per 60 minutes
         const { data: sendAllowed, error: rlError } = await supabaseAdmin.rpc(
-            'check_otp_rate_limit',
-            { p_phone: normalizedPhone, p_action: 'send', p_max_attempts: 3, p_window_minutes: 60 }
+            "check_otp_rate_limit",
+            { p_phone: normalizedPhone, p_action: "send", p_max_attempts: 3, p_window_minutes: 60 }
         );
 
         if (rlError || !sendAllowed) {
@@ -47,14 +54,11 @@ serve(async (req) => {
             );
         }
 
-        // Generate 6-digit OTP
-        // ✅ SEC-05 FIX: Use cryptographic randomness instead of Math.random()
+        // Generate cryptographically secure 6-digit OTP
         const randomBuffer = new Uint32Array(1);
         crypto.getRandomValues(randomBuffer);
         const code = String(100000 + (randomBuffer[0] % 900000));
-        const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString(); // 5 minutes
-
-        // Store OTP in database (supabaseAdmin client created above for rate limiting)
+        const expiresAt = new Date(Date.now() + 5 * 60 * 1000).toISOString();
 
         const { error: dbError } = await supabaseAdmin
             .from("otp_verifications")
@@ -68,7 +72,6 @@ serve(async (req) => {
             throw new Error(`Failed to store OTP: ${dbError.message}`);
         }
 
-        // Send WhatsApp message via Meta Graph API
         const metaAccessToken = Deno.env.get("META_ACCESS_TOKEN");
         const phoneNumberId = Deno.env.get("META_PHONE_NUMBER_ID");
         const templateName = Deno.env.get("META_TEMPLATE_NAME") || "tagdeer_otp";
@@ -78,9 +81,7 @@ serve(async (req) => {
             throw new Error("Missing Meta configuration (Token or Phone ID)");
         }
 
-        // Strip the + for Meta API
         const recipientPhone = normalizedPhone.replace("+", "");
-
         console.log(`Sending WhatsApp OTP to ${recipientPhone} using template ${templateName} (${templateLang})`);
 
         const metaResponse = await fetch(
@@ -101,20 +102,16 @@ serve(async (req) => {
                         components: [
                             {
                                 type: "body",
-                                parameters: [
-                                    { type: "text", text: code }
-                                ]
+                                parameters: [{ type: "text", text: code }],
                             },
                             {
                                 type: "button",
                                 sub_type: "url",
                                 index: "0",
-                                parameters: [
-                                    { type: "text", text: code }
-                                ]
-                            }
-                        ]
-                    }
+                                parameters: [{ type: "text", text: code }],
+                            },
+                        ],
+                    },
                 }),
             }
         );
@@ -123,29 +120,26 @@ serve(async (req) => {
 
         if (!metaResponse.ok) {
             console.error("Meta API error details:", JSON.stringify(metaResult));
+            const metaCode = metaResult?.error?.code;
+            const metaMsg = metaResult?.error?.message || "WhatsApp provider rejected the request";
             return new Response(
                 JSON.stringify({
                     error: "Meta API rejected the request",
-                    meta_error: metaResult,
-                    config_used: {
-                        phone_id: phoneNumberId,
-                        template: templateName,
-                        lang: templateLang
-                    }
+                    meta_code: metaCode,
+                    meta_message: metaMsg,
                 }),
                 { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
         }
 
         return new Response(
-            JSON.stringify({ success: true, message: "OTP sent via WhatsApp" }),
+            JSON.stringify({ success: true, phone: normalizedPhone, message: "OTP sent via WhatsApp" }),
             { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
-
     } catch (err) {
         console.error("Function exception:", err);
         return new Response(
-            JSON.stringify({ error: err.message || "Internal function error" }),
+            JSON.stringify({ error: (err as Error)?.message || "Internal function error" }),
             { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
     }

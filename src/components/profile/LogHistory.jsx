@@ -1,17 +1,38 @@
 'use client';
 
 import React from 'react';
-import { BadgeCheck, AlertCircle, Trash2, History, Ticket, Zap } from 'lucide-react';
+import { BadgeCheck, AlertCircle, Trash2, History, Ticket, Zap, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/lib/supabaseClient';
 import { WalletTab } from './WalletTab';
+import Pagination from '@/components/ui/PaginationNav';
 
 /**
  * LogHistory — the Activity History + Coupons tabs showing
  * user log cards with impact weights and the coming-soon rewards section.
  */
-export function LogHistory({ user, displayLogs, historyLogs, setHistoryLogs, isLoadingLogs, isRTL, t, lang, setActiveTab, setToastMessage }) {
+export function LogHistory({
+    user,
+    displayLogs,
+    historyLogs,
+    setHistoryLogs,
+    isLoadingLogs,
+    isRTL,
+    t,
+    lang,
+    setActiveTab,
+    setToastMessage,
+    currentPage,
+    setCurrentPage,
+    totalLogsCount,
+    setTotalLogsCount,
+    PAGE_SIZE,
+    searchQuery,
+    setSearchQuery,
+    filterType,
+    setFilterType
+}) {
     return (
         <Tabs defaultValue="history" onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8 h-14 bg-slate-100 p-1 rounded-xl">
@@ -26,6 +47,49 @@ export function LogHistory({ user, displayLogs, historyLogs, setHistoryLogs, isL
             </TabsList>
 
             <TabsContent value="history" className="mt-0 outline-none">
+                {/* Search & Filter Header */}
+                <div className="flex flex-col sm:flex-row gap-4 mb-6 items-center justify-between">
+                    {/* Search Field */}
+                    <div className="relative w-full sm:w-72 shrink-0">
+                        <Search className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400`} />
+                        <input
+                            type="text"
+                            placeholder={lang === 'ar' ? 'ابحث في التقييمات...' : 'Search evaluations...'}
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            className={`bg-slate-50 border border-slate-200 rounded-xl ${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500/80 focus:ring-1 focus:ring-indigo-500/20 transition-all w-full`}
+                        />
+                    </div>
+
+                    {/* Filter Type Segmented Control */}
+                    <div className="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+                        <button
+                            onClick={() => setFilterType('all')}
+                            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-semibold tracking-wide transition-all ${filterType === 'all'
+                                ? 'bg-white text-slate-800 shadow-sm border border-slate-200/20'
+                                : 'text-slate-500 hover:text-slate-800'}`}
+                        >
+                            {lang === 'ar' ? 'الكل' : 'All'}
+                        </button>
+                        <button
+                            onClick={() => setFilterType('recommend')}
+                            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-semibold tracking-wide transition-all ${filterType === 'recommend'
+                                ? 'bg-emerald-500/10 text-emerald-600 shadow-sm border border-emerald-500/20'
+                                : 'text-slate-500 hover:text-emerald-600'}`}
+                        >
+                            {lang === 'ar' ? 'أنصح به 👍' : 'Recommended 👍'}
+                        </button>
+                        <button
+                            onClick={() => setFilterType('complain')}
+                            className={`flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-semibold tracking-wide transition-all ${filterType === 'complain'
+                                ? 'bg-rose-500/10 text-rose-600 shadow-sm border border-rose-500/20'
+                                : 'text-slate-500 hover:text-rose-600'}`}
+                        >
+                            {lang === 'ar' ? 'لا أنصح به 👎' : 'Complained 👎'}
+                        </button>
+                    </div>
+                </div>
+
                 {/* Dev-only: Reset Cooldowns Button */}
                 {process.env.NODE_ENV === 'development' && user?.id && user.id !== 'mock-uuid' && (
                     <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg flex items-center justify-between">
@@ -44,6 +108,8 @@ export function LogHistory({ user, displayLogs, historyLogs, setHistoryLogs, isL
                                     .eq('profile_id', user.id);
                                 if (!error) {
                                     setHistoryLogs([]);
+                                    setTotalLogsCount(0);
+                                    setCurrentPage(1);
                                     setToastMessage('Cooldowns reset! All your logs deleted.');
                                     setTimeout(() => setToastMessage(''), 3000);
                                 }
@@ -64,7 +130,7 @@ export function LogHistory({ user, displayLogs, historyLogs, setHistoryLogs, isL
                 ) : displayLogs.length > 0 ? (
                     <div className="space-y-4">
                         {displayLogs.map((log) => (
-                            <div key={log.id} className="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-slate-300 transition-colors">
+                            <div key={log.id} className="bg-white p-5 rounded-xl shadow-sm border border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 hover:border-slate-300 transition-colors animate-in fade-in duration-300">
                                 <div className="flex gap-4 items-start w-full">
                                     <div className={`p-3 rounded-full mt-1 shrink-0 ${log.type === 'recommend' ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}`}>
                                         {log.type === 'recommend' ? <BadgeCheck className="w-6 h-6" /> : <AlertCircle className="w-6 h-6" />}
@@ -87,6 +153,16 @@ export function LogHistory({ user, displayLogs, historyLogs, setHistoryLogs, isL
                                 </div>
                             </div>
                         ))}
+
+                        {!isLoadingLogs && totalLogsCount > PAGE_SIZE && (
+                            <Pagination
+                                currentPage={currentPage}
+                                totalItems={totalLogsCount}
+                                pageSize={PAGE_SIZE}
+                                onPageChange={setCurrentPage}
+                                variant="light"
+                            />
+                        )}
                     </div>
                 ) : (
                     /* Clean Minimalist Empty State for Log History */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ThumbsUp, ThumbsDown, Loader2, SendHorizontal, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
@@ -35,6 +35,18 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
     const [reasonText, setReasonText] = useState('');
     const [impactWeight, setImpactWeight] = useState(null);
     const [tosAccepted, setTosAccepted] = useState(false);
+    const voteSectionRef = useRef(null);
+
+    // Smoothly focus the voting card when landing from an in-store QR Standee (?vote=true)
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('vote') === 'true' && voteSectionRef.current) {
+            setTimeout(() => {
+                voteSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 250);
+        }
+    }, []);
 
     const primaryColor = theme?.primaryColor || '#10b981';
 
@@ -155,7 +167,7 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
 
     // ── Main Form ──────────────────────────────────────
     return (
-        <div className="mt-8 relative overflow-hidden rounded-3xl">
+        <div id="vote-section" ref={voteSectionRef} className="mt-8 relative overflow-hidden rounded-3xl">
             {/* Themed gradient background */}
             <div
                 className="absolute inset-0"

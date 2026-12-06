@@ -252,10 +252,17 @@ export default function SettingsPage() {
     const handleSaveGateways = async () => {
         setIsSaving(true);
         try {
+            // Never persist webhook secrets in public platform_config
+            const sanitizedGateways = (paymentGateways || []).map((gw) => {
+                if (!gw?.config) return gw;
+                const { webhook_secret: _removed, ...safeConfig } = gw.config;
+                return { ...gw, config: safeConfig };
+            });
             const { error } = await supabase
                 .from('platform_config')
-                .upsert({ key: 'payment_gateways', value: paymentGateways }, { onConflict: 'key' });
+                .upsert({ key: 'payment_gateways', value: sanitizedGateways }, { onConflict: 'key' });
             if (error) throw error;
+            setPaymentGateways(sanitizedGateways);
             showToast('Payment gateways saved!');
         } catch (err) {
             console.error(err);
@@ -848,6 +855,225 @@ export default function SettingsPage() {
                             </div>
                             <div className="p-4 border-t border-slate-700/50 bg-slate-900 text-xs text-slate-500 text-center">
                                 Use the main Users tab to modify someone's role to Super Admin, Admin, Assistant Admin, or Support Agent.
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Gateways Tab */}
+                    {activeTab === 'gateways' && (
+                        <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-4 duration-300">
+                            <div className="p-6 border-b border-slate-700/50 flex justify-between items-center bg-slate-800/50 shrink-0">
+                                <div>
+                                    <h2 className="text-xl font-bold text-white">Payment Gateways</h2>
+                                    <p className="text-sm text-slate-400 mt-1">Configure merchant subscription billing gateways.</p>
+                                </div>
+                                <button 
+                                    onClick={handleSaveGateways} 
+                                    disabled={isSaving} 
+                                    className="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2 text-sm font-semibold"
+                                >
+                                    <Save className="w-4 h-4" /> Save Gateways
+                                </button>
+                            </div>
+                            <div className="p-6 overflow-y-auto flex-1 space-y-6">
+                                {paymentGateways && paymentGateways.map((gw, idx) => (
+                                    <div key={gw.id} className={`bg-slate-900 border ${gw.isActive ? 'border-slate-700' : 'border-slate-800/50 opacity-60'} rounded-xl p-5 space-y-4`}>
+                                        <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-3">
+                                                <span className="text-2xl">
+                                                    {gw.type === 'manual' ? '🏦' : gw.type === 'crypto' ? '🪙' : '💳'}
+                                                </span>
+                                                <div>
+                                                    <h3 className="font-bold text-white text-lg">{gw.name}</h3>
+                                                    <span className="text-xs text-slate-500 font-mono">ID: {gw.id} • Currency: {gw.currency}</span>
+                                                </div>
+                                            </div>
+                                            <button
+                                                onClick={() => {
+                                                    const updated = [...paymentGateways];
+                                                    updated[idx] = { ...gw, isActive: !gw.isActive };
+                                                    setPaymentGateways(updated);
+                                                }}
+                                                className={`text-xs px-3 py-1.5 rounded font-bold border transition-colors ${gw.isActive ? 'border-amber-500/50 text-amber-400 bg-amber-500/10 hover:bg-amber-500/20' : 'border-emerald-500/50 text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20'}`}
+                                            >
+                                                {gw.isActive ? 'Disable' : 'Enable'}
+                                            </button>
+                                        </div>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+                                            <div className="space-y-1">
+                                                <label className="text-xs text-slate-400 font-semibold">Display Name (EN)</label>
+                                                <input
+                                                    type="text"
+                                                    value={gw.name}
+                                                    onChange={e => {
+                                                        const updated = [...paymentGateways];
+                                                        updated[idx] = { ...gw, name: e.target.value };
+                                                        setPaymentGateways(updated);
+                                                    }}
+                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                                                />
+                                            </div>
+                                            <div className="space-y-1">
+                                                <label className="text-xs text-slate-400 font-semibold">Display Name (AR)</label>
+                                                <input
+                                                    type="text"
+                                                    value={gw.name_ar || ''}
+                                                    onChange={e => {
+                                                        const updated = [...paymentGateways];
+                                                        updated[idx] = { ...gw, name_ar: e.target.value };
+                                                        setPaymentGateways(updated);
+                                                    }}
+                                                    className="w-full bg-slate-800 border border-slate-700 rounded p-2 text-sm text-white focus:outline-none focus:border-emerald-500 text-right"
+                                                    dir="rtl"
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {/* Configuration Details based on type */}
+                                        <div className="bg-slate-950 p-4 rounded-lg space-y-3">
+                                            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest">Gateway Configuration</h4>
+                                            
+                                            {gw.type === 'manual' && (
+                                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <div className="space-y-1">
+                                                        <label className="text-[10px] text-slate-400">Bank Name</label>
+                                                        <input
+                                                            type="text"
+                                                            value={gw.config?.bank_name || ''}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, bank_name: e.target.value } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <label className="text-[10px] text-slate-400">Account Number</label>
+                                                        <input
+                                                            type="text"
+                                                            value={gw.config?.account_number || ''}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, account_number: e.target.value } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white font-mono"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-1 md:col-span-2">
+                                                        <label className="text-[10px] text-slate-400">Instructions (EN)</label>
+                                                        <textarea
+                                                            value={gw.config?.instructions || ''}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, instructions: e.target.value } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white min-h-[60px]"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-1 md:col-span-2">
+                                                        <label className="text-[10px] text-slate-400">Instructions (AR)</label>
+                                                        <textarea
+                                                            value={gw.config?.instructions_ar || ''}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, instructions_ar: e.target.value } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white min-h-[60px] text-right"
+                                                            dir="rtl"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {gw.type === 'crypto' && (
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                                    <div className="space-y-1">
+                                                        <label className="text-[10px] text-slate-400">Crypto Network</label>
+                                                        <input
+                                                            type="text"
+                                                            value={gw.config?.network || ''}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, network: e.target.value } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-1 md:col-span-2">
+                                                        <label className="text-[10px] text-slate-400">Wallet Address (TRC-20)</label>
+                                                        <input
+                                                            type="text"
+                                                            value={gw.config?.wallet_address || ''}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, wallet_address: e.target.value } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white font-mono"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <label className="text-[10px] text-slate-400">Exchange Rate (LYD per 1 USDT)</label>
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            value={gw.config?.exchange_rate_lyd_per_usdt || 6.2}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, exchange_rate_lyd_per_usdt: parseFloat(e.target.value) || 0 } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white font-mono"
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {gw.type === 'api' && (
+                                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                                    <div className="space-y-1">
+                                                        <label className="text-[10px] text-slate-400">Merchant ID</label>
+                                                        <input
+                                                            type="text"
+                                                            value={gw.config?.merchant_id || ''}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, merchant_id: e.target.value } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white font-mono"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <label className="text-[10px] text-slate-400">API Base URL</label>
+                                                        <input
+                                                            type="text"
+                                                            value={gw.config?.api_base_url || ''}
+                                                            onChange={e => {
+                                                                const updated = [...paymentGateways];
+                                                                updated[idx] = { ...gw, config: { ...gw.config, api_base_url: e.target.value } };
+                                                                setPaymentGateways(updated);
+                                                            }}
+                                                            className="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-white font-mono"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <label className="text-[10px] text-slate-400">Webhook Secret</label>
+                                                        <div className="w-full bg-slate-900/60 border border-amber-500/30 rounded p-1.5 text-[11px] text-amber-300">
+                                                            Managed via server env var (<code className="font-mono">TLYNC_WEBHOOK_SECRET</code>) — never stored in public config.
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         </div>
                     )}

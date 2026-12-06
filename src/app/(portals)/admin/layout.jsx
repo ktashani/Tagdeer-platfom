@@ -8,7 +8,7 @@ export const metadata = {
 
 export default function AdminLayout({ children }) {
     return (
-        <div className="min-h-screen bg-slate-900 text-slate-100 font-sans">
+        <div dir="ltr" className="min-h-screen bg-slate-900 text-slate-100 font-sans text-left">
             <AdminGuard>
                 <AdminTopNav />
                 <main className="p-4 md:p-8 max-w-7xl mx-auto">

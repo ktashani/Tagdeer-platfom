@@ -19,16 +19,19 @@ export default function FlaggedContentQueue() {
   const [actionLoading, setActionLoading] = useState(null);
   const [toast, setToast] = useState(null);
 
+  const [errorMsg, setErrorMsg] = useState(null);
+
   const showToast = useCallback((message, type = 'success') => {
     setToast({ message, type });
     setTimeout(() => setToast(null), 4000);
   }, []);
 
   const fetchFlagged = useCallback(async () => {
+    setErrorMsg(null);
     const { data, error } = await supabase
       .from('logs')
       .select(`
-        id, type, text, flag_reason, is_flagged, created_at,
+        id, interaction_type, reason_text, flag_reason, is_flagged, created_at,
         business:business_id (id, name)
       `)
       .eq('is_flagged', true)
@@ -37,6 +40,7 @@ export default function FlaggedContentQueue() {
 
     if (error) {
       console.error('[FlaggedContent] error:', error.message);
+      setErrorMsg(error.message);
     } else {
       setLogs(data || []);
     }
@@ -114,6 +118,12 @@ export default function FlaggedContentQueue() {
                   </div>
                 </td>
               </tr>
+            ) : errorMsg ? (
+              <tr>
+                <td colSpan={5} className="px-6 py-12 text-center text-red-400">
+                  Failed to load flagged content: {errorMsg}
+                </td>
+              </tr>
             ) : logs.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
@@ -124,16 +134,18 @@ export default function FlaggedContentQueue() {
             ) : (
               logs.map((log) => {
                 const isActioning = actionLoading === log.id;
+                const logType = log.interaction_type || 'complain';
+                const logText = log.reason_text;
                 return (
                   <tr key={log.id} className="border-b border-slate-700/50 hover:bg-slate-800/50 transition-colors">
                     <td className="px-6 py-4 max-w-xs">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-xs ${log.type === 'recommend' ? 'text-emerald-400' : 'text-red-400'}`}>
-                          {log.type === 'recommend' ? '👍' : '👎'}
+                        <span className={`text-xs ${logType === 'recommend' ? 'text-emerald-400' : 'text-red-400'}`}>
+                          {logType === 'recommend' ? '👍' : '👎'}
                         </span>
-                        <span className="text-xs text-slate-500 uppercase">{log.type}</span>
+                        <span className="text-xs text-slate-500 uppercase">{logType}</span>
                       </div>
-                      <p className="text-slate-300 text-sm truncate">{log.text || '—'}</p>
+                      <p className="text-slate-300 text-sm truncate">{logText || '—'}</p>
                     </td>
                     <td className="px-6 py-4">
                       <span className="text-slate-300">{log.business?.name || '—'}</span>
