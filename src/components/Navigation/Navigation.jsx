@@ -17,6 +17,7 @@ export function Navigation({
 
   const navItems = [
     { key: 'home', label: t('home') },
+    { key: 'guides', label: lang === 'ar' ? 'أدلة ليبيا' : 'Libya Guides' },
     { key: 'discover', label: t('discover') },
     { key: 'add', label: t('add_business') },
     { key: 'about', label: t('about') },
@@ -35,15 +36,18 @@ export function Navigation({
           </div>
 
           <div className="hidden md:flex items-center gap-6">
-            {navItems.map(item => (
+            {navItems.map(item => {
+              const isActive = currentPage === item.key || (item.key === 'guides' && currentPage.startsWith('guides'));
+              return (
               <button
                 key={item.key}
                 onClick={() => navigateTo(item.key)}
-                className={`text-base font-medium ${currentPage === item.key ? 'text-green-600' : 'text-slate-600 hover:text-blue-600'}`}
+                className={`text-base font-medium ${isActive ? 'text-green-600' : 'text-slate-600 hover:text-blue-600'}`}
               >
                 {item.label}
               </button>
-            ))}
+              );
+            })}
 
             <button
               onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
