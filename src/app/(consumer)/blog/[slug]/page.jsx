@@ -19,6 +19,8 @@ import {
     Info,
     ArrowLeft,
     ArrowRight,
+    Camera,
+    ExternalLink,
 } from 'lucide-react';
 import {
     LIBYA_BLOG_POSTS,
@@ -204,8 +206,8 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                         {isRTL ? post.excerptAr : post.excerptEn}
                     </p>
 
-                    {/* Cover Photography Frame */}
-                    <figure className="pt-2">
+                    {/* Cover Photography Frame with Authentic Photographer Attribution */}
+                    <figure className="pt-2 space-y-2.5">
                         <div className="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl aspect-[16/9] bg-slate-900">
                             <img
                                 src={post.coverImage}
@@ -216,6 +218,28 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                 className="w-full h-full object-cover"
                             />
                         </div>
+                        {post.photoCredit && (
+                            <figcaption className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-400">
+                                <span className="inline-flex items-center gap-1.5">
+                                    <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-hidden="true" />
+                                    <span>{isRTL ? post.photoCredit.locationAr : post.photoCredit.locationEn}</span>
+                                </span>
+                                <a
+                                    href={post.photoCredit.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-slate-300 hover:text-emerald-300 transition-colors"
+                                >
+                                    <Camera className="w-3.5 h-3.5 text-amber-300 shrink-0" aria-hidden="true" />
+                                    <span>
+                                        {isRTL
+                                            ? `تصوير: ${post.photoCredit.authorAr} • ${post.photoCredit.license}`
+                                            : `Photo by ${post.photoCredit.author} • ${post.photoCredit.license} (${post.photoCredit.sourceLabel})`}
+                                    </span>
+                                    <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
+                                </a>
+                            </figcaption>
+                        )}
                     </figure>
                 </div>
             </header>
@@ -369,14 +393,21 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                             </section>
                         )}
 
-                        {/* Editorial Neutrality Notice */}
+                        {/* Editorial Neutrality & Authentic Libyan Photography Attribution Notice */}
                         <div className="bg-slate-100 rounded-2xl p-4 border border-slate-200 flex items-start gap-2.5 text-xs text-slate-600 leading-relaxed">
                             <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" aria-hidden="true" />
-                            <span>
-                                {isRTL
-                                    ? 'هذا المقال التحريري مستقل بالكامل ولا يتضمن إعلانات مدفوعة. جميع الأماكن المذكورة مرتبطة بسجل الثقة العام ومؤشر القَدْر الموثّق على منصة تقدير ليبيا.'
-                                    : 'This editorial guide is 100% independent with zero paid placements. Every featured venue links directly to its live community Gader Index profile on Tagdeer Libya.'}
-                            </span>
+                            <div className="space-y-1.5">
+                                <p>
+                                    {isRTL
+                                        ? 'هذا المقال التحريري مستقل بالكامل ولا يتضمن إعلانات مدفوعة. جميع الأماكن المذكورة مرتبطة بسجل الثقة العام ومؤشر القَدْر الموثّق على منصة تقدير ليبيا.'
+                                        : 'This editorial guide is 100% independent with zero paid placements. Every featured venue links directly to its live community Gader Index profile on Tagdeer Libya.'}
+                                </p>
+                                <p className="text-slate-500">
+                                    {isRTL
+                                        ? 'تعتمد أدلة تقدير صوراً حقيقية لليبيا مع حفظ كامل حقوق المصوّرين الليبيين والدوليين. هل أنت مصوّر ليبي وتود مشاركة صورك الموثّقة باسمك في أدلة ليبيا؟ تواصل معنا عبر support@tagdeer.app.'
+                                        : 'Tagdeer guides feature authentic photographs of Libya with full photographer attribution. Are you a Libyan photographer who wants your work featured with credit? Reach us at support@tagdeer.app.'}
+                                </p>
+                            </div>
                         </div>
                     </article>
 
