@@ -1,6 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
     buildFaqJsonLd,
+    buildOrganizationJsonLd,
+    buildSiteNavigationJsonLd,
     buildStorefrontBreadcrumbJsonLd,
     buildStorefrontFaqItems,
     buildStorefrontJsonLd,
@@ -159,7 +161,22 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
 
         const webLd = buildWebsiteJsonLd();
         expect(webLd['@type']).toBe('WebSite');
+        expect(webLd.name).toBe('تقدير ليبيا');
+        expect(webLd.alternateName).toContain('Tagdeer Libya');
         expect(webLd.potentialAction.target.urlTemplate).toBe('https://tagdeer.app/discover?q={search_term_string}');
+
+        const orgLd = buildOrganizationJsonLd();
+        expect(orgLd['@type']).toBe('Organization');
+        expect(orgLd.logo['@type']).toBe('ImageObject');
+        expect(orgLd.logo.url).toBe('https://tagdeer.app/icon-512x512.png');
+        expect(orgLd.logo.width).toBe(512);
+        expect(orgLd.address.addressCountry).toBe('LY');
+
+        const navLd = buildSiteNavigationJsonLd();
+        expect(navLd['@type']).toBe('ItemList');
+        expect(navLd.itemListElement).toHaveLength(6);
+        expect(navLd.itemListElement[0]['@type']).toBe('SiteNavigationElement');
+        expect(navLd.itemListElement.map((i) => i.url)).toContain('https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya');
     });
 
     it('omits aggregateRating when business has zero votes', () => {
