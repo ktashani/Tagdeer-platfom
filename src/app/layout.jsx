@@ -1,10 +1,11 @@
 import '../app/globals.css';
 import { TagdeerProvider } from '../context/TagdeerContext';
-import { buildWebsiteJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
+import { buildOrganizationJsonLd, buildWebsiteJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
 
 const siteUrl = getSiteUrl();
 const isNonProdSite = siteUrl.includes('staging.') || siteUrl.includes('.vercel.app');
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined;
+const defaultOgImage = `${siteUrl}/api/og?name=${encodeURIComponent('تقدير ليبيا')}&region=${encodeURIComponent('ليبيا')}&category=${encodeURIComponent('سجل الثقة الموثّق')}`;
 
 export const metadata = {
     metadataBase: new URL(siteUrl),
@@ -18,16 +19,25 @@ export const metadata = {
         : {
               index: true,
               follow: true,
+              googleBot: {
+                  index: true,
+                  follow: true,
+                  'max-image-preview': 'large',
+                  'max-snippet': -1,
+                  'max-video-preview': -1,
+              },
           },
     title: {
         default: 'تقدير ليبيا | تقييم الشركات، المصحات، المصارف والمطاعم — مؤشر القَدْر',
         template: '%s',
     },
     description:
-        'أعطيهم تقديرك، واكسب قدرك — سجل الثقة الليبي الموثّق لتقييم الشركات، المصحات والعيادات، المصارف، شركات الشحن، الطيران والمطاعم في طرابلس وبنغازي ومصراتة عبر مؤشر القَدْر.',
+        'أعطيهم تقديرك، واكسب قدرك — سجل الثقة الليبي الموثّق لتقييم الشركات، المصحات والعيادات، المصارف، شركات الشحن، الطيران، المقاهي والمطاعم في طرابلس وبنغازي ومصراتة عبر مؤشر القَدْر.',
     keywords: [
         'تقدير ليبيا',
         'تقييم شركات ليبيا',
+        'أفضل مقاهي طرابلس',
+        'أفضل مطاعم طرابلس وبنغازي',
         'تقييم مصحات طرابلس',
         'تقييم عيادات بنغازي',
         'مؤشر القَدْر',
@@ -45,18 +55,21 @@ export const metadata = {
         siteName: 'تقدير | Tagdeer Libya',
         title: 'تقدير ليبيا — أعطيهم تقديرك، واكسب قدرك',
         description:
-            'اطلع على مؤشر القَدْر وتجارب العملاء الحقيقية لأشهر الشركات، المصحات، المصارف، وشركات الشحن في ليبيا قبل ما تدفع.',
+            'اطلع على مؤشر القَدْر وتجارب العملاء الحقيقية لأشهر الشركات، المقاهي، المطاعم، المصحات، والمصارف في ليبيا قبل ما تدفع.',
+        images: [{ url: defaultOgImage, width: 1200, height: 630, alt: 'تقدير ليبيا — مؤشر القَدْر' }],
     },
     twitter: {
         card: 'summary_large_image',
         title: 'تقدير ليبيا — سجل الثقة الموثّق',
-        description: 'تقييمات حقيقية وموثّقة للشركات والخدمات في ليبيا عبر مؤشر القَدْر.',
+        description: 'تقييمات حقيقية وموثّقة للشركات، المقاهي، المطاعم والخدمات في ليبيا عبر مؤشر القَدْر.',
+        images: [defaultOgImage],
     },
     ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 };
 
 export default function RootLayout({ children }) {
     const websiteJsonLd = buildWebsiteJsonLd();
+    const orgJsonLd = buildOrganizationJsonLd();
 
     return (
         <html lang="ar" suppressHydrationWarning>
@@ -64,6 +77,10 @@ export default function RootLayout({ children }) {
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd) }}
+                />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgJsonLd) }}
                 />
                 <TagdeerProvider>
                     {children}
