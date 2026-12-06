@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import StorefrontGalleryUI from '@/components/consumer/StorefrontGalleryUI';
 import StorefrontProductsUI from '@/components/consumer/StorefrontProductsUI';
+import { buildStorefrontJsonLd, serializeJsonLd, getSiteUrl } from '@/lib/seo';
 // Supabase Server Client
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -86,12 +87,21 @@ export async function generateMetadata({ params, searchParams }) {
     const seo = storefront.seo_metadata || {};
     const biz = storefront.businesses;
 
+    const siteUrl = getSiteUrl();
     const meta = {
         title: seo.title || `${biz?.name} | Tagdeer`,
         description: seo.description || `Discover ${biz?.name} in ${biz?.region} on Tagdeer.`,
+        alternates: {
+            canonical: `${siteUrl}/b/${slug}`,
+            languages: {
+                'ar-LY': `${siteUrl}/b/${slug}`,
+                'en-US': `${siteUrl}/b/${slug}?lang=en`,
+            },
+        },
         openGraph: {
             title: seo.title || biz?.name,
             description: seo.description || `Discover ${biz?.name} on Tagdeer`,
+            url: `${siteUrl}/b/${slug}`,
             images: seo.og_image ? [{ url: seo.og_image }] : [],
             type: 'website',
         },
@@ -184,23 +194,20 @@ export default async function PublicStorefront({ params, searchParams }) {
             : null;
     const trustScore = gaderScore != null ? `${gaderScore}%` : 'N/A';
 
-    // JSON-LD Structured Data
-    const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'LocalBusiness',
-        name: business.name,
-        description: storefront.description,
-        image: storefront.logo_url || storefront.banner_url,
-        url: `https://tagdeer.app/b/${slug}`,
-        address: { '@type': 'PostalAddress', addressRegion: business.region, addressCountry: 'LY' },
-        ...(contacts.phone && { telephone: contacts.phone }),
-        ...(contacts.website && { sameAs: [contacts.website] }),
-    };
+    // JSON-LD Structured Data (LocalBusiness + Gader Index AggregateRating)
+    const jsonLd = buildStorefrontJsonLd({
+        slug,
+        storefront,
+        business,
+        contacts,
+        gaderScore,
+        totalVotes,
+    });
 
     return (
         <main className="min-h-screen bg-[#f0f2f5] dark:bg-black/95 pb-24" dir={isRTL ? 'rtl' : 'ltr'}>
             {/* JSON-LD */}
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
             {/* ─── Tracking Pixels ───────────────────────────── */}
             {seo.meta_pixel_id && (

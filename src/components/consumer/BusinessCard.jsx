@@ -62,7 +62,7 @@ function BusinessCard({ business, t, lang, isRTL, shareToFacebook, expandedLogs,
                 </div>
             )}
 
-            {/* TODO: Phase 6 — Move JSON-LD to a server component for proper SEO indexing */}
+            {/* Structured Data JSON-LD is rendered server-side on /b/[slug] */}
 
 
             <div className="flex items-start gap-4 mb-4 relative z-0">

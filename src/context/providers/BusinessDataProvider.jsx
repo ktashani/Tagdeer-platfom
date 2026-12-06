@@ -19,7 +19,12 @@ export function BusinessDataProvider({ children }) {
                 const ADMIN_ROLES = ['super_admin', 'admin', 'assistant_admin', 'support_agent'];
                 const isAdmin = ADMIN_ROLES.includes(user?.role) || user?.userId === 'ADMIN-MOCK' || user?.isDevBypass;
 
-                let mainQuery = supabase.from('businesses').select('*, logs(id, interaction_type, reason_text, created_at, helpful_votes, unhelpful_votes, fingerprint, profile_id, business_id), storefronts(slug, logo_url, status)').limit(200);
+                let mainQuery = supabase
+                    .from('businesses')
+                    .select('*, logs(id, interaction_type, reason_text, created_at, helpful_votes, unhelpful_votes, fingerprint, profile_id, business_id), storefronts(slug, logo_url, status)')
+                    .order('created_at', { referencedTable: 'logs', ascending: false })
+                    .limit(15, { referencedTable: 'logs' })
+                    .limit(200);
                 if (!isAdmin) {
                     mainQuery = mainQuery.eq('status', 'published');
                 }
@@ -159,7 +164,9 @@ export function BusinessDataProvider({ children }) {
         };
         fetchBusinesses();
 
-        if (supabase) {
+        // Scope Realtime subscriptions to authenticated sessions only so anonymous
+        // directory visitors do not exhaust Supabase Realtime WebSocket quotas.
+        if (supabase && user?.id && !user?.isDevBypass) {
             const channel = supabase
                 .channel('public:businesses')
                 .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'businesses' }, (payload) => {
