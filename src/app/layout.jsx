@@ -1,14 +1,37 @@
 import '../app/globals.css';
 import { TagdeerProvider } from '../context/TagdeerContext';
-import { buildOrganizationJsonLd, buildWebsiteJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
+import {
+    buildOrganizationJsonLd,
+    buildSiteNavigationJsonLd,
+    buildWebsiteJsonLd,
+    getSiteUrl,
+    serializeJsonLd,
+} from '@/lib/seo';
 
 const siteUrl = getSiteUrl();
 const isNonProdSite = siteUrl.includes('staging.') || siteUrl.includes('.vercel.app');
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined;
 const defaultOgImage = `${siteUrl}/api/og?name=${encodeURIComponent('تقدير ليبيا')}&region=${encodeURIComponent('ليبيا')}&category=${encodeURIComponent('سجل الثقة الموثّق')}`;
 
+export const viewport = {
+    themeColor: '#059669',
+};
+
 export const metadata = {
     metadataBase: new URL(siteUrl),
+    applicationName: 'تقدير ليبيا | Tagdeer Libya',
+    manifest: '/site.webmanifest',
+    icons: {
+        icon: [
+            { url: '/favicon.ico', sizes: 'any' },
+            { url: '/icon.svg', type: 'image/svg+xml' },
+            { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+            { url: '/icon-96x96.png', sizes: '96x96', type: 'image/png' },
+            { url: '/icon-192x192.png', sizes: '192x192', type: 'image/png' },
+        ],
+        shortcut: ['/favicon.ico'],
+        apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
     robots: isNonProdSite
         ? {
               index: false,
@@ -52,7 +75,7 @@ export const metadata = {
         type: 'website',
         locale: 'ar_LY',
         url: siteUrl,
-        siteName: 'تقدير | Tagdeer Libya',
+        siteName: 'تقدير ليبيا | Tagdeer Libya',
         title: 'تقدير ليبيا — أعطيهم تقديرك، واكسب قدرك',
         description:
             'اطلع على مؤشر القَدْر وتجارب العملاء الحقيقية لأشهر الشركات، المقاهي، المطاعم، المصحات، والمصارف في ليبيا قبل ما تدفع.',
@@ -70,6 +93,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
     const websiteJsonLd = buildWebsiteJsonLd();
     const orgJsonLd = buildOrganizationJsonLd();
+    const navJsonLd = buildSiteNavigationJsonLd();
 
     return (
         <html lang="ar" suppressHydrationWarning>
@@ -81,6 +105,10 @@ export default function RootLayout({ children }) {
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(orgJsonLd) }}
+                />
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(navJsonLd) }}
                 />
                 <TagdeerProvider>
                     {children}

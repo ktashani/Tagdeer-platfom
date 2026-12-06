@@ -356,17 +356,45 @@ export function buildHubItemListJsonLd({ title, url, items = [] }) {
 
 export function buildOrganizationJsonLd() {
     const siteUrl = getSiteUrl();
+    const logoUrl = `${siteUrl}/icon-512x512.png`;
     return {
         '@context': 'https://schema.org',
         '@type': 'Organization',
-        name: 'تقدير ليبيا | Tagdeer',
-        alternateName: ['تقدير', 'Tagdeer Libya'],
+        '@id': `${siteUrl}/#organization`,
+        name: 'تقدير ليبيا | Tagdeer Libya',
+        legalName: 'Tagdeer Libya — Verified Trust Ledger',
+        alternateName: ['تقدير ليبيا', 'Tagdeer Libya', 'Tagdeer.app', 'منصة تقدير ليبيا', 'Tagdeer'],
         url: siteUrl,
-        logo: `${siteUrl}/api/og?name=Tagdeer+Libya&region=Libya&category=Verified+Trust+Ledger`,
+        slogan: 'أعطيهم تقديرك، واكسب قدرك',
+        description:
+            'تقدير ليبيا (tagdeer.app) — سجل الثقة المجتمعي الليبي المستقل لتقييم الشركات، المقاهي، المطاعم، المصحات، المصارف، وأدلة السياحة ومواقع اليونسكو في ليبيا عبر مؤشر القَدْر.',
+        logo: {
+            '@type': 'ImageObject',
+            '@id': `${siteUrl}/#logo`,
+            url: logoUrl,
+            contentUrl: logoUrl,
+            width: 512,
+            height: 512,
+            caption: 'تقدير ليبيا | Tagdeer Libya Logo',
+        },
+        image: logoUrl,
+        address: {
+            '@type': 'PostalAddress',
+            addressLocality: 'Tripoli',
+            addressCountry: 'LY',
+        },
         areaServed: {
             '@type': 'Country',
             name: 'Libya',
         },
+        knowsAbout: [
+            'Libya Business Directory',
+            'Gader Index Trust Ledger',
+            'Tripoli, Benghazi & Misrata Cafes and Restaurants',
+            'Libya UNESCO World Heritage Travel Guides',
+            'Libyan Traditional Food & Street Food Culture',
+        ],
+        publishingPrinciples: `${siteUrl}/terms`,
         contactPoint: {
             '@type': 'ContactPoint',
             email: 'support@tagdeer.app',
@@ -381,11 +409,16 @@ export function buildWebsiteJsonLd() {
     return {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
-        name: 'تقدير ليبيا | Tagdeer',
-        alternateName: ['تقدير', 'Tagdeer Libya', 'Tagdeer'],
+        '@id': `${siteUrl}/#website`,
+        name: 'تقدير ليبيا',
+        alternateName: ['Tagdeer Libya', 'Tagdeer.app', 'تقدير | Tagdeer Libya', 'Tagdeer'],
         url: siteUrl,
         inLanguage: ['ar-LY', 'en'],
-        description: 'أعطيهم تقديرك، واكسب قدرك — سجل الثقة الليبي الموثّق لتقييم الشركات، المصحات، المصارف، شركات الشحن والمطاعم عبر مؤشر القَدْر.',
+        publisher: {
+            '@id': `${siteUrl}/#organization`,
+        },
+        description:
+            'أعطيهم تقديرك، واكسب قدرك — سجل الثقة الليبي الموثّق لتقييم الشركات، المصحات، المصارف، شركات الشحن، المطاعم وأدلة السياحة في ليبيا عبر مؤشر القَدْر.',
         potentialAction: {
             '@type': 'SearchAction',
             target: {
@@ -394,6 +427,60 @@ export function buildWebsiteJsonLd() {
             },
             'query-input': 'required name=search_term_string',
         },
+    };
+}
+
+/**
+ * Emits Schema.org SiteNavigationElement graph reinforcing top organic Google Sitelinks
+ * for tagdeer.app across Libyan directory search, city guides, UNESCO landmarks, and blog.
+ */
+export function buildSiteNavigationJsonLd() {
+    const siteUrl = getSiteUrl();
+    const sitelinks = [
+        {
+            name: 'اكتشف الأنشطة في ليبيا | Discover Libya',
+            description: 'تصفّح وقارن تقييمات الشركات، المصحات، المصارف والمطاعم في طرابلس وبنغازي ومصراتة عبر مؤشر القَدْر.',
+            url: `${siteUrl}/discover`,
+        },
+        {
+            name: 'أدلة ليبيا والسياحة | Libya Guides',
+            description: 'أدلة تقدير المحدثة للمقاهي، المطاعم، المعالم السياحية ومواقع اليونسكو في ليبيا بالعربية والإنجليزية.',
+            url: `${siteUrl}/guides`,
+        },
+        {
+            name: 'مواقع اليونسكو والمعالم السياحية في ليبيا',
+            description: 'دليل مواقع التراث العالمي في ليبيا (لبدة الكبرى، صبراتة، شحات، غدامس، أكاكوس) مع اتجاهات الوصول.',
+            url: `${siteUrl}/guides/unesco-heritage-tourist-landmarks-libya`,
+        },
+        {
+            name: 'مدونة تقدير ليبيا | Libya Travel Blog',
+            description: 'مقالات وأدلة الزوار حول أين تذهب في طرابلس، ثقافة الأكل الليبي الشعبي، والمطاعم العالمية في ليبيا.',
+            url: `${siteUrl}/blog`,
+        },
+        {
+            name: 'المطاعم العالمية في ليبيا | International Dining',
+            description: 'دليل أفضل المطاعم الهندية، الإيطالية، التركية، اللبنانية والآسيوية في طرابلس وبنغازي ومصراتة.',
+            url: `${siteUrl}/guides/best-international-restaurants-libya`,
+        },
+        {
+            name: 'أضف نشاطاً تجارياً أو وثّق صفحتك',
+            description: 'أضف نشاطاً تجارياً لدليل الثقة المجتمعي أو وثّق صفحتك مجاناً عبر بوابة التجار.',
+            url: `${siteUrl}/add`,
+        },
+    ];
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        '@id': `${siteUrl}/#sitelinks`,
+        name: 'تقدير ليبيا — الروابط الرئيسية',
+        itemListElement: sitelinks.map((link, idx) => ({
+            '@type': 'SiteNavigationElement',
+            position: idx + 1,
+            name: link.name,
+            description: link.description,
+            url: link.url,
+        })),
     };
 }
 
