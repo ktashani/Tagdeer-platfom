@@ -21,12 +21,23 @@ export default function DisputesPage() {
         try {
             const { data, error } = await supabase
                 .from('resolution_threads')
-                .select('id, status, created_at, updated_at, business_id, businesses(name, region), logs(interaction_type, reason_text)')
+                .select('id, log_id, status, created_at, updated_at, business_id, businesses(name, region)')
                 .order('created_at', { ascending: false })
                 .limit(100);
 
             if (!error && data) {
-                setThreads(data);
+                const logIds = [...new Set(data.map((t) => t.log_id).filter(Boolean))];
+                let logMap = {};
+                if (logIds.length > 0) {
+                    const { data: logsData } = await supabase
+                        .from('logs')
+                        .select('id, interaction_type, reason_text')
+                        .in('id', logIds);
+                    if (logsData) {
+                        logMap = Object.fromEntries(logsData.map((l) => [l.id, l]));
+                    }
+                }
+                setThreads(data.map((t) => ({ ...t, logs: logMap[t.log_id] || null })));
             }
         } catch (err) {
             console.error('[AdminDisputes] failed to load resolution threads:', err);
