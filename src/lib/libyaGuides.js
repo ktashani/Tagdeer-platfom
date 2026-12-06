@@ -552,7 +552,7 @@ export const LIBYA_GUIDES = [
         subtitleEn: 'Benghazi’s busiest cafés, smoked BBQ spots, seafood restaurants, and family dining across Venezia Street, Fuwaihat, and Al-Hadayeq.',
         seoTitleAr: 'أفضل المقاهي والمطاعم في بنغازي 2026 — فينيسيا والفويهات والحدائق | تقدير',
         seoTitleEn: 'Best Cafés & Restaurants in Benghazi Libya (2026) | Tagdeer Guide',
-        seoDescAr: 'اكتشف أشهر مطاعم ومقاهي بنغازي (مقهى فينيسيا، بريسكيت الفويهات، بالاس للمأكولات البحرية، روستيك، بوز كافيه، زعفران، بيزا) وشارك تقديرك لترتيبها.',
+        seoDescAr: 'اكتشف أشهر مطاعم ومقاهي بنغازي (مقهى فينيسيا، بريسكيت الفويهات، بالة للمأكولات البحرية، روستيك، بوز كافيه، زعفران، بيزا) وشارك تقديرك لترتيبها.',
         seoDescEn: 'Discover top Benghazi dining & coffee spots: Venesia Cafe, Brisket Fuwaihat, Bala Seafood, Rustic, Pause Café, Zafaran, and Pisa — ranked by community Tagdeer.',
         keywords: [
             'أفضل مطاعم بنغازي',
@@ -899,7 +899,7 @@ export const LIBYA_GUIDES = [
         subtitleEn: 'Where to enjoy authentic Libyan bazeen, couscous, mbakbka, and fresh Mediterranean catches across Tripoli, Benghazi, and Misrata.',
         seoTitleAr: 'أفضل مطاعم الأكل الليبي الشعبي والأسماك في ليبيا 2026 | تقدير',
         seoTitleEn: 'Best Traditional Libyan Food & Seafood Restaurants (2026) | Tagdeer',
-        seoDescAr: 'اكتشف أفضل مطاعم الأكل الشعبي الليبي والأسماك الطازجة (مطعم الشريف، مطعم الآثار، مطعم المدينة، الزرناق، باب البحر، بالاس بنغازي، الربان مصراتة) على تقدير.',
+        seoDescAr: 'اكتشف أفضل مطاعم الأكل الشعبي الليبي والأسماك الطازجة (مطعم الشريف، مطعم الآثار، مطعم المدينة، الزرناق، باب البحر، بالة بنغازي، الربان مصراتة) على تقدير.',
         seoDescEn: 'Discover authentic Libyan traditional restaurants & fresh seafood hubs: Al-Sharif, Al Athar, Al Medina, Al Zarnaq, Bab Al Bahr, Bala Benghazi, and Al-Rabban Misrata.',
         keywords: [
             'أفضل مطعم أكل ليبي شعبي',

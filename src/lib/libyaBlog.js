@@ -340,7 +340,7 @@ export const LIBYA_BLOG_POSTS = [
                 headingEn: 'Fresh Mediterranean Seafood: From Tripoli’s Port to Benghazi & Misrata',
                 paragraphsAr: [
                     'على امتداد الساحل الليبي، تُعد مطاعم الأسماك وجهة رئيسية للعائلات والضيوف. في طرابلس، يشتهر مطعم باب البحر للمأكولات البحرية ومطعم الروبيان، بينما يقدم شرمب نيشن تجربة حديثة لمحبي الجمبري بالصوصات المتنوعة.',
-                    'وفي الشرق والوسط، لا تفوّت مطعم بالاس للمأكولات البحرية في منطقة الحدائق ببنغازي، ومطعم الربان في قصر أحمد بمصراتة لتجربة الأسماك المشوية على الفحم وثمار البحر الطازجة.',
+                    'وفي الشرق والوسط، لا تفوّت مطعم بالة للمأكولات البحرية في منطقة الحدائق ببنغازي، ومطعم الربان في قصر أحمد بمصراتة لتجربة الأسماك المشوية على الفحم وثمار البحر الطازجة.',
                 ],
                 paragraphsEn: [
                     'Along Libya’s sunlit coast, seafood dining is a beloved ritual. In Tripoli, Bab Al Bahr Seafood and Al-Roubian serve daily Mediterranean catches grilled or fried to order, while Shrimp Nation puts a modern spin on spiced shrimp platters.',
@@ -544,7 +544,7 @@ export const LIBYA_BLOG_POSTS = [
                 headingEn: 'Benghazi: Strolling Venezia Street, Western Fuwaihat & Al-Hadayeq',
                 paragraphsAr: [
                     'تشهد بنغازي نهضة واضحة في قطاع الضيافة والمقاهي الحديثة، ويتصدر شارع فينيسيا ومنطقة الفويهات الغربية خريطة الخروج اليومي للعائلات والشباب. ابدأ جولتك في مقهى ومطعم فينيسيا أو بوز كافيه للقهوة الهادئة، وللغداء أو العشاء يتألق مطعم بريسكيت باللحوم المدخنة في الفويهات ومطعم روستيك بأطباقه الغربية في فينيسيا.',
-                    'ولعشاق الأسماك والتسوق، لا تفوّت مطعم بالاس للمأكولات البحرية في الحدائق، ولتسوق العائلة يتصدر مول بنغازي على الطريق الدائري، مع خيارات إقامة مريحة مثل فندق أوزو وفندق توليب.',
+                    'ولعشاق الأسماك والتسوق، لا تفوّت مطعم بالة للمأكولات البحرية في الحدائق، ولتسوق العائلة يتصدر مول بنغازي على الطريق الدائري، مع خيارات إقامة مريحة مثل فندق أوزو وفندق توليب.',
                 ],
                 paragraphsEn: [
                     'Benghazi’s hospitality scene is energetic and welcoming, centered around Venezia Street and Western Fuwaihat. Start with coffee and social vibes at Venesia Cafe & Restaurant or relaxed specialty brews at Pause Café, then head to Brisket for slow-smoked BBQ or Rustic Restaurant for modern steaks and grills.',
