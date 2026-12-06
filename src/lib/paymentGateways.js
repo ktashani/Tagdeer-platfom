@@ -103,7 +103,56 @@ export function calculateGatewayAmount(lydPrice, gateway) {
 }
 
 /**
+ * Extracts a normalized private Cloudflare R2 object key from either
+ * a bare key (`payment_receipts/abc.png`) or a legacy `*.r2.dev/<key>` URL.
+ * Returns null for non-R2 external URLs or invalid inputs.
+ */
+export function extractR2ObjectKey(value) {
+    if (!value || typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        try {
+            const parsed = new URL(trimmed);
+            const r2Base = (process.env.NEXT_PUBLIC_R2_PUBLIC_URL || '').replace(/\/$/, '');
+            const matchesConfiguredR2 = r2Base && trimmed.startsWith(`${r2Base}/`);
+            if (parsed.hostname.endsWith('.r2.dev') || matchesConfiguredR2) {
+                return parsed.pathname.replace(/^\/+/, '') || null;
+            }
+            return null;
+        } catch {
+            return null;
+        }
+    }
+
+    return trimmed.replace(/^\/+/, '');
+}
+
+/**
+ * Resolves a transaction receipt reference (`proof_url` or `screenshot_url`)
+ * to a browser-viewable URL:
+ * - Private R2 object keys & legacy `*.r2.dev` URLs → `/api/storage/view?key=...`
+ * - External merchant-pasted `https://...` URLs → returned unchanged
+ */
+export function resolveReceiptHref(value) {
+    if (!value || typeof value !== 'string') return '';
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+
+    const r2Key = extractR2ObjectKey(trimmed);
+    if (r2Key) {
+        return `/api/storage/view?key=${encodeURIComponent(r2Key)}`;
+    }
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+        return trimmed;
+    }
+    return '';
+}
+
+/**
  * Builds public URL for an uploaded Cloudflare R2 object key.
+ * @deprecated Prefer storing the bare objectKey and viewing via resolveReceiptHref().
  */
 export function buildR2PublicUrl(objectKey) {
     if (!objectKey) return '';

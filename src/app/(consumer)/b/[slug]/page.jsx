@@ -13,7 +13,7 @@ import {
 import StorefrontGalleryUI from '@/components/consumer/StorefrontGalleryUI';
 import StorefrontProductsUI from '@/components/consumer/StorefrontProductsUI';
 import WhatsAppShareButton from '@/components/consumer/WhatsAppShareButton';
-import { buildStorefrontJsonLd, serializeJsonLd, getSiteUrl } from '@/lib/seo';
+import { buildStorefrontJsonLd, serializeJsonLd, sanitizeTrackingIds, getSiteUrl } from '@/lib/seo';
 // Supabase Server Client
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -86,6 +86,7 @@ export async function generateMetadata({ params, searchParams }) {
     if (!storefront) return { title: 'Storefront Not Found | Tagdeer' };
 
     const seo = storefront.seo_metadata || {};
+    const { metaPixelId, googleAdsId, gtmId } = sanitizeTrackingIds(seo);
     const biz = storefront.businesses;
     const siteUrl = getSiteUrl();
     const totalVotes = (biz?.recommends || 0) + (biz?.complains || 0);
@@ -174,6 +175,7 @@ export default async function PublicStorefront({ params, searchParams }) {
     const theme = storefront.theme_config || { primaryColor: '#10b981', secondaryColor: '#0f172a' };
     const contacts = storefront.contact_overrides || {};
     const seo = storefront.seo_metadata || {};
+    const { metaPixelId, googleAdsId, gtmId } = sanitizeTrackingIds(seo);
 
     // Defensive: sort/limit logs client-side as fallback if PostgREST nested ordering fails
     const recentLogs = (business.logs || [])
@@ -222,27 +224,27 @@ export default async function PublicStorefront({ params, searchParams }) {
             {/* JSON-LD */}
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
 
-            {/* ─── Tracking Pixels ───────────────────────────── */}
-            {seo.meta_pixel_id && (
+            {/* ─── Tracking Pixels (strictly validated against XSS) ──── */}
+            {metaPixelId && (
                 <Script id="fb-pixel" strategy="afterInteractive">{`
                     !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
                     n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
                     n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
                     t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
                     (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-                    fbq('init','${seo.meta_pixel_id}');fbq('track','PageView');
+                    fbq('init','${metaPixelId}');fbq('track','PageView');
                 `}</Script>
             )}
-            {seo.google_ads_id && (
+            {googleAdsId && (
                 <>
-                    <Script src={`https://www.googletagmanager.com/gtag/js?id=${seo.google_ads_id}`} strategy="afterInteractive" />
-                    <Script id="gtag-ads">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${seo.google_ads_id}');`}</Script>
+                    <Script src={`https://www.googletagmanager.com/gtag/js?id=${googleAdsId}`} strategy="afterInteractive" />
+                    <Script id="gtag-ads">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${googleAdsId}');`}</Script>
                 </>
             )}
-            {seo.gtm_id && !seo.google_ads_id && (
+            {gtmId && !googleAdsId && (
                 <>
-                    <Script src={`https://www.googletagmanager.com/gtag/js?id=${seo.gtm_id}`} strategy="afterInteractive" />
-                    <Script id="gtag-gtm">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${seo.gtm_id}');`}</Script>
+                    <Script src={`https://www.googletagmanager.com/gtag/js?id=${gtmId}`} strategy="afterInteractive" />
+                    <Script id="gtag-gtm">{`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${gtmId}');`}</Script>
                 </>
             )}
 

@@ -25,6 +25,13 @@ export function buildStorefrontJsonLd({ slug, storefront, business, contacts = {
         sameAs.push(fb.startsWith('http') ? fb : `https://facebook.com/${fb}`);
     }
 
+    const rawImage = storefront?.logo_url || storefront?.banner_url || undefined;
+    const resolvedImage = rawImage
+        ? rawImage.startsWith('/')
+            ? `${siteUrl}${rawImage}`
+            : rawImage
+        : undefined;
+
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': 'LocalBusiness',
@@ -32,7 +39,7 @@ export function buildStorefrontJsonLd({ slug, storefront, business, contacts = {
         description:
             storefront?.description ||
             (business?.name ? `Discover verified Tagdeer evaluations for ${business.name} in ${business.region || 'Libya'}.` : undefined),
-        image: storefront?.logo_url || storefront?.banner_url || undefined,
+        image: resolvedImage,
         url: canonicalUrl,
         address: {
             '@type': 'PostalAddress',
@@ -63,4 +70,24 @@ export function buildStorefrontJsonLd({ slug, storefront, business, contacts = {
  */
 export function serializeJsonLd(data) {
     return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+const META_PIXEL_RE = /^\d{5,20}$/;
+const GOOGLE_ADS_RE = /^(?:AW|G|GT)-[A-Z0-9]{5,20}$/i;
+const GTM_RE = /^GTM-[A-Z0-9]{4,12}$/i;
+
+/**
+ * Strictly validates merchant-supplied tracking IDs before embedding into inline <Script> blocks
+ * to prevent stored XSS on public /b/[slug] storefronts.
+ */
+export function sanitizeTrackingIds(seo = {}) {
+    const rawMeta = typeof seo?.meta_pixel_id === 'string' ? seo.meta_pixel_id.trim() : '';
+    const rawAds = typeof seo?.google_ads_id === 'string' ? seo.google_ads_id.trim() : '';
+    const rawGtm = typeof seo?.gtm_id === 'string' ? seo.gtm_id.trim() : '';
+
+    return {
+        metaPixelId: META_PIXEL_RE.test(rawMeta) ? rawMeta : null,
+        googleAdsId: GOOGLE_ADS_RE.test(rawAds) ? rawAds : null,
+        gtmId: GTM_RE.test(rawGtm) ? rawGtm : null,
+    };
 }
