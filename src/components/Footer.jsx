@@ -40,6 +40,8 @@ export function Footer({ t }) {
                     <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
                         <Link href="/blog" className="text-amber-400 font-bold hover:text-amber-300 transition-colors">مدونة تقدير</Link>
                         <Link href="/blog/unesco-world-heritage-sites-libya-traveler-guide" className="hover:text-amber-300 transition-colors">مواقع اليونسكو في ليبيا</Link>
+                        <Link href="/blog/libyan-traditional-sandwiches-street-food-culture-guide" className="hover:text-amber-300 transition-colors">ثقافة السندويتشات والأكل الشعبي</Link>
+                        <Link href="/blog/international-restaurants-libya-indian-italian-turkish-asian-guide" className="hover:text-amber-300 transition-colors">المطاعم العالمية في ليبيا</Link>
                         <Link href="/blog/what-to-do-in-tripoli-libya-48-hour-guide" className="hover:text-amber-300 transition-colors">أين تذهب في طرابلس (48 ساعة)</Link>
                         <Link href="/blog/first-time-visiting-libya-essential-travel-advisory" className="hover:text-amber-300 transition-colors">دليل المسافر لأول مرة إلى ليبيا</Link>
                         <Link href="/blog/libyan-food-guide-bazeen-couscous-seafood" className="hover:text-amber-300 transition-colors">دليل المطبخ الليبي والأسماك</Link>
@@ -51,6 +53,7 @@ export function Footer({ t }) {
                         <Link href="/guides" className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors">أدلة ليبيا</Link>
                         <Link href="/guides/unesco-heritage-tourist-landmarks-libya" className="hover:text-emerald-400 transition-colors">معالم اليونسكو والسياحة</Link>
                         <Link href="/guides/unesco-heritage-tourist-landmarks-libya?lang=en" className="hover:text-emerald-400 transition-colors">Libya UNESCO Guide (EN)</Link>
+                        <Link href="/guides/best-international-restaurants-libya" className="hover:text-emerald-400 transition-colors">المطاعم العالمية في ليبيا</Link>
                         <Link href="/guides/best-cafes-tripoli" className="hover:text-emerald-400 transition-colors">أفضل مقاهي طرابلس</Link>
                         <Link href="/guides/best-restaurants-tripoli" className="hover:text-emerald-400 transition-colors">أفضل مطاعم طرابلس</Link>
                         <Link href="/guides/best-cafes-restaurants-benghazi" className="hover:text-emerald-400 transition-colors">مقاهي ومطاعم بنغازي</Link>

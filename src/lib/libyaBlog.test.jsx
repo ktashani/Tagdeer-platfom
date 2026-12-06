@@ -27,8 +27,8 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         vi.unstubAllEnvs();
     });
 
-    it('contains 7 complete bilingual editorial tourism & advisory articles with real openly-licensed Libya photos', () => {
-        expect(LIBYA_BLOG_POSTS.length).toBe(7);
+    it('contains 9 complete bilingual editorial tourism, food-culture & international dining articles with real openly-licensed photos', () => {
+        expect(LIBYA_BLOG_POSTS.length).toBe(9);
         const slugs = new Set();
         for (const post of LIBYA_BLOG_POSTS) {
             expect(post.slug).toBeTruthy();
@@ -44,6 +44,15 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
             expect(post.featuredPlaceSlugs.length).toBeGreaterThanOrEqual(4);
             expect(BLOG_CATEGORIES.some((c) => c.id === post.category)).toBe(true);
         }
+
+        const foodCulturePost = getBlogPostBySlug('libyan-traditional-sandwiches-street-food-culture-guide');
+        expect(foodCulturePost).not.toBeNull();
+        expect(foodCulturePost.sections.every((s) => Array.isArray(s.tryAtPlaces) && s.tryAtPlaces.length >= 2)).toBe(true);
+
+        const intlDiningPost = getBlogPostBySlug('international-restaurants-libya-indian-italian-turkish-asian-guide');
+        expect(intlDiningPost).not.toBeNull();
+        expect(intlDiningPost.featuredPlaceSlugs).toContain('al-safeer-indian-tripoli');
+        expect(intlDiningPost.sections.every((s) => Array.isArray(s.tryAtPlaces) && s.tryAtPlaces.length >= 3)).toBe(true);
 
         const tripoliGuide = getBlogPostBySlug('what-to-do-in-tripoli-libya-48-hour-guide');
         expect(tripoliGuide).not.toBeNull();
