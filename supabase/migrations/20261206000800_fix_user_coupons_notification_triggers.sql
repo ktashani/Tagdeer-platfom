@@ -41,9 +41,9 @@ BEGIN
 
         IF FOUND THEN
             v_offer_label := CASE
-                WHEN v_camp.offer_type = 'PERCENTAGE' THEN COALESCE(v_camp.discount_value::TEXT, '') || '%'
-                WHEN v_camp.offer_type = 'FIXED' THEN COALESCE(v_camp.discount_value::TEXT, '') || ' د.ل'
-                WHEN v_camp.offer_type = 'FREE_ITEM' THEN COALESCE(NULLIF(v_camp.item_name, ''), NULLIF(v_camp.title, ''), 'هدية مجانية')
+                WHEN UPPER(COALESCE(v_camp.offer_type, '')) = 'PERCENTAGE' THEN COALESCE(v_camp.discount_value::TEXT, '') || '%'
+                WHEN UPPER(COALESCE(v_camp.offer_type, '')) = 'FIXED' THEN COALESCE(v_camp.discount_value::TEXT, '') || ' د.ل'
+                WHEN UPPER(COALESCE(v_camp.offer_type, '')) = 'FREE_ITEM' THEN COALESCE(NULLIF(v_camp.item_name, ''), NULLIF(v_camp.title, ''), 'هدية مجانية')
                 ELSE COALESCE(NULLIF(v_camp.title, ''), v_camp.discount_value::TEXT, 'مكافأة')
             END;
 
@@ -108,9 +108,9 @@ BEGIN
 
         IF FOUND AND v_recipient_id IS NOT NULL THEN
             v_offer_label := CASE
-                WHEN v_camp.offer_type = 'PERCENTAGE' THEN COALESCE(v_camp.discount_value::TEXT, '') || '%'
-                WHEN v_camp.offer_type = 'FIXED' THEN COALESCE(v_camp.discount_value::TEXT, '') || ' د.ل'
-                WHEN v_camp.offer_type = 'FREE_ITEM' THEN COALESCE(NULLIF(v_camp.item_name, ''), NULLIF(v_camp.title, ''), 'هدية مجانية')
+                WHEN UPPER(COALESCE(v_camp.offer_type, '')) = 'PERCENTAGE' THEN COALESCE(v_camp.discount_value::TEXT, '') || '%'
+                WHEN UPPER(COALESCE(v_camp.offer_type, '')) = 'FIXED' THEN COALESCE(v_camp.discount_value::TEXT, '') || ' د.ل'
+                WHEN UPPER(COALESCE(v_camp.offer_type, '')) = 'FREE_ITEM' THEN COALESCE(NULLIF(v_camp.item_name, ''), NULLIF(v_camp.title, ''), 'هدية مجانية')
                 ELSE COALESCE(NULLIF(v_camp.title, ''), v_camp.discount_value::TEXT, 'كوبون')
             END;
 
