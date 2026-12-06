@@ -145,13 +145,18 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(serialized).toContain('\\u003c/script>');
     });
 
-    it('returns valid robots.txt disallowing admin/merchant/api and linking sitemap', () => {
+    it('returns valid robots.txt disallowing admin/merchant/api and linking sitemap on production, and blocks crawling on staging', () => {
         vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'tagdeer.app');
         const cfg = robots();
         expect(cfg.sitemap).toBe('https://tagdeer.app/sitemap.xml');
         expect(cfg.rules[0].disallow).toContain('/admin');
         expect(cfg.rules[0].disallow).toContain('/merchant');
         expect(cfg.rules[0].disallow).toContain('/api/');
+
+        vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'staging.tagdeer.app');
+        const stgCfg = robots();
+        expect(stgCfg.rules[0].disallow).toBe('/');
+        expect(stgCfg.sitemap).toBeUndefined();
     });
 
     it('includes static routes and programmatic City × Category hubs in sitemap', async () => {
