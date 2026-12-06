@@ -284,6 +284,8 @@ export default function FinancialsPage() {
     }, [allTransactions, subscriptions]);
 
     const GATEWAY_LABELS = {
+        contact_sales: { label: 'Contact Request (No Payment)', color: 'text-sky-300 bg-sky-500/15' },
+        contact_request: { label: 'Contact Request (No Payment)', color: 'text-sky-300 bg-sky-500/15' },
         manual_bank: { label: 'Bank Transfer', color: 'text-amber-400 bg-amber-400/10' },
         crypto_usdt: { label: 'USDT', color: 'text-purple-400 bg-purple-400/10' },
         tlync_lyd: { label: 'Tlync', color: 'text-blue-400 bg-blue-400/10' }
@@ -605,8 +607,11 @@ export default function FinancialsPage() {
                                                     <span className="text-xl font-bold text-emerald-400">{selectedTxn.amount}</span>
                                                 </div>
                                                 {selectedTxn.gatewayRef && (
-                                                    <div className="mt-2 text-xs text-slate-400">
-                                                        <span className="text-slate-500">Ref:</span> <span className="font-mono">{selectedTxn.gatewayRef}</span>
+                                                    <div className="mt-2 text-xs text-slate-300">
+                                                        <span className="text-slate-500">
+                                                            {selectedTxn.gateway === 'contact_sales' ? 'Contact / Note:' : 'Ref:'}
+                                                        </span>{' '}
+                                                        <span className="font-mono">{selectedTxn.gatewayRef}</span>
                                                     </div>
                                                 )}
                                                 {selectedTxn.exchangeRate && (
@@ -618,18 +623,29 @@ export default function FinancialsPage() {
                                         </div>
                                     </div>
 
-                                    <div>
-                                        <h4 className="text-sm font-medium text-slate-300 mb-3 flex items-center gap-2">
-                                            <ImageIcon className="w-4 h-4" /> Transaction Evidence
-                                        </h4>
-                                        <div className="bg-slate-900 border border-slate-700 rounded-lg p-2 aspect-[3/4] max-h-80 mx-auto flex flex-col items-center justify-center relative overflow-hidden group">
-                                            <div className="absolute inset-0 bg-slate-800 flex flex-col items-center justify-center opacity-70">
-                                                <ImageIcon className="w-12 h-12 text-slate-600 mb-2 z-10" />
-                                                <span className="text-sm text-slate-400 z-10">Transaction Screenshot</span>
-                                            </div>
-                                            <img src={selectedTxn.screenshotUrl} alt="Receipt" className="absolute inset-0 w-full h-full object-cover mix-blend-overlay" />
+                                    {selectedTxn.gateway === 'contact_sales' || !selectedTxn.screenshotUrl ? (
+                                        <div className="bg-sky-500/10 border border-sky-500/30 rounded-xl p-4 space-y-1.5">
+                                            <h4 className="text-sm font-bold text-sky-300">
+                                                Subscription Request — No Upfront Payment
+                                            </h4>
+                                            <p className="text-xs text-slate-300 leading-relaxed">
+                                                This merchant requested <strong className="text-white">{selectedTxn.requestedTier}</strong> without submitting an online payment. Contact them at <strong className="text-white">{selectedTxn.ownerEmail}</strong>{selectedTxn.gatewayRef ? ` (Note: ${selectedTxn.gatewayRef})` : ''} to finalize arrangements, then approve below to activate.
+                                            </p>
                                         </div>
-                                    </div>
+                                    ) : (
+                                        <div>
+                                            <h4 className="text-sm font-medium text-slate-300 mb-3 flex items-center gap-2">
+                                                <ImageIcon className="w-4 h-4" /> Transaction Evidence
+                                            </h4>
+                                            <div className="bg-slate-900 border border-slate-700 rounded-lg p-2 aspect-[3/4] max-h-80 mx-auto flex flex-col items-center justify-center relative overflow-hidden group">
+                                                <div className="absolute inset-0 bg-slate-800 flex flex-col items-center justify-center opacity-70">
+                                                    <ImageIcon className="w-12 h-12 text-slate-600 mb-2 z-10" />
+                                                    <span className="text-sm text-slate-400 z-10">Transaction Screenshot</span>
+                                                </div>
+                                                <img src={selectedTxn.screenshotUrl} alt="Receipt" className="absolute inset-0 w-full h-full object-cover mix-blend-overlay" />
+                                            </div>
+                                        </div>
+                                    )}
 
                                 </div>
                                 <div className="p-6 border-t border-slate-700 bg-slate-800 shrink-0 space-y-3">
@@ -638,13 +654,19 @@ export default function FinancialsPage() {
                                         disabled={isConfirming}
                                         className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-white font-bold py-4 rounded-xl transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(16,185,129,0.2)]"
                                     >
-                                        {isConfirming ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />} Confirm Payment & Upgrade Account
+                                        {isConfirming ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}{' '}
+                                        {selectedTxn.gateway === 'contact_sales' || !selectedTxn.screenshotUrl
+                                            ? 'Approve & Activate Subscription'
+                                            : 'Confirm Payment & Upgrade Account'}
                                     </button>
                                     <button
                                         onClick={() => setShowRejectModal(true)}
                                         className="w-full bg-red-500/10 hover:bg-red-500/20 text-red-400 font-bold py-3 rounded-xl transition-colors flex items-center justify-center gap-2 border border-red-500/30"
                                     >
-                                        <XCircle className="w-5 h-5" /> Reject Payment
+                                        <XCircle className="w-5 h-5" />{' '}
+                                        {selectedTxn.gateway === 'contact_sales' || !selectedTxn.screenshotUrl
+                                            ? 'Decline Request'
+                                            : 'Reject Payment'}
                                     </button>
                                 </div>
                             </div>

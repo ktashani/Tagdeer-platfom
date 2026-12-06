@@ -1,18 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Upload, CheckCircle2, Copy, Loader2, CreditCard, AlertCircle } from 'lucide-react';
+import { CheckCircle2, Loader2, Sparkles, AlertCircle, PhoneCall } from 'lucide-react';
 import { supabase as defaultSupabase } from '@/lib/supabaseClient';
-import { getPresignedUploadUrl } from '@/app/actions/storage';
-import {
-    getActivePaymentGateways,
-    calculateGatewayAmount,
-} from '@/lib/paymentGateways';
 
 /**
- * UpgradeRequestForm — allows merchants to request a subscription tier upgrade
- * using live Admin-configured Libyan payment gateways and direct Cloudflare R2
- * transfer receipt upload.
+ * UpgradeRequestForm — Request-Only subscription onboarding.
+ * Merchants select their desired plan and submit a subscription request with NO
+ * upfront payment method or receipt required. The request lands in Admin Financials
+ * so the Tagdeer team can contact the merchant to complete onboarding & activation.
  */
 export default function UpgradeRequestForm({
     currentTier,
@@ -26,129 +22,53 @@ export default function UpgradeRequestForm({
     const isAr = lang === 'ar';
 
     const [tiers, setTiers] = useState([]);
-    const [gateways, setGateways] = useState([]);
     const [selectedTier, setSelectedTier] = useState(null);
-    const [selectedGatewayId, setSelectedGatewayId] = useState('');
-    const [gatewayRef, setGatewayRef] = useState('');
-    const [proofUrl, setProofUrl] = useState('');
-    const [uploadedFileName, setUploadedFileName] = useState('');
-    const [uploadingProof, setUploadingProof] = useState(false);
+    const [contactNote, setContactNote] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [showForm, setShowForm] = useState(defaultOpen);
     const [submitted, setSubmitted] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
-    const [copiedField, setCopiedField] = useState('');
 
     useEffect(() => {
         if (!supabase) return;
         let cancelled = false;
 
-        const fetchSetup = async () => {
+        const fetchTiers = async () => {
             try {
-                const [tiersRes, gwRes] = await Promise.all([
-                    supabase
-                        .from('subscription_tiers')
-                        .select('id, name, name_ar, price, description, description_ar, allocations, is_active')
-                        .order('price', { ascending: true }),
-                    supabase
-                        .from('platform_config')
-                        .select('value')
-                        .eq('key', 'payment_gateways')
-                        .maybeSingle(),
-                ]);
+                const { data } = await supabase
+                    .from('subscription_tiers')
+                    .select('id, name, name_ar, price, description, description_ar, allocations, is_active')
+                    .order('price', { ascending: true });
 
                 if (cancelled) return;
 
-                const activeTiers = (tiersRes.data || []).filter(
+                const activeTiers = (data || []).filter(
                     (t) =>
                         t.is_active !== false &&
                         t.name.toLowerCase() !== (currentTier || '').toLowerCase() &&
                         Number(t.price || 0) > 0
                 );
                 setTiers(activeTiers);
-
-                const activeGws = getActivePaymentGateways(gwRes.data?.value);
-                setGateways(activeGws);
-                if (activeGws.length > 0) {
-                    setSelectedGatewayId((prev) => prev || activeGws[0].id);
-                }
             } catch (err) {
-                console.error('[UpgradeRequestForm] setup load error:', err);
+                console.error('[UpgradeRequestForm] tier load error:', err);
             }
         };
 
-        fetchSetup();
+        fetchTiers();
         return () => {
             cancelled = true;
         };
     }, [currentTier, supabase]);
 
-    const selectedGateway = gateways.find((g) => g.id === selectedGatewayId) || gateways[0] || null;
-    const payable = selectedTier ? calculateGatewayAmount(selectedTier.price, selectedGateway) : null;
-
-    const handleCopy = async (text, key) => {
-        if (!text) return;
-        try {
-            await navigator.clipboard?.writeText(text);
-            setCopiedField(key);
-            setTimeout(() => setCopiedField(''), 2000);
-        } catch {
-            // Clipboard unavailable in some contexts
-        }
-    };
-
-    const handleReceiptFileChange = async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        if (file.size > 10 * 1024 * 1024) {
-            setErrorMsg(isAr ? 'حجم الملف يتجاوز 10 ميجابايت.' : 'File exceeds the 10MB limit.');
-            return;
-        }
-
-        setErrorMsg('');
-        setUploadingProof(true);
-        try {
-            const { uploadUrl, objectKey } = await getPresignedUploadUrl({
-                folder: 'payment_receipts',
-                filename: file.name,
-                contentType: file.type || 'application/octet-stream',
-            });
-
-            const putRes = await fetch(uploadUrl, {
-                method: 'PUT',
-                headers: { 'Content-Type': file.type || 'application/octet-stream' },
-                body: file,
-            });
-
-            if (!putRes.ok) {
-                throw new Error(`Upload failed (${putRes.status})`);
-            }
-
-            // Store private R2 objectKey directly; viewed via authenticated /api/storage/view
-            setProofUrl(objectKey);
-            setUploadedFileName(file.name);
-        } catch (err) {
-            console.error('[UpgradeRequestForm] R2 upload error:', err);
-            setErrorMsg(
-                isAr
-                    ? 'تعذر رفع الإيصال حالياً. يمكنك لصق رابط الإيصال أدناه أو المحاولة مجدداً.'
-                    : 'Receipt upload failed. You can paste a receipt URL below or retry.'
-            );
-        } finally {
-            setUploadingProof(false);
-        }
-    };
-
     const handleSubmit = async () => {
-        if (!selectedTier || !selectedGateway) return;
+        if (!selectedTier) return;
         setErrorMsg('');
 
         if (!businessId) {
             setErrorMsg(
                 isAr
-                    ? 'يرجى اختيار أو توثيق نشاط تجاري أولاً قبل إرسال طلب الترقية.'
-                    : 'Please select or claim a business before requesting an upgrade.'
+                    ? 'يرجى اختيار أو توثيق نشاط تجاري أولاً قبل إرسال طلب الاشتراك.'
+                    : 'Please select or claim a business before submitting a subscription request.'
             );
             return;
         }
@@ -158,23 +78,21 @@ export default function UpgradeRequestForm({
             const { data: { user } } = await supabase.auth.getUser();
             if (!user) throw new Error(isAr ? 'يرجى تسجيل الدخول أولاً' : 'Not authenticated');
 
-            const calc = calculateGatewayAmount(selectedTier.price, selectedGateway);
-
             const { error } = await supabase.from('transactions').insert([
                 {
                     owner_id: user.id,
                     business_id: businessId,
                     requested_tier: selectedTier.name,
                     upgrade_from_tier: currentTier || 'Free',
-                    amount: calc.amount,
-                    currency: calc.currency,
-                    exchange_rate: calc.rate !== 1 ? calc.rate : null,
+                    amount: Number(selectedTier.price || 0),
+                    currency: 'LYD',
+                    exchange_rate: null,
                     duration: '1_month',
-                    payment_method: selectedGateway.type || 'manual',
-                    payment_gateway: selectedGateway.id,
-                    gateway_reference: gatewayRef.trim() || null,
-                    proof_url: proofUrl.trim() || null,
-                    screenshot_url: proofUrl.trim() || null,
+                    payment_method: 'contact_request',
+                    payment_gateway: 'contact_sales',
+                    gateway_reference: contactNote.trim() || null,
+                    proof_url: null,
+                    screenshot_url: null,
                     status: 'pending',
                 },
             ]);
@@ -194,15 +112,15 @@ export default function UpgradeRequestForm({
 
     if (submitted) {
         return (
-            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-6 text-center animate-in zoom-in-95">
-                <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-3" />
-                <h3 className="text-lg font-bold text-emerald-600">
-                    {isAr ? 'تم إرسال طلب الترقية بنجاح!' : 'Upgrade Request Submitted!'}
+            <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-6 text-center animate-in zoom-in-95 space-y-2">
+                <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto" />
+                <h3 className="text-lg font-bold text-emerald-700">
+                    {isAr ? 'تم استلام طلب الاشتراك بنجاح!' : 'Subscription Request Received!'}
                 </h3>
-                <p className="text-slate-500 text-sm mt-1">
+                <p className="text-slate-600 text-sm max-w-md mx-auto leading-relaxed">
                     {isAr
-                        ? 'سيتم مراجعة طلبك من قبل الإدارة وتفعيل باقتك فور التأكيد.'
-                        : 'Our team will verify your payment and activate your plan shortly.'}
+                        ? 'لا يُطلب أي دفع إلكتروني حالياً — سيتواصل معك فريق تقدير قريباً لإتمام الإجراءات وتفعيل باقتك.'
+                        : 'No online payment is required right now — the Tagdeer team will contact you shortly to arrange onboarding and activate your plan.'}
                 </p>
             </div>
         );
@@ -215,7 +133,7 @@ export default function UpgradeRequestForm({
                 onClick={() => setShowForm(true)}
                 className="w-full py-3 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-bold rounded-xl transition-all shadow-lg shadow-indigo-500/20 text-sm"
             >
-                {isAr ? '⬆️ ترقية الاشتراك' : '⬆️ Upgrade Subscription'}
+                {isAr ? '⬆️ طلب ترقية الاشتراك' : '⬆️ Request Plan Upgrade'}
             </button>
         );
     }
@@ -224,8 +142,8 @@ export default function UpgradeRequestForm({
         <div className="bg-slate-900 border border-slate-700 rounded-2xl p-6 space-y-5 text-white animate-in slide-in-from-bottom-2">
             <div className="flex items-center justify-between">
                 <h3 className="text-lg font-bold flex items-center gap-2">
-                    <CreditCard className="w-5 h-5 text-indigo-400" />
-                    {isAr ? 'اختر الباقة وطريقة الدفع' : 'Select Plan & Payment Method'}
+                    <Sparkles className="w-5 h-5 text-indigo-400" aria-hidden="true" />
+                    {isAr ? 'اختر الباقة المطلوبة' : 'Select Your Desired Plan'}
                 </h3>
                 <button
                     type="button"
@@ -239,7 +157,7 @@ export default function UpgradeRequestForm({
 
             {errorMsg && (
                 <div className="bg-red-500/10 border border-red-500/30 text-red-300 rounded-xl p-3 text-xs flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{errorMsg}</span>
                 </div>
             )}
@@ -277,201 +195,58 @@ export default function UpgradeRequestForm({
 
             {selectedTier && (
                 <>
-                    {/* Step 2: Live Gateway Selector */}
-                    {gateways.length > 0 && (
-                        <div className="space-y-2">
-                            <label className="block text-xs font-semibold text-slate-300">
-                                {isAr ? 'طريقة الدفع المتاحة' : 'Available Payment Method'}
-                            </label>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                                {gateways.map((gw) => (
-                                    <button
-                                        type="button"
-                                        key={gw.id}
-                                        onClick={() => setSelectedGatewayId(gw.id)}
-                                        className={`p-3 rounded-xl border text-xs font-semibold transition-all text-start ${
-                                            selectedGateway?.id === gw.id
-                                                ? 'border-emerald-500 bg-emerald-500/15 text-emerald-300'
-                                                : 'border-slate-700 bg-slate-800/50 text-slate-300 hover:border-slate-500'
-                                        }`}
-                                    >
-                                        <div>{isAr ? gw.name_ar : gw.name}</div>
-                                        <div className="text-[10px] text-slate-400 mt-0.5">{gw.currency}</div>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Step 3: Dynamic Gateway Instructions */}
-                    {selectedGateway && payable && (
-                        <div className="bg-blue-500/10 border border-blue-500/25 rounded-xl p-4 space-y-2 text-xs">
-                            <p className="font-bold text-blue-300">
+                    {/* Step 2: Concierge No-Upfront-Payment Notice */}
+                    <div className="bg-sky-500/10 border border-sky-500/25 rounded-xl p-4 flex items-start gap-3 text-xs">
+                        <PhoneCall className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" aria-hidden="true" />
+                        <div className="space-y-1">
+                            <p className="font-bold text-sky-200">
                                 {isAr
-                                    ? `تعليمات الدفع — ${selectedGateway.name_ar}`
-                                    : `Payment Instructions — ${selectedGateway.name}`}
+                                    ? 'بدون دفع إلكتروني حالياً — سيتواصل معك فريقنا'
+                                    : 'No Upfront Payment Required — We Will Contact You'}
                             </p>
-
-                            {selectedGateway.type === 'manual' && (
-                                <div className="text-blue-200 space-y-1.5">
-                                    {selectedGateway.config?.bank_name && (
-                                        <p>
-                                            {isAr ? 'المصرف:' : 'Bank:'}{' '}
-                                            <strong>{selectedGateway.config.bank_name}</strong>
-                                        </p>
-                                    )}
-                                    {selectedGateway.config?.account_number && (
-                                        <div className="flex items-center justify-between gap-2 bg-slate-900/60 px-3 py-1.5 rounded-lg">
-                                            <span dir="ltr" className="font-mono text-white">
-                                                {selectedGateway.config.account_number}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCopy(selectedGateway.config.account_number, 'account')}
-                                                className="text-blue-300 hover:text-white inline-flex items-center gap-1"
-                                            >
-                                                <Copy className="w-3.5 h-3.5" />
-                                                {copiedField === 'account' ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ' : 'Copy')}
-                                            </button>
-                                        </div>
-                                    )}
-                                    <p>
-                                        {isAr ? 'المبلغ المطلوب:' : 'Amount Due:'}{' '}
-                                        <strong>{payable.formatted}</strong>
-                                    </p>
-                                    {(selectedGateway.config?.instructions_ar || selectedGateway.config?.instructions) && (
-                                        <p className="text-slate-300">
-                                            {isAr
-                                                ? selectedGateway.config.instructions_ar || selectedGateway.config.instructions
-                                                : selectedGateway.config.instructions || selectedGateway.config.instructions_ar}
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-
-                            {selectedGateway.type === 'crypto' && (
-                                <div className="text-blue-200 space-y-1.5">
-                                    <p>
-                                        {isAr ? 'الشبكة:' : 'Network:'}{' '}
-                                        <strong>{selectedGateway.config?.network || 'TRC-20'}</strong>
-                                    </p>
-                                    {selectedGateway.config?.wallet_address && (
-                                        <div className="flex items-center justify-between gap-2 bg-slate-900/60 px-3 py-1.5 rounded-lg">
-                                            <span dir="ltr" className="font-mono text-white truncate">
-                                                {selectedGateway.config.wallet_address}
-                                            </span>
-                                            <button
-                                                type="button"
-                                                onClick={() => handleCopy(selectedGateway.config.wallet_address, 'wallet')}
-                                                className="text-blue-300 hover:text-white inline-flex items-center gap-1 shrink-0"
-                                            >
-                                                <Copy className="w-3.5 h-3.5" />
-                                                {copiedField === 'wallet' ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ' : 'Copy')}
-                                            </button>
-                                        </div>
-                                    )}
-                                    <p>
-                                        {isAr ? 'المبلغ المطلوب:' : 'Amount Due:'}{' '}
-                                        <strong>{payable.formatted}</strong>{' '}
-                                        <span className="text-slate-400">
-                                            (1 USDT = {payable.rate} LYD)
-                                        </span>
-                                    </p>
-                                </div>
-                            )}
-
-                            {selectedGateway.type === 'api' && (
-                                <div className="text-blue-200 space-y-1">
-                                    <p>
-                                        {isAr ? 'المبلغ المطلوب:' : 'Amount Due:'}{' '}
-                                        <strong>{payable.formatted}</strong>
-                                    </p>
-                                    <p className="text-slate-300">
-                                        {isAr
-                                            ? 'أدخل رقم المرجع بعد إتمام الدفع عبر البوابة الإلكترونية.'
-                                            : 'Enter your payment reference after completing online checkout.'}
-                                    </p>
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {/* Step 4: Transfer Reference & Direct R2 Receipt Upload */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label className="block text-xs text-slate-400 mb-1">
-                                {isAr ? 'رقم مرجع التحويل / TxHash (اختياري)' : 'Transfer Reference / TxHash (Optional)'}
-                            </label>
-                            <input
-                                type="text"
-                                value={gatewayRef}
-                                onChange={(e) => setGatewayRef(e.target.value)}
-                                placeholder={isAr ? 'مثال: REF-982341' : 'e.g. REF-982341'}
-                                className="w-full px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white placeholder:text-slate-500 text-sm outline-none focus:border-indigo-500"
-                                dir="ltr"
-                            />
-                        </div>
-
-                        <div>
-                            <label className="block text-xs text-slate-400 mb-1">
-                                {isAr ? 'رفع صورة الإيصال (R2)' : 'Upload Transfer Receipt (R2)'}
-                            </label>
-                            <label className="flex items-center justify-center gap-2 w-full px-3 py-2.5 bg-slate-950 border border-dashed border-slate-600 hover:border-indigo-400 rounded-xl text-xs text-slate-300 cursor-pointer transition-colors">
-                                {uploadingProof ? (
-                                    <>
-                                        <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
-                                        <span>{isAr ? 'جاري الرفع...' : 'Uploading...'}</span>
-                                    </>
-                                ) : uploadedFileName ? (
-                                    <>
-                                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                                        <span className="truncate max-w-[180px] text-emerald-300">{uploadedFileName}</span>
-                                    </>
-                                ) : (
-                                    <>
-                                        <Upload className="w-4 h-4 text-indigo-400" />
-                                        <span>{isAr ? 'اختر صورة أو PDF' : 'Choose Image or PDF'}</span>
-                                    </>
-                                )}
-                                <input
-                                    type="file"
-                                    accept="image/*,.pdf"
-                                    onChange={handleReceiptFileChange}
-                                    disabled={uploadingProof}
-                                    className="hidden"
-                                />
-                            </label>
+                            <p className="text-sky-100/80 leading-relaxed">
+                                {isAr
+                                    ? `سيتم تسجيل طلب اشتراكك في باقة ${selectedTier.name_ar || selectedTier.name} (${selectedTier.price} د.ل/شهر) دون الحاجة لإدخال وسيلة دفع أو رفع إيصال. سيتواصل معك فريق تقدير مباشرة لإتمام الإجراءات والتفعيل.`
+                                    : `Your request for ${selectedTier.name} (${selectedTier.price} LYD/mo) will be logged with no payment method or receipt required. Our team will reach out directly to finalize activation.`}
+                            </p>
                         </div>
                     </div>
 
-                    {/* Fallback URL field */}
+                    {/* Optional Preferred Contact / WhatsApp Note */}
                     <div>
-                        <label className="block text-xs text-slate-400 mb-1">
-                            {isAr ? 'أو رابط إيصال الدفع' : 'Or Payment Receipt URL'}
+                        <label htmlFor="upgrade-contact-note" className="block text-xs text-slate-300 mb-1.5">
+                            {isAr
+                                ? 'رقم واتساب أو ملاحظة للتواصل (اختياري)'
+                                : 'Preferred WhatsApp / Phone or Note (Optional)'}
                         </label>
                         <input
-                            type="url"
-                            value={proofUrl}
-                            onChange={(e) => setProofUrl(e.target.value)}
-                            placeholder="https://..."
-                            className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white placeholder:text-slate-500 focus:border-indigo-500 outline-none text-xs"
-                            dir="ltr"
+                            id="upgrade-contact-note"
+                            type="text"
+                            maxLength={160}
+                            value={contactNote}
+                            onChange={(e) => setContactNote(e.target.value)}
+                            placeholder={
+                                isAr
+                                    ? 'مثال: +218 91 XXX XXXX — يفضل التواصل مساءً'
+                                    : 'e.g. +218 91 XXX XXXX — prefer afternoon call'
+                            }
+                            className="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white placeholder:text-slate-500 text-sm outline-none focus:border-indigo-500"
                         />
                     </div>
 
-                    {/* Submit */}
+                    {/* Submit Request */}
                     <button
                         type="button"
                         onClick={handleSubmit}
-                        disabled={submitting || uploadingProof}
+                        disabled={submitting}
                         className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm shadow-lg shadow-emerald-500/20"
                     >
                         {submitting ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
+                            <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                         ) : (
-                            '📤'
+                            '📩'
                         )}{' '}
-                        {isAr ? 'إرسال طلب الترقية' : 'Submit Upgrade Request'}
+                        {isAr ? 'إرسال طلب الاشتراك' : 'Submit Subscription Request'}
                     </button>
                 </>
             )}
