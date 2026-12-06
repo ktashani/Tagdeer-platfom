@@ -102,6 +102,39 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(meta.openGraph.locale).toBe('ar_LY');
     });
 
+    it('embeds structured streetAddress in PostalAddress JSON-LD and neighborhood in local SEO metadata without polluting brand name', () => {
+        vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'tagdeer.app');
+        const storefront = {
+            slug: 'pizza-fakhry-tripoli',
+            seo_metadata: {
+                english_name: 'Pizza Fakhry',
+                neighborhood_ar: 'شارع الزاوية',
+                neighborhood_en: 'Zawiya Street',
+            },
+        };
+        const business = {
+            name: 'بيتزا فخري',
+            region: 'Tripoli',
+            neighborhood: 'شارع الزاوية',
+            category: 'Café & Restaurants',
+            recommends: 0,
+            complains: 0,
+        };
+
+        const metaAr = buildStorefrontMetadata({ slug: 'pizza-fakhry-tripoli', storefront, business, lang: 'ar' });
+        expect(metaAr.title).toContain('بيتزا فخري');
+        expect(metaAr.title).toContain('في شارع الزاوية، طرابلس');
+
+        const metaEn = buildStorefrontMetadata({ slug: 'pizza-fakhry-tripoli', storefront, business, lang: 'en' });
+        expect(metaEn.title).toContain('in Zawiya Street, Tripoli');
+
+        const jsonLd = buildStorefrontJsonLd({ slug: 'pizza-fakhry-tripoli', storefront, business });
+        expect(jsonLd.name).toBe('بيتزا فخري');
+        expect(jsonLd.address.streetAddress).toBe('شارع الزاوية');
+        expect(jsonLd.address.addressLocality).toBe('Tripoli');
+        expect(jsonLd.address.addressCountry).toBe('LY');
+    });
+
     it('builds BreadcrumbList, FAQPage, and WebSite SearchAction JSON-LD', () => {
         vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'tagdeer.app');
         const breadcrumb = buildStorefrontBreadcrumbJsonLd({

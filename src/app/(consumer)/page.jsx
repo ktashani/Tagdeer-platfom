@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { ShieldCheck, ArrowRight, Check, Crown, ShieldAlert, ThumbsUp, ThumbsDown, TrendingUp, TrendingDown, Store, MapPin, HeartHandshake, BadgeCheck, Sparkles, HelpCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import LeaderCard from '@/components/consumer/LeaderCard';
 import { Skeleton } from '@/components/ui/SkeletonLoaders';
+import { formatBusinessLocation } from '@/lib/locationDisplay';
 
 export default function HomePage() {
     const { t, lang, isRTL, businesses, isLoading, setShowPreRegModal } = useTagdeer();
@@ -227,7 +228,19 @@ export default function HomePage() {
                   <div className="flex justify-between items-start mb-4">
                     <div>
                       <h4 className="text-2xl font-bold text-slate-800">{topBusiness.name}</h4>
-                      <span className="text-sm text-slate-500 flex items-center gap-1 mt-1"><MapPin className="h-4 w-4" /> {t(topBusiness.region)}</span>
+                      <span className="text-sm text-slate-500 flex items-center gap-1 mt-1">
+                        <MapPin className="h-4 w-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                        {formatBusinessLocation({
+                          region: topBusiness.region,
+                          neighborhood: topBusiness.neighborhood,
+                          neighborhoodAr: topBusiness.neighborhoodAr,
+                          neighborhoodEn: topBusiness.neighborhoodEn,
+                          seoMetadata: topBusiness.storefront?.seo_metadata,
+                          contextRegion: null,
+                          lang,
+                          t,
+                        }).fullLabel}
+                      </span>
                     </div>
                     <div className="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-lg text-lg">
                       {topBusiness.recommends + topBusiness.complains} {lang === 'ar' ? 'تقدير' : 'Tagdeer'}

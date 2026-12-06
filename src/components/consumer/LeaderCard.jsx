@@ -3,11 +3,21 @@
 import React, { memo } from 'react';
 import Link from 'next/link';
 import { MapPin, Store, ArrowRight } from 'lucide-react';
+import { formatBusinessLocation } from '@/lib/locationDisplay';
 
 function LeaderCard({ business, type, lang, isRTL }) {
     const totalVotes = (business.recommends || 0) + (business.complains || 0);
     const recommendPct = totalVotes > 0 ? Math.round(((business.recommends || 0) / totalVotes) * 100) : 50;
     const avatarLetter = business.name?.charAt(0).toUpperCase() || '?';
+    const location = formatBusinessLocation({
+        region: business.region,
+        neighborhood: business.neighborhood,
+        neighborhoodAr: business.neighborhoodAr,
+        neighborhoodEn: business.neighborhoodEn,
+        seoMetadata: business.storefront?.seo_metadata,
+        contextRegion: null,
+        lang,
+    });
 
     const hasStorefront = business.storefront?.status === 'published' && business.storefront?.slug;
     const linkHref = hasStorefront ? `/b/${business.storefront.slug}` : `/discover?q=${encodeURIComponent(business.name)}`;
@@ -33,8 +43,9 @@ function LeaderCard({ business, type, lang, isRTL }) {
                 )}
                 <div className="min-w-0 flex-1">
                     <h3 className="font-bold text-sm text-slate-800 truncate group-hover:text-blue-600 transition-colors">{business.name}</h3>
-                    <div className="flex items-center gap-1 text-xs text-slate-400">
-                        <MapPin className="w-3 h-3" /> {business.region}
+                    <div className="flex items-center gap-1 text-xs text-slate-400 truncate">
+                        <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span className="truncate">{location.fullLabel}</span>
                     </div>
                 </div>
             </div>

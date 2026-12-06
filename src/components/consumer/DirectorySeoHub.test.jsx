@@ -47,4 +47,54 @@ describe('DirectorySeoHub SSR SEO Component', () => {
         expect(ldScripts[0].textContent).toContain('BreadcrumbList');
         expect(ldScripts[1].textContent).toContain('ItemList');
     });
+
+    it('renders only neighborhood (no redundant city) on city hubs, and neighborhood + city on nationwide hub', () => {
+        const sampleStorefronts = [
+            {
+                slug: 'pizza-fakhry-tripoli',
+                description: 'بيتزا فخري في شارع الزاوية.',
+                seo_metadata: {
+                    english_name: 'Pizza Fakhry',
+                    neighborhood_ar: 'شارع الزاوية',
+                    neighborhood_en: 'Zawiya Street',
+                },
+                businesses: {
+                    id: 'biz-pizza',
+                    name: 'بيتزا فخري',
+                    region: 'Tripoli',
+                    neighborhood: 'شارع الزاوية',
+                    category: 'Café & Restaurants',
+                    display_score: 50,
+                    recommends: 0,
+                    complains: 0,
+                    is_shielded: false,
+                },
+            },
+        ];
+
+        const { container: cityContainer, unmount } = render(
+            <DirectorySeoHub
+                region={resolveRegionBySlug('tripoli')}
+                category={resolveCategoryBySlug('restaurants')}
+                lang="ar"
+                storefronts={sampleStorefronts}
+            />
+        );
+        const cityCard = cityContainer.querySelector('article');
+        expect(cityCard.textContent).toContain('شارع الزاوية');
+        expect(cityCard.textContent).not.toContain('شارع الزاوية، طرابلس');
+        unmount();
+
+        const { container: libyaContainer } = render(
+            <DirectorySeoHub
+                region={resolveRegionBySlug('libya')}
+                category={resolveCategoryBySlug('restaurants')}
+                lang="ar"
+                storefronts={sampleStorefronts}
+            />
+        );
+        const libyaCard = libyaContainer.querySelector('article');
+        expect(libyaCard.textContent).toContain('شارع الزاوية');
+        expect(libyaCard.textContent).toContain('، طرابلس');
+    });
 });

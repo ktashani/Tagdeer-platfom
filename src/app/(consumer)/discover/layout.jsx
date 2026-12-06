@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { getSiteUrl } from '@/lib/seo';
+import { formatBusinessLocation } from '@/lib/locationDisplay';
 
 const siteUrl = getSiteUrl();
 const discoverOgImage = `${siteUrl}/api/og?name=${encodeURIComponent('دليل الأنشطة التجارية في ليبيا')}&region=${encodeURIComponent('ليبيا')}&category=${encodeURIComponent('مؤشر القَدْر')}`;
@@ -39,7 +40,7 @@ async function getBusinessesForSEO() {
     const supabase = createClient(supabaseUrl, supabaseAnonKey);
     const { data } = await supabase
         .from('businesses')
-        .select('id, name, region, category, recommends, complains, storefronts(slug)')
+        .select('id, name, region, neighborhood, category, recommends, complains, storefronts(slug, seo_metadata)')
         .eq('status', 'published')
         .order('recommends', { ascending: false })
         .limit(50);
@@ -59,7 +60,14 @@ export default async function DiscoverLayout({ children }) {
                     <h2>دليل الأنشطة التجارية الموثّقة على تقدير ليبيا</h2>
                     <ul>
                         {businesses.map((b) => {
-                            const slug = Array.isArray(b.storefronts) && b.storefronts[0]?.slug;
+                            const sf = Array.isArray(b.storefronts) ? b.storefronts[0] : b.storefronts;
+                            const slug = sf?.slug;
+                            const loc = formatBusinessLocation({
+                                region: b.region,
+                                neighborhood: b.neighborhood,
+                                seoMetadata: sf?.seo_metadata,
+                                lang: 'ar',
+                            });
                             return (
                                 <li key={b.id}>
                                     {slug ? (
@@ -67,7 +75,7 @@ export default async function DiscoverLayout({ children }) {
                                     ) : (
                                         <span>{b.name}</span>
                                     )}
-                                    {' — '}{b.category}, {b.region}
+                                    {' — '}{b.category}، {loc.fullLabel}
                                 </li>
                             );
                         })}

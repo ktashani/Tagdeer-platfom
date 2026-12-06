@@ -10,6 +10,7 @@ import {
     resolveCategoryByDbName,
     resolveRegionByDbName,
 } from './seoTaxonomy';
+import { extractCleanNeighborhood, formatBusinessLocation } from './locationDisplay';
 
 export function getSiteUrl() {
     const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'tagdeer.app';
@@ -32,6 +33,20 @@ export function buildStorefrontMetadata({ slug, storefront, business, lang = 'ar
     const englishName = typeof seo.english_name === 'string' && seo.english_name.trim() ? seo.english_name.trim() : null;
     const regionInfo = resolveRegionByDbName(business?.region);
     const categoryInfo = resolveCategoryByDbName(business?.category);
+    const arLocation = formatBusinessLocation({
+        region: business?.region,
+        neighborhood: business?.neighborhood,
+        seoMetadata: seo,
+        contextRegion: null,
+        lang: 'ar',
+    });
+    const enLocation = formatBusinessLocation({
+        region: business?.region,
+        neighborhood: business?.neighborhood,
+        seoMetadata: seo,
+        contextRegion: null,
+        lang: 'en',
+    });
 
     const totalVotes = (business?.recommends || 0) + (business?.complains || 0);
     const hasScore = business?.display_score != null && totalVotes > 0;
@@ -39,7 +54,7 @@ export function buildStorefrontMetadata({ slug, storefront, business, lang = 'ar
 
     const dynamicOgParams = new URLSearchParams({
         name,
-        region: business?.region || 'Libya',
+        region: (lang === 'en' ? enLocation.fullLabel : arLocation.fullLabel) || business?.region || 'Libya',
         category: business?.category || 'Business',
         votes: String(totalVotes),
     });
@@ -54,20 +69,20 @@ export function buildStorefrontMetadata({ slug, storefront, business, lang = 'ar
         : name;
 
     const defaultArTitle = hasScore
-        ? `تقييم ${name} ${regionInfo.arIn} — مؤشر القَدْر ${roundedScore}% وآراء العملاء | تقدير`
-        : `تقييم ${displayNameWithAlias} ${regionInfo.arIn} — الآراء والمعلومات | تقدير`;
+        ? `تقييم ${name} ${arLocation.seoInPhrase} — مؤشر القَدْر ${roundedScore}% وآراء العملاء | تقدير`
+        : `تقييم ${displayNameWithAlias} ${arLocation.seoInPhrase} — الآراء والمعلومات | تقدير`;
 
     const defaultEnTitle = hasScore
-        ? `${displayNameWithAlias} ${regionInfo.enIn} — ${roundedScore}% Gader Index & Community Tagdeer | Tagdeer`
-        : `${displayNameWithAlias} ${regionInfo.enIn} — Evaluations & Info | Tagdeer`;
+        ? `${displayNameWithAlias} ${enLocation.seoInPhrase} — ${roundedScore}% Gader Index & Community Tagdeer | Tagdeer`
+        : `${displayNameWithAlias} ${enLocation.seoInPhrase} — Evaluations & Info | Tagdeer`;
 
     const defaultArDesc =
         storefront?.description ||
-        `اطلع على تقييمات وتجارب عملاء ${displayNameWithAlias}${categoryInfo ? ` (${categoryInfo.ar})` : ''} ${regionInfo.arIn}، مؤشر القَدْر الموثّق، وطرق التواصل، وشاركنا تقديرك الحقيقي على منصة تقدير ليبيا.`;
+        `اطلع على تقييمات وتجارب عملاء ${displayNameWithAlias}${categoryInfo ? ` (${categoryInfo.ar})` : ''} ${arLocation.seoInPhrase}، مؤشر القَدْر الموثّق، وطرق التواصل، وشاركنا تقديرك الحقيقي على منصة تقدير ليبيا.`;
 
     const defaultEnDesc =
         storefront?.description ||
-        `Read verified community Tagdeer evaluations for ${displayNameWithAlias} ${regionInfo.enIn}, check its live Gader Index, and share your real experience on Tagdeer Libya.`;
+        `Read verified community Tagdeer evaluations for ${displayNameWithAlias} ${enLocation.seoInPhrase}, check its live Gader Index, and share your real experience on Tagdeer Libya.`;
 
     const title = seo.title || (isEn ? defaultEnTitle : defaultArTitle);
     const description = seo.description || (isEn ? defaultEnDesc : defaultArDesc);
@@ -120,6 +135,19 @@ export function buildStorefrontJsonLd({
     const seo = storefront?.seo_metadata || {};
     const regionInfo = resolveRegionByDbName(business?.region);
     const schemaType = getSchemaTypeForBusiness(business);
+    const streetAddress = extractCleanNeighborhood({
+        neighborhood: business?.neighborhood,
+        seoMetadata: seo,
+        region: business?.region,
+        lang: 'ar',
+    });
+    const arLocation = formatBusinessLocation({
+        region: business?.region,
+        neighborhood: business?.neighborhood,
+        seoMetadata: seo,
+        contextRegion: null,
+        lang: 'ar',
+    });
 
     const sameAs = [];
     if (contacts.website) sameAs.push(contacts.website);
@@ -166,12 +194,13 @@ export function buildStorefrontJsonLd({
         description:
             storefront?.description ||
             (business?.name
-                ? `تقييمات وتجارب عملاء ${business.name} ${regionInfo.arIn} ومؤشر القَدْر الموثّق على منصة تقدير ليبيا.`
+                ? `تقييمات وتجارب عملاء ${business.name} ${arLocation.seoInPhrase} ومؤشر القَدْر الموثّق على منصة تقدير ليبيا.`
                 : undefined),
         image: resolvedImage,
         url: canonicalUrl,
         address: {
             '@type': 'PostalAddress',
+            ...(streetAddress ? { streetAddress } : {}),
             addressLocality: business?.region || 'Tripoli',
             addressRegion: business?.region || 'Tripoli',
             addressCountry: 'LY',
