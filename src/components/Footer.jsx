@@ -14,6 +14,7 @@ export function Footer({ t }) {
                         <span className="font-bold text-xl text-white">Tagdeer</span>
                     </div>
                     <div className="flex flex-wrap justify-center gap-4 items-center text-sm">
+                        <Link href="/blog" className="hover:text-white transition-colors font-semibold text-amber-400 hover:text-amber-300">المدونة • Blog</Link>
                         <Link href="/guides" className="hover:text-white transition-colors font-semibold text-emerald-400 hover:text-emerald-300">أدلة ليبيا • Guides</Link>
                         <Link href="/discover" className="hover:text-white transition-colors">Discover</Link>
                         <Link href="/about" className="hover:text-white transition-colors">About</Link>
@@ -34,8 +35,17 @@ export function Footer({ t }) {
                     </div>
                 </div>
 
-                {/* Crawlable Libya Hangout Guides + City & Sector Directory Links */}
-                <nav aria-label="أدلة ليبيا ودليل الثقة" className="pt-6 border-t border-slate-800/80 space-y-3 text-xs text-slate-400">
+                {/* Crawlable Libya Editorial Blog + Hangout Guides + City & Sector Directory Links */}
+                <nav aria-label="مدونة تقدير وأدلة ليبيا ودليل الثقة" className="pt-6 border-t border-slate-800/80 space-y-3 text-xs text-slate-400">
+                    <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
+                        <Link href="/blog" className="text-amber-400 font-bold hover:text-amber-300 transition-colors">مدونة تقدير</Link>
+                        <Link href="/blog/what-to-do-in-tripoli-libya-48-hour-guide" className="hover:text-amber-300 transition-colors">أين تذهب في طرابلس (48 ساعة)</Link>
+                        <Link href="/blog/first-time-visiting-libya-essential-travel-advisory" className="hover:text-amber-300 transition-colors">دليل المسافر لأول مرة إلى ليبيا</Link>
+                        <Link href="/blog/libyan-food-guide-bazeen-couscous-seafood" className="hover:text-amber-300 transition-colors">دليل المطبخ الليبي والأسماك</Link>
+                        <Link href="/blog/specialty-coffee-culture-tripoli-neighborhood-walk" className="hover:text-amber-300 transition-colors">جولة القهوة المختصة في طرابلس</Link>
+                        <Link href="/blog/visiting-benghazi-and-misrata-local-hangouts-guide" className="hover:text-amber-300 transition-colors">دليل الزائر لبنغازي ومصراتة</Link>
+                        <Link href="/blog/best-hotels-malls-family-outings-libya" className="hover:text-amber-300 transition-colors">الفنادق والمولات العائلية</Link>
+                    </div>
                     <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
                         <Link href="/guides" className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors">أدلة ليبيا</Link>
                         <Link href="/guides/best-cafes-tripoli" className="hover:text-emerald-400 transition-colors">أفضل مقاهي طرابلس</Link>

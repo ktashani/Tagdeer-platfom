@@ -22,7 +22,7 @@ export default function robots() {
         rules: [
             {
                 userAgent: '*',
-                allow: ['/', '/guides', '/discover', '/b/', '/api/og', '/about', '/pricing', '/privacy', '/terms'],
+                allow: ['/', '/blog', '/guides', '/discover', '/b/', '/api/og', '/about', '/pricing', '/privacy', '/terms'],
                 disallow: ['/admin', '/admin/', '/merchant', '/merchant/', '/api/', '/profile', '/wallet', '/verify-user/'],
             },
         ],
