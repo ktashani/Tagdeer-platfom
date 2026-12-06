@@ -7,8 +7,21 @@ import { calculateBusinessScore } from '@/lib/mathEngine';
 import { Phone, Globe, Instagram, Facebook, MessageCircle, Navigation, Share2, BadgeCheck, MessageSquare, ChevronUp, ChevronDown, ThumbsUp, ThumbsDown, Zap, Store, MapPin } from 'lucide-react';
 import LogItem from './LogItem';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
+import { formatBusinessLocation } from '@/lib/locationDisplay';
 
-function BusinessCard({ business, t, lang, isRTL, shareToFacebook, expandedLogs, toggleLogs, inlineVoteType, toggleInlineVote }) {
+function BusinessCard({
+    business,
+    t,
+    lang,
+    isRTL,
+    shareToFacebook,
+    expandedLogs,
+    toggleLogs,
+    inlineVoteType,
+    toggleInlineVote,
+    activeRegionFilter = 'All',
+    onSelectNeighborhood = null,
+}) {
     const { voteReason, setVoteReason, user, supabase, anonInteractions, setAnonInteractions, setUser, showToast, setShowLimitModal, setBusinesses } = useTagdeer();
     const { submitVote } = useVoteSubmission({ user, supabase, lang, anonInteractions, setAnonInteractions, setUser, showToast, setShowLimitModal, setBusinesses });
     const { rawRecommends, rawComplains } = calculateBusinessScore(business.logs || []);
@@ -43,6 +56,16 @@ function BusinessCard({ business, t, lang, isRTL, shareToFacebook, expandedLogs,
     };
 
     const hasStorefront = business.storefront && business.storefront.status === 'published';
+    const location = formatBusinessLocation({
+        region: business.region,
+        neighborhood: business.neighborhood,
+        neighborhoodAr: business.neighborhoodAr,
+        neighborhoodEn: business.neighborhoodEn,
+        seoMetadata: business.storefront?.seo_metadata,
+        contextRegion: activeRegionFilter,
+        lang,
+        t,
+    });
 
     return (
         <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col relative overflow-hidden">
@@ -97,14 +120,48 @@ function BusinessCard({ business, t, lang, isRTL, shareToFacebook, expandedLogs,
                         )}
                     </div>
                     <div className="flex flex-wrap items-center text-sm text-slate-500 gap-2 mt-2">
-                        <span className="flex items-center gap-1"><MapPin className="h-4 w-4 text-slate-400 shrink-0" /> {t(business.region)}</span>
-                        <span className="bg-slate-100 px-2 py-0.5 rounded-md truncate">{t(business.category)}</span>
+                        {location.primary && (
+                            location.neighborhood ? (
+                                onSelectNeighborhood ? (
+                                    <button
+                                        type="button"
+                                        onClick={() => onSelectNeighborhood(location.neighborhood, business.region)}
+                                        className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-2.5 py-0.5 rounded-lg transition-colors max-w-full"
+                                        title={location.fullLabel}
+                                    >
+                                        <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                                        <span className="truncate">{location.primary}</span>
+                                        {location.secondary && (
+                                            <span className="text-emerald-700/70 font-medium shrink-0">
+                                                {lang === 'en' ? `, ${location.secondary}` : `، ${location.secondary}`}
+                                            </span>
+                                        )}
+                                    </button>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/70 px-2.5 py-0.5 rounded-lg max-w-full">
+                                        <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                                        <span className="truncate">{location.primary}</span>
+                                        {location.secondary && (
+                                            <span className="text-emerald-700/70 font-medium shrink-0">
+                                                {lang === 'en' ? `, ${location.secondary}` : `، ${location.secondary}`}
+                                            </span>
+                                        )}
+                                    </span>
+                                )
+                            ) : (
+                                <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+                                    <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" aria-hidden="true" />
+                                    <span>{location.primary}</span>
+                                </span>
+                            )
+                        )}
+                        <span className="bg-slate-100 text-slate-600 text-xs font-medium px-2.5 py-0.5 rounded-lg truncate">{t(business.category)}</span>
 
                         {/* Tagdeer Verified Badge logic */}
                         {business.isClaimed && (
                             <span className="flex items-center gap-1 text-blue-600 text-xs font-semibold bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
-                                <BadgeCheck className="w-3.5 h-3.5" />
-                                Verified
+                                <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                                {lang === 'ar' ? 'موثّق' : 'Verified'}
                             </span>
                         )}
                     </div>

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 import { resolveRegionByDbName } from '@/lib/seoTaxonomy';
+import { formatBusinessLocation } from '@/lib/locationDisplay';
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -55,7 +56,7 @@ export default async function RelatedBusinessesSection({
         if (categoryFilterValues.length > 0) {
             const { data: relatedRows } = await supabase
                 .from('storefronts')
-                .select('slug, businesses!inner ( id, name, region, category, display_score, recommends, complains )')
+                .select('slug, seo_metadata, businesses!inner ( id, name, region, neighborhood, category, display_score, recommends, complains )')
                 .eq('status', 'published')
                 .neq('business_id', businessId)
                 .in('businesses.category', categoryFilterValues)
@@ -105,6 +106,13 @@ export default async function RelatedBusinessesSection({
                     const relScore =
                         rb.display_score != null && relVotes > 0 ? `${Math.round(rb.display_score)}%` : null;
                     const relRegion = resolveRegionByDbName(rb.region);
+                    const relLocation = formatBusinessLocation({
+                        region: rb.region,
+                        neighborhood: rb.neighborhood,
+                        seoMetadata: rel.seo_metadata,
+                        contextRegion: businessRegion,
+                        lang: isRTL ? 'ar' : 'en',
+                    });
 
                     return (
                         <li key={rel.slug}>
@@ -117,9 +125,11 @@ export default async function RelatedBusinessesSection({
                                         <h3 className="font-bold text-slate-900 dark:text-white truncate">
                                             {rb.name}
                                         </h3>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                            {isRTL ? relRegion.ar : relRegion.en}
-                                        </p>
+                                        {relLocation.cardLabel && (
+                                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
+                                                {relLocation.cardLabel}
+                                            </p>
+                                        )}
                                     </div>
                                     {relScore ? (
                                         <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">

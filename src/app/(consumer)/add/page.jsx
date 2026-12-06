@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
-import { Globe, Search, AlertTriangle, CheckCircle2, Loader2, Info, Store, ShieldAlert } from 'lucide-react';
+import { Globe, Search, AlertTriangle, CheckCircle2, Loader2, Info, Store, ShieldAlert, MapPin } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { validateBusinessListingName } from '@/lib/businessValidation';
@@ -18,6 +18,7 @@ export default function AddBusinessRoute() {
 
     const [newBizInput, setNewBizInput] = useState('');
     const [newBizRegion, setNewBizRegion] = useState('');
+    const [newBizNeighborhood, setNewBizNeighborhood] = useState('');
     const [newBizCategory, setNewBizCategory] = useState('');
     const [agreedToTerms, setAgreedToTerms] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -100,6 +101,7 @@ export default function AddBusinessRoute() {
                 const insertData = {
                     name: newBizInput.trim(),
                     region: newBizRegion,
+                    neighborhood: newBizNeighborhood.trim() || null,
                     category: newBizCategory,
                     source: 'Community Directory',
                     created_by: user?.id || null,
@@ -117,7 +119,7 @@ export default function AddBusinessRoute() {
                 }
 
                 if (data) {
-                    setBusinesses([...businesses, { ...data[0], recommends: 0, complains: 0, logs: [] }]);
+                    setBusinesses([...businesses, { ...data[0], neighborhoodAr: data[0].neighborhood || null, recommends: 0, complains: 0, logs: [] }]);
                     showToast(isAr ? 'تم إضافة النشاط بنجاح! 🎉' : 'Business added successfully! 🎉');
                     router.push('/discover');
                 }
@@ -223,8 +225,8 @@ export default function AddBusinessRoute() {
                         ) : (
                             <p className="text-xs text-slate-500">
                                 {isAr
-                                    ? 'أدخل الاسم التجاري للنشاط فقط — يُمنع إدراج أسماء أشخاص طبيعيين أو حسابات شخصية أو روابط.'
-                                    : 'Enter the official business or entity name only — private individuals, personal handles, and URLs are prohibited.'}
+                                    ? 'أدخل الاسم التجاري للنشاط فقط بدون اسم المدينة أو الشارع — اختر المدينة والحي أدناه. يُمنع إدراج أسماء أشخاص طبيعيين أو روابط.'
+                                    : 'Enter the pure business name only without city or street suffixes — select the city and area below. Private individuals and URLs are prohibited.'}
                             </p>
                         )}
                     </div>
@@ -305,6 +307,23 @@ export default function AddBusinessRoute() {
                                 })}
                             </select>
                         </div>
+                    </div>
+
+                    {/* Optional Neighborhood / Street */}
+                    <div className="space-y-2">
+                        <label htmlFor="business-neighborhood-input" className="text-sm font-semibold text-slate-700 flex items-center gap-1.5">
+                            <MapPin className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                            <span>{isAr ? 'الحي أو الشارع (اختياري)' : 'Neighborhood or Street (optional)'}</span>
+                        </label>
+                        <input
+                            id="business-neighborhood-input"
+                            type="text"
+                            maxLength={60}
+                            value={newBizNeighborhood}
+                            onChange={(e) => setNewBizNeighborhood(e.target.value)}
+                            placeholder={isAr ? 'مثال: حي الأندلس، بن عاشور، شارع الزاوية، فينيسيا...' : 'e.g., Hay Al-Andalus, Ben Ashour, Venezia Street...'}
+                            className="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-sm transition-colors"
+                        />
                     </div>
 
                     {/* Mandatory Businesses-Only + Community Attestation Checkbox */}

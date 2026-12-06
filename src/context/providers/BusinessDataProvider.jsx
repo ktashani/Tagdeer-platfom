@@ -66,7 +66,7 @@ export function BusinessDataProvider({ children }) {
             try {
                 let mainQuery = supabase
                     .from('businesses')
-                    .select('*, logs(id, interaction_type, reason_text, created_at, helpful_votes, unhelpful_votes, fingerprint, profile_id, business_id), storefronts(slug, logo_url, status)')
+                    .select('*, logs(id, interaction_type, reason_text, created_at, helpful_votes, unhelpful_votes, fingerprint, profile_id, business_id), storefronts(slug, logo_url, status, seo_metadata)')
                     .order('created_at', { referencedTable: 'logs', ascending: false })
                     .limit(15, { referencedTable: 'logs' })
                     .limit(200);
@@ -78,7 +78,7 @@ export function BusinessDataProvider({ children }) {
                 let claimsQuery = null;
                 if (!isAdmin && user?.id) {
                     ownedQuery = supabase.from('businesses')
-                        .select('*, logs(id, interaction_type, reason_text, created_at, helpful_votes, unhelpful_votes, fingerprint, profile_id, business_id), storefronts(slug, logo_url, status)')
+                        .select('*, logs(id, interaction_type, reason_text, created_at, helpful_votes, unhelpful_votes, fingerprint, profile_id, business_id), storefronts(slug, logo_url, status, seo_metadata)')
                         .eq('claimed_by', user.id)
                         .neq('status', 'published');
                     claimsQuery = supabase.from('business_claims')
@@ -132,7 +132,7 @@ export function BusinessDataProvider({ children }) {
                         try {
                             const { data: claimBiz } = await supabase
                                 .from('businesses')
-                                .select('*, logs(id, interaction_type, reason_text, created_at, helpful_votes, unhelpful_votes, fingerprint, profile_id, business_id), storefronts(slug, logo_url, status)')
+                                .select('*, logs(id, interaction_type, reason_text, created_at, helpful_votes, unhelpful_votes, fingerprint, profile_id, business_id), storefronts(slug, logo_url, status, seo_metadata)')
                                 .in('id', missingIds);
                             claimInitiatedData = claimBiz || [];
                         } catch (e) {
@@ -149,11 +149,17 @@ export function BusinessDataProvider({ children }) {
                     const rawLogs = b.logs || [];
                     const derivedRecommends = rawLogs.filter(i => i.interaction_type === 'recommend').length;
                     const derivedComplains = rawLogs.filter(i => i.interaction_type === 'complain').length;
+                    const storefrontObj = (Array.isArray(b.storefronts) ? b.storefronts[0] : b.storefronts) || null;
+                    const seoMeta = storefrontObj?.seo_metadata || {};
 
                     return {
                         id: b.id,
                         name: b.name,
+                        englishName: seoMeta.english_name || null,
                         region: b.region,
+                        neighborhood: b.neighborhood || null,
+                        neighborhoodAr: seoMeta.neighborhood_ar || b.neighborhood || null,
+                        neighborhoodEn: seoMeta.neighborhood_en || null,
                         category: b.category,
                         description: b.description || null,
                         phone: b.phone || null,
@@ -176,7 +182,7 @@ export function BusinessDataProvider({ children }) {
                         status: b.status || 'published',
                         external_url: b.external_url,
                         promotion_multiplier: b.promotion_multiplier || 0,
-                        storefront: (Array.isArray(b.storefronts) ? b.storefronts[0] : b.storefronts) || null,
+                        storefront: storefrontObj,
                         activeRibbon: ribbonsMap[b.id] || null,
                         logs: rawLogs
                             .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
@@ -234,6 +240,8 @@ export function BusinessDataProvider({ children }) {
                         ? {
                             ...b,
                             name: updatedBusiness.name,
+                            neighborhood: updatedBusiness.neighborhood ?? b.neighborhood,
+                            neighborhoodAr: updatedBusiness.neighborhood ?? b.neighborhoodAr,
                             isClaimed: !!updatedBusiness.claimed_by,
                             owner_id: updatedBusiness.claimed_by,
                             isShielded: updatedBusiness.is_shielded,

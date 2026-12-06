@@ -27,6 +27,7 @@ import {
     serializeJsonLd,
 } from '@/lib/seo';
 import { resolveCategoryByDbName, resolveRegionByDbName } from '@/lib/seoTaxonomy';
+import { formatBusinessLocation } from '@/lib/locationDisplay';
 
 // Supabase Server Client
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -105,7 +106,7 @@ export async function generateMetadata({ params, searchParams }) {
 
     const { data: storefront } = await supabase
         .from('storefronts')
-        .select(`description, seo_metadata, businesses ( name, category, region, display_score, recommends, complains )`)
+        .select(`description, seo_metadata, businesses ( name, category, region, neighborhood, display_score, recommends, complains )`)
         .eq('slug', slug)
         .eq('status', 'published')
         .maybeSingle();
@@ -144,7 +145,7 @@ export default async function PublicStorefront({ params, searchParams }) {
         .select(`
             *,
             businesses (
-                id, name, category, region, external_url, website, recommends, complains, display_score, claimed_by,
+                id, name, category, region, neighborhood, external_url, website, recommends, complains, display_score, claimed_by,
                 feature_allocations ( feature_type, status ),
                 logs ( id, interaction_type, reason_text, created_at, profile_id, fingerprint, helpful_votes, unhelpful_votes, weight, is_flagged )
             ),
@@ -168,6 +169,13 @@ export default async function PublicStorefront({ params, searchParams }) {
     const { metaPixelId, googleAdsId, gtmId } = sanitizeTrackingIds(seo);
     const regionInfo = resolveRegionByDbName(business.region);
     const categoryInfo = resolveCategoryByDbName(business.category);
+    const location = formatBusinessLocation({
+        region: business.region,
+        neighborhood: business.neighborhood,
+        seoMetadata: seo,
+        contextRegion: null,
+        lang,
+    });
     const englishAlias =
         typeof seo.english_name === 'string' &&
         seo.english_name.trim() &&
@@ -197,7 +205,7 @@ export default async function PublicStorefront({ params, searchParams }) {
     }, {});
 
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-        `${business.name}, ${business.region || 'Libya'}, Libya`
+        [business.name, location.neighborhood, business.region || 'Libya', 'Libya'].filter(Boolean).join(', ')
     )}`;
 
     const totalVotes = (business.recommends || 0) + (business.complains || 0);
@@ -354,11 +362,25 @@ export default async function PublicStorefront({ params, searchParams }) {
                                 {englishAlias}
                             </p>
                         )}
-                        <p className="font-bold text-lg mt-1" style={{ color: theme.primaryColor }}>
-                            {isRTL
-                                ? `${categoryInfo ? categoryInfo.ar : business.category} • ${regionInfo.ar}`
-                                : `${categoryInfo ? categoryInfo.en : business.category} • ${regionInfo.en}`}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2.5 mt-2">
+                            <span className="font-bold text-base" style={{ color: theme.primaryColor }}>
+                                {isRTL
+                                    ? (categoryInfo ? categoryInfo.ar : business.category)
+                                    : (categoryInfo ? categoryInfo.en : business.category)}
+                            </span>
+                            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">•</span>
+                            <Link
+                                href={`/discover/${regionInfo.slug}`}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-sm font-semibold transition-colors ${
+                                    location.neighborhood
+                                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 hover:bg-emerald-100'
+                                        : 'text-slate-600 dark:text-slate-300 hover:text-emerald-600'
+                                }`}
+                            >
+                                <MapPin className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                                <span>{location.fullLabel}</span>
+                            </Link>
+                        </div>
                     </div>
                 </div>
 
