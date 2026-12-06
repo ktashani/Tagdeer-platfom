@@ -137,6 +137,25 @@ export const SEO_CATEGORIES = [
         introAr: 'آراء الطلاب وأولياء الأمور في الجامعات الخاصة، المعاهد، ومراكز اللغات والتدريب.',
         introEn: 'Student and parent evaluations for private institutes, language centers, and academies.',
     },
+    {
+        slug: 'landmarks',
+        dbValues: ['Tourism & Landmarks', 'Landmarks', 'المعالم السياحية والتراثية', 'معالم سياحية وتراثية'],
+        ar: 'المعالم السياحية والتراثية (اليونسكو)',
+        arSingular: 'معلم سياحي أو تراثي',
+        en: 'Tourist Landmarks & UNESCO Heritage',
+        schemaType: 'TouristAttraction',
+        introAr: 'استكشف أبرز المعالم السياحية ومواقع التراث العالمي المسجّلة في اليونسكو في ليبيا (لبدة الكبرى، صبراتة، شحات، غدامس، أكاكوس، والسرايا الحمراء) مرتّبة حسب تجارب الزوار ومؤشر القَدْر مع روابط الوصول المباشر.',
+        introEn: 'Explore Libya’s UNESCO World Heritage Sites and iconic tourist landmarks (Leptis Magna, Sabratha, Cyrene, Ghadames, Tadrart Acacus, Tripoli’s Red Castle) with live visitor Tagdeer and direct Google Maps navigation.',
+    },
+];
+
+const EXTRA_REGION_LABELS = [
+    { slug: 'libya', dbValues: ['Al-Khums', 'Khoms', 'الخمس'], ar: 'الخمس', arIn: 'في الخمس', en: 'Al-Khums', enIn: 'in Al-Khums' },
+    { slug: 'libya', dbValues: ['Sabratha', 'صبراتة'], ar: 'صبراتة', arIn: 'في صبراتة', en: 'Sabratha', enIn: 'in Sabratha' },
+    { slug: 'libya', dbValues: ['Ghadames', 'غدامس'], ar: 'غدامس', arIn: 'في غدامس', en: 'Ghadames', enIn: 'in Ghadames' },
+    { slug: 'libya', dbValues: ['Al-Bayda', 'Shahat', 'البيضاء', 'شحات', 'الجبل الأخضر'], ar: 'الجبل الأخضر (شحات)', arIn: 'في الجبل الأخضر', en: 'Al-Bayda / Green Mountain', enIn: 'in Al-Bayda' },
+    { slug: 'libya', dbValues: ['Ghat', 'Acacus', 'غات'], ar: 'غات (أكاكوس)', arIn: 'في غات', en: 'Ghat / Acacus', enIn: 'in Ghat' },
+    { slug: 'libya', dbValues: ['Ubari', 'Awbari', 'أوباري'], ar: 'أوباري (فزان)', arIn: 'في أوباري', en: 'Ubari / Fezzan', enIn: 'in Ubari' },
 ];
 
 export function resolveRegionBySlug(slug) {
@@ -148,22 +167,31 @@ export function resolveRegionBySlug(slug) {
 export function resolveRegionByDbName(name) {
     if (!name) return SEO_REGIONS[0];
     const normalized = String(name).trim().toLowerCase();
-    return (
-        SEO_REGIONS.find(
-            (r) =>
-                r.slug === normalized ||
-                r.en.toLowerCase() === normalized ||
-                r.ar === name ||
-                (Array.isArray(r.dbValues) && r.dbValues.some((v) => v.toLowerCase() === normalized))
-        ) || {
-            slug: 'libya',
-            dbValues: [name],
-            ar: name,
-            arIn: `في ${name}`,
-            en: name,
-            enIn: `in ${name}`,
-        }
+    const matchedPrimary = SEO_REGIONS.find(
+        (r) =>
+            r.slug === normalized ||
+            r.en.toLowerCase() === normalized ||
+            r.ar === name ||
+            (Array.isArray(r.dbValues) && r.dbValues.some((v) => v.toLowerCase() === normalized))
     );
+    if (matchedPrimary) return matchedPrimary;
+
+    const matchedExtra = EXTRA_REGION_LABELS.find(
+        (r) =>
+            r.en.toLowerCase() === normalized ||
+            r.ar === name ||
+            r.dbValues.some((v) => v.toLowerCase() === normalized)
+    );
+    if (matchedExtra) return matchedExtra;
+
+    return {
+        slug: 'libya',
+        dbValues: [name],
+        ar: name,
+        arIn: `في ${name}`,
+        en: name,
+        enIn: `in ${name}`,
+    };
 }
 
 export function resolveCategoryBySlug(slug) {
@@ -192,6 +220,12 @@ export function getSchemaTypeForBusiness(business) {
     if (!categoryName) return 'LocalBusiness';
 
     // High-precision overrides by entity keywords
+    if (
+        categoryName.toLowerCase() === 'tourism & landmarks' ||
+        /لبدة|صبراتة|قورينا|شحات|غدامس|أكاكوس|السرايا الحمراء|قوس ماركوس|أبولونيا|بحيرات أوباري|leptis|sabratha|cyrene|ghadames|acacus|red castle|arch of marcus|apollonia|ubari lakes|unesco/i.test(bizName)
+    ) {
+        return 'TouristAttraction';
+    }
     if (/فندق|hotel|radisson|corinthia|tolip|uzu/i.test(bizName)) return 'Hotel';
     if (/طيران|خطوط|airlines|airways|air|fly oya|medsky/i.test(bizName)) return 'Airline';
     if (/مستشفى|hospital/i.test(bizName)) return 'Hospital';

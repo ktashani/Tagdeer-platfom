@@ -10,7 +10,7 @@ import RelatedBusinessesSection, { RelatedBusinessesSkeleton } from './RelatedBu
 import {
     Store, MapPin, Phone, Globe, ShieldCheck,
     MessageCircle, Instagram, Facebook, ChevronLeft, ChevronRight,
-    AlertTriangle, Info, Sparkles, HelpCircle
+    AlertTriangle, Info, Sparkles, HelpCircle, Landmark, Navigation as NavigationIcon, Camera
 } from 'lucide-react';
 import StorefrontGalleryUI from '@/components/consumer/StorefrontGalleryUI';
 import StorefrontProductsUI from '@/components/consumer/StorefrontProductsUI';
@@ -145,7 +145,7 @@ export default async function PublicStorefront({ params, searchParams }) {
         .select(`
             *,
             businesses (
-                id, name, category, region, neighborhood, external_url, website, recommends, complains, display_score, claimed_by,
+                id, name, category, region, neighborhood, external_url, website, google_maps_url, recommends, complains, display_score, claimed_by,
                 feature_allocations ( feature_type, status ),
                 logs ( id, interaction_type, reason_text, created_at, profile_id, fingerprint, helpful_votes, unhelpful_votes, weight, is_flagged )
             ),
@@ -204,9 +204,19 @@ export default async function PublicStorefront({ params, searchParams }) {
         return acc;
     }, {});
 
-    const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-        [business.name, location.neighborhood, business.region || 'Libya', 'Libya'].filter(Boolean).join(', ')
-    )}`;
+    const langSuffix = isRTL ? '' : '?lang=en';
+    const displayPrimaryName = !isRTL && englishAlias ? englishAlias : business.name;
+    const displaySecondaryName = !isRTL && englishAlias ? business.name : englishAlias;
+    const displayDescription = !isRTL && seo.description_en ? seo.description_en : storefront.description;
+    const isUnesco = Boolean(seo.is_unesco);
+    const gettingThereText = isRTL ? seo.getting_there_ar : seo.getting_there_en;
+    const bannerPhotoCredit = seo.photo_credit || null;
+
+    const mapsUrl =
+        business.google_maps_url ||
+        `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+            [englishAlias || business.name, location.neighborhood, business.region || 'Libya', 'Libya'].filter(Boolean).join(', ')
+        )}`;
 
     const totalVotes = (business.recommends || 0) + (business.complains || 0);
     const gaderScore =
@@ -282,6 +292,21 @@ export default async function PublicStorefront({ params, searchParams }) {
                 }}
             >
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                {bannerPhotoCredit?.sourceUrl && (
+                    <a
+                        href={bannerPhotoCredit.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="absolute bottom-3 end-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white/90 text-[11px] font-medium backdrop-blur-sm transition-colors"
+                    >
+                        <Camera className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
+                        <span>
+                            {isRTL
+                                ? `تصوير: ${bannerPhotoCredit.authorAr || bannerPhotoCredit.author} (${bannerPhotoCredit.license})`
+                                : `Photo: ${bannerPhotoCredit.author} (${bannerPhotoCredit.license})`}
+                        </span>
+                    </a>
+                )}
                 <div className="max-w-3xl mx-auto h-full relative px-4 md:px-8">
                     <div className="absolute -bottom-12 start-4 md:start-8 w-28 h-28 md:w-32 md:h-32 rounded-full border-4 border-[#f0f2f5] dark:border-black/95 bg-white dark:bg-slate-800 overflow-hidden shadow-md flex items-center justify-center z-10">
                         {storefront.logo_url ? (
@@ -303,8 +328,9 @@ export default async function PublicStorefront({ params, searchParams }) {
             </div>
 
             <div className="max-w-3xl mx-auto px-4 md:px-8 pt-16">
-                {/* ─── Semantic Breadcrumb Nav (matches BreadcrumbList JSON-LD) ─── */}
-                <nav aria-label="Breadcrumb" className="mb-4">
+                {/* ─── Semantic Breadcrumb Nav + Language Switcher ─── */}
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <nav aria-label="Breadcrumb">
                     <ol className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                         <li>
                             <Link href="/" className="hover:text-emerald-600 transition-colors">
@@ -316,7 +342,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                         </li>
                         <li>
                             <Link
-                                href={`/discover/${regionInfo.slug}`}
+                                href={`/discover/${regionInfo.slug}${langSuffix}`}
                                 className="hover:text-emerald-600 transition-colors"
                             >
                                 {isRTL ? regionInfo.ar : regionInfo.en}
@@ -329,7 +355,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                                 </li>
                                 <li>
                                     <Link
-                                        href={`/discover/${regionInfo.slug}/${categoryInfo.slug}`}
+                                        href={`/discover/${regionInfo.slug}/${categoryInfo.slug}${langSuffix}`}
                                         className="hover:text-emerald-600 transition-colors"
                                     >
                                         {isRTL ? categoryInfo.ar : categoryInfo.en}
@@ -341,25 +367,47 @@ export default async function PublicStorefront({ params, searchParams }) {
                             <BreadcrumbSep className="w-3.5 h-3.5" />
                         </li>
                         <li aria-current="page" className="text-slate-700 dark:text-slate-200 font-semibold truncate max-w-[200px]">
-                            {business.name}
+                            {displayPrimaryName}
                         </li>
                     </ol>
                 </nav>
+                <Link
+                    href={isRTL ? `/b/${slug}?lang=en` : `/b/${slug}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400 text-xs font-bold transition-colors shadow-sm"
+                >
+                    <Globe className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                    <span>{isRTL ? 'English' : 'العربية'}</span>
+                </Link>
+                </div>
 
                 {/* ─── Header ─────────────────────────────────── */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div>
+                        {isUnesco && (
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-xs font-black mb-2">
+                                <Landmark className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+                                <span>
+                                    {isRTL
+                                        ? `موقع تراث عالمي مسجّل في اليونسكو${seo.unesco_year ? ` (${seo.unesco_year})` : ''}`
+                                        : `UNESCO World Heritage Site${seo.unesco_year ? ` (${seo.unesco_year})` : ''}`}
+                                </span>
+                            </div>
+                        )}
                         <h1 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                            <span>{business.name}</span>
+                            <span>{displayPrimaryName}</span>
                             {hasTrustShield && (
                                 <span aria-label="Tagdeer Trust Shield Verified" className="inline-flex pt-1">
                                     <ShieldCheck className="w-6 h-6 text-amber-500" aria-hidden="true" />
                                 </span>
                             )}
                         </h1>
-                        {englishAlias && (
-                            <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 mt-1" lang="en" dir="ltr">
-                                {englishAlias}
+                        {displaySecondaryName && (
+                            <p
+                                className="text-sm font-semibold text-slate-500 dark:text-slate-400 mt-1"
+                                lang={isRTL ? 'en' : 'ar'}
+                                dir={isRTL ? 'ltr' : 'rtl'}
+                            >
+                                {displaySecondaryName}
                             </p>
                         )}
                         <div className="flex flex-wrap items-center gap-2.5 mt-2">
@@ -411,23 +459,42 @@ export default async function PublicStorefront({ params, searchParams }) {
                             <Globe className="w-5 h-5" aria-hidden="true" />
                         </a>
                     )}
-                    <a href={mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={t.directions} className="p-2.5 rounded-full bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-red-600 hover:border-red-300 transition-all">
-                        <MapPin className="w-5 h-5" aria-hidden="true" />
+                    <a
+                        href={mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors"
+                    >
+                        <NavigationIcon className="w-4 h-4" aria-hidden="true" />
+                        <span>{t.directions}</span>
                     </a>
                     <WhatsAppShareButton
-                        businessName={business.name}
-                        shareUrl={`${getSiteUrl()}/b/${slug}`}
+                        businessName={displayPrimaryName}
+                        shareUrl={`${getSiteUrl()}/b/${slug}${langSuffix}`}
                         gaderScore={gaderScore}
                         lang={lang}
                     />
                 </div>
 
-                {/* ─── Description ─────────────────────────────── */}
-                {storefront.description && (
-                    <div className="mt-8">
+                {/* ─── Description & How to Reach ──────────────── */}
+                {displayDescription && (
+                    <div className="mt-8 space-y-4">
                         <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-lg whitespace-pre-wrap">
-                            {storefront.description}
+                            {displayDescription}
                         </p>
+                        {gettingThereText && (
+                            <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 p-4 flex items-start gap-3">
+                                <NavigationIcon className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+                                <div className="space-y-1 text-sm">
+                                    <p className="font-extrabold text-amber-950 dark:text-amber-200">
+                                        {isRTL ? 'كيف تصل إلى هذا المعلم؟' : 'How to Reach This Landmark'}
+                                    </p>
+                                    <p className="text-amber-900/90 dark:text-amber-300/90 leading-relaxed">
+                                        {gettingThereText}
+                                    </p>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 )}
 

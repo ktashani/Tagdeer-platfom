@@ -54,6 +54,7 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(getSchemaTypeForBusiness({ name: 'برنيق للطيران', category: 'Travel' })).toBe('Airline');
         expect(getSchemaTypeForBusiness({ name: 'فندق كورنثيا طرابلس', category: 'Travel' })).toBe('Hotel');
         expect(getSchemaTypeForBusiness({ name: 'ليبيا مول طرابلس', category: 'Fashion & Retail' })).toBe('ShoppingCenter');
+        expect(getSchemaTypeForBusiness({ name: 'لبدة الكبرى الأثرية', category: 'Tourism & Landmarks' })).toBe('TouristAttraction');
 
         const jsonLd = buildStorefrontJsonLd({
             slug: 'al-masarra-clinic-tripoli',
@@ -208,12 +209,15 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(urls).toContain('https://tagdeer.app/discover/libya/telecom');
         expect(urls).toContain('https://tagdeer.app/discover/libya/banks-fintech');
         expect(urls).toContain('https://tagdeer.app/discover/libya/shipping');
+        expect(urls).toContain('https://tagdeer.app/discover/libya/landmarks');
+        expect(urls).toContain('https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya');
     });
 
     it('resolves canonical Libyan regions and categories by slug', () => {
         expect(resolveRegionBySlug('tripoli')?.ar).toBe('طرابلس');
         expect(resolveRegionBySlug('misrata')?.ar).toBe('مصراتة');
         expect(resolveCategoryBySlug('banks-fintech')?.dbValues).toContain('Banking & Finance');
+        expect(resolveCategoryBySlug('landmarks')?.schemaType).toBe('TouristAttraction');
     });
 
     it('uses http protocol for localhost domains in getSiteUrl', () => {

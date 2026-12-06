@@ -16,6 +16,10 @@ import {
     Info,
     Trophy,
     Compass,
+    Globe,
+    Navigation as NavigationIcon,
+    Landmark,
+    Camera,
 } from 'lucide-react';
 import {
     LIBYA_GUIDES,
@@ -63,12 +67,14 @@ const HERO_ACCENT = {
     rose: 'from-rose-700 via-pink-800 to-slate-900',
     orange: 'from-orange-700 via-red-800 to-slate-900',
     indigo: 'from-indigo-700 via-violet-800 to-slate-900',
+    gold: 'from-amber-700 via-yellow-800 to-slate-950',
 };
 
 export default async function LibyaGuideDetailPage({ params, searchParams }) {
     const slug = (await params).slug;
     const lang = (await searchParams)?.lang === 'en' ? 'en' : 'ar';
     const isRTL = lang === 'ar';
+    const langSuffix = isRTL ? '' : '?lang=en';
     const guide = getGuideBySlug(slug);
 
     if (!guide) {
@@ -85,10 +91,11 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
             .select(`
                 slug,
                 logo_url,
+                banner_url,
                 description,
                 seo_metadata,
                 businesses!inner (
-                    id, name, region, neighborhood, category, recommends, complains, display_score, claimed_by, status
+                    id, name, region, neighborhood, category, google_maps_url, recommends, complains, display_score, claimed_by, status
                 )
             `)
             .eq('status', 'published')
@@ -123,18 +130,28 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                         : null;
 
             const seoMeta = sf?.seo_metadata || {};
+            const fallbackMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                [seoMeta.english_name || biz.name, biz.neighborhood, biz.region || 'Libya', 'Libya'].filter(Boolean).join(', ')
+            )}`;
 
             return {
                 ...editorial,
                 editorialIndex,
                 id: biz.id,
                 name: biz.name,
-                englishName: seoMeta.english_name || null,
+                englishName: editorial.englishName || seoMeta.english_name || null,
                 region: biz.region,
                 neighborhood: biz.neighborhood || null,
                 seoMetadata: seoMeta,
                 category: biz.category,
                 logoUrl: sf.logo_url || null,
+                photoUrl: editorial.photoUrl || sf.banner_url || seoMeta.cover_image || null,
+                photoCredit: editorial.photoCredit || seoMeta.photo_credit || null,
+                isUnesco: Boolean(editorial.isUnesco || seoMeta.is_unesco),
+                unescoYear: editorial.unescoYear || seoMeta.unesco_year || null,
+                gettingThereAr: editorial.gettingThereAr || seoMeta.getting_there_ar || null,
+                gettingThereEn: editorial.gettingThereEn || seoMeta.getting_there_en || null,
+                mapsUrl: biz.google_maps_url || editorial.mapsUrl || fallbackMapsUrl,
                 isClaimed: Boolean(biz.claimed_by),
                 recommends,
                 complains,
@@ -150,7 +167,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
 
     const { collectionJsonLd, breadcrumbJsonLd, faqJsonLd } = buildGuideJsonLd(guide, rankedPlaces, lang);
     const siteUrl = getSiteUrl();
-    const shareUrl = `${siteUrl}/guides/${guide.slug}`;
+    const shareUrl = `${siteUrl}/guides/${guide.slug}${langSuffix}`;
     const BreadcrumbSep = isRTL ? ChevronLeft : ChevronRight;
     const otherGuides = LIBYA_GUIDES.filter((g) => g.slug !== guide.slug).slice(0, 4);
     const heroGradient = HERO_ACCENT[guide.accent] || HERO_ACCENT.emerald;
@@ -169,26 +186,35 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                 <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]" />
 
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
-                    {/* Semantic Breadcrumb */}
-                    <nav aria-label="Breadcrumb">
-                        <ol className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white/80">
-                            <li>
-                                <Link href="/" className="hover:text-white transition-colors">
-                                    {isRTL ? 'الرئيسية' : 'Home'}
-                                </Link>
-                            </li>
-                            <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
-                            <li>
-                                <Link href="/guides" className="hover:text-white transition-colors">
-                                    {isRTL ? 'أدلة ليبيا' : 'Libya Guides'}
-                                </Link>
-                            </li>
-                            <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
-                            <li aria-current="page" className="text-white truncate max-w-[240px]">
-                                {isRTL ? guide.titleAr : guide.titleEn}
-                            </li>
-                        </ol>
-                    </nav>
+                    {/* Semantic Breadcrumb + Bilingual Switch */}
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <nav aria-label="Breadcrumb">
+                            <ol className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-white/80">
+                                <li>
+                                    <Link href="/" className="hover:text-white transition-colors">
+                                        {isRTL ? 'الرئيسية' : 'Home'}
+                                    </Link>
+                                </li>
+                                <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
+                                <li>
+                                    <Link href={`/guides${langSuffix}`} className="hover:text-white transition-colors">
+                                        {isRTL ? 'أدلة ليبيا' : 'Libya Guides'}
+                                    </Link>
+                                </li>
+                                <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
+                                <li aria-current="page" className="text-white truncate max-w-[240px]">
+                                    {isRTL ? guide.titleAr : guide.titleEn}
+                                </li>
+                            </ol>
+                        </nav>
+                        <Link
+                            href={isRTL ? `/guides/${guide.slug}?lang=en` : `/guides/${guide.slug}`}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-extrabold transition-colors backdrop-blur-sm"
+                        >
+                            <Globe className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+                            <span>{isRTL ? 'Read in English' : 'عرض بالعربية'}</span>
+                        </Link>
+                    </div>
 
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold backdrop-blur-sm">
                         <Sparkles className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
@@ -285,7 +311,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                             </span>
                         </h2>
                         <Link
-                            href={`/discover/${guide.citySlug}/${guide.categorySlug}`}
+                            href={`/discover/${guide.citySlug}/${guide.categorySlug}${langSuffix}`}
                             className="text-sm font-bold text-emerald-600 hover:underline"
                         >
                             {isRTL ? 'عرض الدليل الكامل ←' : 'View Full Sector Directory →'}
@@ -312,12 +338,60 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                 lang,
                             });
 
+                            const primaryTitle = isRTL ? place.name : (place.englishName || place.name);
+                            const secondaryTitle = isRTL ? place.englishName : (place.englishName && place.englishName !== place.name ? place.name : null);
+                            const gettingThereText = isRTL ? place.gettingThereAr : place.gettingThereEn;
+
                             return (
                                 <li
                                     key={place.slug}
-                                    className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all p-5 sm:p-6"
+                                    className="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-300 transition-all overflow-hidden"
                                 >
-                                    <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
+                                    {/* Real Landmark Photography Banner (when present — e.g. UNESCO & Tourist Sites) */}
+                                    {place.photoUrl && (
+                                        <figure className="relative h-56 sm:h-64 w-full bg-slate-900 overflow-hidden m-0">
+                                            <img
+                                                src={place.photoUrl}
+                                                alt={isRTL ? `${place.name} — ليبيا` : `${primaryTitle}, Libya`}
+                                                width={1400}
+                                                height={933}
+                                                loading={idx < 2 ? 'eager' : 'lazy'}
+                                                fetchPriority={idx === 0 ? 'high' : 'auto'}
+                                                decoding="async"
+                                                className="w-full h-full object-cover"
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-black/20" />
+                                            {place.isUnesco && (
+                                                <div className="absolute top-3 start-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black shadow-md">
+                                                    <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
+                                                    <span>
+                                                        {isRTL
+                                                            ? `تراث عالمي — اليونسكو${place.unescoYear ? ` (${place.unescoYear})` : ''}`
+                                                            : `UNESCO World Heritage${place.unescoYear ? ` (${place.unescoYear})` : ''}`}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            {place.photoCredit && (
+                                                <figcaption className="absolute bottom-2.5 end-3 max-w-[85%]">
+                                                    <a
+                                                        href={place.photoCredit.sourceUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white/90 text-[11px] font-medium backdrop-blur-sm transition-colors"
+                                                    >
+                                                        <Camera className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
+                                                        <span className="truncate">
+                                                            {isRTL
+                                                                ? `تصوير: ${place.photoCredit.authorAr || place.photoCredit.author} (${place.photoCredit.license})`
+                                                                : `Photo: ${place.photoCredit.author} (${place.photoCredit.license})`}
+                                                        </span>
+                                                    </a>
+                                                </figcaption>
+                                            )}
+                                        </figure>
+                                    )}
+
+                                    <div className="p-5 sm:p-6 flex flex-col md:flex-row md:items-start justify-between gap-5">
                                         {/* Left / Start: Rank + Place Identity + Editorial Tip */}
                                         <div className="flex items-start gap-4 flex-1 min-w-0">
                                             {/* Rank / Pick Number */}
@@ -335,10 +409,16 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                             <div className="flex-1 min-w-0 space-y-2">
                                                 <div className="flex flex-wrap items-center gap-2">
                                                     <h3 className="text-xl font-black text-slate-900 leading-snug">
-                                                        <Link href={`/b/${place.slug}`} className="hover:text-emerald-700 transition-colors">
-                                                            {place.name}
+                                                        <Link href={`/b/${place.slug}${langSuffix}`} className="hover:text-emerald-700 transition-colors">
+                                                            {primaryTitle}
                                                         </Link>
                                                     </h3>
+                                                    {place.isUnesco && !place.photoUrl && (
+                                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">
+                                                            <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
+                                                            {isRTL ? 'تراث عالمي — اليونسكو' : 'UNESCO Heritage'}
+                                                        </span>
+                                                    )}
                                                     {place.isClaimed && (
                                                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100 text-xs font-bold">
                                                             <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
@@ -347,9 +427,13 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                                     )}
                                                 </div>
 
-                                                {place.englishName && (
-                                                    <p className="text-xs font-semibold text-slate-400" lang="en" dir="ltr">
-                                                        {place.englishName}
+                                                {secondaryTitle && (
+                                                    <p
+                                                        className="text-xs font-semibold text-slate-400"
+                                                        lang={isRTL ? 'en' : 'ar'}
+                                                        dir={isRTL ? 'ltr' : 'rtl'}
+                                                    >
+                                                        {secondaryTitle}
                                                     </p>
                                                 )}
 
@@ -373,10 +457,22 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                                 <p className="text-sm text-slate-600 leading-relaxed pt-1">
                                                     {isRTL ? place.tipAr : place.tipEn}
                                                 </p>
+
+                                                {gettingThereText && (
+                                                    <p className="text-xs text-slate-600 bg-amber-50/70 border border-amber-200/70 rounded-xl px-3 py-2 flex items-start gap-2 leading-relaxed">
+                                                        <NavigationIcon className="w-3.5 h-3.5 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                                                        <span>
+                                                            <strong className="text-amber-900">
+                                                                {isRTL ? 'كيف تصل: ' : 'How to reach: '}
+                                                            </strong>
+                                                            {gettingThereText}
+                                                        </span>
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
 
-                                        {/* Right / End: Live Gader Index + Migdar Bar + Direct Ranking CTAs */}
+                                        {/* Right / End: Live Gader Index + Migdar Bar + Direct Ranking & Navigation CTAs */}
                                         <div className="md:w-72 shrink-0 flex flex-col justify-between gap-3 bg-slate-50 rounded-2xl p-4 border border-slate-100">
                                             <div>
                                                 <div className="flex items-center justify-between gap-2 mb-2">
@@ -436,19 +532,30 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
 
                                             <div className="flex flex-col gap-2 pt-1">
                                                 <Link
-                                                    href={`/b/${place.slug}#storefront-vote-section`}
+                                                    href={`/b/${place.slug}${langSuffix}#storefront-vote-section`}
                                                     className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs sm:text-sm text-center shadow-sm transition-colors flex items-center justify-center gap-1.5"
                                                 >
                                                     <ThumbsUp className="w-4 h-4" aria-hidden="true" />
                                                     <span>{isRTL ? 'أعطِ تقديرك الآن' : 'Give Your Tagdeer'}</span>
                                                 </Link>
-                                                <Link
-                                                    href={`/b/${place.slug}`}
-                                                    className="w-full py-2 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs text-center transition-colors flex items-center justify-center gap-1.5"
-                                                >
-                                                    <Store className="w-3.5 h-3.5" aria-hidden="true" />
-                                                    <span>{isRTL ? 'عرض الصفحة والتجارب' : 'View Profile & Logs'}</span>
-                                                </Link>
+                                                <div className="grid grid-cols-2 gap-2">
+                                                    <Link
+                                                        href={`/b/${place.slug}${langSuffix}`}
+                                                        className="py-2 px-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs text-center transition-colors flex items-center justify-center gap-1"
+                                                    >
+                                                        <Store className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                                        <span className="truncate">{isRTL ? 'الصفحة' : 'Profile'}</span>
+                                                    </Link>
+                                                    <a
+                                                        href={place.mapsUrl}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-xs text-center transition-colors flex items-center justify-center gap-1"
+                                                    >
+                                                        <NavigationIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                                                        <span className="truncate">{isRTL ? 'الاتجاهات' : 'Directions'}</span>
+                                                    </a>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -491,7 +598,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                         <h2 id="more-guides-heading" className="text-2xl font-black text-slate-900">
                             {isRTL ? 'أدلة أخرى في ليبيا' : 'Explore More Libya Guides'}
                         </h2>
-                        <Link href="/guides" className="text-sm font-bold text-emerald-600 hover:underline">
+                        <Link href={`/guides${langSuffix}`} className="text-sm font-bold text-emerald-600 hover:underline">
                             {isRTL ? 'كل الأدلة ←' : 'All Guides →'}
                         </Link>
                     </div>
@@ -499,7 +606,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                         {otherGuides.map((og) => (
                             <Link
                                 key={og.slug}
-                                href={`/guides/${og.slug}`}
+                                href={`/guides/${og.slug}${langSuffix}`}
                                 className="bg-white rounded-2xl border border-slate-200 p-5 hover:border-emerald-400 hover:shadow-md transition-all"
                             >
                                 <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">

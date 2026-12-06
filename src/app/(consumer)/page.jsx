@@ -119,26 +119,35 @@ export default function HomePage() {
                 </section>
             )}
 
-      {/* Libya Trending Hangout & Dining Guides Strip */}
+      {/* Libya Trending Hangout, UNESCO Heritage & Dining Guides Strip */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10" dir={isRTL ? 'rtl' : 'ltr'} aria-labelledby="home-guides-heading">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div>
             <h2 id="home-guides-heading" className="text-2xl font-extrabold text-slate-900">
-              {lang === 'ar' ? '📍 أدلة تقدير: أشهر المقاهي والمطاعم في ليبيا' : '📍 Tagdeer Guides: Libya’s Trending Cafés & Restaurants'}
+              {lang === 'ar' ? '📍 أدلة تقدير: معالم اليونسكو، المقاهي والمطاعم في ليبيا' : '📍 Tagdeer Guides: UNESCO Landmarks, Cafés & Dining in Libya'}
             </h2>
             <p className="text-sm text-slate-500 mt-1">
               {lang === 'ar'
-                ? 'استكشف أكثر الأماكن زيارة في طرابلس وبنغازي ومصراتة وشارك تقديرك لترتيب الأفضل'
-                : 'Explore Libya’s busiest coffee shops, restaurants, and hangouts and share your Tagdeer to rank them live'}
+                ? 'استكشف مواقع التراث العالمي وأكثر الأماكن زيارة في ليبيا مع روابط الوصول ومؤشر القَدْر'
+                : 'Explore Libya’s UNESCO World Heritage Sites and top city hangouts with directions & live Gader Index rankings'}
             </p>
           </div>
-          <Link href="/guides" className="text-sm font-bold text-emerald-700 hover:text-emerald-800 hover:underline">
-            {lang === 'ar' ? 'تصفح كل الأدلة (7) ←' : 'Browse All Guides (7) →'}
+          <Link href={lang === 'en' ? '/guides?lang=en' : '/guides'} className="text-sm font-bold text-emerald-700 hover:text-emerald-800 hover:underline">
+            {lang === 'ar' ? 'تصفح كل الأدلة (8) ←' : 'Browse All Guides (8) →'}
           </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
+            {
+              href: '/guides/unesco-heritage-tourist-landmarks-libya',
+              emoji: '🏛️',
+              titleAr: 'معالم اليونسكو والسياحة',
+              titleEn: 'UNESCO & Libya Landmarks',
+              descAr: 'لبدة، صبراتة، شحات، غدامس، أكاكوس، السرايا وأوباري',
+              descEn: 'Leptis Magna, Sabratha, Cyrene, Ghadames, Acacus & more',
+              badge: 'bg-amber-50 border-amber-300 hover:border-amber-500',
+            },
             {
               href: '/guides/best-cafes-tripoli',
               emoji: '☕',
@@ -146,7 +155,7 @@ export default function HomePage() {
               titleEn: 'Best Cafés in Tripoli',
               descAr: 'حي الأندلس، قرقارش وبن عاشور — قهوة مختصة وجلسات',
               descEn: 'Hay Al-Andalus, Gargaresh & Ben Ashour specialty coffee',
-              badge: 'bg-amber-50 border-amber-200 hover:border-amber-400',
+              badge: 'bg-orange-50 border-orange-200 hover:border-orange-400',
             },
             {
               href: '/guides/best-restaurants-tripoli',
@@ -160,25 +169,16 @@ export default function HomePage() {
             {
               href: '/guides/best-cafes-restaurants-benghazi',
               emoji: '✨',
-              titleAr: 'دليل بنغازي',
-              titleEn: 'Benghazi Dining & Cafés',
+              titleAr: 'دليل بنغازي ومصراتة',
+              titleEn: 'Benghazi & Coastal Cities',
               descAr: 'شارع فينيسيا، الفويهات والحدائق — مقاهي ومشاوي وبحري',
-              descEn: 'Venezia Street, Fuwaihat & Al-Hadayeq hotspots',
+              descEn: 'Venezia Street, Fuwaihat & Al-Hadayeq top local spots',
               badge: 'bg-blue-50 border-blue-200 hover:border-blue-400',
-            },
-            {
-              href: '/guides/best-cafes-restaurants-misrata',
-              emoji: '🧭',
-              titleAr: 'دليل مصراتة والحلويات',
-              titleEn: 'Misrata Cafés & Dining',
-              descAr: 'شارع طرابلس وقصر أحمد — مقاهي، آيس كريم وأسماك طازجة',
-              descEn: 'Tripoli Street & Qasr Ahmed cafés, gelato & seafood',
-              badge: 'bg-teal-50 border-teal-200 hover:border-teal-400',
             },
           ].map((card) => (
             <Link
               key={card.href}
-              href={card.href}
+              href={lang === 'en' ? `${card.href}?lang=en` : card.href}
               className={`rounded-2xl border p-5 transition-all hover:shadow-md flex flex-col justify-between ${card.badge}`}
             >
               <div>
