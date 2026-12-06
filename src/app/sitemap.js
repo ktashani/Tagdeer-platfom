@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { getSiteUrl } from '@/lib/seo';
+import { SEO_CATEGORIES, SEO_REGIONS } from '@/lib/seoTaxonomy';
 
 export const revalidate = 3600;
 
@@ -23,11 +24,32 @@ export default async function sitemap() {
         priority: route.priority,
     }));
 
+    // Programmatic Libyan City & City × Category SEO Hub URLs
+    const hubEntries = [];
+    for (const region of SEO_REGIONS) {
+        hubEntries.push({
+            url: `${siteUrl}/discover/${region.slug}`,
+            lastModified: now,
+            changeFrequency: 'daily',
+            priority: 0.85,
+        });
+        for (const cat of SEO_CATEGORIES) {
+            hubEntries.push({
+                url: `${siteUrl}/discover/${region.slug}/${cat.slug}`,
+                lastModified: now,
+                changeFrequency: 'daily',
+                priority: 0.8,
+            });
+        }
+    }
+
+    const baseEntries = [...staticEntries, ...hubEntries];
+
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !supabaseAnonKey) {
-        return staticEntries;
+        return baseEntries;
     }
 
     try {
@@ -43,7 +65,7 @@ export default async function sitemap() {
             .limit(5000);
 
         if (error || !storefronts) {
-            return staticEntries;
+            return baseEntries;
         }
 
         const storefrontEntries = storefronts
@@ -55,9 +77,9 @@ export default async function sitemap() {
                 priority: 0.8,
             }));
 
-        return [...staticEntries, ...storefrontEntries];
+        return [...baseEntries, ...storefrontEntries];
     } catch (err) {
         console.error('[sitemap] failed to fetch published storefronts:', err);
-        return staticEntries;
+        return baseEntries;
     }
 }

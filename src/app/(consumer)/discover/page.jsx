@@ -1,8 +1,10 @@
 'use client';
 import React, { useState, useEffect, useRef, useCallback, Suspense } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { getDeviceFingerprint } from '@/lib/fingerprint';
+import { SEO_CATEGORIES, SEO_REGIONS } from '@/lib/seoTaxonomy';
 import { Search, MapPin } from 'lucide-react';
 import { SkeletonCardGrid } from '@/components/ui/SkeletonLoaders';
 import BusinessCard from '@/components/consumer/BusinessCard';
@@ -212,6 +214,35 @@ function DiscoverContent() {
                     </div>
                 </div>
             )}
+
+            {/* Crawlable City & Category SEO Hub Links */}
+            <section aria-labelledby="discover-seo-hubs-heading" className="mt-14 pt-8 border-t border-slate-200 dark:border-slate-800">
+                <h2 id="discover-seo-hubs-heading" className="text-lg font-extrabold text-slate-800 dark:text-white mb-4">
+                    {lang === 'ar' ? 'تصفح دليل الثقة حسب المدينة والقطاع' : 'Browse Trust Ledger by City & Sector'}
+                </h2>
+                <div className="flex flex-wrap gap-2 mb-4">
+                    {SEO_REGIONS.map((r) => (
+                        <Link
+                            key={r.slug}
+                            href={`/discover/${r.slug}`}
+                            className="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                        >
+                            {lang === 'ar' ? `دليل ${r.ar}` : `${r.en} Directory`}
+                        </Link>
+                    ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    {SEO_CATEGORIES.map((c) => (
+                        <Link
+                            key={c.slug}
+                            href={`/discover/libya/${c.slug}`}
+                            className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 hover:text-emerald-700 transition-colors"
+                        >
+                            {lang === 'ar' ? c.ar : c.en}
+                        </Link>
+                    ))}
+                </div>
+            </section>
         </div>
     );
 }

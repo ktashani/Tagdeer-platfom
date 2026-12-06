@@ -81,7 +81,15 @@ function BusinessCard({ business, t, lang, isRTL, shareToFacebook, expandedLogs,
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-3 mb-1">
-                        <h3 className="text-xl font-bold text-slate-800 break-words line-clamp-2 leading-tight">{business.name}</h3>
+                        <h3 className="text-xl font-bold text-slate-800 break-words line-clamp-2 leading-tight">
+                            {hasStorefront && business.storefront?.slug ? (
+                                <Link href={`/b/${business.storefront.slug}`} className="hover:text-emerald-700 transition-colors">
+                                    {business.name}
+                                </Link>
+                            ) : (
+                                business.name
+                            )}
+                        </h3>
                         {business.external_url && (
                             <a href={business.external_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 bg-blue-50 p-1.5 rounded-full shrink-0">
                                 <Facebook className="h-5 w-5" />

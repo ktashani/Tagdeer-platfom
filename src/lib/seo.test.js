@@ -1,9 +1,20 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { buildStorefrontJsonLd, serializeJsonLd, sanitizeTrackingIds, getSiteUrl } from './seo';
+import {
+    buildFaqJsonLd,
+    buildStorefrontBreadcrumbJsonLd,
+    buildStorefrontFaqItems,
+    buildStorefrontJsonLd,
+    buildStorefrontMetadata,
+    buildWebsiteJsonLd,
+    getSiteUrl,
+    sanitizeTrackingIds,
+    serializeJsonLd,
+} from './seo';
+import { getSchemaTypeForBusiness, resolveCategoryBySlug, resolveRegionBySlug } from './seoTaxonomy';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 
-describe('SEO helpers, sitemap, and robots', () => {
+describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
     beforeEach(() => {
         vi.unstubAllEnvs();
     });
@@ -36,6 +47,87 @@ describe('SEO helpers, sitemap, and robots', () => {
         });
     });
 
+    it('maps specific Schema.org subtypes and excludes flagged logs from JSON-LD reviews', () => {
+        expect(getSchemaTypeForBusiness({ name: 'مصحة المسرة الطبية', category: 'Healthcare' })).toBe('MedicalClinic');
+        expect(getSchemaTypeForBusiness({ name: 'مستشفى السلام الدولي بنغازي', category: 'Healthcare' })).toBe('Hospital');
+        expect(getSchemaTypeForBusiness({ name: 'مصرف التجارة والتنمية', category: 'Banking & Finance' })).toBe('BankOrCreditUnion');
+        expect(getSchemaTypeForBusiness({ name: 'برنيق للطيران', category: 'Travel' })).toBe('Airline');
+        expect(getSchemaTypeForBusiness({ name: 'فندق كورنثيا طرابلس', category: 'Travel' })).toBe('Hotel');
+        expect(getSchemaTypeForBusiness({ name: 'ليبيا مول طرابلس', category: 'Fashion & Retail' })).toBe('ShoppingCenter');
+
+        const jsonLd = buildStorefrontJsonLd({
+            slug: 'al-masarra-clinic-tripoli',
+            storefront: {
+                slug: 'al-masarra-clinic-tripoli',
+                seo_metadata: { english_name: 'Al-Masarra Medical Clinic' },
+            },
+            business: { name: 'مصحة المسرة الطبية', region: 'Tripoli', category: 'Healthcare' },
+            gaderScore: 88,
+            totalVotes: 12,
+            logs: [
+                { interaction_type: 'recommend', reason_text: 'خدمة طبية ممتازة وتعامل راقي جداً', is_flagged: false, created_at: '2026-12-01T10:00:00Z' },
+                { interaction_type: 'complain', reason_text: 'محتوى مخالف محجوب من القاضي', is_flagged: true, created_at: '2026-12-02T10:00:00Z' },
+            ],
+        });
+
+        expect(jsonLd['@type']).toBe('MedicalClinic');
+        expect(jsonLd.alternateName).toBe('Al-Masarra Medical Clinic');
+        expect(jsonLd.review).toHaveLength(1);
+        expect(jsonLd.review[0].reviewBody).toContain('خدمة طبية ممتازة');
+    });
+
+    it('builds high-CTR Arabic search-intent metadata by default for storefronts', () => {
+        vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'tagdeer.app');
+        const meta = buildStorefrontMetadata({
+            slug: 'al-masarra-clinic-tripoli',
+            storefront: {
+                description: 'مصحة المسرة الطبية في بن عاشور بطرابلس.',
+                seo_metadata: { english_name: 'Al-Masarra Clinic' },
+            },
+            business: {
+                name: 'مصحة المسرة الطبية',
+                region: 'Tripoli',
+                category: 'Healthcare',
+                display_score: 91,
+                recommends: 10,
+                complains: 1,
+            },
+            lang: 'ar',
+        });
+
+        expect(meta.title).toContain('تقييم مصحة المسرة الطبية');
+        expect(meta.title).toContain('في طرابلس');
+        expect(meta.title).toContain('91%');
+        expect(meta.alternates.canonical).toBe('https://tagdeer.app/b/al-masarra-clinic-tripoli');
+        expect(meta.openGraph.locale).toBe('ar_LY');
+    });
+
+    it('builds BreadcrumbList, FAQPage, and WebSite SearchAction JSON-LD', () => {
+        vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'tagdeer.app');
+        const breadcrumb = buildStorefrontBreadcrumbJsonLd({
+            slug: 'libyana-libya',
+            business: { name: 'ليبيانا للهاتف المحمول', region: 'Tripoli', category: 'Tech & Telecommunication' },
+            lang: 'ar',
+        });
+        expect(breadcrumb['@type']).toBe('BreadcrumbList');
+        expect(breadcrumb.itemListElement.map((i) => i.item)).toContain('https://tagdeer.app/discover/tripoli/telecom');
+
+        const faqItems = buildStorefrontFaqItems({
+            business: { name: 'ليبيانا للهاتف المحمول', region: 'Tripoli', category: 'Tech & Telecommunication' },
+            gaderScore: 76,
+            totalVotes: 30,
+            isClaimed: false,
+            lang: 'ar',
+        });
+        const faqLd = buildFaqJsonLd(faqItems);
+        expect(faqLd['@type']).toBe('FAQPage');
+        expect(faqLd.mainEntity).toHaveLength(3);
+
+        const webLd = buildWebsiteJsonLd();
+        expect(webLd['@type']).toBe('WebSite');
+        expect(webLd.potentialAction.target.urlTemplate).toBe('https://tagdeer.app/discover?q={search_term_string}');
+    });
+
     it('omits aggregateRating when business has zero votes', () => {
         const jsonLd = buildStorefrontJsonLd({
             slug: 'new-cafe',
@@ -62,7 +154,7 @@ describe('SEO helpers, sitemap, and robots', () => {
         expect(cfg.rules[0].disallow).toContain('/api/');
     });
 
-    it('returns static consumer routes in sitemap when DB env vars are absent', async () => {
+    it('includes static routes and programmatic City × Category hubs in sitemap', async () => {
         vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'tagdeer.app');
         vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', '');
         vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', '');
@@ -71,7 +163,19 @@ describe('SEO helpers, sitemap, and robots', () => {
         const urls = entries.map((e) => e.url);
         expect(urls).toContain('https://tagdeer.app/');
         expect(urls).toContain('https://tagdeer.app/discover');
-        expect(urls).toContain('https://tagdeer.app/pricing');
+        expect(urls).toContain('https://tagdeer.app/discover/tripoli');
+        expect(urls).toContain('https://tagdeer.app/discover/benghazi');
+        expect(urls).toContain('https://tagdeer.app/discover/misrata');
+        expect(urls).toContain('https://tagdeer.app/discover/tripoli/healthcare');
+        expect(urls).toContain('https://tagdeer.app/discover/libya/telecom');
+        expect(urls).toContain('https://tagdeer.app/discover/libya/banks-fintech');
+        expect(urls).toContain('https://tagdeer.app/discover/libya/shipping');
+    });
+
+    it('resolves canonical Libyan regions and categories by slug', () => {
+        expect(resolveRegionBySlug('tripoli')?.ar).toBe('طرابلس');
+        expect(resolveRegionBySlug('misrata')?.ar).toBe('مصراتة');
+        expect(resolveCategoryBySlug('banks-fintech')?.dbValues).toContain('Banking & Finance');
     });
 
     it('uses http protocol for localhost domains in getSiteUrl', () => {
