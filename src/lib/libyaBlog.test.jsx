@@ -37,6 +37,9 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
             expect(post.titleAr.length).toBeGreaterThan(15);
             expect(post.titleEn.length).toBeGreaterThan(15);
             expect(post.coverImage).toMatch(/^\/images\/blog\/.+\.jpg$/);
+            expect(post.photoCredit?.author).toBeTruthy();
+            expect(post.photoCredit?.license).toBeTruthy();
+            expect(post.photoCredit?.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
             expect(post.sections.length).toBeGreaterThanOrEqual(2);
             expect(post.featuredPlaceSlugs.length).toBeGreaterThanOrEqual(4);
             expect(BLOG_CATEGORIES.some((c) => c.id === post.category)).toBe(true);
@@ -67,6 +70,9 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
             'ar'
         );
         expect(articleJsonLd['@type']).toBe('BlogPosting');
+        expect(articleJsonLd.image['@type']).toBe('ImageObject');
+        expect(articleJsonLd.image.creator.name).toBe('Abdulaziz alkeelani');
+        expect(articleJsonLd.image.creditText).toContain('Abdulaziz alkeelani');
         expect(articleJsonLd.mentions[0].url).toBe('https://tagdeer.app/b/al-athar-restaurant-tripoli');
         expect(breadcrumbJsonLd['@type']).toBe('BreadcrumbList');
         expect(faqJsonLd['@type']).toBe('FAQPage');
@@ -77,6 +83,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
 
         expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Where to Go & What to Do in Libya/i);
         expect(screen.getByText(/48-Hour First-Timer/i)).toBeInTheDocument();
+        expect(screen.getAllByText(/Abdulaziz alkeelani/i).length).toBeGreaterThanOrEqual(1);
 
         const coffeeFilterBtn = screen.getByRole('button', { name: 'Café Culture' });
         fireEvent.click(coffeeFilterBtn);
@@ -91,6 +98,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
 
         expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/تخطط لزيارة ليبيا/);
         expect(screen.getByRole('link', { name: /تصفح المدونة الكاملة/ })).toHaveAttribute('href', '/blog');
+        expect(screen.getByText(/Abdulaziz alkeelani/)).toBeInTheDocument();
         const tripoliLinks = screen.getAllByRole('link', { name: /48 ساعة/ });
         expect(tripoliLinks[0]).toHaveAttribute('href', '/blog/what-to-do-in-tripoli-libya-48-hour-guide');
     });

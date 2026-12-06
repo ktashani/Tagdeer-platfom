@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { BookOpen, Clock, MapPin, Sparkles, ArrowLeft, ArrowRight } from 'lucide-react';
+import { BookOpen, Clock, MapPin, Sparkles, ArrowLeft, ArrowRight, Camera } from 'lucide-react';
 import { LIBYA_BLOG_POSTS } from '@/lib/libyaBlog';
 
 /**
@@ -97,7 +97,7 @@ export default function HomeBlogShowcase({ lang = 'ar', isRTL = true }) {
                             {isRTL ? featured.excerptAr : featured.excerptEn}
                         </p>
 
-                        <div className="pt-2">
+                        <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                             <Link
                                 href={`/blog/${featured.slug}${langSuffix}`}
                                 className="pointer-events-auto inline-flex items-center gap-2 text-sm font-extrabold text-emerald-300 group-hover:text-emerald-200 transition-colors"
@@ -105,6 +105,21 @@ export default function HomeBlogShowcase({ lang = 'ar', isRTL = true }) {
                                 <span>{isRTL ? 'اقرأ خطة 48 ساعة الكاملة' : 'Read the 48-Hour Guide'}</span>
                                 <DirArrow className="w-4 h-4" aria-hidden="true" />
                             </Link>
+                            {featured.photoCredit && (
+                                <a
+                                    href={featured.photoCredit.sourceUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="pointer-events-auto inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white transition-colors"
+                                >
+                                    <Camera className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
+                                    <span>
+                                        {isRTL
+                                            ? `تصوير: ${featured.photoCredit.author} • ${featured.photoCredit.license}`
+                                            : `Photo: ${featured.photoCredit.author} • ${featured.photoCredit.license}`}
+                                    </span>
+                                </a>
+                            )}
                         </div>
                     </div>
                 </article>
