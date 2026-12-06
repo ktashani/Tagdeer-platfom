@@ -14,6 +14,7 @@ const BusinessDataContext = createContext();
 function shouldDeferDirectoryFetch(pathname) {
     if (!pathname) return false;
     if (pathname.startsWith('/b/')) return true;
+    if (pathname.startsWith('/blog')) return true; // SSR editorial Libya Travel Journal
     if (pathname.startsWith('/guides')) return true; // SSR editorial Libya Guides
     if (pathname.startsWith('/discover/')) return true; // SSR city/category SEO hubs
     if (pathname.startsWith('/verify-user/')) return true;

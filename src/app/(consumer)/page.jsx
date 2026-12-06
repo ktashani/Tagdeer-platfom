@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight, Check, Crown, ShieldAlert, ThumbsUp, ThumbsDown, TrendingUp, TrendingDown, Store, MapPin, HeartHandshake, BadgeCheck, Sparkles, HelpCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import LeaderCard from '@/components/consumer/LeaderCard';
+import HomeBlogShowcase from '@/components/consumer/HomeBlogShowcase';
 import { Skeleton } from '@/components/ui/SkeletonLoaders';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
 
@@ -196,6 +197,9 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Editorial Libya Travel & Visitor Advisory Blog Showcase */}
+      <HomeBlogShowcase lang={lang} isRTL={isRTL} />
 
       {/* Content Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
