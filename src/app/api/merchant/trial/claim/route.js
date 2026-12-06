@@ -41,10 +41,8 @@ export async function POST(req) {
             return NextResponse.json({ success: false, error: 'Business not found' }, { status: 404 });
         }
 
-        console.log(`[Trial Claim] Comparing business.claimed_by: ${business.claimed_by} to userId: ${userId}`);
-
         if (business.claimed_by !== userId) {
-            return NextResponse.json({ success: false, error: `You do not own this business (Expected: ${business.claimed_by}, Received: ${userId})` }, { status: 403 });
+            return NextResponse.json({ success: false, error: 'You do not own this business' }, { status: 403 });
         }
 
         // 2. Lock/Fetch Campaign Details

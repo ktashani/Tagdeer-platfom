@@ -168,12 +168,11 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
             }
             // Check if it's a VIP-XXXXX user ID
             else if (code.startsWith('VIP-')) {
-                // Look up user by user_id
-                const { data: profile, error: profileErr } = await supabase
-                    .from('profiles')
-                    .select('id')
-                    .eq('user_id', code)
-                    .maybeSingle();
+                // Single-lookup non-PII Gader Card RPC
+                const { data: cardRows, error: profileErr } = await supabase.rpc('get_public_gader_card', {
+                    p_lookup: code,
+                });
+                const profile = Array.isArray(cardRows) ? cardRows[0] : cardRows;
                 if (profileErr || !profile) throw new Error('User not found with that VIP code.');
 
                 const { data, error } = await supabase.rpc('award_scan_points', {

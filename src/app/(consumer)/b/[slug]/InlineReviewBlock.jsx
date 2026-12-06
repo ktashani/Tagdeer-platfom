@@ -259,10 +259,10 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
                                 <p className="text-rose-500 text-sm text-center">{error}</p>
                             )}
 
-                            {/* ═══ LEGAL CONSENT ═══ */}
+                            {/* ═══ ANTI-DEFAMATION & LEGAL CONSENT ═══ */}
                             {!user?.id ? (
-                                /* Anonymous: mandatory checkbox */
-                                <label className="flex items-start gap-2.5 text-xs text-slate-500 cursor-pointer select-none bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                /* Anonymous: mandatory anti-defamation checkbox */
+                                <label className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                                     <input
                                         type="checkbox"
                                         checked={tosAccepted}
@@ -271,17 +271,17 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
                                     />
                                     <span className="leading-relaxed">
                                         {isRTL
-                                            ? <>أفهم أن هذا رأيي الشخصي وأتحمل المسؤولية الكاملة عن كلماتي. أوافق على <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">شروط الاستخدام</Link>.</>
-                                            : <>I understand this is my personal opinion and I take full responsibility for my words. I agree to the <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">Terms of Use</Link>.</>
+                                            ? <>أقرّ بأن تقديري يعبّر عن تجربتي الشخصية الفعلية بحسن نية، ويخلو تماماً من التشهير أو السب أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">لشروط الاستخدام وسياسة منع التشهير</Link>.</>
+                                            : <>I confirm this Tagdeer reflects my genuine personal experience in good faith, contains no defamation, insults, or false accusations, and that I bear sole legal liability under the <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">Terms of Service &amp; Anti-Defamation Policy</Link>.</>
                                         }
                                     </span>
                                 </label>
                             ) : (
-                                /* Logged-in: non-blocking reminder */
-                                <p className="text-xs text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700 rounded-xl p-3">
+                                /* Logged-in: explicit anti-defamation attestation notice */
+                                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3">
                                     {isRTL
-                                        ? <>بالإرسال، أقر بأن هذا التقييم يعبّر عن رأيي الشخصي وفقاً <Link href="/terms" className="text-blue-500 hover:underline font-semibold" target="_blank">لشروط الاستخدام</Link>.</>
-                                        : <>By submitting, I confirm this is my personal opinion per the <Link href="/terms" className="text-blue-500 hover:underline font-semibold" target="_blank">Terms of Service</Link>.</>
+                                        ? <>بالإرسال، أقرّ بأن هذا التقدير يعكس تجربتي الشخصية الحقيقية بحسن نية، ويخلو من التشهير أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">لشروط الاستخدام</Link>.</>
+                                        : <>By submitting, I warrant this Tagdeer reflects my genuine personal experience in good faith, contains no defamation or false accusations, and I accept sole legal responsibility per the <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">Terms of Service</Link>.</>
                                     }
                                 </p>
                             )}

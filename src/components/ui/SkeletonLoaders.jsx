@@ -45,6 +45,67 @@ export function SkeletonTable({ rows = 5, cols = 4, variant = 'dark' }) {
     );
 }
 
+/** Realistic BusinessCard skeleton matching Discover / Consumer directory layout */
+export function BusinessCardSkeleton() {
+    return (
+        <div
+            className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 flex flex-col gap-4"
+            aria-hidden="true"
+        >
+            <div className="flex items-start gap-4">
+                <Skeleton className="w-16 h-16 rounded-2xl shrink-0" />
+                <div className="flex-1 space-y-2.5 pt-1">
+                    <Skeleton className="h-5 w-3/4 rounded-lg" />
+                    <div className="flex flex-wrap gap-2">
+                        <Skeleton className="h-5 w-20 rounded-md" />
+                        <Skeleton className="h-5 w-24 rounded-md" />
+                    </div>
+                </div>
+                <Skeleton className="w-9 h-9 rounded-full shrink-0" />
+            </div>
+
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-100 space-y-3">
+                <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-2">
+                        <Skeleton className="w-7 h-7 rounded-md" />
+                        <div className="space-y-1">
+                            <Skeleton className="h-4 w-24" />
+                            <Skeleton className="h-3 w-14" />
+                        </div>
+                    </div>
+                    <Skeleton className="h-5 w-16 rounded-md" />
+                </div>
+                <Skeleton className="h-4 w-full rounded-full" />
+                <div className="flex justify-between">
+                    <Skeleton className="h-5 w-20 rounded" />
+                    <Skeleton className="h-5 w-20 rounded" />
+                </div>
+            </div>
+
+            <div className="flex gap-3">
+                <Skeleton className="h-11 flex-1 rounded-xl" />
+                <Skeleton className="h-11 flex-1 rounded-xl" />
+            </div>
+
+            <div className="border-t border-slate-100 pt-3 flex justify-between items-center">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-4 rounded" />
+            </div>
+        </div>
+    );
+}
+
+/** Two-column BusinessCard skeleton grid matching /discover */
+export function BusinessCardSkeletonGrid({ count = 6 }) {
+    return (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6" role="status" aria-busy="true" aria-label="Loading businesses">
+            {Array.from({ length: count }).map((_, i) => (
+                <BusinessCardSkeleton key={i} />
+            ))}
+        </div>
+    );
+}
+
 /** Skeleton card grid (for discover page, campaign cards) */
 export function SkeletonCardGrid({ count = 6, variant = 'light' }) {
     const Skel = variant === 'dark' ? SkeletonDark : Skeleton;

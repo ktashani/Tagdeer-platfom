@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
@@ -5,6 +6,7 @@ import Script from 'next/script';
 import { InstagramBlock } from './SocialEmbeds';
 import StorefrontLiveScore from './StorefrontLiveScore';
 import { InlineReviewBlock } from './InlineReviewBlock';
+import RelatedBusinessesSection, { RelatedBusinessesSkeleton } from './RelatedBusinessesSection';
 import {
     Store, MapPin, Phone, Globe, ShieldCheck,
     MessageCircle, Instagram, Facebook, ChevronLeft, ChevronRight,
@@ -206,38 +208,6 @@ export default async function PublicStorefront({ params, searchParams }) {
                 ? Math.round(((business.recommends || 0) / totalVotes) * 100)
                 : null;
 
-    // Fetch up to 6 related published storefronts in same category (for internal SEO linking)
-    let relatedBusinesses = [];
-    try {
-        const categoryFilterValues = categoryInfo?.dbValues || (business.category ? [business.category] : []);
-        if (categoryFilterValues.length > 0) {
-            const { data: relatedRows } = await supabase
-                .from('storefronts')
-                .select('slug, businesses!inner ( id, name, region, category, display_score, recommends, complains )')
-                .eq('status', 'published')
-                .neq('business_id', business.id)
-                .in('businesses.category', categoryFilterValues)
-                .limit(12);
-
-            if (Array.isArray(relatedRows)) {
-                // Prioritize same city first, then highest votes/score
-                relatedBusinesses = relatedRows
-                    .filter((r) => r.slug && r.businesses)
-                    .sort((a, b) => {
-                        const aSame = a.businesses.region === business.region ? 1 : 0;
-                        const bSame = b.businesses.region === business.region ? 1 : 0;
-                        if (bSame !== aSame) return bSame - aSame;
-                        const aVotes = (a.businesses.recommends || 0) + (a.businesses.complains || 0);
-                        const bVotes = (b.businesses.recommends || 0) + (b.businesses.complains || 0);
-                        return bVotes - aVotes;
-                    })
-                    .slice(0, 6);
-            }
-        }
-    } catch {
-        relatedBusinesses = [];
-    }
-
     // Structured Data (LocalBusiness/subtype + BreadcrumbList + FAQPage)
     const entityJsonLd = buildStorefrontJsonLd({
         slug,
@@ -311,6 +281,9 @@ export default async function PublicStorefront({ params, searchParams }) {
                                 src={storefront.logo_url}
                                 width={128}
                                 height={128}
+                                loading="eager"
+                                fetchPriority="high"
+                                decoding="async"
                                 className="w-full h-full object-cover"
                                 alt={`${business.name} Logo`}
                             />
@@ -464,9 +437,17 @@ export default async function PublicStorefront({ params, searchParams }) {
                     <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed flex items-start gap-2">
                         <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                         <span>
-                            {isRTL
-                                ? 'منصة تقدير مخصصة لتقييم الأنشطة التجارية والمؤسسات فقط وليس الأشخاص الطبيعيين، وتحتفظ بالحق في إزالة أي سجل يخص شخصاً طبيعياً فور الإبلاغ عنه. التقييمات المعروضة تمثل آراء أعضاء المجتمع الشخصية.'
-                                : 'Tagdeer is strictly for evaluating businesses and institutions — never real persons — and reserves the right to remove any person-based record upon reporting. Evaluations represent personal opinions of community members.'}
+                            {isRTL ? (
+                                <>
+                                    منصة تقدير وسيط تقني محايد مخصّص للأنشطة التجارية والمؤسسات فقط (يُمنع إدراج الأشخاص الطبيعيين)، وتحتفظ بالحق في إزالة أي سجل مخالف أو تشهيري فور الإبلاغ عنه. التقديرات المعروضة تمثل آراء أصحابها وحدهم ويتحمل كاتبها كامل المسؤولية القانونية وفقاً{' '}
+                                    <Link href="/terms" className="text-blue-600 dark:text-blue-400 underline font-semibold">لشروط الاستخدام وسياسة منع التشهير</Link>.
+                                </>
+                            ) : (
+                                <>
+                                    Tagdeer is a neutral technical intermediary strictly for commercial businesses and institutions (never real persons) and reserves the right to remove any violating or defamatory record upon reporting. Displayed evaluations represent sole user opinions under the author&apos;s exclusive legal responsibility per our{' '}
+                                    <Link href="/terms" className="text-blue-600 dark:text-blue-400 underline font-semibold">Terms of Service &amp; Anti-Defamation Policy</Link>.
+                                </>
+                            )}
                         </span>
                     </p>
                     <ReportListingButton businessId={business.id} businessName={business.name} isRTL={isRTL} />
@@ -602,64 +583,18 @@ export default async function PublicStorefront({ params, searchParams }) {
                     </div>
                 </section>
 
-                {/* ─── Related Businesses Internal SEO Cross-Links ─── */}
-                {relatedBusinesses.length > 0 && (
-                    <section className="mt-12" aria-labelledby="related-businesses-heading">
-                        <div className="flex items-center justify-between gap-3 mb-4">
-                            <h2 id="related-businesses-heading" className="text-2xl font-black text-slate-900 dark:text-white">
-                                {isRTL
-                                    ? `${t.relatedTitle} ${regionInfo.arIn}`
-                                    : `${t.relatedTitle} ${regionInfo.enIn}`}
-                            </h2>
-                            {categoryInfo && (
-                                <Link
-                                    href={`/discover/${regionInfo.slug}/${categoryInfo.slug}`}
-                                    className="text-sm font-bold text-emerald-600 hover:underline shrink-0"
-                                >
-                                    {isRTL ? 'عرض الكل ←' : 'View all →'}
-                                </Link>
-                            )}
-                        </div>
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {relatedBusinesses.map((rel) => {
-                                const rb = rel.businesses;
-                                const relVotes = (rb.recommends || 0) + (rb.complains || 0);
-                                const relScore =
-                                    rb.display_score != null && relVotes > 0 ? `${Math.round(rb.display_score)}%` : null;
-                                const relRegion = resolveRegionByDbName(rb.region);
-
-                                return (
-                                    <li key={rel.slug}>
-                                        <Link
-                                            href={`/b/${rel.slug}`}
-                                            className="block bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 hover:border-emerald-400 hover:shadow-md transition-all"
-                                        >
-                                            <div className="flex items-start justify-between gap-2">
-                                                <div className="min-w-0">
-                                                    <h3 className="font-bold text-slate-900 dark:text-white truncate">
-                                                        {rb.name}
-                                                    </h3>
-                                                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                                                        {isRTL ? relRegion.ar : relRegion.en}
-                                                    </p>
-                                                </div>
-                                                {relScore ? (
-                                                    <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                        {relScore}
-                                                    </span>
-                                                ) : (
-                                                    <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-500">
-                                                        {isRTL ? 'جديد' : 'New'}
-                                                    </span>
-                                                )}
-                                            </div>
-                                        </Link>
-                                    </li>
-                                );
-                            })}
-                        </ul>
-                    </section>
-                )}
+                {/* ─── Related Businesses Internal SEO Cross-Links (Streamed via Suspense — zero waterfall) ─── */}
+                <Suspense fallback={<RelatedBusinessesSkeleton />}>
+                    <RelatedBusinessesSection
+                        businessId={business.id}
+                        businessCategory={business.category}
+                        businessRegion={business.region}
+                        categoryInfo={categoryInfo}
+                        regionInfo={regionInfo}
+                        isRTL={isRTL}
+                        relatedTitle={t.relatedTitle}
+                    />
+                </Suspense>
             </div>
 
             {/* ─── Tagdeer Branding ───────────────────────────── */}

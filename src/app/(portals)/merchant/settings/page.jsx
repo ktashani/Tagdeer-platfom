@@ -619,12 +619,11 @@ export default function MerchantSettings() {
         if (!inviteEmail.trim() || !supabase || !myBusiness) return;
         setIsInviting(true);
         try {
-            // 1. Look up the profile by email
-            const { data: profile, error: lookupErr } = await supabase
-                .from('profiles')
-                .select('id, full_name, email')
-                .eq('email', inviteEmail.trim().toLowerCase())
-                .single();
+            // 1. Look up the profile by exact email via scoped RPC (prevents bulk profile enumeration)
+            const { data: lookupRows, error: lookupErr } = await supabase.rpc('find_team_member_by_email', {
+                p_email: inviteEmail.trim().toLowerCase(),
+            });
+            const profile = Array.isArray(lookupRows) ? lookupRows[0] : lookupRows;
 
             if (lookupErr || !profile) {
                 showToast('No Tagdeer account found with that email. Ask them to sign up first.');

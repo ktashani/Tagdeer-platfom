@@ -17,7 +17,7 @@ export default function PrivacyPage() {
                         {isAr ? 'سياسة الخصوصية وحماية البيانات' : 'Privacy Policy & Data Protection'}
                     </h1>
                     <p className="text-gray-500 font-medium">
-                        {isAr ? 'تاريخ السريان: 17 مايو 2026 — الإصدار 1.0' : 'Effective Date: May 17, 2026 — Version 1.0'}
+                        {isAr ? 'تاريخ السريان: 6 ديسمبر 2026 — الإصدار 1.2' : 'Effective Date: December 6, 2026 — Version 1.2'}
                     </p>
                 </div>
 
@@ -72,8 +72,8 @@ export default function PrivacyPage() {
                     </h2>
                     <p className="text-gray-700 leading-relaxed">
                         {isAr
-                            ? 'تُستخدم بياناتك حصرياً لتقديم وتأمين خدمات منصة تقدير. نستخدم رقم هاتفك للتحقق من هويتك ومنع الحسابات الاحتيالية. تتم معالجة سجل تصويتاتك بواسطة خوارزميات محرك الثقة لحساب "نقاط قَدِّر" الخاصة بك، وتحديد مستوى حسابك، وتطبيق فترات التبريد (24 ساعة) لمنع التلاعب بالتقييمات.'
-                            : 'Your data is utilized exclusively to provide and secure the Tagdeer service. We use your phone number to verify your identity and prevent fraudulent accounts. Your voting history is processed by our Trust Engine algorithms to calculate your "Gader Points," determine your VIP Tier, and apply the 24-hour cooldown periods to prevent review manipulation.'}
+                            ? 'تُستخدم بياناتك حصرياً لتقديم وتأمين خدمات منصة تقدير. نستخدم رقم هاتفك للتحقق من هويتك ومنع الحسابات الاحتيالية وحملات التشهير الكيدية. تتم معالجة سجل تقديراتك بواسطة خوارزميات محرك الثقة لحساب رصيد «القَدْر» (Gader) الخاص بك، وتحديد مستوى حسابك، وتطبيق فترات التبريد (24 ساعة) وقواعد تناقص التكرار لحماية نزاهة مؤشر القَدْر.'
+                            : 'Your data is utilized exclusively to provide and secure the Tagdeer service. We use your phone number to verify your identity and prevent fraudulent accounts or malicious smear campaigns. Your Tagdeer history is processed by our Trust Engine algorithms to calculate your "Gader" balance, determine your VIP Tier, and enforce 24-hour cooldowns and diminishing returns to safeguard Gader Index integrity.'}
                     </p>
                 </div>
 
@@ -88,8 +88,9 @@ export default function PrivacyPage() {
                             : 'We do not sell your personal data. We only share minimal necessary information with fully vetted, enterprise-grade infrastructure partners to operate our platform:'}
                     </p>
                     <ul className="list-disc list-inside space-y-3 text-gray-700 leading-relaxed">
-                        <li><strong className="text-slate-900">Supabase: </strong>{isAr ? 'لاستضافة قاعدة البيانات المشفرة والآمنة ومصادقة المستخدمين.' : 'For secure, encrypted database hosting and user authentication.'}</li>
-                        <li><strong className="text-slate-900">Meta / Twilio: </strong>{isAr ? 'حصرياً لتوجيه وتسليم رموز التحقق الخاصة بك عبر واتساب.' : 'Exclusively for routing and delivering your WhatsApp verification codes.'}</li>
+                        <li><strong className="text-slate-900">Supabase: </strong>{isAr ? 'لاستضافة قاعدة البيانات المشفرة والآمنة ومصادقة المستخدمين مع تطبيق سياسات عزل البيانات (RLS).' : 'For secure, encrypted database hosting and user authentication with strict Row-Level Security (RLS).'}</li>
+                        <li><strong className="text-slate-900">Vercel & Cloudflare R2: </strong>{isAr ? 'لاستضافة التطبيق الآمنة وتخزين الوسائط والوثائق بروابط موقّتة ومشفرة.' : 'For secure application hosting and access-controlled, signed media & document storage.'}</li>
+                        <li><strong className="text-slate-900">Meta (WhatsApp Cloud API): </strong>{isAr ? 'حصرياً لتوجيه وتسليم رموز التحقق (OTP) الخاصة بك عبر واتساب.' : 'Exclusively for routing and delivering your WhatsApp OTP verification codes.'}</li>
                     </ul>
                 </div>
 
@@ -122,12 +123,12 @@ export default function PrivacyPage() {
                 {/* 6. Law Enforcement Disclosure */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
                     <h2 className="text-xl font-bold text-blue-600 mb-4">
-                        {isAr ? '6. الإفصاح لجهات إنفاذ القانون' : '6. Law Enforcement Disclosure'}
+                        {isAr ? '6. الإفصاح القضائي وحفظ الأدلة في حالات التشهير وإساءة الاستخدام' : '6. Judicial Disclosure & Abuse Preservation'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed">
                         {isAr
-                            ? 'قد تفصح تقدير عن البيانات الوصفية المشفرة (هاش) لجهات إنفاذ القانون إذا أُلزمت بذلك بموجب أمر قضائي صادر من محكمة ليبية مختصة. لا تفصح تقدير طوعياً عن معلومات المستخدمين. نظراً لأن عناوين الشبكة تُخزن بصيغة هاش مشفرة أحادية الاتجاه، فلا يمكن عكسها لتحديد هوية المستخدمين الأفراد.'
-                            : 'Tagdeer may disclose hashed metadata to law enforcement agencies if compelled by a valid court order issued by a Libyan court of competent jurisdiction. Tagdeer does not voluntarily disclose user information. Because network addresses are stored as one-way cryptographic hashes, they cannot be reversed to identify individual users.'}
+                            ? 'لا تفصح تقدير طوعياً عن معلومات المستخدمين لأي طرف خاص. ومع ذلك، قد تقوم تقدير بحفظ السجلات المرتبطة بمحتوى محل نزاع قانوني أو بلاغ تشهير، وتفصح عن البيانات المتوفرة لديها قانوناً (بما في ذلك بيانات الحساب الموثق أو البيانات الوصفية المشفرة المتاحة) حصراً إذا أُلزمت بذلك بموجب أمر قضائي رسمي صادر من محكمة ليبية مختصة. نظراً لأن عناوين الشبكة تُخزن بصيغة هاش مشفرة أحادية الاتجاه، فلا يمكن عكسها تلقائياً لتحديد هوية المستخدمين غير المسجلين.'
+                            : 'Tagdeer never voluntarily discloses user data to private third parties. However, upon receiving a substantiated legal hold or defamation notice, Tagdeer may preserve records related to disputed content and may disclose lawfully retained data (including verified account records or available hashed technical metadata) strictly if compelled by a valid formal court order issued by a competent Libyan court. Because anonymous network addresses are stored as one-way cryptographic hashes, they cannot be reversed to identify unregistered visitors.'}
                     </p>
                 </div>
 

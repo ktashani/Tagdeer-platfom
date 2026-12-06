@@ -2,7 +2,20 @@
 
 import React from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
-import { ShieldCheck, Scale, Users, FileText, Eye, BarChart3, Trash2, UserX } from 'lucide-react';
+import {
+    ShieldCheck,
+    Scale,
+    Users,
+    FileText,
+    Eye,
+    BarChart3,
+    Trash2,
+    UserX,
+    Ban,
+    Gavel,
+    AlertTriangle,
+    MessageSquareWarning,
+} from 'lucide-react';
 
 export default function TermsPage() {
     const { lang, isRTL } = useTagdeer();
@@ -12,66 +25,90 @@ export default function TermsPage() {
         {
             icon: ShieldCheck,
             color: 'blue',
-            titleAr: '1. صفة المنصة الوسيطة',
-            titleEn: '1. Intermediary Platform Status',
-            contentAr: 'تقدير هي منصة تقنية وسيطة توفر البنية التحتية للملاحظات المجتمعية. لا تقوم تقدير بإنشاء أو طلب أو تحرير أو تأييد أو التحقق من أو تحمل المسؤولية التحريرية عن أي محتوى أنشأه المستخدمون، بما في ذلك التصويتات والمراجعات والتقييمات أو النصوص المقدمة. تعمل تقدير كمنصة محايدة تستضيف آراء المستخدمين دون التدخل في محتواها.',
-            contentEn: 'Tagdeer is an intermediary technology platform that provides infrastructure for community-generated feedback. Tagdeer does not create, solicit, edit, endorse, verify, or take editorial responsibility for any user-generated content including votes, reviews, ratings, or text submissions. Tagdeer operates as a neutral platform that hosts user opinions without intervening in their content.',
+            titleAr: '1. صفة المنصة التقنية الوسيطة وحيادها الكامل',
+            titleEn: '1. Neutral Intermediary Platform Status',
+            contentAr: 'منصة تقدير (tagdeer.app) هي منصة تقنية وسيطة محايدة توفّر البنية التحتية الرقمية لتوثيق وتبادل التقييمات المجتمعية («التقدير») حول الأنشطة التجارية والخدمات في ليبيا. لا تقوم تقدير بإنشاء أو طلب أو كتابة أو تحرير أو تعديل أو تأييد أو التحقق المسبق من أي محتوى ينشره المستخدمون، ولا تتحمل أي مسؤولية تحريرية أو قانونية عن الآراء أو التجارب المنشورة من قِبل الغير. دور المنصة يقتصر حصرياً على الاستضافة التقنية المحايدة وإتاحة أدوات الإبلاغ والرد الرسمي.',
+            contentEn: 'Tagdeer (tagdeer.app) is strictly a neutral technical intermediary platform providing digital infrastructure for community-generated evaluations ("Tagdeer") of commercial businesses and services in Libya. Tagdeer does not author, solicit, write, edit, modify, endorse, or pre-verify any user-generated content, and assumes zero editorial or legal responsibility for opinions or experiences published by third-party users. The platform operates solely as a neutral technical host providing reporting and right-of-reply tools.',
+        },
+        {
+            icon: Ban,
+            color: 'rose',
+            titleAr: '2. الحظر القاطع للتشهير والسب والقذف وإساءة الاستخدام',
+            titleEn: '2. Strict Prohibition of Defamation, Libel, Slander & Abuse',
+            contentAr: 'يُحظر حظراً قاطعاً وبشكل مطلق استخدام منصة تقدير في أي من الأفعال الآتية: (أ) التشهير أو القذف أو السب أو الشتم أو توجيه اتهامات جنائية أو أخلاقية غير ثابتة بحكم قضائي بات؛ (ب) نشر ادعاءات كاذبة أو ملفّقة أو غير مبنية على تجربة تعامل فعلية وشخصية بحسن نية؛ (ج) الابتزاز التجاري أو التهديد بترك تقدير سلبي للحصول على منافع أو خصومات أو تعويضات؛ (د) الحملات الكيدية أو المنظمة أو التقييمات الوهمية الصادرة من منافسين أو حسابات وهمية؛ (هـ) نشر البيانات الشخصية الخاصة لأي فرد (كأرقام الهواتف الخاصة أو الصور الشخصية أو العناوين المنزلية أو وثائق الهوية) أو التحريض على الكراهية أو العنف. أي محتوى يخالف هذا البند يُعد خرقاً جسيماً ويخضع للإزالة الفورية وحظر الحساب.',
+            contentEn: 'Users are strictly and unconditionally prohibited from using Tagdeer for any of the following: (a) defamation, libel, slander, insults, profanity, or unsubstantiated criminal or moral accusations not established by a final court judgment; (b) publishing false, fabricated, or malicious statements not grounded in an actual personal consumer experience shared in good faith; (c) commercial extortion, blackmail, or threatening negative evaluations to extract benefits or refunds; (d) coordinated smear campaigns, astroturfing, or competitor sabotage; (e) publishing private personal data (doxxing, private phone numbers, personal photos, home addresses, or ID documents) or inciting hatred or violence. Any violation constitutes a material breach subject to immediate removal and permanent account ban.',
         },
         {
             icon: Scale,
             color: 'indigo',
-            titleAr: '2. مسؤولية المستخدم عن المحتوى',
-            titleEn: '2. User Responsibility for Content',
-            contentAr: 'كل مستخدم — سواء كان موثقاً أو مجهولاً — يتحمل المسؤولية الكاملة والحصرية عن المحتوى الذي يقدمه. بتقديم أي محتوى، يقر المستخدم بأن ما يقدمه يعبر عن رأيه الشخصي الصادق المبني على تجربة حقيقية، وأنه يقبل المسؤولية القانونية الكاملة عن كلماته. يوافق المستخدم على عدم نشر محتوى تشهيري أو كاذب أو مسيء أو يحرض على العنف أو الكراهية.',
-            contentEn: 'Each user — whether verified or anonymous — is solely and exclusively responsible for the content they submit. By submitting any content, the user represents that their submission is their honest personal opinion based on genuine experience, and that they accept full legal liability for their words. The user agrees not to post content that is defamatory, false, abusive, or incites violence or hatred.',
-        },
-        {
-            icon: Users,
-            color: 'emerald',
-            titleAr: '3. الدليل المجتمعي للأنشطة التجارية',
-            titleEn: '3. Community Business Directory',
-            contentAr: 'قد يتم إنشاء قوائم الأنشطة التجارية على تقدير من قبل أعضاء المجتمع كجزء من دليل للمصلحة العامة. ظهور اسم نشاط تجاري على تقدير لا يعني التأييد أو الشراكة أو العلاقة التجارية. يمكن لأصحاب الأنشطة التجارية المطالبة بقوائمهم والتحقق منها من خلال بوابة التاجر. إنشاء قائمة مجتمعية لا يمنح منشئها أي حق ملكية أو سيطرة على النشاط التجاري المُدرج.',
-            contentEn: 'Business listings on Tagdeer may be created by community members as part of a public interest directory. The appearance of a business name on Tagdeer does not imply endorsement, partnership, or commercial relationship. Business owners may claim and verify their listings through the Merchant Portal. Creating a community listing does not grant the creator any ownership or control over the listed business.',
+            titleAr: '3. المسؤولية القانونية الحصرية للمستخدم والتعويض وإبراء الذمة',
+            titleEn: '3. Sole User Legal Liability & Indemnification',
+            contentAr: 'يتحمل كل مستخدم — سواء كان موثقاً أو مجهولاً — المسؤولية القانونية المدنية والجنائية الكاملة والحصرية عن كل كلمة أو تقدير أو محتوى ينشره عبر المنصة بموجب القوانين الليبية النافذة (بما في ذلك قانون العقوبات وقانون مكافحة الجرائم الإلكترونية). وبمجرد إرسال أي تقدير، يُقرّ المستخدم صراحةً بأن كلامه يعكس تجربته الشخصية الحقيقية بحسن نية ويخلو تماماً من التشهير أو الإضرار المتعمد. كما يتعهد المستخدم بتعويض منصة تقدير ومالكيها وموظفيها وإبراء ذمتهم بالكامل عن أي دعاوى أو مطالبات أو تعويضات أو أتعاب قانونية تنشأ عن أي محتوى مخالف أو تشهيري يقوم بنشره.',
+            contentEn: 'Every user — whether verified or anonymous — bears sole and exclusive civil and criminal liability under applicable Libyan law (including the Libyan Penal Code and Cybercrime legislation) for every word, evaluation, or statement they submit. By submitting any Tagdeer, the user expressly warrants that it reflects their genuine personal experience in good faith and contains no defamation or malicious falsehood. The user further agrees to defend, indemnify, and hold harmless Tagdeer, its founders, affiliates, and staff from any claims, lawsuits, damages, fines, or legal fees arising from unlawful or defamatory content they publish.',
         },
         {
             icon: UserX,
             color: 'rose',
             titleAr: '4. سياسة قصر المنصة على الأنشطة التجارية (منع إدراج الأشخاص الطبيعيين)',
             titleEn: '4. Businesses-Only Policy (No Real Persons)',
-            contentAr: 'منصة تقدير مخصصة حصرياً لتقييم الأنشطة التجارية، الشركات، المصحات، المتاجر، والمؤسسات، وليست منصة لتقييم الأفراد أو الأشخاص الطبيعيين. يُحظر تماماً إنشاء سجلات بأسماء أفراد أو شخصيات طبيعية خاصة. تحتفظ منصة تقدير بالحق الكامل والمطلق في إخفاء أو أرشفة أو حذف أي سجل يخص شخصاً طبيعياً فوراً عند استلام بلاغ من الشخص المعني أو من أي مستخدم أو بناءً على المراجعة الداخلية، ودون إشعار مسبق. يمكن لأي شخص الإبلاغ مباشرة عن أي سجل مخالف عبر زر «الإبلاغ عن سجل» في صفحة النشاط (دون الحاجة لتسجيل حساب) أو عبر البريد support@tagdeer.app.',
-            contentEn: 'Tagdeer is strictly a platform for evaluating commercial businesses, companies, clinics, shops, and institutions — NEVER private individuals or real persons. Creating listings targeting private individuals is strictly prohibited. Tagdeer reserves the absolute right to immediately hide, archive, or permanently remove any person-based record upon receiving a report from the affected individual, any visitor, or internal moderation review, without prior notice. Anyone may report a person-based listing directly via the "Report Listing" button on any profile (no account required) or via support@tagdeer.app.',
+            contentAr: 'منصة تقدير مخصصة حصرياً لتقييم الأنشطة التجارية، الشركات، المصحات، المتاجر، والمؤسسات، وليست منصة لتقييم الأفراد أو الأشخاص الطبيعيين بأي حال من الأحوال. يُحظر تماماً إنشاء سجلات بأسماء أفراد أو شخصيات طبيعية خاصة. تحتفظ منصة تقدير بالحق الكامل والمطلق في إخفاء أو أرشفة أو حذف أي سجل يخص شخصاً طبيعياً فوراً عند استلام بلاغ من الشخص المعني أو من أي زائر أو بناءً على المراجعة الداخلية، ودون إشعار مسبق. يمكن الإبلاغ الفوري عبر زر «الإبلاغ عن سجل» في أي صفحة (دون الحاجة لحساب) أو عبر legal@tagdeer.app.',
+            contentEn: 'Tagdeer is strictly reserved for evaluating commercial businesses, companies, clinics, shops, and institutions — NEVER private individuals or real persons. Creating listings targeting private individuals is strictly prohibited. Tagdeer reserves the absolute right to immediately hide, archive, or permanently remove any person-based record upon receiving a report from the affected individual, any visitor, or internal moderation review, without prior notice. Anyone may report a person-based listing via the "Report Listing" button on any profile (no account required) or via legal@tagdeer.app.',
+        },
+        {
+            icon: MessageSquareWarning,
+            color: 'amber',
+            titleAr: '5. آلية الإبلاغ والإزالة السريعة (الملاذ الآمن) وحق الرد الرسمي',
+            titleEn: '5. Notice-and-Takedown Safe Harbor & Official Right of Reply',
+            contentAr: 'تلتزم منصة تقدير بتوفير آليات فعالة وفورية لحماية السمعة التجارية ومنع إساءة الاستخدام: (1) نظام الفلترة الآلي («القاضي») الذي يكتشف الألفاظ المسيئة والتشهيرية بالعربية والإنجليزية واللهجة الليبية ويعزل أي سجل مُبلّغ عنه تلقائياً بحيث لا يؤثر في مؤشر القَدْر حتى المراجعة؛ (2) حق الرد الرسمي المجاني لأصحاب الأنشطة التجارية الموثقين للرد العلني وتوضيح الحقائق وفتح محادثات التسوية مع العملاء؛ (3) دروع الحماية (درع الثقة ودرع الفاتورة) التي تشترط توثيق الهوية أو إرفاق فاتورة شراء فعلية قبل قبول أي شكوى؛ (4) قناة الإشعارات القانونية وبلاغات التشهير عبر legal@tagdeer.app أو زر «الإبلاغ عن سجل»، حيث تلتزم إدارة تقدير بفحص البلاغات الموثقة واتخاذ إجراء (إخفاء أو إزالة) خلال 48 إلى 72 ساعة عمل.',
+            contentEn: 'Tagdeer provides robust, good-faith safeguards against abuse and defamation: (1) Automated Content Filter ("The Judge") covering Arabic, English, and Libyan dialect that holds flagged entries off the Gader Index pending review; (2) Free Official Right of Reply allowing verified merchants to publish public responses and resolve complaints directly with customers; (3) Protection Shields (Trust Shield & Fatora Shield) requiring verified identity or proof-of-purchase receipts for complaints; (4) A dedicated Notice-and-Takedown channel via legal@tagdeer.app and the in-page "Report Listing" button — Tagdeer commits to reviewing substantiated defamation or privacy notices and acting (hiding or removing offending content) within 48 to 72 business hours.',
+        },
+        {
+            icon: Eye,
+            color: 'violet',
+            titleAr: '6. إدارة المحتوى الثنائية والحفاظ على صفة الوسيط',
+            titleEn: '6. Binary Content Moderation & Neutrality',
+            contentAr: 'تستخدم تقدير فلاتر آلية ومراجعة بشرية لفرض هذه الشروط. لن تقوم تقدير أبداً بتعديل أو إعادة صياغة نص كتبه مستخدم — تقتصر إجراءات المنصة على قرار ثنائي فقط: الإبقاء كما هو أو الإخفاء/الإزالة الكاملة. هذه القاعدة الصارمة تضمن نزاهة المحتوى وتحافظ على الصفة القانونية لمنصة تقدير كوسيط تقني محايد.',
+            contentEn: 'Tagdeer employs automated filters and human moderation to enforce these Terms. Tagdeer will NEVER edit, alter, or rewrite user-authored text — moderation actions are strictly binary: keep as submitted or hide/remove completely. This strict rule protects authenticity and preserves Tagdeer\'s legal status as a neutral technical intermediary.',
+        },
+        {
+            icon: Users,
+            color: 'emerald',
+            titleAr: '7. الدليل المجتمعي للأنشطة التجارية',
+            titleEn: '7. Community Business Directory',
+            contentAr: 'قد تُنشأ صفحات الأنشطة التجارية في تقدير من قِبل أعضاء المجتمع الموثقين ضمن دليل عام لخدمة المستهلك. إدراج اسم نشاط تجاري على تقدير لا يعني وجود شراكة أو تأييد أو علاقة تجارية، ولا يمنح مُنشئ السجل أي ملكية. يحق لصاحب النشاط التجاري المطالبة بصفحته وتوثيقها مجاناً عبر بوابة التاجر في أي وقت.',
+            contentEn: 'Commercial business profiles on Tagdeer may be added by authenticated community members as part of a public consumer directory. Listing a business name does not imply endorsement, affiliation, or partnership, and grants the submitter zero ownership rights. Business owners may claim and verify their profile for free via the Merchant Portal at any time.',
         },
         {
             icon: FileText,
             color: 'amber',
-            titleAr: '5. بند الاستدعاء القضائي والإفصاح القانوني',
-            titleEn: '5. Subpoena Clause & Legal Disclosure',
-            contentAr: 'لا تخزن تقدير معلومات تعريف شخصية للمستخدمين المجهولين. البيانات الوصفية للنظام المجمعة لمنع الرسائل غير المرغوب فيها (معرفات الأجهزة المشفرة وبيانات الشبكة المشفرة) قد يتم تسليمها إذا طُلب ذلك قانونياً بموجب أمر محكمة صادر عن محكمة ليبية مختصة. يتم تخزين عناوين الشبكة بصيغة مشفرة أحادية الاتجاه (هاش) لا يمكن عكسها لتحديد هوية الأفراد.',
-            contentEn: 'Tagdeer does not store personally identifiable information for anonymous users. System metadata collected for spam prevention purposes (hashed device identifiers, hashed network data) may be surrendered if legally compelled by a valid court order issued by a Libyan court of competent jurisdiction. Network addresses are stored as one-way cryptographic hashes that cannot be reversed to identify individuals.',
-        },
-        {
-            icon: Eye,
-            color: 'rose',
-            titleAr: '6. إدارة المحتوى وحياد المنصة',
-            titleEn: '6. Content Moderation & Platform Neutrality',
-            contentAr: 'تستخدم تقدير فلاتر محتوى آلية ومراجعة بشرية لفرض معايير المجتمع. لن تقوم تقدير أبداً بتعديل محتوى المستخدم — يتم اتخاذ إجراءات ثنائية فقط: الإبقاء أو الإزالة. يتم تطبيق فلتر كلمات محظورة يشمل اللغة العربية والإنجليزية واللهجة الليبية لمنع المحتوى المسيء. المحتوى المزال قد يتم تعليمه أو إخفاؤه أو حذفه. هذه السياسة تحافظ على صفة تقدير كوسيط.',
-            contentEn: 'Tagdeer employs automated content filters and human review to enforce community standards. Tagdeer will NEVER edit user content — only binary actions (keep/remove) are taken. A prohibited word filter covering Arabic, English, and Libyan dialect is enforced to prevent abusive content. Removed content may be flagged, hidden, or deleted. This policy preserves Tagdeer\'s intermediary status.',
+            titleAr: '8. بند الاستدعاء القضائي والإفصاح القانوني',
+            titleEn: '8. Judicial Subpoena & Legal Disclosure',
+            contentAr: 'لا تخزّن تقدير بيانات هوية شخصية للمستخدمين غير المسجلين (المجهولين)، وتُخزَّن معرفات الشبكة بصيغة تشفير أحادي الاتجاه (Hash) لأغراض منع التكرار والرسائل المزعجة فقط. ومع ذلك، تلتزم منصة تقدير بالتعاون الكامل مع الجهات القضائية الليبية المختصة، وقد تقوم بتسليم البيانات المتوفرة لديها قانوناً (بما في ذلك بيانات الحساب الموثق أو البيانات الوصفية التقنية المتاحة) حصراً بناءً على أمر قضائي رسمي وصالح صادر عن محكمة ليبية مختصة.',
+            contentEn: 'Tagdeer does not store personally identifiable information for unauthenticated (anonymous) visitors, and network identifiers are stored as one-way cryptographic hashes solely for anti-spam protection. However, Tagdeer cooperates fully with competent Libyan judicial authorities and may disclose lawfully retained records (including verified account records or technical anti-abuse metadata) strictly pursuant to a valid formal court order or subpoena issued by a Libyan court of competent jurisdiction.',
         },
         {
             icon: BarChart3,
-            color: 'violet',
-            titleAr: '7. شفافية نظام الترجيح (مؤشر القَدْر)',
-            titleEn: '7. Weighted Scoring Transparency (Gader Index)',
-            contentAr: 'يستخدم مؤشر القَدْر خوارزمية ترجيح تعتمد على فئات الثقة، حيث يحمل المستخدمون الموثقون تأثيراً أعلى بكثير (من 1.0x حتى 2.5x حسب مستوى القَدْر) مقارنة بالمستخدمين المجهولين (وزن 0.25x)، مع تطبيق قاعدة تناقص العائد على التكرار خلال 30 يوماً لضمان نزاهة التقييمات المجتمعية.',
-            contentEn: 'The Gader Index uses a tier-weighted algorithm where verified users carry significantly higher impact (1.0x up to 2.5x by Gader tier) compared to anonymous submissions (0.25x weight), with diminishing returns applied to repeated submissions within 30 days to safeguard evaluation integrity.',
+            color: 'blue',
+            titleAr: '9. شفافية مؤشر القَدْر (Gader Index)',
+            titleEn: '9. Gader Index Scoring Transparency',
+            contentAr: 'يُعد مؤشر القَدْر تعبيراً حسابياً آلياً عن مجموع تجارب المستخدمين المسجلة، وليس شهادة رسمية أو تقييماً صادراً من إدارة تقدير. تعتمد الخوارزمية على أوزان الفئات (0.25x للمجهول، ومن 1.0x حتى 2.5x للموثقين حسب فئة القَدْر) مع قاعدة تناقص الأثر عند التكرار خلال 30 يوماً لمنع التلاعب.',
+            contentEn: 'The Gader Index is an automated mathematical reflection of aggregated user submissions — NOT an official certification or endorsement issued by Tagdeer. The algorithm applies transparent tier weights (0.25x anonymous; 1.0x up to 2.5x verified by Gader tier) alongside 30-day diminishing returns to prevent score manipulation.',
         },
         {
-            icon: Trash2,
+            icon: AlertTriangle,
             color: 'slate',
-            titleAr: '8. طلب إزالة النشاط التجاري أو السجلات المخالفة',
-            titleEn: '8. Listing Removal & Takedown Requests',
-            contentAr: 'يحق لأي شخص طبيعي الإبلاغ الفوري عن أي سجل يخصه شخصياً لإزالته بموجب سياسة قصر المنصة على الأنشطة التجارية. كما يحق لأصحاب الأنشطة التجارية الموثقين طلب إزالة قائمة نشاطهم عبر المطالبة بالنشاط في بوابة التاجر أو إرسال طلب رسمي إلى support@tagdeer.app مع إثبات الملكية، وتتم المراجعة خلال 7 أيام عمل.',
-            contentEn: 'Any private individual may immediately report a person-based listing for swift removal under our Businesses-Only Policy. Verified business owners may also request removal of their commercial listing by claiming it via the Merchant Portal or emailing support@tagdeer.app with proof of ownership; requests are reviewed within 7 business days.',
+            titleAr: '10. إخلاء المسؤولية وتحديد نطاقها',
+            titleEn: '10. Disclaimer & Limitation of Liability',
+            contentAr: 'تُقدَّم منصة تقدير وخدماتها «كما هي» و«حسب التوفر» دون أي ضمانات صريحة أو ضمنية بشأن دقة أو اكتمال أو صحة آراء المستخدمين. لا تتحمل منصة تقدير أو مؤسسوها أو فريقها بأي حال من الأحوال أي مسؤولية قانونية أو مالية عن أي أضرار مباشرة أو غير مباشرة أو تبعية أو خسائر تجارية أو معنوية قد تنشأ عن استخدام المنصة أو عن التقييمات والآراء المنشورة فيها من قِبل المستخدمين.',
+            contentEn: 'Tagdeer is provided "as is" and "as available" without express or implied warranties regarding the accuracy, completeness, or truthfulness of user-submitted opinions. Under no circumstances shall Tagdeer, its founders, or its team be liable for any direct, indirect, incidental, consequential, reputational, or commercial damages arising from use of the platform or third-party user evaluations.',
+        },
+        {
+            icon: Gavel,
+            color: 'indigo',
+            titleAr: '11. الإخطار المسبق، طلبات الإزالة، والقانون الواجب التطبيق',
+            titleEn: '11. Pre-Action Notice, Removal Requests & Governing Law',
+            contentAr: 'تخضع هذه الشروط وتُفسَّر وفقاً للقوانين النافذة في دولة ليبيا. حرصاً على المعالجة السريعة والعادلة لأي اعتراض، يلتزم أي طرف متضرر — قبل اتخاذ أي إجراء قانوني ضد المنصة — بإرسال إخطار خطي واضح يحدد الرابط والمحتوى محل الاعتراض إلى البريد القانوني legal@tagdeer.app ومنح المنصة مهلة 7 أيام عمل لفحص الطلب وتنفيذ الإزالة المستحقة. كما يحق لأصحاب الأنشطة التجارية الموثقين طلب إزالة أو مراجعة قائمة نشاطهم مع إثبات الملكية عبر support@tagdeer.app.',
+            contentEn: 'These Terms are governed by and construed in accordance with the applicable laws of Libya. To enable prompt and fair resolution of any dispute, any aggrieved party agrees — prior to initiating legal proceedings against the platform — to deliver written notice identifying the specific URL and contested content to legal@tagdeer.app and afford Tagdeer a 7-business-day cure window to review and remove any unlawful content. Verified business owners may also request listing review or removal with proof of ownership via support@tagdeer.app.',
         },
     ];
 
@@ -93,13 +130,13 @@ export default function TermsPage() {
                 <div className="text-center mb-10">
                     <div className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-semibold mb-4 shadow-lg">
                         <Scale className="w-4 h-4" />
-                        {isAr ? 'وثيقة قانونية' : 'Legal Document'}
+                        {isAr ? 'وثيقة قانونية ملزمة' : 'Binding Legal Policy'}
                     </div>
                     <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 mb-3">
-                        {isAr ? 'شروط الاستخدام' : 'Terms of Service'}
+                        {isAr ? 'شروط الاستخدام وسياسة منع التشهير وإساءة الاستخدام' : 'Terms of Service & Anti-Defamation Policy'}
                     </h1>
                     <p className="text-gray-500 font-medium">
-                        {isAr ? 'تاريخ السريان: 6 ديسمبر 2026 — الإصدار 1.1' : 'Effective Date: December 6, 2026 — Version 1.1'}
+                        {isAr ? 'تاريخ السريان: 6 ديسمبر 2026 — الإصدار 1.2' : 'Effective Date: December 6, 2026 — Version 1.2'}
                     </p>
                 </div>
 
@@ -107,8 +144,8 @@ export default function TermsPage() {
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
                     <p className="text-gray-700 leading-relaxed">
                         {isAr
-                            ? 'باستخدامك لمنصة تقدير (tagdeer.app)، فإنك توافق على الالتزام بهذه الشروط والأحكام. يُرجى قراءتها بعناية قبل استخدام المنصة أو تقديم أي محتوى. إذا كنت لا توافق على هذه الشروط، يُرجى عدم استخدام المنصة.'
-                            : 'By using Tagdeer (tagdeer.app), you agree to be bound by these Terms and Conditions. Please read them carefully before using the platform or submitting any content. If you do not agree to these terms, please do not use the platform.'}
+                            ? 'باستخدامك لمنصة تقدير (tagdeer.app) أو تصفحها أو إرسال أي تقدير أو إضافة نشاط تجاري، فإنك تقر وتوافق على الالتزام الكامل بهذه الشروط والأحكام، وبخاصة أحكام منع التشهير والسب والقذف وإساءة الاستخدام، والمسؤولية القانونية الحصرية للمستخدم عن محتواه. إذا كنت لا توافق على هذه الشروط، يُرجى التوقف عن استخدام المنصة فوراً.'
+                            : 'By accessing, browsing, submitting any Tagdeer, or adding a listing on Tagdeer (tagdeer.app), you agree to be fully bound by these Terms of Service, including our strict Anti-Defamation & Anti-Abuse rules and sole user legal responsibility provisions. If you do not agree, please discontinue use immediately.'}
                     </p>
                 </div>
 
@@ -119,7 +156,7 @@ export default function TermsPage() {
                     return (
                         <div key={i} className={`bg-white p-6 rounded-xl shadow-sm mb-6 border ${colors.border}`}>
                             <div className="flex items-center gap-3 mb-4">
-                                <div className={`w-10 h-10 ${colors.bg} ${colors.text} rounded-xl flex items-center justify-center`}>
+                                <div className={`w-10 h-10 ${colors.bg} ${colors.text} rounded-xl flex items-center justify-center shrink-0`}>
                                     <Icon className="w-5 h-5" />
                                 </div>
                                 <h2 className={`text-xl font-bold ${colors.heading}`}>
@@ -133,19 +170,26 @@ export default function TermsPage() {
                     );
                 })}
 
-                {/* Contact */}
-                <div className="bg-slate-900 text-white p-6 rounded-xl shadow-lg mt-8">
-                    <h3 className="font-bold text-lg mb-2">
-                        {isAr ? 'تواصل معنا' : 'Contact Us'}
-                    </h3>
-                    <p className="text-slate-300 text-sm leading-relaxed">
-                        {isAr
-                            ? 'لأي أسئلة حول هذه الشروط أو لتقديم طلب إزالة نشاط تجاري، يُرجى التواصل معنا عبر:'
-                            : 'For any questions about these terms or to submit a business removal request, please contact us at:'}
-                    </p>
-                    <a href="mailto:support@tagdeer.app" className="inline-block mt-3 text-blue-400 hover:text-blue-300 font-semibold transition-colors">
-                        support@tagdeer.app
-                    </a>
+                {/* Legal & Support Contact */}
+                <div className="bg-slate-900 text-white p-6 rounded-xl shadow-lg mt-8 space-y-4">
+                    <div>
+                        <h3 className="font-bold text-lg mb-2">
+                            {isAr ? 'القناة القانونية وبلاغات التشهير والإزالة السريعة' : 'Legal Notices, Defamation & Takedown Channel'}
+                        </h3>
+                        <p className="text-slate-300 text-sm leading-relaxed">
+                            {isAr
+                                ? 'لتقديم بلاغ تشهير أو طلب إزالة سجل مخالف أو إرسال إخطار أو أمر قضائي رسمي (الرد خلال 48–72 ساعة عمل):'
+                                : 'To file a defamation notice, person-record removal request, or formal judicial order (reviewed within 48–72 business hours):'}
+                        </p>
+                        <div className="flex flex-wrap gap-4 mt-3">
+                            <a href="mailto:legal@tagdeer.app" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 hover:bg-rose-500/30 font-semibold text-sm transition-colors">
+                                legal@tagdeer.app
+                            </a>
+                            <a href="mailto:support@tagdeer.app" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500/20 border border-blue-400/40 text-blue-300 hover:bg-blue-500/30 font-semibold text-sm transition-colors">
+                                support@tagdeer.app
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

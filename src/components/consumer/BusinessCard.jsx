@@ -256,18 +256,18 @@ function BusinessCard({ business, t, lang, isRTL, shareToFacebook, expandedLogs,
                         dir={isRTL ? 'rtl' : 'ltr'}
                     />
 
-                    {/* Legal Consent: Reminder for logged-in, mandatory checkbox for anonymous */}
+                    {/* Anti-Defamation & Legal Consent */}
                     {user?.id ? (
-                        /* Logged-in: non-blocking reminder */
-                        <p className="text-xs text-slate-400 mt-3 leading-relaxed">
+                        /* Logged-in: explicit anti-defamation reminder */
+                        <p className="text-xs text-slate-500 mt-3 leading-relaxed">
                             {lang === 'ar' ? (
-                                <>بالإرسال، أقر بأن هذا التقييم يعبّر عن رأيي الشخصي وفقاً <Link href="/terms" target="_blank" className="text-blue-500 underline hover:text-blue-700">لشروط الاستخدام</Link>.</>
+                                <>بالإرسال، أقرّ بأن تقديري يعبّر عن تجربتي الشخصية بحسن نية ويخلو من التشهير أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">لشروط الاستخدام</Link>.</>
                             ) : (
-                                <>By submitting, I confirm this is my personal opinion per the <Link href="/terms" target="_blank" className="text-blue-500 underline hover:text-blue-700">Terms of Service</Link>.</>
+                                <>By submitting, I warrant this Tagdeer reflects my genuine personal experience in good faith without defamation or false accusations, and accept sole legal liability per the <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">Terms of Service</Link>.</>
                             )}
                         </p>
                     ) : (
-                        /* Anonymous: mandatory checkbox */
+                        /* Anonymous: mandatory anti-defamation checkbox */
                         <label className="flex items-start gap-2 mt-3 cursor-pointer select-none group">
                             <input
                                 type="checkbox"
@@ -275,11 +275,11 @@ function BusinessCard({ business, t, lang, isRTL, shareToFacebook, expandedLogs,
                                 onChange={(e) => setInlineConsent(e.target.checked)}
                                 className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
                             />
-                            <span className="text-xs text-slate-500 leading-relaxed group-hover:text-slate-700">
+                            <span className="text-xs text-slate-600 leading-relaxed group-hover:text-slate-800">
                                 {lang === 'ar' ? (
-                                    <>أقر بأن هذا التقييم يعبّر عن رأيي الشخصي وأتحمل المسؤولية الكاملة عنه. أوافق على <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">شروط الاستخدام</Link>.</>
+                                    <>أقرّ بأن تقديري يعبّر عن تجربتي الشخصية الفعلية بحسن نية، ويخلو تماماً من التشهير أو السب أو القذف، وأتحمل وحدي كامل المسؤولية القانونية عنه. أوافق على <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">شروط الاستخدام وسياسة منع التشهير</Link>.</>
                                 ) : (
-                                    <>I confirm this is my personal opinion and I take full responsibility. I agree to the <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">Terms of Service</Link>.</>
+                                    <>I confirm this Tagdeer reflects my genuine personal experience in good faith without defamation or insults, and I bear sole legal liability. I agree to the <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">Terms of Service &amp; Anti-Defamation Policy</Link>.</>
                                 )}
                             </span>
                         </label>

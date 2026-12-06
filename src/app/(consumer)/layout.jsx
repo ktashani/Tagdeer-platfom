@@ -1,23 +1,22 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { useTagdeer } from '@/context/TagdeerContext';
-import { getDeviceFingerprint } from '@/lib/fingerprint';
-import { calculateVoteWeight } from '@/lib/trustEngine';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
 import { Navigation } from '@/components/Navigation/Navigation';
-import { VoteModal } from '@/components/Modals/VoteModal';
-import { PreRegModal } from '@/components/Modals/PreRegModal';
-import { LimitModal } from '@/components/Modals/LimitModal';
-import { VerifySoonModal } from '@/components/Modals/VerifySoonModal';
-import { LoginModal } from '@/components/Auth/LoginModal';
-import { CouponAwardModal } from '@/components/consumer/CouponAwardModal';
-import { PhoneVerifyPrompt } from '@/components/Auth/PhoneVerifyPrompt';
 import { Toast } from '@/components/Toast';
-import { BadgeCheck } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
-import Link from 'next/link';
 import { Footer } from '@/components/Footer';
+
+// Lazy-load interactive modals only when opened so initial consumer bundle stays lean
+const VoteModal = dynamic(() => import('@/components/Modals/VoteModal').then((m) => m.VoteModal), { ssr: false });
+const PreRegModal = dynamic(() => import('@/components/Modals/PreRegModal').then((m) => m.PreRegModal), { ssr: false });
+const LimitModal = dynamic(() => import('@/components/Modals/LimitModal').then((m) => m.LimitModal), { ssr: false });
+const VerifySoonModal = dynamic(() => import('@/components/Modals/VerifySoonModal').then((m) => m.VerifySoonModal), { ssr: false });
+const LoginModal = dynamic(() => import('@/components/Auth/LoginModal').then((m) => m.LoginModal), { ssr: false });
+const CouponAwardModal = dynamic(() => import('@/components/consumer/CouponAwardModal').then((m) => m.CouponAwardModal), { ssr: false });
+const PhoneVerifyPrompt = dynamic(() => import('@/components/Auth/PhoneVerifyPrompt').then((m) => m.PhoneVerifyPrompt), { ssr: false });
 
 export default function ClientLayout({ children }) {
     const {
@@ -30,6 +29,7 @@ export default function ClientLayout({ children }) {
         voteReason, setVoteReason,
         showVerifySoonModal, setShowVerifySoonModal,
         showPreRegModal, setShowPreRegModal,
+        showLoginModal,
         user, setUser
     } = useTagdeer();
 
@@ -94,61 +94,69 @@ export default function ClientLayout({ children }) {
 
             <Footer t={t} />
 
-            <VoteModal
-                isOpen={voteModal.isOpen}
-                onClose={() => setVoteModal({ isOpen: false, businessId: null, type: null })}
-                voteReason={voteReason}
-                setVoteReason={setVoteReason}
-                onSubmit={async () => {
-                    const { businessId, type } = voteModal;
-                    const targetBusiness = businesses.find(b => b.id === businessId);
-                    const result = await submitVote(businessId, type, voteReason, targetBusiness?.isClaimed);
-                    setVoteModal({ isOpen: false, businessId: null, type: null });
-                    // If phone verification required, show the prompt
-                    if (result && result.error === 'phone_verification_required') {
-                        setShowPhoneVerify(true);
-                    }
-                }}
-                t={t}
-                type={voteModal.type}
-                isAnonymous={!user}
-                lang={lang}
-            />
+            {voteModal.isOpen && (
+                <VoteModal
+                    isOpen={voteModal.isOpen}
+                    onClose={() => setVoteModal({ isOpen: false, businessId: null, type: null })}
+                    voteReason={voteReason}
+                    setVoteReason={setVoteReason}
+                    onSubmit={async () => {
+                        const { businessId, type } = voteModal;
+                        const targetBusiness = businesses.find(b => b.id === businessId);
+                        const result = await submitVote(businessId, type, voteReason, targetBusiness?.isClaimed);
+                        setVoteModal({ isOpen: false, businessId: null, type: null });
+                        if (result && result.error === 'phone_verification_required') {
+                            setShowPhoneVerify(true);
+                        }
+                    }}
+                    t={t}
+                    type={voteModal.type}
+                    isAnonymous={!user}
+                    lang={lang}
+                />
+            )}
 
-            {/* Adding a placeholder for PreRegModal state, we'll recreate the state if needed locally or inside modal later */}
-            <WrappedPreRegModal
-                isOpen={showPreRegModal}
-                onClose={() => setShowPreRegModal(false)}
-                t={t}
-                showToast={showToast}
-                supabase={supabase}
-            />
+            {showPreRegModal && (
+                <WrappedPreRegModal
+                    isOpen={showPreRegModal}
+                    onClose={() => setShowPreRegModal(false)}
+                    t={t}
+                    showToast={showToast}
+                    supabase={supabase}
+                />
+            )}
 
-            <LimitModal
-                isOpen={showLimitModal}
-                onClose={() => setShowLimitModal(false)}
-                t={t}
-            />
+            {showLimitModal && (
+                <LimitModal
+                    isOpen={showLimitModal}
+                    onClose={() => setShowLimitModal(false)}
+                    t={t}
+                />
+            )}
 
-            <VerifySoonModal
-                isOpen={showVerifySoonModal}
-                onClose={() => setShowVerifySoonModal(false)}
-                t={t}
-            />
+            {showVerifySoonModal && (
+                <VerifySoonModal
+                    isOpen={showVerifySoonModal}
+                    onClose={() => setShowVerifySoonModal(false)}
+                    t={t}
+                />
+            )}
 
-            <LoginModal />
+            {showLoginModal && <LoginModal />}
 
-            <PhoneVerifyPrompt
-                isOpen={showPhoneVerify}
-                onClose={() => setShowPhoneVerify(false)}
-                onVerified={(verifiedPhone) => {
-                    if (user) {
-                        setUser(prev => prev ? { ...prev, phone: verifiedPhone, phone_verified: true } : prev);
-                    }
-                    setShowPhoneVerify(false);
-                    showToast(lang === 'ar' ? 'تم التحقق من رقم هاتفك بنجاح! 🎉' : 'Phone verified successfully! 🎉');
-                }}
-            />
+            {showPhoneVerify && (
+                <PhoneVerifyPrompt
+                    isOpen={showPhoneVerify}
+                    onClose={() => setShowPhoneVerify(false)}
+                    onVerified={(verifiedPhone) => {
+                        if (user) {
+                            setUser(prev => prev ? { ...prev, phone: verifiedPhone, phone_verified: true } : prev);
+                        }
+                        setShowPhoneVerify(false);
+                        showToast(lang === 'ar' ? 'تم التحقق من رقم هاتفك بنجاح! 🎉' : 'Phone verified successfully! 🎉');
+                    }}
+                />
+            )}
 
             <Toast message={toastMessage} onClose={() => setToastMessage('')} />
 
@@ -166,14 +174,16 @@ export default function ClientLayout({ children }) {
             )}
 
             {/* Coupon Award Modal */}
-            <CouponAwardModal
-                isOpen={!!awardModalData}
-                onClose={() => setAwardModalData(null)}
-                data={awardModalData}
-                t={t}
-                isRTL={isRTL}
-                showToast={showToast}
-            />
+            {!!awardModalData && (
+                <CouponAwardModal
+                    isOpen={!!awardModalData}
+                    onClose={() => setAwardModalData(null)}
+                    data={awardModalData}
+                    t={t}
+                    isRTL={isRTL}
+                    showToast={showToast}
+                />
+            )}
         </div>
     );
 }
