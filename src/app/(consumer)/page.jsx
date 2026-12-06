@@ -7,9 +7,10 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ShieldCheck, ArrowRight, Check, Crown, ShieldAlert, ThumbsUp, ThumbsDown, TrendingUp, TrendingDown, Store, MapPin, HeartHandshake, BadgeCheck, Sparkles, HelpCircle, ChevronUp, ChevronDown } from 'lucide-react';
 import LeaderCard from '@/components/consumer/LeaderCard';
+import { Skeleton } from '@/components/ui/SkeletonLoaders';
 
 export default function HomePage() {
-    const { t, lang, isRTL, businesses, setShowPreRegModal } = useTagdeer();
+    const { t, lang, isRTL, businesses, isLoading, setShowPreRegModal } = useTagdeer();
     const [searchQuery, setSearchQuery] = useState('');
     const [openFaqIndex, setOpenFaqIndex] = useState(null);
 
@@ -119,7 +120,24 @@ export default function HomePage() {
       {/* Content Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid lg:grid-cols-2 gap-8">
-          {topBusiness && (
+          {isLoading && !topBusiness ? (
+            <div className="bg-gradient-to-br from-white to-blue-50 p-8 rounded-3xl border border-blue-100 shadow-sm space-y-5" aria-busy="true" aria-label={lang === 'ar' ? 'جارٍ تحميل أبرز نشاط...' : 'Loading featured business...'}>
+              <div className="space-y-2">
+                <Skeleton className="h-6 w-44 rounded-lg" />
+                <Skeleton className="h-4 w-64 rounded-md" />
+              </div>
+              <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-5">
+                <div className="flex justify-between items-start gap-4">
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-7 w-3/4 rounded-lg" />
+                    <Skeleton className="h-4 w-28 rounded-md" />
+                  </div>
+                  <Skeleton className="h-9 w-24 rounded-lg shrink-0" />
+                </div>
+                <Skeleton className="h-12 w-full rounded-xl" />
+              </div>
+            </div>
+          ) : topBusiness ? (
             <div className="bg-gradient-to-br from-white to-blue-50 p-8 rounded-3xl border border-blue-100 shadow-sm relative overflow-hidden">
               <div className={`absolute -top-10 ${isRTL ? '-left-10' : '-right-10'} text-blue-100 opacity-50`}><ThumbsUp className="h-40 w-40" /></div>
               <div className="relative z-10">
@@ -133,15 +151,41 @@ export default function HomePage() {
                       <span className="text-sm text-slate-500 flex items-center gap-1 mt-1"><MapPin className="h-4 w-4" /> {t(topBusiness.region)}</span>
                     </div>
                     <div className="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-lg text-lg">
-                      {topBusiness.recommends + topBusiness.complains} Votes
+                      {topBusiness.recommends + topBusiness.complains} {lang === 'ar' ? 'تقدير' : 'Tagdeer'}
                     </div>
                   </div>
                   <div className="flex gap-4">
-                    <button onClick={() => navigateTo('discover')} className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-medium transition-colors">
+                    <Link
+                      href={topBusiness.storefront?.slug && topBusiness.storefront?.status === 'published'
+                        ? `/b/${topBusiness.storefront.slug}`
+                        : `/discover?q=${encodeURIComponent(topBusiness.name)}`}
+                      className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-medium transition-colors text-center"
+                    >
                       {lang === 'ar' ? 'عرض الملف' : 'View Profile'}
-                    </button>
+                    </Link>
                   </div>
                 </div>
+              </div>
+            </div>
+          ) : (
+            <div className="bg-gradient-to-br from-white to-blue-50 p-8 rounded-3xl border border-dashed border-blue-200 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 className="text-xl font-bold text-blue-800 mb-2">
+                  {lang === 'ar' ? 'اكتشف دليل الثقة الليبي' : 'Explore the Libyan Trust Ledger'}
+                </h3>
+                <p className="text-sm text-slate-600 leading-relaxed mb-6">
+                  {lang === 'ar'
+                    ? 'تصفح الأنشطة التجارية الموثّقة في ليبيا أو أضف نشاطاً تجارياً جديداً وشارك تجربتك الحقيقية مع المجتمع.'
+                    : 'Browse verified businesses across Libya or add a commercial listing and share your genuine experience with the community.'}
+                </p>
+              </div>
+              <div className="flex gap-3">
+                <Link href="/discover" className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold text-center transition-colors">
+                  {lang === 'ar' ? 'تصفح الأنشطة' : 'Browse Directory'}
+                </Link>
+                <Link href="/add" className="px-5 py-3 rounded-xl font-bold text-blue-700 bg-white border border-blue-200 hover:bg-blue-50 transition-colors">
+                  {lang === 'ar' ? 'أضف نشاطاً' : 'Add Business'}
+                </Link>
               </div>
             </div>
           )}

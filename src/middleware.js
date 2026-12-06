@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createMiddlewareClient } from '@/lib/supabase/server'
+import { verifyAdminSessionToken } from '@/lib/adminSessionToken'
 import {
     NOINDEX_HEADER_VALUE,
     checkStagingBasicAuth,
@@ -77,18 +78,22 @@ export async function middleware(request) {
     }
 
     // Routing Logic
-    // 1. Admin Subdomain — uses custom admin_auth cookie (NOT Supabase SSR)
+    // 1. Admin Subdomain — uses HMAC-SHA256 signed admin_auth cookie (NOT Supabase SSR)
     if (currentHost === 'admin') {
         if (!pathname.startsWith('/_next') && !pathname.includes('api')) {
             const authCookie = request.cookies.get('admin_auth');
-            const isAuthenticated = !!authCookie?.value;
-            console.log('[Middleware:Admin]', pathname, '| admin_auth:', isAuthenticated ? 'PRESENT' : 'MISSING')
+            const verifiedSession = await verifyAdminSessionToken(authCookie?.value);
+            const isAuthenticated = Boolean(verifiedSession);
 
             if (!isAuthenticated && pathname !== '/login') {
-                console.warn('[Middleware:Admin] BOUNCING to /login — no admin_auth cookie for', pathname)
                 const loginUrl = request.nextUrl.clone();
                 loginUrl.pathname = '/login';
-                return withNoIndexIfNonProd(NextResponse.redirect(loginUrl));
+                const redirectRes = NextResponse.redirect(loginUrl);
+                // Clear tampered/expired/legacy unsigned cookie if present
+                if (authCookie?.value) {
+                    redirectRes.cookies.delete('admin_auth');
+                }
+                return withNoIndexIfNonProd(redirectRes);
             }
 
             if (isAuthenticated && pathname === '/login') {

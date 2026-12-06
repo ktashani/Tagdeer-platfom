@@ -86,7 +86,11 @@ function LogItem({ log }) {
                             </div>
                         )}
                         <span className="text-slate-700 font-bold">{authorName}</span>
-                        <span className="text-slate-400 text-[10px] ml-2">{log.date}</span>
+                        <span className="text-slate-400 text-[10px] ml-2">
+                            {log.created_at
+                                ? new Date(log.created_at).toLocaleDateString(lang === 'ar' ? 'ar-LY' : 'en-US')
+                                : log.date}
+                        </span>
                     </div>
                 </div>
 

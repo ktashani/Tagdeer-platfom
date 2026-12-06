@@ -2,6 +2,7 @@
 import { cookies } from 'next/headers'
 import { createClient } from '@supabase/supabase-js'
 import { getCookieDomain } from '@/lib/cookieDomain'
+import { signAdminSessionToken } from '@/lib/adminSessionToken'
 
 /**
  * Admin login — validates credentials against Supabase Auth,
@@ -58,7 +59,8 @@ export async function loginAdmin(email, password) {
             return { success: false, error: 'Access denied. This account does not have admin privileges.' }
         }
 
-        // 3. Set secure admin cookie with the user ID (not just 'true')
+        // 3. Issue HMAC-SHA256 signed expiring admin session cookie
+        const signedToken = await signAdminSessionToken(userId, { ttlSeconds: 60 * 60 * 24 })
         const cookieStore = await cookies()
         const domain = getCookieDomain()
         const cookieOptions = {
@@ -71,7 +73,7 @@ export async function loginAdmin(email, password) {
         // Only attach domain when deployed (undefined = browser defaults to exact hostname)
         if (domain) cookieOptions.domain = domain
 
-        cookieStore.set('admin_auth', userId, cookieOptions)
+        cookieStore.set('admin_auth', signedToken, cookieOptions)
 
         return { success: true }
     } catch (err) {
