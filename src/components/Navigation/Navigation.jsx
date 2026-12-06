@@ -1,5 +1,6 @@
 import React from 'react';
-import { BadgeCheck, Menu, X } from 'lucide-react';
+import Link from 'next/link';
+import { BadgeCheck, Menu, X, BookOpen } from 'lucide-react';
 import { useTagdeer } from '../../context/TagdeerContext';
 
 export function Navigation({
@@ -16,41 +17,64 @@ export function Navigation({
   const { user, setShowLoginModal } = useTagdeer();
 
   const navItems = [
-    { key: 'home', label: t('home') },
-    { key: 'guides', label: lang === 'ar' ? 'أدلة ليبيا' : 'Libya Guides' },
-    { key: 'discover', label: t('discover') },
-    { key: 'add', label: t('add_business') },
-    { key: 'about', label: t('about') },
+    { key: 'home', href: '/', label: t('home') },
+    { key: 'discover', href: '/discover', label: t('discover') },
+    { key: 'guides', href: '/guides', label: lang === 'ar' ? 'أدلة ليبيا' : 'Libya Guides' },
+    { key: 'blog', href: '/blog', label: lang === 'ar' ? 'المدونة' : 'Blog', isEditorial: true },
+    { key: 'add', href: '/add', label: t('add_business') },
+    { key: 'about', href: '/about', label: t('about') },
   ];
 
-  return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-20">
-          <div className="flex items-center cursor-pointer gap-2" onClick={() => navigateTo('home')}>
-            <BadgeCheck className="h-10 w-10 text-green-600" />
-            <div>
-              <span className="font-bold text-2xl text-blue-800 tracking-tight">Tagdeer</span>
-              <span className="block text-xs text-slate-500 uppercase tracking-wider font-semibold">تـقــديـــر • Libya</span>
-            </div>
-          </div>
+  const isItemActive = (key) => {
+    if (key === 'home') return currentPage === 'home' || currentPage === '';
+    return currentPage === key || currentPage.startsWith(`${key}/`);
+  };
 
-          <div className="hidden md:flex items-center gap-6">
-            {navItems.map(item => {
-              const isActive = currentPage === item.key || (item.key === 'guides' && currentPage.startsWith('guides'));
-              return (
-              <button
-                key={item.key}
-                onClick={() => navigateTo(item.key)}
-                className={`text-base font-medium ${isActive ? 'text-green-600' : 'text-slate-600 hover:text-blue-600'}`}
-              >
-                {item.label}
-              </button>
-              );
-            })}
+  return (
+    <header className="bg-white shadow-md sticky top-0 z-50">
+      <nav aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary Navigation'} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-20">
+          <Link
+            href="/"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-emerald-600 rounded-lg"
+          >
+            <BadgeCheck className="h-10 w-10 text-green-600" aria-hidden="true" />
+            <div>
+              <span className="font-bold text-2xl text-blue-800 tracking-tight block leading-none">Tagdeer</span>
+              <span className="block text-xs text-slate-500 uppercase tracking-wider font-semibold mt-0.5">تـقــديـــر • Libya</span>
+            </div>
+          </Link>
+
+          <div className="hidden md:flex items-center gap-5">
+            <ul className="flex items-center gap-5 list-none m-0 p-0">
+              {navItems.map(item => {
+                const isActive = isItemActive(item.key);
+                return (
+                  <li key={item.key}>
+                    <Link
+                      href={item.href}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`inline-flex items-center gap-1.5 text-sm lg:text-base py-1 border-b-2 transition-colors whitespace-nowrap ${
+                        isActive
+                          ? 'text-emerald-700 font-bold border-emerald-600'
+                          : 'text-slate-600 font-medium border-transparent hover:text-blue-600'
+                      }`}
+                    >
+                      {item.isEditorial && (
+                        <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{item.label}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
 
             <button
+              type="button"
               onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+              aria-label={lang === 'en' ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية'}
               className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-bold text-sm transition-colors"
             >
               {lang === 'en' ? 'AR' : 'EN'}
@@ -59,15 +83,16 @@ export function Navigation({
             <div className={`px-4 ${isRTL ? 'border-r' : 'border-l'} border-slate-200`}>
               {user ? (
                 <div className="flex items-center gap-3">
-                  <button
-                    onClick={() => navigateTo('profile')}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg font-bold transition-colors shadow-sm tracking-wide"
+                  <Link
+                    href="/profile"
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg font-bold transition-colors shadow-sm tracking-wide inline-block"
                   >
                     {t('profile_nav') || (lang === 'ar' ? 'حسابي' : 'Profile')}
-                  </button>
+                  </Link>
                 </div>
               ) : (
                 <button
+                  type="button"
                   onClick={() => setShowLoginModal(true)}
                   className="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-lg font-bold transition-colors shadow-sm tracking-wide"
                 >
@@ -77,45 +102,65 @@ export function Navigation({
             </div>
           </div>
 
-          <div className="md:hidden flex items-center gap-4">
+          <div className="md:hidden flex items-center gap-3">
             <button
+              type="button"
               onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+              aria-label={lang === 'en' ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية'}
               className="bg-slate-100 px-3 py-1.5 rounded-lg font-bold text-sm"
             >
               {lang === 'en' ? 'AR' : 'EN'}
             </button>
             <button
+              type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-slate-600 hover:text-blue-600"
+              aria-expanded={isMobileMenuOpen}
+              aria-label={lang === 'ar' ? 'فتح القائمة' : 'Toggle navigation menu'}
+              className="text-slate-600 hover:text-blue-600 p-1"
             >
-              {isMobileMenuOpen ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
+              {isMobileMenuOpen ? <X className="h-7 w-7" aria-hidden="true" /> : <Menu className="h-7 w-7" aria-hidden="true" />}
             </button>
           </div>
         </div>
-      </div>
+      </nav>
 
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-slate-100 px-2 pt-2 pb-4 space-y-1 shadow-lg">
-          {navItems.map(item => (
-            <button
-              key={item.key}
-              onClick={() => navigateTo(item.key)}
-              className="block w-full text-start px-3 py-3 font-medium text-slate-700 hover:bg-slate-50"
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="md:hidden bg-white border-t border-slate-100 px-3 pt-2 pb-4 space-y-1 shadow-lg">
+          <ul className="space-y-1 list-none m-0 p-0">
+            {navItems.map(item => {
+              const isActive = isItemActive(item.key);
+              return (
+                <li key={item.key}>
+                  <Link
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className={`flex items-center gap-2 w-full text-start px-3 py-3 rounded-lg transition-colors ${
+                      isActive
+                        ? 'bg-emerald-50 text-emerald-700 font-bold'
+                        : 'font-medium text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    {item.isEditorial && <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />}
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
           {user ? (
             <div className="flex flex-col gap-2 mt-4">
-              <button
-                onClick={() => { setIsMobileMenuOpen(false); navigateTo('profile'); }}
+              <Link
+                href="/profile"
+                onClick={() => setIsMobileMenuOpen(false)}
                 className="block w-full text-center bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-3 rounded-md font-bold transition-colors"
               >
                 {t('profile_nav') || (lang === 'ar' ? 'حسابي' : 'Profile')}
-              </button>
+              </Link>
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => { setIsMobileMenuOpen(false); setShowLoginModal(true); }}
               className="block w-full text-center mt-4 bg-blue-700 hover:bg-blue-800 text-white px-3 py-3 rounded-md font-bold transition-colors"
             >
@@ -124,6 +169,6 @@ export function Navigation({
           )}
         </div>
       )}
-    </nav >
+    </header>
   );
 }
