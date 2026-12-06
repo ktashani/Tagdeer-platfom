@@ -27,8 +27,8 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         vi.unstubAllEnvs();
     });
 
-    it('contains 6 complete bilingual editorial tourism & advisory articles with valid cover images and sections', () => {
-        expect(LIBYA_BLOG_POSTS.length).toBe(6);
+    it('contains 7 complete bilingual editorial tourism & advisory articles with real openly-licensed Libya photos', () => {
+        expect(LIBYA_BLOG_POSTS.length).toBe(7);
         const slugs = new Set();
         for (const post of LIBYA_BLOG_POSTS) {
             expect(post.slug).toBeTruthy();
@@ -36,7 +36,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
             slugs.add(post.slug);
             expect(post.titleAr.length).toBeGreaterThan(15);
             expect(post.titleEn.length).toBeGreaterThan(15);
-            expect(post.coverImage).toMatch(/^\/images\/blog\/.+\.jpg$/);
+            expect(post.coverImage).toMatch(/^\/images\/(blog|landmarks)\/.+\.jpg$/);
             expect(post.photoCredit?.author).toBeTruthy();
             expect(post.photoCredit?.license).toBeTruthy();
             expect(post.photoCredit?.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
