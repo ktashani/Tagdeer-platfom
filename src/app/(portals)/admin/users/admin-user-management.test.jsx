@@ -152,6 +152,12 @@ global.ResizeObserver = class ResizeObserver {
 describe('Admin Users Page', () => {
     beforeEach(() => {
         vi.clearAllMocks();
+        global.fetch = vi.fn(() =>
+            Promise.resolve({
+                ok: true,
+                json: () => Promise.resolve({ authenticated: true, role: 'super_admin', email: 'admin@tagdeer.app' }),
+            })
+        );
     });
 
     it('renders the page with header and tabs', async () => {
