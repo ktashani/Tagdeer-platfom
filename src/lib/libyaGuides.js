@@ -10,6 +10,258 @@ import { getSiteUrl } from '@/lib/seo';
  */
 export const LIBYA_GUIDES = [
     {
+        slug: 'unesco-heritage-tourist-landmarks-libya',
+        citySlug: 'libya',
+        categorySlug: 'landmarks',
+        icon: 'landmark',
+        accent: 'gold',
+        coverImage: '/images/landmarks/leptis-magna.jpg',
+        photoCredit: {
+            author: 'Luca Galuzzi (Lucag)',
+            authorAr: 'لوكا غالوتزي (Luca Galuzzi)',
+            license: 'CC BY-SA 2.5',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.5/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Libya_5453_Leptis_Magna_Luca_Galuzzi_2007.jpg',
+            sourceLabel: 'Wikimedia Commons',
+        },
+        badgeAr: 'دليل اليونسكو والمعالم السياحية • ليبيا',
+        badgeEn: 'UNESCO World Heritage & Landmarks • Libya',
+        titleAr: 'دليل مواقع اليونسكو للتراث العالمي وأبرز المعالم السياحية في ليبيا',
+        titleEn: 'UNESCO World Heritage Sites & Top Tourist Landmarks in Libya',
+        subtitleAr: 'استكشف مواقع التراث العالمي الخمسة المسجّلة في اليونسكو (لبدة الكبرى، صبراتة، شحات/قورينا، غدامس، وتادرارت أكاكوس) إلى جانب السرايا الحمراء وقوس ماركوس أوريليوس وأبولونيا وبحيرات أوباري — مع روابط الوصول المباشر وتجارب الزوار.',
+        subtitleEn: 'Discover all 5 UNESCO World Heritage Sites in Libya (Leptis Magna, Sabratha, Cyrene, Old Town of Ghadames, and Tadrart Acacus) plus Tripoli’s Red Castle, Arch of Marcus Aurelius, Apollonia, and Ubari Oasis Lakes — with direct Google Maps navigation and live visitor Tagdeer.',
+        seoTitleAr: 'مواقع اليونسكو وأهم المعالم السياحية في ليبيا 2026 — لبدة، صبراتة، شحات، غدامس وأكاكوس | تقدير',
+        seoTitleEn: 'UNESCO World Heritage Sites & Tourist Landmarks in Libya (2026 Guide) | Tagdeer',
+        seoDescAr: 'الدليل الشامل لأشهر المعالم السياحية والأثرية ومواقع اليونسكو في ليبيا: لبدة الكبرى، صبراتة، قورينا شحات، غدامس القديمة، أكاكوس، السرايا الحمراء، وبحيرات أوباري — مع الاتجاهات وتقييمات الزوار.',
+        seoDescEn: 'Plan your visit to Libya’s 5 UNESCO World Heritage Sites and iconic tourist attractions: Leptis Magna, Sabratha, Cyrene, Ghadames, Tadrart Acacus, Red Castle Tripoli, Apollonia, and Ubari Lakes with directions and community rankings.',
+        keywords: [
+            'مواقع اليونسكو في ليبيا',
+            'السياحة في ليبيا',
+            'أهم المعالم السياحية في ليبيا',
+            'لبدة الكبرى الأثرية',
+            'صبراتة الأثرية',
+            'شحات قورينا',
+            'غدامس القديمة',
+            'جبال أكاكوس',
+            'UNESCO World Heritage Sites in Libya',
+            'tourist attractions in Libya',
+            'where to go in Libya',
+            'Leptis Magna Libya travel guide',
+            'Sabratha Cyrene Ghadames Acacus',
+        ],
+        districtsAr: ['لبدة الكبرى (الخمس)', 'صبراتة', 'شحات — الجبل الأخضر', 'غدامس', 'تادرارت أكاكوس', 'المدينة القديمة طرابلس', 'بحيرات أوباري'],
+        districtsEn: ['Leptis Magna (Al-Khums)', 'Sabratha', 'Cyrene (Green Mountain)', 'Ghadames', 'Tadrart Acacus', 'Tripoli Old City', 'Ubari Oasis Lakes'],
+        rankingHookAr: 'أي معلم سياحي أو موقع تراث عالمي في ليبيا أبهرك أكثر؟ شارك تقديرك ونصيحتك للزوار ليتصدر ترتيب السياحة!',
+        rankingHookEn: 'Which Libyan UNESCO site or historic landmark amazed you most? Share your Tagdeer and visitor tip to help travelers rank Libya’s best experiences!',
+        places: [
+            {
+                slug: 'leptis-magna-libya',
+                englishName: 'Leptis Magna Archaeological Site',
+                neighborhoodAr: 'لبدة الأثرية — الخمس',
+                neighborhoodEn: 'Labdah Coast, Al-Khums',
+                isUnesco: true,
+                unescoYear: 1982,
+                photoUrl: '/images/landmarks/leptis-magna.jpg',
+                photoCredit: {
+                    author: 'Luca Galuzzi (Lucag)',
+                    authorAr: 'لوكا غالوتزي (Luca Galuzzi)',
+                    license: 'CC BY-SA 2.5',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Libya_5453_Leptis_Magna_Luca_Galuzzi_2007.jpg',
+                },
+                vibeAr: 'تراث عالمي يونسكو • أعظم مدينة رومانية في المتوسط',
+                vibeEn: 'UNESCO Heritage • Grandest Roman City on the Med',
+                tipAr: 'تجوّل بين المسرح الروماني المطل على البحر الأزرق، قوس سيبتيموس سيفيروس، والبازيليكا الضخمة — خصّص لها نصف يوم على الأقل.',
+                tipEn: 'Walk the marble-columned Roman Theatre facing the turquoise sea, Arch of Septimius Severus, and Severan Basilica — allow at least half a day.',
+            },
+            {
+                slug: 'sabratha-archaeological-site-libya',
+                englishName: 'Sabratha Archaeological Site',
+                neighborhoodAr: 'المسرح الروماني الساحلي — صبراتة',
+                neighborhoodEn: 'Roman Theatre Coast, Sabratha',
+                isUnesco: true,
+                unescoYear: 1982,
+                photoUrl: '/images/landmarks/sabratha-theatre.jpg',
+                photoCredit: {
+                    author: 'Houss 2020',
+                    authorAr: 'المصور الليبي Houss 2020',
+                    license: 'CC BY-SA 4.0',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ancient_Theatre_-_Sabratha_-_Libya_02.jpg',
+                },
+                vibeAr: 'تراث عالمي يونسكو • مسرح روماني مطل على البحر',
+                vibeEn: 'UNESCO Heritage • Iconic Seaside Roman Theatre',
+                tipAr: 'أقرب موقع يونسكو إلى طرابلس (ساعة واحدة غرباً). الإضاءة الذهبية قبل الغروب على واجهة المسرح ذات الطوابق الثلاثة مشهد لا يُنسى.',
+                tipEn: 'The closest UNESCO site to Tripoli (1 hour west). Late-afternoon golden hour light on the three-story colonnaded stage is unforgettable.',
+            },
+            {
+                slug: 'cyrene-shahat-libya',
+                englishName: 'Cyrene Archaeological Site (Shahat)',
+                neighborhoodAr: 'شحات — الجبل الأخضر',
+                neighborhoodEn: 'Shahat, Al-Jabal Al-Akhdar',
+                isUnesco: true,
+                unescoYear: 1982,
+                photoUrl: '/images/landmarks/cyrene-temple.jpg',
+                photoCredit: {
+                    author: 'Saleh Tarab',
+                    authorAr: 'صالح تراب (Saleh Tarab)',
+                    license: 'CC BY-SA 4.0',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:8(Temple_of_Apollo,_Cyrene,_Libya).jpg',
+                },
+                vibeAr: 'تراث عالمي يونسكو • معابد إغريقية في الجبل الأخضر',
+                vibeEn: 'UNESCO Heritage • Ancient Greek City in the Green Mountains',
+                tipAr: 'مدينة قورينا الإغريقية المعلّقة بين غابات الصنوبر والينابيع في الجبل الأخضر — لا تفوّت معبد أبولو، معبد زيوس، وإطلالة الوادي.',
+                tipEn: 'Perched among pine forests and mountain springs in eastern Libya — explore the Sanctuary of Apollo, Temple of Zeus, and panoramic terraces.',
+            },
+            {
+                slug: 'ghadames-old-town-libya',
+                englishName: 'Old Town of Ghadames',
+                neighborhoodAr: 'واحة غدامس وعين الفرس',
+                neighborhoodEn: 'Ghadames Oasis & Ain Al-Faras',
+                isUnesco: true,
+                unescoYear: 1986,
+                photoUrl: '/images/landmarks/ghadames-old-town.jpg',
+                photoCredit: {
+                    author: 'Franzfoto',
+                    authorAr: 'فرانزفوتو (Franzfoto)',
+                    license: 'CC BY-SA 3.0',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Ghadames_-_Altstadt,_Thermalquelle.jpg',
+                },
+                vibeAr: 'تراث عالمي يونسكو • لؤلؤة الصحراء',
+                vibeEn: 'UNESCO Heritage • Pearl of the Desert Oasis',
+                tipAr: 'عمارة صحراوية عبقرية من الجير الأبيض والممرات المسقوفة الباردة ونبع عين الفرس — تجربة ثقافية ساحرة خاصة في الخريف والشتاء.',
+                tipEn: 'Masterpiece of whitewashed Saharan mud-brick architecture, naturally cooled covered lanes, rooftop walkways, and the crystal Ain Al-Faras spring.',
+            },
+            {
+                slug: 'tadrart-acacus-libya',
+                englishName: 'Tadrart Acacus Rock-Art Sites',
+                neighborhoodAr: 'صحراء أكاكوس — غات، فزان',
+                neighborhoodEn: 'Acacus Mountains, Ghat (Fezzan)',
+                isUnesco: true,
+                unescoYear: 1985,
+                photoUrl: '/images/landmarks/tadrart-acacus.jpg',
+                photoCredit: {
+                    author: 'Luca Galuzzi (Lucag)',
+                    authorAr: 'لوكا غالوتزي (Luca Galuzzi)',
+                    license: 'CC BY-SA 2.5',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Libya_5101_Fozzigiaren_Arch_Tadrart_Acacus_Luca_Galuzzi_2007.jpg',
+                },
+                vibeAr: 'تراث عالمي يونسكو • فنون صخرية وأقواس الصحراء',
+                vibeEn: 'UNESCO Heritage • Prehistoric Rock Art & Desert Arches',
+                tipAr: 'من أروع مناظر الصحراء الكبرى على كوكب الأرض: رسوم صخرية عمرها آلاف السنين، أقواس صخرية عملاقة، وسماء مرصّعة بالنجوم مع مرشدي الطوارق.',
+                tipEn: 'One of Earth’s most extraordinary Saharan landscapes: 12,000-year-old rock art, towering natural arches, and starlit camps with Tuareg guides.',
+            },
+            {
+                slug: 'red-castle-tripoli-libya',
+                englishName: 'Assaraya Al-Hamra (Red Castle of Tripoli)',
+                neighborhoodAr: 'ميدان الشهداء / المدينة القديمة — طرابلس',
+                neighborhoodEn: 'Martyrs’ Square / Old City, Tripoli',
+                isUnesco: false,
+                photoUrl: '/images/blog/tripoli-old-city-guide.jpg',
+                photoCredit: {
+                    author: 'Abdulaziz alkeelani',
+                    authorAr: 'عبدالعزيز الكيلاني (Abdulaziz alkeelani)',
+                    license: 'CC BY-SA 4.0',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Red_Castle_of_Tripoli.jpg',
+                },
+                vibeAr: 'أيقونة طرابلس • قلعة ومتحف تاريخي',
+                vibeEn: 'Tripoli Icon • Waterfront Citadel & Museum',
+                tipAr: 'نقطة البداية الأولى لكل سائح يزور طرابلس؛ قلعة تاريخية شامخة تطل على البحر وميدان الشهداء وتقودك مباشرة إلى أسواق المدينة القديمة.',
+                tipEn: 'Every Tripoli visitor’s essential starting landmark — dramatic seafront fortress walls framing Martyrs’ Square and the entrance to the Medina.',
+            },
+            {
+                slug: 'marcus-aurelius-arch-tripoli',
+                englishName: 'Arch of Marcus Aurelius',
+                neighborhoodAr: 'المدينة القديمة — طرابلس',
+                neighborhoodEn: 'Old City Medina, Tripoli',
+                isUnesco: false,
+                photoUrl: '/images/blog/libya-travel-essentials.jpg',
+                photoCredit: {
+                    author: 'Yonisab',
+                    authorAr: 'المصور الليبي Yonisab',
+                    license: 'CC BY-SA 4.0',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Arch_of_Marcus_Aurelius,_Tripoli,_Libya_(1).jpg',
+                },
+                vibeAr: 'أثر روماني (165م) • قلب أويا العتيقة',
+                vibeEn: '2nd-Century Roman Arch • Ancient Oea',
+                tipAr: 'قوس رخامي بديع منحوت بدقة في قلب المدينة القديمة؛ اجمعه مع غداء ليبي أصيل في مطعم الآثار المطل عليه مباشرة.',
+                tipEn: 'Exquisitely carved 165 AD marble triumphal arch in Tripoli’s Medina — pair your visit with lunch at Al Athar Restaurant directly overlooking the square.',
+            },
+            {
+                slug: 'tripoli-old-city-medina',
+                englishName: 'Tripoli Old City (Medina) & Historic Souks',
+                neighborhoodAr: 'سوق المشير والترك والعطارة — طرابلس',
+                neighborhoodEn: 'Al-Mushir, Al-Turk & Al-Attara Souks, Tripoli',
+                isUnesco: false,
+                photoUrl: '/images/landmarks/tripoli-old-city.jpg',
+                photoCredit: {
+                    author: 'Rob Schleiffert',
+                    authorAr: 'روب شلايفرت (Rob Schleiffert)',
+                    license: 'CC BY-SA 2.0',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tripoli_by_night_(12599404353).jpg',
+                },
+                vibeAr: 'أسواق عتيقة • حرف تقليدية ومقاهٍ تراثية',
+                vibeEn: 'Historic Walled Medina • Souks & Ottoman Clock Tower',
+                tipAr: 'تجوّل بين سوق الترك وبرج الساعة وسوق العطارة وسوق النحاسين، وجرّب الجزرية الطرابلسية والقهوة العربية في المقاهي العتيقة.',
+                tipEn: 'Wander vaulted Ottoman souks toward the Clock Tower, copper workshops, spice stalls, and courtyard cafés — best on weekday mornings or late afternoon.',
+            },
+            {
+                slug: 'apollonia-susa-libya',
+                englishName: 'Apollonia Ancient Coastal Ruins (Susa)',
+                neighborhoodAr: 'ساحل سوسة — الجبل الأخضر',
+                neighborhoodEn: 'Susa Coast, Al-Jabal Al-Akhdar',
+                isUnesco: false,
+                photoUrl: '/images/landmarks/apollonia-susa.jpg',
+                photoCredit: {
+                    author: 'Mdgl88',
+                    authorAr: 'المصور الليبي Mdgl88',
+                    license: 'CC BY-SA 4.0',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%B1%D8%AD_%D8%A7%D8%BA%D8%B1%D9%8A%D9%82%D9%8A_%D9%85%D8%B7%D9%84_%D8%B9%D9%84%D9%89_%D8%A7%D9%84%D8%A8%D8%AD%D8%B1.jpg',
+                },
+                vibeAr: 'مسرح إغريقي فوق الأمواج • ميناء قورينا القديم',
+                vibeEn: 'Cliffside Greek Theatre • Ancient Mediterranean Port',
+                tipAr: 'على بُعد 20 دقيقة فقط من شحات (قورينا): مسرح إغريقي منحوت فوق البحر الأزرق مباشرة وأعمدة بازيليكا بيزنطية على الشاطئ.',
+                tipEn: 'Only 20 minutes downhill from Cyrene: a dramatic Greek theatre perched above crashing waves alongside Byzantine basilica columns.',
+            },
+            {
+                slug: 'ubari-lakes-gaberoun-libya',
+                englishName: 'Ubari Oasis Lakes (Gaberoun & Umm Al-Maa)',
+                neighborhoodAr: 'بحر الرمال أوباري — فزان',
+                neighborhoodEn: 'Idehan Ubari Sand Sea, Fezzan',
+                isUnesco: false,
+                photoUrl: '/images/landmarks/ubari-lakes.jpg',
+                photoCredit: {
+                    author: 'Luca Galuzzi (Lucag)',
+                    authorAr: 'لوكا غالوتزي (Luca Galuzzi)',
+                    license: 'CC BY-SA 2.5',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Libya_5391_Ubari_Lakes_Luca_Galuzzi_2007.jpg',
+                },
+                vibeAr: 'عجائب الصحراء الليبية • بحيرات ونخيل وسط الكثبان',
+                vibeEn: 'Saharan Natural Wonder • Emerald Lakes & Golden Dunes',
+                tipAr: 'بحيرات قبر عون وأم الماء وسط كثبان أوباري الذهبية من أندر المشاهد الطبيعية في العالم — اصعد قمة الكثيب المطل على البحيرة وقت الغروب.',
+                tipEn: 'Gaberoun and Umm Al-Maa oasis lakes glowing green amid golden Saharan dunes — climb the surrounding dune ridge at sunset for the iconic panorama.',
+            },
+        ],
+        faqs: [
+            {
+                qAr: 'كم عدد مواقع التراث العالمي المسجّلة في اليونسكو في ليبيا؟',
+                aAr: 'تضم ليبيا 5 مواقع مسجّلة رسمياً على قائمة اليونسكو للتراث العالمي: لبدة الكبرى (1982)، صبراتة الأثرية (1982)، شحات/قورينا (1982)، مواقع الفن الصخري في تادرارت أكاكوس (1985)، ومدينة غدامس القديمة (1986).',
+                qEn: 'How many UNESCO World Heritage Sites are in Libya?',
+                aEn: 'Libya has 5 official UNESCO World Heritage Sites: Leptis Magna (1982), Sabratha (1982), Cyrene (1982), Rock-Art Sites of Tadrart Acacus (1985), and Old Town of Ghadames (1986).',
+            },
+            {
+                qAr: 'ما أسهل المواقع الأثرية للزيارة انطلاقاً من طرابلس؟',
+                aAr: 'يمكنك زيارة السرايا الحمراء وقوس ماركوس أوريليوس والمدينة القديمة داخل طرابلس في يوم واحد، والقيام برحلة نصف يوم إلى صبراتة الأثرية (ساعة غرباً) أو رحلة يوم كامل إلى لبدة الكبرى (ساعتان شرقاً).',
+                qEn: 'Which UNESCO sites are easiest to visit as day trips from Tripoli?',
+                aEn: 'Sabratha is roughly 1 hour west of Tripoli along the coastal road (easy half-day trip), and Leptis Magna is roughly 1.5–2 hours east near Al-Khums (ideal full-day excursion). Tripoli’s Red Castle, Old City, and Arch of Marcus Aurelius are right downtown.',
+            },
+            {
+                qAr: 'ما أفضل موسم في السنة للسياحة وزيارة معالم ليبيا؟',
+                aAr: 'الربيع (مارس – مايو) والخريف (أكتوبر – نوفمبر) مثاليان للساحل والمدن الأثرية، بينما يُعد الشتاء (نوفمبر – مارس) أفضل وقت لزيارة غدامس، بحيرات أوباري، وتادرارت أكاكوس.',
+                qEn: 'What is the best time of year to visit Libya’s landmarks and Sahara sites?',
+                aEn: 'Spring (March–May) and autumn (October–November) offer ideal weather for coastal ruins and Tripoli, while November through March is prime season for Ghadames, Ubari Oasis Lakes, and Tadrart Acacus.',
+            },
+        ],
+    },
+    {
         slug: 'best-cafes-tripoli',
         citySlug: 'tripoli',
         categorySlug: 'restaurants',
@@ -890,17 +1142,25 @@ export function buildGuideMetadata(guide, lang = 'ar') {
     const title = isAr ? guide.seoTitleAr : guide.seoTitleEn;
     const description = isAr ? guide.seoDescAr : guide.seoDescEn;
     const canonical = `${siteUrl}/guides/${guide.slug}`;
-    const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isAr ? guide.titleAr : guide.titleEn)}&region=${encodeURIComponent(isAr ? guide.badgeAr : guide.badgeEn)}&category=${encodeURIComponent(isAr ? 'دليل تقدير ليبيا' : 'Tagdeer Libya Guide')}`;
+    const ogImage = guide.coverImage
+        ? (guide.coverImage.startsWith('http') ? guide.coverImage : `${siteUrl}${guide.coverImage}`)
+        : `${siteUrl}/api/og?name=${encodeURIComponent(isAr ? guide.titleAr : guide.titleEn)}&region=${encodeURIComponent(isAr ? guide.badgeAr : guide.badgeEn)}&category=${encodeURIComponent(isAr ? 'دليل تقدير ليبيا' : 'Tagdeer Libya Guide')}`;
 
     return {
         title,
         description,
         keywords: guide.keywords,
-        alternates: { canonical },
+        alternates: {
+            canonical,
+            languages: {
+                'ar-LY': canonical,
+                'en-US': `${canonical}?lang=en`,
+            },
+        },
         openGraph: {
             title,
             description,
-            url: canonical,
+            url: isAr ? canonical : `${canonical}?lang=en`,
             siteName: 'تقدير | Tagdeer',
             locale: isAr ? 'ar_LY' : 'en_US',
             type: 'article',
@@ -919,7 +1179,10 @@ export function buildGuideMetadata(guide, lang = 'ar') {
 export function buildGuideJsonLd(guide, rankedPlaces = [], lang = 'ar') {
     const siteUrl = getSiteUrl();
     const isAr = lang !== 'en';
-    const guideUrl = `${siteUrl}/guides/${guide.slug}`;
+    const guideUrl = isAr ? `${siteUrl}/guides/${guide.slug}` : `${siteUrl}/guides/${guide.slug}?lang=en`;
+    const coverAbsolute = guide.coverImage
+        ? (guide.coverImage.startsWith('http') ? guide.coverImage : `${siteUrl}${guide.coverImage}`)
+        : null;
 
     const collectionJsonLd = {
         '@context': 'https://schema.org',
@@ -928,6 +1191,21 @@ export function buildGuideJsonLd(guide, rankedPlaces = [], lang = 'ar') {
         description: isAr ? guide.seoDescAr : guide.seoDescEn,
         url: guideUrl,
         inLanguage: isAr ? 'ar-LY' : 'en',
+        ...(coverAbsolute
+            ? {
+                  primaryImageOfPage: {
+                      '@type': 'ImageObject',
+                      url: coverAbsolute,
+                      ...(guide.photoCredit
+                          ? {
+                                creditText: `${guide.photoCredit.author} / ${guide.photoCredit.sourceLabel} (${guide.photoCredit.license})`,
+                                creator: { '@type': 'Person', name: guide.photoCredit.author },
+                                license: guide.photoCredit.licenseUrl || undefined,
+                            }
+                          : {}),
+                  },
+              }
+            : {}),
         isPartOf: {
             '@type': 'WebSite',
             name: 'تقدير | Tagdeer',
@@ -940,8 +1218,8 @@ export function buildGuideJsonLd(guide, rankedPlaces = [], lang = 'ar') {
             itemListElement: rankedPlaces.map((place, index) => ({
                 '@type': 'ListItem',
                 position: index + 1,
-                name: place.name,
-                url: `${siteUrl}/b/${place.slug}`,
+                name: isAr ? place.name : (place.englishName || place.name),
+                url: `${siteUrl}/b/${place.slug}${isAr ? '' : '?lang=en'}`,
             })),
         },
     };

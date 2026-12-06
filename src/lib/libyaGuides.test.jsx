@@ -11,16 +11,26 @@ import {
 import GuideShareButton from '@/components/consumer/GuideShareButton';
 
 describe('libyaGuides SEO Catalog & Community Ranking', () => {
-    it('defines 7 unique curated guides with non-empty places, Arabic/English titles, and FAQs', () => {
-        expect(LIBYA_GUIDES.length).toBe(7);
+    it('defines 8 unique curated guides including UNESCO & Libya landmarks with real photo credits, Arabic/English titles, and FAQs', () => {
+        expect(LIBYA_GUIDES.length).toBe(8);
         const slugs = new Set(LIBYA_GUIDES.map((g) => g.slug));
-        expect(slugs.size).toBe(7);
+        expect(slugs.size).toBe(8);
 
         for (const guide of LIBYA_GUIDES) {
             expect(guide.titleAr.length).toBeGreaterThan(10);
             expect(guide.titleEn.length).toBeGreaterThan(10);
             expect(guide.places.length).toBeGreaterThanOrEqual(7);
             expect(guide.faqs.length).toBeGreaterThanOrEqual(1);
+        }
+
+        const unescoGuide = getGuideBySlug('unesco-heritage-tourist-landmarks-libya');
+        expect(unescoGuide).not.toBeNull();
+        expect(unescoGuide.places.length).toBe(10);
+        expect(unescoGuide.places.filter((p) => p.isUnesco)).toHaveLength(5);
+        for (const place of unescoGuide.places) {
+            expect(place.photoUrl).toMatch(/^\/images\/(blog|landmarks)\/.+\.jpg$/);
+            expect(place.photoCredit?.author).toBeTruthy();
+            expect(place.photoCredit?.sourceUrl).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
         }
     });
 
@@ -48,21 +58,30 @@ describe('libyaGuides SEO Catalog & Community Ranking', () => {
         ]);
     });
 
-    it('generates valid Arabic-first metadata and Schema.org CollectionPage + ItemList + FAQPage JSON-LD', () => {
-        const guide = getGuideBySlug('best-cafes-tripoli');
-        const meta = buildGuideMetadata(guide, 'ar');
-        expect(meta.title).toContain('طرابلس');
-        expect(meta.alternates.canonical).toMatch(/\/guides\/best-cafes-tripoli$/);
+    it('generates valid bilingual metadata (ar-LY & en-US alternates) and Schema.org CollectionPage + ItemList + FAQPage JSON-LD', () => {
+        const guide = getGuideBySlug('unesco-heritage-tourist-landmarks-libya');
+        const metaAr = buildGuideMetadata(guide, 'ar');
+        expect(metaAr.title).toContain('اليونسكو');
+        expect(metaAr.alternates.canonical).toMatch(/\/guides\/unesco-heritage-tourist-landmarks-libya$/);
+        expect(metaAr.alternates.languages['en-US']).toMatch(/\/guides\/unesco-heritage-tourist-landmarks-libya\?lang=en$/);
+
+        const metaEn = buildGuideMetadata(guide, 'en');
+        expect(metaEn.title).toContain('UNESCO');
+        expect(metaEn.openGraph.locale).toBe('en_US');
+        expect(metaEn.openGraph.images[0].url).toMatch(/\/images\/landmarks\/leptis-magna\.jpg$/);
 
         const { collectionJsonLd, breadcrumbJsonLd, faqJsonLd } = buildGuideJsonLd(
             guide,
-            [{ slug: 'espressolab-tripoli', name: 'إسبريسولاب ليبيا — حي الأندلس' }],
-            'ar'
+            [{ slug: 'leptis-magna-libya', name: 'لبدة الكبرى الأثرية', englishName: 'Leptis Magna Archaeological Site' }],
+            'en'
         );
 
         expect(collectionJsonLd['@type']).toBe('CollectionPage');
+        expect(collectionJsonLd.inLanguage).toBe('en');
+        expect(collectionJsonLd.primaryImageOfPage['@type']).toBe('ImageObject');
         expect(collectionJsonLd.mainEntity['@type']).toBe('ItemList');
-        expect(collectionJsonLd.mainEntity.itemListElement[0].url).toMatch(/\/b\/espressolab-tripoli$/);
+        expect(collectionJsonLd.mainEntity.itemListElement[0].name).toBe('Leptis Magna Archaeological Site');
+        expect(collectionJsonLd.mainEntity.itemListElement[0].url).toMatch(/\/b\/leptis-magna-libya\?lang=en$/);
         expect(breadcrumbJsonLd['@type']).toBe('BreadcrumbList');
         expect(faqJsonLd['@type']).toBe('FAQPage');
     });

@@ -47,21 +47,39 @@ export default async function sitemap() {
         }
     }
 
-    // Editorial Libya Advised-Address Guides (/guides/[slug])
-    const guideEntries = LIBYA_GUIDES.map((guide) => ({
-        url: `${siteUrl}/guides/${guide.slug}`,
-        lastModified: now,
-        changeFrequency: 'daily',
-        priority: 0.9,
-    }));
+    // Editorial Libya Advised-Address & UNESCO Guides (/guides/[slug]) with Arabic + English alternates
+    const guideEntries = LIBYA_GUIDES.map((guide) => {
+        const url = `${siteUrl}/guides/${guide.slug}`;
+        return {
+            url,
+            lastModified: now,
+            changeFrequency: 'daily',
+            priority: 0.9,
+            alternates: {
+                languages: {
+                    'ar-LY': url,
+                    'en-US': `${url}?lang=en`,
+                },
+            },
+        };
+    });
 
-    // Editorial Travel & Advisory Blog Articles (/blog/[slug])
-    const blogEntries = LIBYA_BLOG_POSTS.map((post) => ({
-        url: `${siteUrl}/blog/${post.slug}`,
-        lastModified: new Date(post.updatedAt || post.publishedAt || now),
-        changeFrequency: 'weekly',
-        priority: 0.9,
-    }));
+    // Editorial Travel & Advisory Blog Articles (/blog/[slug]) with Arabic + English alternates
+    const blogEntries = LIBYA_BLOG_POSTS.map((post) => {
+        const url = `${siteUrl}/blog/${post.slug}`;
+        return {
+            url,
+            lastModified: new Date(post.updatedAt || post.publishedAt || now),
+            changeFrequency: 'weekly',
+            priority: 0.9,
+            alternates: {
+                languages: {
+                    'ar-LY': url,
+                    'en-US': `${url}?lang=en`,
+                },
+            },
+        };
+    });
 
     const baseEntries = [...staticEntries, ...blogEntries, ...guideEntries, ...hubEntries];
 

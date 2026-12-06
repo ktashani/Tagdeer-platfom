@@ -7,6 +7,8 @@ import {
     CakeSlice,
     Flame,
     ShoppingBag,
+    Landmark,
+    Globe,
     MapPin,
     ArrowLeft,
     ArrowRight,
@@ -24,22 +26,28 @@ export async function generateMetadata({ searchParams }) {
     const siteUrl = getSiteUrl();
 
     const title = isAr
-        ? 'أدلة ليبيا — أشهر المقاهي، المطاعم، الحلويات وأماكن الخروج | تقدير'
-        : 'Libya Guides — Top Cafés, Restaurants, Sweets & Hangouts | Tagdeer';
+        ? 'أدلة ليبيا — المعالم السياحية واليونسكو، أشهر المقاهي والمطاعم | تقدير'
+        : 'Libya Travel & City Guides — UNESCO Heritage, Landmarks, Cafés & Dining | Tagdeer';
     const description = isAr
-        ? 'تصفّح أدلة تقدير لأكثر العناوين زيارة وتداولاً في طرابلس وبنغازي ومصراتة: مقاهي القهوة المختصة، المطاعم البحرية والشعبية، الحلويات والمولات — شارك تقديرك ورتّبها.'
-        : 'Explore Tagdeer’s curated guides to Libya’s most popular cafés, restaurants, bakeries, and hangouts across Tripoli, Benghazi, and Misrata — ranked live by community Tagdeer.';
+        ? 'تصفّح أدلة تقدير لأبرز المعالم السياحية ومواقع اليونسكو وأشهر المقاهي والمطاعم في طرابلس وبنغازي ومصراتة وعموم ليبيا — اعرف كيف تصل إليها وشارك تقديرك.'
+        : 'Explore Tagdeer’s bilingual English & Arabic guides to Libya’s UNESCO World Heritage Sites, tourist landmarks, cafés, and restaurants — with direct Google Maps navigation and live community Gader Index rankings.';
 
-    const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isAr ? 'أدلة ليبيا — المقاهي والمطاعم' : 'Libya Guides — Cafés & Dining')}&region=${encodeURIComponent(isAr ? 'طرابلس • بنغازي • مصراتة' : 'Tripoli • Benghazi • Misrata')}&category=${encodeURIComponent(isAr ? 'تقدير ليبيا' : 'Tagdeer Libya')}`;
+    const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isAr ? 'أدلة ليبيا — اليونسكو والمعالم والمطاعم' : 'Libya Guides — UNESCO, Landmarks & Dining')}&region=${encodeURIComponent(isAr ? 'طرابلس • لبدة • شحات • غدامس' : 'Tripoli • Leptis Magna • Cyrene • Ghadames')}&category=${encodeURIComponent(isAr ? 'تقدير ليبيا' : 'Tagdeer Libya')}`;
 
     return {
         title,
         description,
-        alternates: { canonical: `${siteUrl}/guides` },
+        alternates: {
+            canonical: `${siteUrl}/guides`,
+            languages: {
+                'ar-LY': `${siteUrl}/guides`,
+                'en-US': `${siteUrl}/guides?lang=en`,
+            },
+        },
         openGraph: {
             title,
             description,
-            url: `${siteUrl}/guides`,
+            url: isAr ? `${siteUrl}/guides` : `${siteUrl}/guides?lang=en`,
             siteName: 'تقدير | Tagdeer',
             locale: isAr ? 'ar_LY' : 'en_US',
             type: 'website',
@@ -63,6 +71,7 @@ const ICON_MAP = {
     cake: CakeSlice,
     flame: Flame,
     shopping: ShoppingBag,
+    landmark: Landmark,
 };
 
 const ACCENT_MAP = {
@@ -73,11 +82,13 @@ const ACCENT_MAP = {
     rose: 'from-rose-500 to-pink-600 bg-rose-50 text-rose-800 border-rose-200',
     orange: 'from-orange-500 to-red-600 bg-orange-50 text-orange-800 border-orange-200',
     indigo: 'from-indigo-600 to-violet-700 bg-indigo-50 text-indigo-800 border-indigo-200',
+    gold: 'from-amber-500 to-yellow-600 bg-amber-50 text-amber-900 border-amber-300',
 };
 
 export default async function LibyaGuidesIndexPage({ searchParams }) {
     const lang = (await searchParams)?.lang === 'en' ? 'en' : 'ar';
     const isRTL = lang === 'ar';
+    const langSuffix = isRTL ? '' : '?lang=en';
     const siteUrl = getSiteUrl();
     const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
@@ -112,48 +123,63 @@ export default async function LibyaGuidesIndexPage({ searchParams }) {
                 <div className="absolute -bottom-24 -start-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-5">
-                    <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-bold">
-                        <Zap className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>
-                            {isRTL
-                                ? `${LIBYA_GUIDES.length} أدلة محدثة • أكثر من ${totalPlacesFeatured} عنواناً شهيراً في ليبيا`
-                                : `${LIBYA_GUIDES.length} Curated Guides • ${totalPlacesFeatured}+ Top Libyan Venues`}
-                        </span>
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-bold">
+                            <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>
+                                {isRTL
+                                    ? `${LIBYA_GUIDES.length} أدلة محدثة • أكثر من ${totalPlacesFeatured} معلماً وعنواناً في ليبيا`
+                                    : `${LIBYA_GUIDES.length} Bilingual Guides • ${totalPlacesFeatured}+ Landmarks & Venues Across Libya`}
+                            </span>
+                        </div>
+                        <Link
+                            href={isRTL ? '/guides?lang=en' : '/guides'}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-extrabold transition-colors"
+                        >
+                            <Globe className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+                            <span>{isRTL ? 'Read in English' : 'عرض بالعربية'}</span>
+                        </Link>
                     </div>
 
                     <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight max-w-4xl mx-auto">
                         {isRTL
-                            ? 'أدلة تقدير لأشهر المقاهي، المطاعم وأماكن الخروج في ليبيا'
-                            : 'Tagdeer Guides to Libya’s Most Visited Cafés, Restaurants & Hangouts'}
+                            ? 'أدلة تقدير للمعالم السياحية واليونسكو وأشهر المقاهي والمطاعم في ليبيا'
+                            : 'Libya Travel & City Guides: UNESCO Heritage, Landmarks, Cafés & Dining'}
                     </h1>
 
                     <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
                         {isRTL
-                            ? 'اكتشف أكثر العناوين تداولاً وزيارة في طرابلس وبنغازي ومصراتة — شارك تجربتك الحقيقية ورتّب الأماكن الأفضل عبر مؤشر القَدْر. «أعطيهم تقديرك، واكسب قدرك».'
-                            : 'Discover the hottest addresses across Tripoli, Benghazi, and Misrata — share your genuine experience and rank the best places live via the Gader Index.'}
+                            ? 'اكتشف مواقع التراث العالمي في ليبيا وأكثر المقاهي والمطاعم زيارة في طرابلس وبنغازي ومصراتة — اعرف كيف تصل إليها وشارك تقديرك عبر مؤشر القَدْر.'
+                            : 'Explore Libya’s 5 UNESCO World Heritage Sites, historic landmarks, and top city hangouts across Tripoli, Benghazi, and Misrata — with direct Google Maps directions and live community Gader Index rankings.'}
                     </p>
 
                     <div className="flex flex-wrap justify-center gap-3 pt-2">
                         <Link
-                            href="/guides/best-cafes-tripoli"
-                            className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition-colors shadow-lg"
+                            href={`/guides/unesco-heritage-tourist-landmarks-libya${langSuffix}`}
+                            className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition-colors shadow-lg"
                         >
-                            {isRTL ? '☕ أفضل مقاهي طرابلس' : '☕ Tripoli Cafés'}
+                            {isRTL ? '🏛️ معالم اليونسكو والسياحة' : '🏛️ UNESCO & Landmarks'}
                         </Link>
                         <Link
-                            href="/guides/best-restaurants-tripoli"
+                            href={`/guides/best-cafes-tripoli${langSuffix}`}
+                            className="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm transition-colors"
+                        >
+                            {isRTL ? '☕ مقاهي طرابلس' : '☕ Tripoli Cafés'}
+                        </Link>
+                        <Link
+                            href={`/guides/best-restaurants-tripoli${langSuffix}`}
                             className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-colors shadow-lg"
                         >
-                            {isRTL ? '🍽️ أفضل مطاعم طرابلس' : '🍽️ Tripoli Restaurants'}
+                            {isRTL ? '🍽️ مطاعم طرابلس' : '🍽️ Tripoli Dining'}
                         </Link>
                         <Link
-                            href="/guides/best-cafes-restaurants-benghazi"
+                            href={`/guides/best-cafes-restaurants-benghazi${langSuffix}`}
                             className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm transition-colors"
                         >
                             {isRTL ? '✨ دليل بنغازي' : '✨ Benghazi Guide'}
                         </Link>
                         <Link
-                            href="/guides/best-cafes-restaurants-misrata"
+                            href={`/guides/best-cafes-restaurants-misrata${langSuffix}`}
                             className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-sm transition-colors"
                         >
                             {isRTL ? '🧭 دليل مصراتة' : '🧭 Misrata Guide'}
@@ -175,7 +201,7 @@ export default async function LibyaGuidesIndexPage({ searchParams }) {
                         return (
                             <Link
                                 key={guide.slug}
-                                href={`/guides/${guide.slug}`}
+                                href={`/guides/${guide.slug}${langSuffix}`}
                                 className="group bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:border-emerald-300 transition-all overflow-hidden flex flex-col"
                             >
                                 <div className={`h-2 bg-gradient-to-r ${gradClasses}`} />

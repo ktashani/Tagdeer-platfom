@@ -61,7 +61,11 @@ export function buildStorefrontMetadata({ slug, storefront, business, lang = 'ar
     if (business?.display_score != null) {
         dynamicOgParams.set('score', String(Math.round(business.display_score)));
     }
-    const ogImageUrl = seo.og_image || `${siteUrl}/api/og?${dynamicOgParams.toString()}`;
+    const coverOgUrl =
+        typeof seo.cover_image === 'string' && seo.cover_image.trim()
+            ? (seo.cover_image.startsWith('http') ? seo.cover_image : `${siteUrl}${seo.cover_image}`)
+            : null;
+    const ogImageUrl = seo.og_image || coverOgUrl || `${siteUrl}/api/og?${dynamicOgParams.toString()}`;
 
     const isEn = lang === 'en';
     const displayNameWithAlias = englishName && !name.toLowerCase().includes(englishName.toLowerCase())
@@ -81,6 +85,7 @@ export function buildStorefrontMetadata({ slug, storefront, business, lang = 'ar
         `اطلع على تقييمات وتجارب عملاء ${displayNameWithAlias}${categoryInfo ? ` (${categoryInfo.ar})` : ''} ${arLocation.seoInPhrase}، مؤشر القَدْر الموثّق، وطرق التواصل، وشاركنا تقديرك الحقيقي على منصة تقدير ليبيا.`;
 
     const defaultEnDesc =
+        seo.description_en ||
         storefront?.description ||
         `Read verified community Tagdeer evaluations for ${displayNameWithAlias} ${enLocation.seoInPhrase}, check its live Gader Index, and share your real experience on Tagdeer Libya.`;
 

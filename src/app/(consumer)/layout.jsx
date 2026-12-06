@@ -63,6 +63,15 @@ export default function ClientLayout({ children }) {
     const router = useRouter();
     const pathname = usePathname();
 
+    // Sync client context language when landing directly on an explicit ?lang=en SSR guide/blog/storefront URL
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const urlLang = new URLSearchParams(window.location.search).get('lang');
+        if (urlLang === 'en' && lang !== 'en') {
+            setLang('en');
+        }
+    }, [pathname]);
+
     const currentPage = pathname === '/' ? 'home' : pathname.substring(1);
 
     const navigateTo = (page) => {

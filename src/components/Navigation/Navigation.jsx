@@ -1,7 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { BadgeCheck, Menu, X, BookOpen } from 'lucide-react';
 import { useTagdeer } from '../../context/TagdeerContext';
+
+const SSR_BILINGUAL_PREFIXES = ['/guides', '/blog', '/b/', '/discover'];
 
 export function Navigation({
   lang,
@@ -15,12 +18,30 @@ export function Navigation({
   setShowVerifySoonModal
 }) {
   const { user, setShowLoginModal } = useTagdeer();
+  const pathname = usePathname();
+  const router = useRouter();
+  const langSuffix = lang === 'en' ? '?lang=en' : '';
+
+  const handleToggleLang = () => {
+    const nextLang = lang === 'en' ? 'ar' : 'en';
+    setLang(nextLang);
+    if (pathname && SSR_BILINGUAL_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix))) {
+      const params = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+      if (nextLang === 'en') {
+        params.set('lang', 'en');
+      } else {
+        params.delete('lang');
+      }
+      const query = params.toString();
+      router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+    }
+  };
 
   const navItems = [
     { key: 'home', href: '/', label: t('home') },
     { key: 'discover', href: '/discover', label: t('discover') },
-    { key: 'guides', href: '/guides', label: lang === 'ar' ? 'أدلة ليبيا' : 'Libya Guides' },
-    { key: 'blog', href: '/blog', label: lang === 'ar' ? 'المدونة' : 'Blog', isEditorial: true },
+    { key: 'guides', href: `/guides${langSuffix}`, label: lang === 'ar' ? 'أدلة ليبيا' : 'Libya Guides' },
+    { key: 'blog', href: `/blog${langSuffix}`, label: lang === 'ar' ? 'المدونة' : 'Blog', isEditorial: true },
     { key: 'add', href: '/add', label: t('add_business') },
     { key: 'about', href: '/about', label: t('about') },
   ];
@@ -73,7 +94,7 @@ export function Navigation({
 
             <button
               type="button"
-              onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+              onClick={handleToggleLang}
               aria-label={lang === 'en' ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية'}
               className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-bold text-sm transition-colors"
             >
@@ -105,7 +126,7 @@ export function Navigation({
           <div className="md:hidden flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
+              onClick={handleToggleLang}
               aria-label={lang === 'en' ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية'}
               className="bg-slate-100 px-3 py-1.5 rounded-lg font-bold text-sm"
             >
