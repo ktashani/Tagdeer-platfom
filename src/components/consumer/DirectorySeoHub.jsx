@@ -1,0 +1,328 @@
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, MapPin, ShieldCheck, Store, PlusCircle, Sparkles } from 'lucide-react';
+import { SEO_CATEGORIES, SEO_REGIONS, resolveCategoryByDbName, resolveRegionByDbName } from '@/lib/seoTaxonomy';
+import { buildHubItemListJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
+
+export default function DirectorySeoHub({ region, category = null, storefronts = [], lang = 'ar' }) {
+    const isRTL = lang !== 'en';
+    const siteUrl = getSiteUrl();
+    const BreadcrumbSep = isRTL ? ChevronLeft : ChevronRight;
+
+    const hubUrl = category
+        ? `${siteUrl}/discover/${region.slug}/${category.slug}`
+        : `${siteUrl}/discover/${region.slug}`;
+
+    const h1Text = category
+        ? isRTL
+            ? `أفضل ${category.ar} ${region.arIn}`
+            : `Top ${category.en} ${region.enIn}`
+        : isRTL
+            ? `دليل وتقييم أفضل الشركات والأنشطة ${region.arIn}`
+            : `Top Rated Businesses & Services ${region.enIn}`;
+
+    const introText = category
+        ? isRTL
+            ? `${category.introAr} تصفّح تقييمات المجتمع ومؤشر القَدْر الموثّق ${region.arIn} على منصة تقدير ليبيا.`
+            : `${category.introEn} Browse verified community evaluations and Gader Index ${region.enIn} on Tagdeer Libya.`
+        : isRTL
+            ? region.introAr
+            : region.introEn;
+
+    const breadcrumbItems = [
+        { '@type': 'ListItem', position: 1, name: isRTL ? 'الرئيسية — تقدير' : 'Tagdeer Libya', item: siteUrl },
+        { '@type': 'ListItem', position: 2, name: isRTL ? 'اكتشف الأنشطة' : 'Discover', item: `${siteUrl}/discover` },
+        { '@type': 'ListItem', position: 3, name: isRTL ? region.ar : region.en, item: `${siteUrl}/discover/${region.slug}` },
+    ];
+    if (category) {
+        breadcrumbItems.push({
+            '@type': 'ListItem',
+            position: 4,
+            name: isRTL ? category.ar : category.en,
+            item: hubUrl,
+        });
+    }
+
+    const breadcrumbJsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: breadcrumbItems,
+    };
+
+    const itemListJsonLd = buildHubItemListJsonLd({
+        title: h1Text,
+        url: hubUrl,
+        items: storefronts.map((sf) => ({
+            slug: sf.slug,
+            name: sf.businesses?.name || sf.slug,
+        })),
+    });
+
+    return (
+        <main className="min-h-screen bg-slate-50 pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListJsonLd) }} />
+
+            {/* Hero Header */}
+            <section className="bg-slate-900 text-white border-b border-slate-800">
+                <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-14">
+                    <nav aria-label="Breadcrumb" className="mb-4">
+                        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                            <li>
+                                <Link href="/" className="hover:text-emerald-400 transition-colors">
+                                    {isRTL ? 'الرئيسية' : 'Home'}
+                                </Link>
+                            </li>
+                            <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
+                            <li>
+                                <Link href="/discover" className="hover:text-emerald-400 transition-colors">
+                                    {isRTL ? 'اكتشف' : 'Discover'}
+                                </Link>
+                            </li>
+                            <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
+                            {category ? (
+                                <>
+                                    <li>
+                                        <Link href={`/discover/${region.slug}`} className="hover:text-emerald-400 transition-colors">
+                                            {isRTL ? region.ar : region.en}
+                                        </Link>
+                                    </li>
+                                    <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
+                                    <li aria-current="page" className="text-emerald-300 font-semibold">
+                                        {isRTL ? category.ar : category.en}
+                                    </li>
+                                </>
+                            ) : (
+                                <li aria-current="page" className="text-emerald-300 font-semibold">
+                                    {isRTL ? region.ar : region.en}
+                                </li>
+                            )}
+                        </ol>
+                    </nav>
+
+                    <h1 className="text-3xl md:text-4xl font-black tracking-tight leading-tight">
+                        {h1Text}
+                    </h1>
+                    <p className="text-slate-300 mt-3 max-w-3xl text-base md:text-lg leading-relaxed">
+                        {introText}
+                    </p>
+
+                    {/* Region Switcher (Internal SEO Links) */}
+                    <nav aria-label={isRTL ? 'تصفح حسب المدينة' : 'Browse by city'} className="mt-6">
+                        <ul className="flex flex-wrap gap-2">
+                            {SEO_REGIONS.map((r) => {
+                                const active = r.slug === region.slug;
+                                const href = category ? `/discover/${r.slug}/${category.slug}` : `/discover/${r.slug}`;
+                                return (
+                                    <li key={r.slug}>
+                                        <Link
+                                            href={href}
+                                            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
+                                                active
+                                                    ? 'bg-emerald-500 text-slate-950'
+                                                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white'
+                                            }`}
+                                        >
+                                            <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                                            {isRTL ? r.ar : r.en}
+                                        </Link>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </nav>
+                </div>
+            </section>
+
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 mt-8 space-y-10">
+                {/* Category Cross-Links */}
+                <section aria-labelledby="hub-categories-heading">
+                    <h2 id="hub-categories-heading" className="text-sm font-bold text-slate-500 mb-3">
+                        {isRTL ? `تصفح القطاعات ${region.arIn}` : `Browse categories ${region.enIn}`}
+                    </h2>
+                    <ul className="flex flex-wrap gap-2">
+                        <li>
+                            <Link
+                                href={`/discover/${region.slug}`}
+                                className={`inline-block px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                                    !category
+                                        ? 'bg-emerald-600 text-white border-emerald-600'
+                                        : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
+                                }`}
+                            >
+                                {isRTL ? 'جميع القطاعات' : 'All Categories'}
+                            </Link>
+                        </li>
+                        {SEO_CATEGORIES.map((c) => {
+                            const active = category?.slug === c.slug;
+                            return (
+                                <li key={c.slug}>
+                                    <Link
+                                        href={`/discover/${region.slug}/${c.slug}`}
+                                        className={`inline-block px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
+                                            active
+                                                ? 'bg-emerald-600 text-white border-emerald-600'
+                                                : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400'
+                                        }`}
+                                    >
+                                        {isRTL ? c.ar : c.en}
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+
+                {/* Business Directory Results */}
+                <section aria-labelledby="hub-results-heading">
+                    <div className="flex items-center justify-between gap-3 mb-4">
+                        <h2 id="hub-results-heading" className="text-xl font-black text-slate-900">
+                            {isRTL
+                                ? `الأنشطة المدرجة (${storefronts.length})`
+                                : `Listed Businesses (${storefronts.length})`}
+                        </h2>
+                        <Link
+                            href="/discover"
+                            className="text-sm font-bold text-emerald-600 hover:underline"
+                        >
+                            {isRTL ? 'بحث متقدم في الدليل ←' : 'Advanced directory search →'}
+                        </Link>
+                    </div>
+
+                    {storefronts.length === 0 ? (
+                        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-4">
+                            <Store className="w-10 h-10 text-slate-300 mx-auto" aria-hidden="true" />
+                            <p className="text-slate-600 font-medium">
+                                {isRTL
+                                    ? `لم تُضَف أنشطة في هذا القسم ${region.arIn} بعد — يمكنك إضافة أول نشاط ومشاركة تقديرك.`
+                                    : `No businesses listed here ${region.enIn} yet. Add the first listing and share your Tagdeer.`}
+                            </p>
+                            <Link
+                                href="/add"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors"
+                            >
+                                <PlusCircle className="w-4 h-4" aria-hidden="true" />
+                                {isRTL ? 'أضف نشاطاً تجارياً' : 'Add a Business'}
+                            </Link>
+                        </div>
+                    ) : (
+                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {storefronts.map((sf) => {
+                                const b = sf.businesses;
+                                const totalVotes = (b.recommends || 0) + (b.complains || 0);
+                                const score =
+                                    b.display_score != null && totalVotes > 0 ? Math.round(b.display_score) : null;
+                                const bizRegion = resolveRegionByDbName(b.region);
+                                const bizCat = resolveCategoryByDbName(b.category);
+                                const englishName = sf.seo_metadata?.english_name;
+
+                                return (
+                                    <li key={sf.slug}>
+                                        <article className="h-full bg-white rounded-2xl border border-slate-200 p-5 hover:border-emerald-400 hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                                            <div>
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="min-w-0">
+                                                        <h3 className="text-lg font-extrabold text-slate-900 leading-snug">
+                                                            <Link
+                                                                href={`/b/${sf.slug}`}
+                                                                className="hover:text-emerald-700 transition-colors inline-flex items-center gap-1.5"
+                                                            >
+                                                                <span>{b.name}</span>
+                                                                {b.is_shielded && (
+                                                                    <ShieldCheck className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
+                                                                )}
+                                                            </Link>
+                                                        </h3>
+                                                        {englishName && (
+                                                            <p className="text-xs font-semibold text-slate-400 mt-0.5" lang="en" dir="ltr">
+                                                                {englishName}
+                                                            </p>
+                                                        )}
+                                                        <p className="text-xs font-bold text-emerald-700 mt-1">
+                                                            {isRTL
+                                                                ? `${bizCat ? bizCat.ar : b.category} • ${bizRegion.ar}`
+                                                                : `${bizCat ? bizCat.en : b.category} • ${bizRegion.en}`}
+                                                        </p>
+                                                    </div>
+
+                                                    {score != null ? (
+                                                        <div className="shrink-0 text-center px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                                                            <div className="text-lg font-black text-emerald-700 leading-none">{score}%</div>
+                                                            <div className="text-[10px] font-bold text-emerald-600 mt-0.5">
+                                                                {isRTL ? 'مؤشر القَدْر' : 'Gader Index'}
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">
+                                                            {isRTL ? 'بانتظار أول تقدير' : 'Awaiting Tagdeer'}
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                                {sf.description && (
+                                                    <p className="text-sm text-slate-600 mt-3 line-clamp-2 leading-relaxed">
+                                                        {sf.description}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+                                                <span className="text-slate-500 font-medium">
+                                                    {totalVotes > 0
+                                                        ? isRTL
+                                                            ? `${totalVotes} تقدير موثّق`
+                                                            : `${totalVotes} verified logs`
+                                                        : isRTL
+                                                            ? 'كن أول من يقيّم'
+                                                            : 'Be the first to rate'}
+                                                </span>
+                                                <Link
+                                                    href={`/b/${sf.slug}`}
+                                                    className="font-bold text-emerald-600 hover:text-emerald-700"
+                                                >
+                                                    {isRTL ? 'عرض التقييمات وإضافة تقديرك ←' : 'View & Share Tagdeer →'}
+                                                </Link>
+                                            </div>
+                                        </article>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
+                </section>
+
+                {/* Bottom Community & Merchant CTA */}
+                <section className="rounded-2xl bg-gradient-to-l from-emerald-900 to-slate-900 text-white p-6 md:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div className="space-y-1.5">
+                        <h2 className="text-xl font-black flex items-center gap-2">
+                            <Sparkles className="w-5 h-5 text-emerald-400 shrink-0" aria-hidden="true" />
+                            <span>
+                                {isRTL
+                                    ? 'أعطيهم تقديرك، واكسب قدرك'
+                                    : 'Give them your Tagdeer, earn your Gader'}
+                            </span>
+                        </h2>
+                        <p className="text-sm text-slate-300 max-w-2xl">
+                            {isRTL
+                                ? 'لم تجد النشاط الذي تبحث عنه؟ أضفه مجاناً لدليل الثقة الليبي، أو وثّق نشاطك كصاحب عمل للرد رسمياً على عملائك.'
+                                : 'Missing a business? Add it to the Libyan community ledger for free, or claim your business page as an owner.'}
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-3 shrink-0">
+                        <Link
+                            href="/add"
+                            className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-colors"
+                        >
+                            {isRTL ? '+ أضف نشاطاً' : '+ Add Business'}
+                        </Link>
+                        <Link
+                            href="/merchant/login"
+                            className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition-colors"
+                        >
+                            {isRTL ? 'بوابة التجار' : 'Merchant Portal'}
+                        </Link>
+                    </div>
+                </section>
+            </div>
+        </main>
+    );
+}
