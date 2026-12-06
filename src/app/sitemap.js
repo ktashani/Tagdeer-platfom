@@ -1,11 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 import { getSiteUrl } from '@/lib/seo';
 import { SEO_CATEGORIES, SEO_REGIONS } from '@/lib/seoTaxonomy';
+import { LIBYA_GUIDES } from '@/lib/libyaGuides';
 
 export const revalidate = 3600;
 
 const STATIC_ROUTES = [
     { path: '/', changeFrequency: 'daily', priority: 1.0 },
+    { path: '/guides', changeFrequency: 'daily', priority: 0.95 },
     { path: '/discover', changeFrequency: 'hourly', priority: 0.9 },
     { path: '/pricing', changeFrequency: 'weekly', priority: 0.7 },
     { path: '/about', changeFrequency: 'monthly', priority: 0.5 },
@@ -43,7 +45,15 @@ export default async function sitemap() {
         }
     }
 
-    const baseEntries = [...staticEntries, ...hubEntries];
+    // Editorial Libya Advised-Address Guides (/guides/[slug])
+    const guideEntries = LIBYA_GUIDES.map((guide) => ({
+        url: `${siteUrl}/guides/${guide.slug}`,
+        lastModified: now,
+        changeFrequency: 'daily',
+        priority: 0.9,
+    }));
+
+    const baseEntries = [...staticEntries, ...guideEntries, ...hubEntries];
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
