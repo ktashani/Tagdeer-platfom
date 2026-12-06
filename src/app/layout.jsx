@@ -3,10 +3,22 @@ import { TagdeerProvider } from '../context/TagdeerContext';
 import { buildWebsiteJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
 
 const siteUrl = getSiteUrl();
+const isNonProdSite = siteUrl.includes('staging.') || siteUrl.includes('.vercel.app');
 const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined;
 
 export const metadata = {
     metadataBase: new URL(siteUrl),
+    robots: isNonProdSite
+        ? {
+              index: false,
+              follow: false,
+              nocache: true,
+              googleBot: { index: false, follow: false, noimageindex: true },
+          }
+        : {
+              index: true,
+              follow: true,
+          },
     title: {
         default: 'تقدير ليبيا | تقييم الشركات، المصحات، المصارف والمطاعم — مؤشر القَدْر',
         template: '%s',
