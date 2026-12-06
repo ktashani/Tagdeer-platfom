@@ -58,7 +58,7 @@ export default function MerchantBilling() {
                     .maybeSingle(),
                 supabase
                     .from('transactions')
-                    .select('id, requested_tier, upgrade_from_tier, amount, currency, payment_method, payment_gateway, gateway_reference, proof_url, screenshot_url, status, rejection_reason, created_at, confirmed_at, duration')
+                    .select('id, requested_tier, upgrade_from_tier, amount, currency, payment_method, payment_gateway, gateway_reference, proof_url, screenshot_url, status, rejection_reason, created_at, confirmed_at, updated_at, duration')
                     .eq('owner_id', user.id)
                     .order('created_at', { ascending: false })
                     .limit(50),
@@ -88,10 +88,14 @@ export default function MerchantBilling() {
                 const lastCheck = localStorage.getItem('tagdeer_billing_last_check');
                 if (lastCheck) {
                     const recentlyResolved = txnRes.data.filter(
-                        (t) =>
-                            (t.status === 'completed' || t.status === 'rejected') &&
-                            t.confirmed_at &&
-                            new Date(t.confirmed_at) > new Date(lastCheck)
+                        (t) => {
+                            const resolvedAt = t.confirmed_at || t.updated_at;
+                            return (
+                                (t.status === 'completed' || t.status === 'rejected') &&
+                                resolvedAt &&
+                                new Date(resolvedAt) > new Date(lastCheck)
+                            );
+                        }
                     );
                     recentlyResolved.forEach((t) => {
                         if (t.status === 'completed') {

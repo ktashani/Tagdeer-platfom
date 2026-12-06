@@ -2,9 +2,45 @@ import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
 
+const ARABIC_REGEX = /[\u0600-\u06FF]/;
+
 function cleanParam(val, fallback, maxLen = 80) {
     if (!val) return fallback;
     return String(val).replace(/[\r\n<>]/g, ' ').trim().slice(0, maxLen) || fallback;
+}
+
+async function loadArabicFontIfNeeded(text) {
+    if (!ARABIC_REGEX.test(text)) return null;
+    try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 1800);
+        const cssRes = await fetch(
+            'https://fonts.googleapis.com/css2?family=Cairo:wght@700&display=swap',
+            {
+                signal: controller.signal,
+                headers: {
+                    // Request TTF/WOFF (not WOFF2) because Satori supports TTF/OTF/WOFF
+                    'User-Agent': 'Mozilla/5.0 (compatible; TagdeerOG/1.0)',
+                },
+            }
+        );
+        if (!cssRes.ok) {
+            clearTimeout(timer);
+            return null;
+        }
+        const css = await cssRes.text();
+        const match = css.match(/src:\s*url\(([^)]+)\)\s*format\(['"](?:truetype|opentype|woff)['"]\)/);
+        if (!match?.[1]) {
+            clearTimeout(timer);
+            return null;
+        }
+        const fontRes = await fetch(match[1], { signal: controller.signal });
+        clearTimeout(timer);
+        if (!fontRes.ok) return null;
+        return await fontRes.arrayBuffer();
+    } catch {
+        return null;
+    }
 }
 
 export async function GET(request) {
@@ -24,6 +60,27 @@ export async function GET(request) {
     const scoreColor =
         score === null ? '#38bdf8' : score >= 75 ? '#10b981' : score >= 50 ? '#f59e0b' : '#f43f5e';
 
+    const badgeLabel = `${region} • ${category}`;
+    const arabicFontData = await loadArabicFontIfNeeded(`${name} ${badgeLabel}`);
+    const fontFamily = arabicFontData ? 'Cairo, sans-serif' : 'sans-serif';
+
+    const options = {
+        width: 1200,
+        height: 630,
+        ...(arabicFontData
+            ? {
+                  fonts: [
+                      {
+                          name: 'Cairo',
+                          data: arabicFontData,
+                          style: 'normal',
+                          weight: 700,
+                      },
+                  ],
+              }
+            : {}),
+    };
+
     return new ImageResponse(
         (
             <div
@@ -36,7 +93,7 @@ export async function GET(request) {
                     padding: '56px 64px',
                     background: 'linear-gradient(135deg, #0f172a 0%, #064e3b 100%)',
                     color: '#f8fafc',
-                    fontFamily: 'sans-serif',
+                    fontFamily,
                 }}
             >
                 {/* Top Brand Row */}
@@ -52,14 +109,14 @@ export async function GET(request) {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                                 fontSize: '30px',
-                                fontWeight: 900,
+                                fontWeight: 700,
                                 color: '#0f172a',
                             }}
                         >
                             T
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <span style={{ fontSize: '28px', fontWeight: 800, letterSpacing: '-0.5px' }}>
+                            <span style={{ fontSize: '28px', fontWeight: 700, letterSpacing: '-0.5px' }}>
                                 Tagdeer • LIBYA
                             </span>
                             <span style={{ fontSize: '18px', color: '#94a3b8' }}>
@@ -70,6 +127,8 @@ export async function GET(request) {
 
                     <div
                         style={{
+                            display: 'flex',
+                            alignItems: 'center',
                             padding: '10px 22px',
                             borderRadius: '999px',
                             background: 'rgba(16, 185, 129, 0.16)',
@@ -79,14 +138,14 @@ export async function GET(request) {
                             color: '#6ee7b7',
                         }}
                     >
-                        {region} • {category}
+                        {badgeLabel}
                     </div>
                 </div>
 
                 {/* Main Business Name & Gader Index Badge */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '40px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '760px' }}>
-                        <span style={{ fontSize: '62px', fontWeight: 900, lineHeight: 1.15 }}>
+                        <span style={{ fontSize: '60px', fontWeight: 700, lineHeight: 1.2 }}>
                             {name}
                         </span>
                         <span style={{ fontSize: '26px', color: '#cbd5e1', marginTop: '18px' }}>
@@ -110,7 +169,7 @@ export async function GET(request) {
                         <span style={{ fontSize: '20px', color: '#94a3b8', fontWeight: 700 }}>
                             GADER INDEX
                         </span>
-                        <span style={{ fontSize: '76px', fontWeight: 900, color: scoreColor, lineHeight: 1.1, marginTop: '8px' }}>
+                        <span style={{ fontSize: '72px', fontWeight: 700, color: scoreColor, lineHeight: 1.1, marginTop: '8px' }}>
                             {score !== null ? `${score}%` : 'NEW'}
                         </span>
                         <span style={{ fontSize: '18px', color: '#cbd5e1', marginTop: '8px' }}>
@@ -138,6 +197,6 @@ export async function GET(request) {
                 </div>
             </div>
         ),
-        { width: 1200, height: 630 }
+        options
     );
 }

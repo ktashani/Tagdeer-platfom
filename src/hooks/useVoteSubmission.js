@@ -102,8 +102,32 @@ export function useVoteSubmission({
 
             // ── Handle server-side error responses ──────────────
             if (result?.error) {
-                if (result.error === 'anonymous_weekly_limit') {
+                if (result.error === 'anonymous_daily_limit' || result.error === 'anonymous_weekly_limit') {
                     setShowLimitModal(true);
+                    return false;
+                }
+                if (result.error === 'shield_requires_verification') {
+                    if (user) {
+                        return { error: 'phone_verification_required' };
+                    }
+                    showToast(lang === 'ar'
+                        ? 'هذا النشاط محمي بدرع الثقة. يرجى تسجيل الدخول وتوثيق رقم هاتفك لتقديم شكوى.'
+                        : 'This business is protected by Trust Shield. Please sign in and verify your phone number to submit a complaint.'
+                    );
+                    return false;
+                }
+                if (result.error === 'shield_requires_receipt') {
+                    showToast(lang === 'ar'
+                        ? 'هذا النشاط محمي بدرع الفاتورة. يرجى إرفاق صورة الفاتورة لتقديم شكوى.'
+                        : 'This business is protected by Fatora Shield. Please attach a receipt to submit a complaint.'
+                    );
+                    return false;
+                }
+                if (result.error === 'unauthorized_profile') {
+                    showToast(lang === 'ar'
+                        ? 'انتهت جلستك. يرجى تسجيل الدخول مجدداً.'
+                        : 'Your session expired. Please sign in again.'
+                    );
                     return false;
                 }
                 if (result.error === 'cooldown_active') {
@@ -137,12 +161,16 @@ export function useVoteSubmission({
                 );
             }
 
-            // Instantly inject the new log into the businesses state
+            // Instantly inject the new log and increment counters into businesses state
+            // (ensures immediate feedback for anonymous visitors whose Realtime channel is paused)
             if (logId && setBusinesses) {
                 setBusinesses(prev => prev.map(b => {
                     if (b.id === businessId) {
                         return {
                             ...b,
+                            recommends: !isFlagged && type === 'recommend' ? (b.recommends || 0) + 1 : b.recommends,
+                            complains: !isFlagged && type === 'complain' ? (b.complains || 0) + 1 : b.complains,
+                            last_activity: new Date(createdAt).getTime(),
                             logs: [
                                 {
                                     id: logId,

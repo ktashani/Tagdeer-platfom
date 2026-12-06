@@ -807,7 +807,7 @@ export default function FinancialsPage() {
                                                                                     <p className="text-white text-sm font-medium">{txn.requested_tier || txn.type} • {txn.amount} LYD</p>
                                                                                     <p className="text-xs text-slate-500">{new Date(txn.created_at).toLocaleDateString()} • {txn.payment_method}</p>
                                                                                 </div>
-                                                                                <span className={`text-[10px] px-2 py-0.5 rounded uppercase font-bold ${txn.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-400' : txn.status === 'pending' ? 'bg-amber-500/10 text-amber-400' : 'bg-slate-600/10 text-slate-400'}`}>{txn.status}</span>
+                                                                                <span className={`text-[10px] px-2 py-0.5 rounded uppercase font-bold ${txn.status === 'completed' || txn.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-400' : txn.status === 'pending' ? 'bg-amber-500/10 text-amber-400' : 'bg-slate-600/10 text-slate-400'}`}>{txn.status}</span>
                                                                             </div>
                                                                         ))}
                                                                     </div>
