@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import { verifyAdminSessionToken } from '@/lib/adminSessionToken';
 
 /**
  * List of profile roles that grant admin access.
@@ -8,11 +9,13 @@ import { cookies } from 'next/headers';
 const ADMIN_ROLES = ['super_admin', 'admin', 'assistant_admin', 'support_agent'];
 
 /**
- * Verifies the admin_auth cookie and returns the admin's user ID and role.
+ * Verifies the HMAC-signed admin_auth cookie and returns the admin's user ID and role.
  *
- * The admin_auth cookie stores the admin's profile UUID (not a boolean).
- * This function cross-references the UUID against the profiles table
- * to confirm the role is in the allowed ADMIN_ROLES list.
+ * Security:
+ * 1. Cryptographically verifies the HMAC-SHA256 signature and expiration timestamp.
+ *    Raw unsigned UUIDs, forged values, expired tokens, and legacy `'true'` are rejected.
+ * 2. Cross-references the verified userId against the profiles table to ensure
+ *    the account still holds an active role in ADMIN_ROLES.
  *
  * Usage:
  *   import { verifyAdmin } from '@/lib/adminAuth';
@@ -26,12 +29,12 @@ export async function verifyAdmin() {
         const cookieStore = await cookies();
         const adminCookie = cookieStore.get('admin_auth');
 
-        // Reject missing cookie or legacy 'true' format
-        if (!adminCookie?.value || adminCookie.value === 'true') {
+        const verified = await verifyAdminSessionToken(adminCookie?.value);
+        if (!verified) {
             return null;
         }
 
-        const userId = adminCookie.value;
+        const userId = verified.userId;
 
         const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
         const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -46,11 +49,15 @@ export async function verifyAdmin() {
 
         const { data: profile, error } = await supabase
             .from('profiles')
-            .select('role')
+            .select('role, status')
             .eq('id', userId)
             .single();
 
         if (error || !profile || !ADMIN_ROLES.includes(profile.role)) {
+            return null;
+        }
+
+        if (profile.status === 'Banned' || profile.status === 'Restricted') {
             return null;
         }
 

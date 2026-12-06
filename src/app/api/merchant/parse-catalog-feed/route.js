@@ -1,11 +1,40 @@
 import { NextResponse } from 'next/server';
+import dns from 'dns/promises';
+import net from 'net';
 import { getServerUser } from '@/lib/serverAuth';
 
+const MAX_FEED_BYTES = 5 * 1024 * 1024; // 5 MB safety cap
+
+function isPrivateIpAddress(ip) {
+    if (!ip || typeof ip !== 'string') return true;
+    const lower = ip.toLowerCase();
+    // IPv4-mapped IPv6 (e.g., ::ffff:127.0.0.1)
+    const v4Match = lower.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    const addr = v4Match ? v4Match[1] : lower;
+
+    if (net.isIPv4(addr)) {
+        const [a, b] = addr.split('.').map(Number);
+        if (a === 0 || a === 10 || a === 127) return true;
+        if (a === 169 && b === 254) return true;
+        if (a === 172 && b >= 16 && b <= 31) return true;
+        if (a === 192 && b === 168) return true;
+        if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
+        if (a >= 224) return true; // Multicast / reserved
+        return false;
+    }
+    if (net.isIPv6(addr)) {
+        if (addr === '::1' || addr === '::') return true;
+        if (addr.startsWith('fc') || addr.startsWith('fd') || addr.startsWith('fe80:')) return true;
+        return false;
+    }
+    return true;
+}
+
 /**
- * ✅ SEC-02 FIX: SSRF Protection — blocks private, reserved, and internal IPs.
- * Returns true if the URL is unsafe to fetch.
+ * ✅ SEC-02 FIX: SSRF + DNS-rebinding Protection — blocks private, reserved, and internal IPs.
+ * Returns true if the URL or its resolved DNS targets are unsafe to fetch.
  */
-function isBlockedUrl(urlString) {
+async function isBlockedUrl(urlString) {
     try {
         const parsed = new URL(urlString);
 
@@ -14,7 +43,7 @@ function isBlockedUrl(urlString) {
             return true;
         }
 
-        const hostname = parsed.hostname.toLowerCase();
+        const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
 
         // Block private/internal hostnames and IP ranges
         const blockedPatterns = [
@@ -25,19 +54,30 @@ function isBlockedUrl(urlString) {
             /^192\.168\.\d+\.\d+$/,
             /^169\.254\.\d+\.\d+$/,
             /^0\.\d+\.\d+\.\d+$/,
-            /^\[::1\]$/,
-            /^\[fc/,
-            /^\[fd/,
-            /^\[fe80:/,
+            /^::1$/,
+            /^fc/,
+            /^fd/,
+            /^fe80:/,
             /\.internal$/,
             /\.local$/,
             /\.localhost$/,
             /^metadata\.google\.internal$/,
         ];
 
-        return blockedPatterns.some(pattern => pattern.test(hostname));
+        if (blockedPatterns.some(pattern => pattern.test(hostname))) {
+            return true;
+        }
+
+        if (net.isIP(hostname)) {
+            return isPrivateIpAddress(hostname);
+        }
+
+        // Resolve DNS and block if any resolved IP is private/internal (anti-DNS-rebinding)
+        const resolved = await dns.lookup(hostname, { all: true });
+        if (!resolved || resolved.length === 0) return true;
+        return resolved.some((entry) => isPrivateIpAddress(entry.address));
     } catch {
-        return true; // Invalid URL → block
+        return true; // Invalid URL or unresolvable host → block
     }
 }
 
@@ -52,8 +92,8 @@ export async function POST(req) {
         const { url } = await req.json();
         if (!url) return NextResponse.json({ error: 'URL required' }, { status: 400 });
 
-        // ✅ SEC-02 FIX: Block private/internal URLs
-        if (isBlockedUrl(url)) {
+        // ✅ SEC-02 FIX: Block private/internal URLs and DNS-rebinding targets
+        if (await isBlockedUrl(url)) {
             return NextResponse.json(
                 { error: 'URL points to a restricted or invalid address' },
                 { status: 403 }
@@ -70,7 +110,15 @@ export async function POST(req) {
             return NextResponse.json({ error: `Failed to fetch feed: ${response.status}` }, { status: 502 });
         }
 
+        const contentLength = Number(response.headers.get('content-length') || 0);
+        if (contentLength > MAX_FEED_BYTES) {
+            return NextResponse.json({ error: 'Feed exceeds maximum allowed size (5 MB)' }, { status: 413 });
+        }
+
         const text = await response.text();
+        if (Buffer.byteLength(text, 'utf8') > MAX_FEED_BYTES) {
+            return NextResponse.json({ error: 'Feed exceeds maximum allowed size (5 MB)' }, { status: 413 });
+        }
         const contentType = response.headers.get('content-type') || '';
 
         let products = [];

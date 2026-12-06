@@ -55,28 +55,11 @@ export default function VerifyUserPage() {
                     }
                 }
 
-                // Try matching by user_id (VIP-XXXXX) first, then by UUID (using maybeSingle to avoid 406)
-                const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetId);
-                let data = null;
-                let err = null;
-
-                if (isUuid) {
-                    const result = await supabase
-                        .from('profiles')
-                        .select('*')
-                        .eq('id', targetId)
-                        .maybeSingle();
-                    data = result.data;
-                    err = result.error;
-                } else {
-                    const result = await supabase
-                        .from('profiles')
-                        .select('*')
-                        .eq('user_id', targetId)
-                        .maybeSingle();
-                    data = result.data;
-                    err = result.error;
-                }
+                // Single-lookup non-PII RPC (never exposes phone/email or allows bulk profile enumeration)
+                const { data: rpcRows, error: err } = await supabase.rpc('get_public_gader_card', {
+                    p_lookup: targetId,
+                });
+                const data = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
 
                 if (err || !data) {
                     setError(true);

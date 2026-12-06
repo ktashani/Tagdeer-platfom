@@ -41,8 +41,8 @@ function parseSignedRequest(signedRequest, appSecret) {
     .update(payload)
     .digest();
 
-  // Verify signature
-  if (!crypto.timingSafeEqual(sig, expectedSig)) {
+  // Verify signature in constant time (length check prevents timingSafeEqual RangeError)
+  if (sig.length !== expectedSig.length || !crypto.timingSafeEqual(sig, expectedSig)) {
     console.error('Facebook deletion callback: signature mismatch');
     return null;
   }
@@ -80,31 +80,18 @@ export async function POST(request) {
 
     console.log(`[Facebook Deletion] Request for Facebook user: ${facebookUserId}, code: ${confirmationCode}`);
 
-    // Find the Supabase user linked to this Facebook account
-    const { data: identities, error: identityError } = await supabaseAdmin
-      .from('auth.identities')
-      .select('user_id')
-      .eq('provider', 'facebook')
-      .eq('provider_id', facebookUserId);
-
-    // Fallback: query auth.identities via SQL if the above fails (RLS/schema issue)
-    let userId = identities?.[0]?.user_id;
-    if (!userId) {
-      const { data: sqlResult } = await supabaseAdmin.rpc('exec_sql', {
-        query: `SELECT user_id FROM auth.identities WHERE provider = 'facebook' AND provider_id = '${facebookUserId}' LIMIT 1`
-      }).catch(() => ({ data: null }));
-
-      // Direct SQL fallback
-      if (!userId) {
-        const { data: directResult, error: directError } = await supabaseAdmin
-          .from('profiles')
-          .select('id')
-          .limit(0); // Just verify connection
-
-        // Use admin API to search
-        // Note: In production, you'd use supabaseAdmin.auth.admin.listUsers()
-        // and filter by identity provider
-      }
+    // Find the Supabase user linked to this Facebook account safely (no raw SQL interpolation)
+    let userId = null;
+    try {
+      const { data: listData } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+      const matched = (listData?.users || []).find((u) =>
+        (u.identities || []).some(
+          (id) => id.provider === 'facebook' && String(id.id) === String(facebookUserId)
+        )
+      );
+      userId = matched?.id || null;
+    } catch (lookupErr) {
+      console.error('[Facebook Deletion] User lookup error:', lookupErr);
     }
 
     // Log the deletion request for audit trail

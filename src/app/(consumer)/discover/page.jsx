@@ -6,7 +6,7 @@ import { useTagdeer } from '@/context/TagdeerContext';
 import { getDeviceFingerprint } from '@/lib/fingerprint';
 import { SEO_CATEGORIES, SEO_REGIONS } from '@/lib/seoTaxonomy';
 import { Search, MapPin } from 'lucide-react';
-import { SkeletonCardGrid } from '@/components/ui/SkeletonLoaders';
+import { Skeleton, BusinessCardSkeleton, BusinessCardSkeletonGrid } from '@/components/ui/SkeletonLoaders';
 import BusinessCard from '@/components/consumer/BusinessCard';
 import LogItem from '@/components/consumer/LogItem';
 
@@ -170,7 +170,7 @@ function DiscoverContent() {
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                 {isLoading ? (
-                    <div className="col-span-full"><SkeletonCardGrid count={6} variant="light" /></div>
+                    <div className="col-span-full"><BusinessCardSkeletonGrid count={6} /></div>
                 ) : visibleBusinesses.length === 0 ? (
                     <div className="col-span-full py-20 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
                         <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mb-5">
@@ -206,11 +206,23 @@ function DiscoverContent() {
                     />
                 ))}
             </div>
-            {/* Infinite scroll sentinel */}
-            {hasMore && (
-                <div ref={loadMoreRef} className="flex justify-center py-8">
-                    <div className="animate-pulse text-slate-400 text-sm">
-                        {lang === 'ar' ? 'جار التحميل...' : 'Loading more...'}
+            {/* Infinite scroll lazy-loading sentinel with realistic skeleton preview & manual fallback */}
+            {hasMore && !isLoading && (
+                <div ref={loadMoreRef} className="mt-6 space-y-5">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 opacity-75">
+                        <BusinessCardSkeleton />
+                        <BusinessCardSkeleton />
+                    </div>
+                    <div className="flex justify-center">
+                        <button
+                            type="button"
+                            onClick={() => setVisibleCount(prev => prev + PAGE_SIZE)}
+                            className="px-6 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-bold text-sm shadow-sm transition-colors"
+                        >
+                            {lang === 'ar'
+                                ? `عرض المزيد (${filteredBusinesses.length - visibleCount} متبقي)`
+                                : `Load More (${filteredBusinesses.length - visibleCount} remaining)`}
+                        </button>
                     </div>
                 </div>
             )}
@@ -247,9 +259,25 @@ function DiscoverContent() {
     );
 }
 
+function DiscoverFallbackSkeleton() {
+    return (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8" aria-busy="true">
+            <Skeleton className="h-9 w-64 rounded-xl" />
+            <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4">
+                <Skeleton className="h-12 flex-1 rounded-xl" />
+                <div className="flex gap-4">
+                    <Skeleton className="h-12 w-36 rounded-xl" />
+                    <Skeleton className="h-12 w-36 rounded-xl" />
+                </div>
+            </div>
+            <BusinessCardSkeletonGrid count={6} />
+        </div>
+    );
+}
+
 export default function DiscoverRoute() {
     return (
-        <Suspense fallback={<div className="min-h-[60vh] flex items-center justify-center text-slate-500">Loading businesses...</div>}>
+        <Suspense fallback={<DiscoverFallbackSkeleton />}>
             <DiscoverContent />
         </Suspense>
     );

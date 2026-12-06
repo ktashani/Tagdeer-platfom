@@ -52,7 +52,7 @@ export function Hero({
       <div className="relative bg-slate-900 overflow-hidden pt-24 pb-32">
         <div className={`absolute top-[-20%] ${isRTL ? 'right-[-10%]' : 'left-[-10%]'} w-[500px] h-[500px] bg-blue-600/30 rounded-full blur-[100px] opacity-60`}></div>
         <div className={`absolute bottom-[-20%] ${isRTL ? 'left-[-10%]' : 'right-[-10%]'} w-[500px] h-[500px] bg-green-500/20 rounded-full blur-[100px] opacity-60`}></div>
-        <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]"></div>
+        <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]"></div>
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
 

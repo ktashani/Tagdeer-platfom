@@ -10,7 +10,7 @@ import { validateBusinessListingName } from '@/lib/businessValidation';
 export default function AddBusinessRoute() {
     const {
         t, lang, supabase, businesses, setBusinesses,
-        showToast, categories = [], regions = [], user, isRTL
+        showToast, categories = [], regions = [], user, isRTL, setShowLoginModal
     } = useTagdeer();
 
     const isAr = lang === 'ar';
@@ -73,6 +73,15 @@ export default function AddBusinessRoute() {
         : { valid: true, code: null, message: null };
 
     const handleSubmit = async () => {
+        if (!user?.id) {
+            showToast(
+                isAr
+                    ? 'يرجى تسجيل الدخول أولاً لإضافة نشاط تجاري إلى الدليل المجتمعي.'
+                    : 'Please sign in first to add a business listing to the community directory.'
+            );
+            if (setShowLoginModal) setShowLoginModal(true);
+            return;
+        }
         const check = validateBusinessListingName(newBizInput, isAr);
         if (!check.valid) {
             return showToast(check.message);
