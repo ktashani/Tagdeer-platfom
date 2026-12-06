@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { logoutAdmin } from '@/actions/adminAuth'
 import { useTagdeer } from '@/context/TagdeerContext'
+import { useAdminRole, isRouteAllowedForRole } from '@/components/admin/AdminGuard'
 import { Menu, X, LayoutDashboard, ClipboardList, Building2, Users, AlertTriangle, DollarSign, Megaphone, BarChart3, Settings, LogOut } from 'lucide-react'
 
 const NAV_ITEMS = [
@@ -22,7 +23,12 @@ const NAV_ITEMS = [
 export default function AdminTopNav() {
     const pathname = usePathname()
     const { supabase } = useTagdeer()
+    const { role: adminRole } = useAdminRole()
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+    const visibleNavItems = NAV_ITEMS.filter((item) =>
+        !adminRole ? true : isRouteAllowedForRole(item.href, adminRole)
+    )
 
     // Helper to dynamically adapt paths based on whether we are currently on the admin subdomain
     const isSubdomain = typeof window !== 'undefined' && window.location.hostname.startsWith('admin.')
@@ -56,7 +62,7 @@ export default function AdminTopNav() {
 
                     {/* Desktop Navigation */}
                     <div className="hidden md:flex gap-1 items-center bg-slate-900/50 p-1 rounded-lg border border-slate-800">
-                        {NAV_ITEMS.map((item) => {
+                        {visibleNavItems.map((item) => {
                             const targetPath = getPath(item.href)
                             const isActive = targetPath === '/' ? pathname === '/' : pathname.startsWith(targetPath)
                             return (
@@ -115,7 +121,7 @@ export default function AdminTopNav() {
                         {/* Nav Links */}
                         <div className="flex-1 overflow-y-auto py-4 px-3">
                             <div className="space-y-1">
-                                {NAV_ITEMS.map((item) => {
+                                {visibleNavItems.map((item) => {
                                     const targetPath = getPath(item.href)
                                     const isActive = targetPath === '/' ? pathname === '/' : pathname.startsWith(targetPath)
                                     const Icon = item.icon

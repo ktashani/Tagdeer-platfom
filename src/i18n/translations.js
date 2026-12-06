@@ -201,7 +201,7 @@ export const translations = {
     hero_search_placeholder: "ابحث عن نشاط لتقديم تقديرك...",
     hero_search_btn: "ابحث الآن",
     hero_tag_add: "إضافة نشاط سريع",
-    hero_tag_earn: "اكسب نقاط ولاء 🎁",
+    hero_tag_earn: "اكسب نقاط قَدْر 🎁",
     hero_tag_trust: "حقائق موثوقة 100%",
     find_biz: "ابحث عن نشاط",
     add_new_biz: "إضافة نشاط جديد",

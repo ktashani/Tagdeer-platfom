@@ -73,7 +73,7 @@ export default function MerchantSettings() {
                     .select('*')
                     .eq('profile_id', user.id)
                     .in('status', ['Active', 'Expiring Soon', 'Grace Period', 'Pending'])
-                    .single();
+                    .maybeSingle();
 
                 // Calculate Quota Usage and Addons
                 const [bizCountRes, shieldCountRes, storefrontCountRes, addonsRes] = await Promise.all([

@@ -62,11 +62,12 @@ export default function StorefrontBuilder() {
                     .eq('business_id', businessId)
                     .eq('feature_type', 'storefront')
                     .eq('status', 'active')
-                    .single();
+                    .maybeSingle();
 
                 if (!allocation) {
                     showToast('Storefront feature not enabled for this business.', 'error');
-                    router.push('/merchant/settings');
+                    const isSub = typeof window !== 'undefined' && (window.location.hostname.startsWith('merchant.') || window.location.hostname.startsWith('business.'));
+                    router.push(isSub ? '/settings' : '/merchant/settings');
                     return;
                 }
 
@@ -394,7 +395,10 @@ export default function StorefrontBuilder() {
                 {/* Header */}
                 <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md z-20">
                     <div className="flex items-center gap-3">
-                        <Button variant="ghost" size="icon" onClick={() => router.push('/merchant/settings')} className="h-8 w-8 rounded-full">
+                        <Button variant="ghost" size="icon" onClick={() => {
+                            const isSub = typeof window !== 'undefined' && (window.location.hostname.startsWith('merchant.') || window.location.hostname.startsWith('business.'));
+                            router.push(isSub ? '/settings' : '/merchant/settings');
+                        }} className="h-8 w-8 rounded-full">
                             <ArrowLeft className="w-4 h-4" />
                         </Button>
                         <div>

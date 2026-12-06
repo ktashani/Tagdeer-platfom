@@ -23,19 +23,20 @@ export default function FinancialsPage() {
     const [transfers, setTransfers] = useState([])
     const [allTransactions, setAllTransactions] = useState([])
     const [subscriptions, setSubscriptions] = useState([])
+    const [availableTiers, setAvailableTiers] = useState(['Growth', 'Enterprise'])
     const [businesses, setBusinesses] = useState([])
     const [isLoading, setIsLoading] = useState(true)
     const [subsPage, setSubsPage] = useState(1)
     const SUBS_PAGE_SIZE = 15
 
     const [showTrialModal, setShowTrialModal] = useState(false)
-    const [trialForm, setTrialForm] = useState({ profileId: '', tier: 'Pro', months: 1 })
+    const [trialForm, setTrialForm] = useState({ profileId: '', tier: 'Growth', months: 1 })
     const [isGrantingTrial, setIsGrantingTrial] = useState(false)
 
     // New Trial Campaigns state
     const [trialCampaigns, setTrialCampaigns] = useState([])
     const [showCreateCampaignModal, setShowCreateCampaignModal] = useState(false)
-    const [campaignForm, setCampaignForm] = useState({ name: '', campaignType: 'tier_upgrade', addonType: 'storefront', addonQuantity: 1, tier: 'Pro', months: 3, maxRedemptions: 50, addons: [] })
+    const [campaignForm, setCampaignForm] = useState({ name: '', campaignType: 'tier_upgrade', addonType: 'storefront', addonQuantity: 1, tier: 'Growth', months: 3, maxRedemptions: 50, addons: [] })
     const [isCreatingCampaign, setIsCreatingCampaign] = useState(false)
 
     const [selectedTxn, setSelectedTxn] = useState(null)
@@ -68,14 +69,26 @@ export default function FinancialsPage() {
 
         const fetchData = async () => {
             setIsLoading(true)
-            const [txnData, allTxnData, profilesData, bizData, subsData, campaignsData] = await Promise.all([
+            const [txnData, allTxnData, profilesData, bizData, subsData, campaignsData, tiersData] = await Promise.all([
                 supabase.from('transactions').select('*, businesses(name), owner:profiles!owner_id(email, full_name)').eq('status', 'pending').order('created_at', { ascending: false }),
                 supabase.from('transactions').select('id, amount, currency, exchange_rate, status, payment_gateway, requested_tier, created_at, confirmed_at').order('created_at', { ascending: true }).limit(2000),
                 supabase.from('profiles').select('id, full_name, email').eq('role', 'merchant'),
                 supabase.from('businesses').select('id, name, claimed_by').not('claimed_by', 'is', null).order('name', { ascending: true }),
                 supabase.from('subscriptions').select('*'),
-                supabase.from('trial_campaigns').select('*').order('created_at', { ascending: false })
+                supabase.from('trial_campaigns').select('*').order('created_at', { ascending: false }),
+                supabase.from('subscription_tiers').select('name, price, is_active').order('price', { ascending: true })
             ])
+
+            if (tiersData?.data) {
+                const paidNames = tiersData.data
+                    .filter((t) => t.is_active !== false && Number(t.price || 0) > 0)
+                    .map((t) => t.name)
+                if (paidNames.length > 0) {
+                    setAvailableTiers(paidNames)
+                    setTrialForm((prev) => ({ ...prev, tier: paidNames[0] }))
+                    setCampaignForm((prev) => ({ ...prev, tier: paidNames[0] }))
+                }
+            }
 
             if (allTxnData.data) {
                 setAllTransactions(allTxnData.data)
@@ -1112,8 +1125,9 @@ export default function FinancialsPage() {
                             <div>
                                 <label className="block text-sm font-medium text-slate-300 mb-1">Tier</label>
                                 <select value={trialForm.tier} onChange={e => setTrialForm({ ...trialForm, tier: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-emerald-500 appearance-none">
-                                    <option value="Pro">Pro</option>
-                                    <option value="Enterprise">Enterprise</option>
+                                    {availableTiers.map((tierName) => (
+                                        <option key={tierName} value={tierName}>{tierName}</option>
+                                    ))}
                                 </select>
                             </div>
 
@@ -1221,8 +1235,9 @@ export default function FinancialsPage() {
                                     <div className="flex-1">
                                         <label className="block text-sm font-medium text-slate-300 mb-1">Offer Tier</label>
                                         <select value={campaignForm.tier} onChange={e => setCampaignForm({ ...campaignForm, tier: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-indigo-500 appearance-none">
-                                            <option value="Pro">Pro</option>
-                                            <option value="Enterprise">Enterprise</option>
+                                            {availableTiers.map((tierName) => (
+                                                <option key={tierName} value={tierName}>{tierName}</option>
+                                            ))}
                                         </select>
                                     </div>
                                 ) : (

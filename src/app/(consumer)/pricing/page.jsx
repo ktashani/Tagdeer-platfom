@@ -102,7 +102,7 @@ export default function PricingPage() {
 
             {/* Hero */}
             <section className="bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900 pt-32 pb-24 px-4 relative overflow-hidden">
-                <div className="absolute top-0 left-0 w-full h-full bg-[url('/noise.png')] opacity-20 pointer-events-none mix-blend-overlay"></div>
+                <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.18),transparent_55%)] pointer-events-none"></div>
                 <div className="max-w-4xl mx-auto text-center relative z-10">
                     <h1 className="text-4xl md:text-6xl font-black text-white mb-6 leading-tight">
                         {lang === 'ar' ? 'تحكم في سمعة نشاطك التجاري.' : 'Take Control of Your Business Reputation.'}

@@ -39,10 +39,10 @@ export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang,
                         ) : (() => {
                             const pts = user.gader || 0;
                             const th = progressInfo?.thresholds || { guest: 0, bronze: 20, silver: 1000, gold: 5000, vip: 20000 };
-                            if (pts >= th.gold) return <span>💎</span>;
-                            if (pts >= th.silver) return <span>🥇</span>;
-                            if (pts >= th.bronze) return <span>🥈</span>;
-                            if (pts >= th.guest) return <span>🥉</span>;
+                            if (pts >= th.vip) return <span>💎</span>;
+                            if (pts >= th.gold) return <span>🥇</span>;
+                            if (pts >= th.silver) return <span>🥈</span>;
+                            if (pts >= th.bronze) return <span>🥉</span>;
                             return <span>👤</span>;
                         })()}
                     </div>
