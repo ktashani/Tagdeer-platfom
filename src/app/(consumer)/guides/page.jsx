@@ -30,6 +30,8 @@ export async function generateMetadata({ searchParams }) {
         ? 'تصفّح أدلة تقدير لأكثر العناوين زيارة وتداولاً في طرابلس وبنغازي ومصراتة: مقاهي القهوة المختصة، المطاعم البحرية والشعبية، الحلويات والمولات — شارك تقديرك ورتّبها.'
         : 'Explore Tagdeer’s curated guides to Libya’s most popular cafés, restaurants, bakeries, and hangouts across Tripoli, Benghazi, and Misrata — ranked live by community Tagdeer.';
 
+    const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isAr ? 'أدلة ليبيا — المقاهي والمطاعم' : 'Libya Guides — Cafés & Dining')}&region=${encodeURIComponent(isAr ? 'طرابلس • بنغازي • مصراتة' : 'Tripoli • Benghazi • Misrata')}&category=${encodeURIComponent(isAr ? 'تقدير ليبيا' : 'Tagdeer Libya')}`;
+
     return {
         title,
         description,
@@ -41,6 +43,13 @@ export async function generateMetadata({ searchParams }) {
             siteName: 'تقدير | Tagdeer',
             locale: isAr ? 'ar_LY' : 'en_US',
             type: 'website',
+            images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+            images: [ogImage],
         },
         robots: { index: true, follow: true },
     };

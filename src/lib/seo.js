@@ -320,6 +320,28 @@ export function buildHubItemListJsonLd({ title, url, items = [] }) {
     };
 }
 
+export function buildOrganizationJsonLd() {
+    const siteUrl = getSiteUrl();
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'تقدير ليبيا | Tagdeer',
+        alternateName: ['تقدير', 'Tagdeer Libya'],
+        url: siteUrl,
+        logo: `${siteUrl}/api/og?name=Tagdeer+Libya&region=Libya&category=Verified+Trust+Ledger`,
+        areaServed: {
+            '@type': 'Country',
+            name: 'Libya',
+        },
+        contactPoint: {
+            '@type': 'ContactPoint',
+            email: 'support@tagdeer.app',
+            contactType: 'customer support',
+            availableLanguage: ['Arabic', 'English'],
+        },
+    };
+}
+
 export function buildWebsiteJsonLd() {
     const siteUrl = getSiteUrl();
     return {
