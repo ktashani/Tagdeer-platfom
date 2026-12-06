@@ -148,35 +148,32 @@ describe('MerchantBilling Page', () => {
         mockSupabase = createMockSupabase();
     });
 
-    it('reads unified payment_gateways key and renders active Libyan payment method details', async () => {
+    it('renders request-only subscription flow without requiring payment methods', async () => {
         render(<MerchantBilling />);
 
         await waitFor(() => {
-            expect(screen.getByText('Billing & Payments')).toBeInTheDocument();
+            expect(screen.getByText('Subscriptions & Plan Requests')).toBeInTheDocument();
         });
 
-        expect(configKeysQueried).toContain('payment_gateways');
-        expect(configKeysQueried).not.toContain('payment_gateway_config');
-
-        expect(screen.getByText('BCD Libya')).toBeInTheDocument();
-        expect(screen.getByText('1122-3344')).toBeInTheDocument();
+        expect(screen.getByText('How Subscription Activation Works')).toBeInTheDocument();
+        expect(screen.getByText('2. Our Team Contacts You')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /Receipt/i })).toHaveAttribute(
             'href',
             'https://r2.dev/receipt-1.png'
         );
     });
 
-    it('opens inline UpgradeRequestForm when clicking Upgrade Plan', async () => {
+    it('opens inline UpgradeRequestForm when clicking Request Upgrade', async () => {
         render(<MerchantBilling />);
 
         await waitFor(() => {
-            expect(screen.getByRole('button', { name: /Upgrade Plan/i })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /Request Upgrade/i })).toBeInTheDocument();
         });
 
-        fireEvent.click(screen.getByRole('button', { name: /Upgrade Plan/i }));
+        fireEvent.click(screen.getByRole('button', { name: /Request Upgrade/i }));
 
         await waitFor(() => {
-            expect(screen.getByText('Select Plan & Payment Method')).toBeInTheDocument();
+            expect(screen.getByText('Select Your Desired Plan')).toBeInTheDocument();
         });
     });
 });

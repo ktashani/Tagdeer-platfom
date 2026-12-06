@@ -3,14 +3,9 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const insertSpy = vi.fn();
-const presignSpy = vi.fn();
 
 vi.mock('@/lib/supabaseClient', () => ({
     supabase: null,
-}));
-
-vi.mock('@/app/actions/storage', () => ({
-    getPresignedUploadUrl: (...args) => presignSpy(...args),
 }));
 
 import UpgradeRequestForm from './UpgradeRequestForm';
@@ -28,52 +23,10 @@ function createMockSupabase() {
                             Promise.resolve({
                                 data: [
                                     { id: 't1', name: 'Free', price: 0, is_active: true },
-                                    { id: 't2', name: 'Pro', name_ar: 'احترافي', price: 124, description: 'Pro plan', is_active: true },
+                                    { id: 't2', name: 'Growth', name_ar: 'نمو', price: 99, description: 'Growth plan', is_active: true },
                                 ],
                                 error: null,
                             }),
-                    }),
-                };
-            }
-            if (table === 'platform_config') {
-                return {
-                    select: () => ({
-                        eq: () => ({
-                            maybeSingle: () =>
-                                Promise.resolve({
-                                    data: {
-                                        value: [
-                                            {
-                                                id: 'manual_bank',
-                                                name: 'Bank Transfer',
-                                                name_ar: 'تحويل بنكي',
-                                                type: 'manual',
-                                                currency: 'LYD',
-                                                isActive: true,
-                                                config: {
-                                                    bank_name: 'Bank of Commerce & Development',
-                                                    account_number: 'LY-001-9988',
-                                                    instructions: 'Upload transfer slip.',
-                                                },
-                                            },
-                                            {
-                                                id: 'crypto_usdt',
-                                                name: 'Crypto (USDT-TRC20)',
-                                                name_ar: 'USDT',
-                                                type: 'crypto',
-                                                currency: 'USDT',
-                                                isActive: true,
-                                                config: {
-                                                    network: 'TRC-20',
-                                                    wallet_address: 'TWallet123',
-                                                    exchange_rate_lyd_per_usdt: 6.2,
-                                                },
-                                            },
-                                        ],
-                                    },
-                                    error: null,
-                                }),
-                        }),
                     }),
                 };
             }
@@ -90,18 +43,12 @@ function createMockSupabase() {
     };
 }
 
-describe('UpgradeRequestForm', () => {
+describe('UpgradeRequestForm (Request-Only Mode)', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        presignSpy.mockResolvedValue({
-            uploadUrl: 'https://r2.upload/signed',
-            objectKey: 'payment-receipts/abc.png',
-            success: true,
-        });
-        global.fetch = vi.fn(() => Promise.resolve({ ok: true, status: 200 }));
     });
 
-    it('loads live gateways, computes USDT conversion, and submits transaction with proof URLs', async () => {
+    it('submits a subscription request with no payment method or receipt and confirms team contact', async () => {
         const mockSupabase = createMockSupabase();
         const onSuccess = vi.fn();
 
@@ -117,36 +64,36 @@ describe('UpgradeRequestForm', () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByText('Pro')).toBeInTheDocument();
+            expect(screen.getByText('Growth')).toBeInTheDocument();
         });
 
-        fireEvent.click(screen.getByText('Pro'));
+        fireEvent.click(screen.getByText('Growth'));
+        expect(screen.getByText(/No Upfront Payment Required/i)).toBeInTheDocument();
 
-        // Live bank details from platform_config should render (not hardcoded placeholder)
-        expect(screen.getByText('Bank of Commerce & Development')).toBeInTheDocument();
-        expect(screen.getByText('LY-001-9988')).toBeInTheDocument();
-
-        // Switch to USDT gateway and verify converted amount (124 / 6.2 = 20 USDT)
-        fireEvent.click(screen.getByText('Crypto (USDT-TRC20)'));
-        expect(screen.getByText('20 USDT')).toBeInTheDocument();
-
-        // Enter receipt URL and submit
-        fireEvent.change(screen.getByPlaceholderText('https://...'), {
-            target: { value: 'https://r2.dev/payment-receipts/abc.png' },
+        fireEvent.change(screen.getByLabelText(/Preferred WhatsApp/i), {
+            target: { value: '+218 91 555 0000' },
         });
-        fireEvent.click(screen.getByRole('button', { name: /Submit Upgrade Request/i }));
+        fireEvent.click(screen.getByRole('button', { name: /Submit Subscription Request/i }));
 
         await waitFor(() => {
             expect(insertSpy).toHaveBeenCalledTimes(1);
-            expect(onSuccess).toHaveBeenCalledTimes(1);
         });
 
-        const inserted = insertSpy.mock.calls[0][0][0];
-        expect(inserted.business_id).toBe('biz-123');
-        expect(inserted.payment_gateway).toBe('crypto_usdt');
-        expect(inserted.amount).toBe(20);
-        expect(inserted.currency).toBe('USDT');
-        expect(inserted.proof_url).toBe('https://r2.dev/payment-receipts/abc.png');
-        expect(inserted.screenshot_url).toBe('https://r2.dev/payment-receipts/abc.png');
+        expect(insertSpy.mock.calls[0][0][0]).toMatchObject({
+            owner_id: 'merchant-1',
+            business_id: 'biz-123',
+            requested_tier: 'Growth',
+            amount: 99,
+            currency: 'LYD',
+            payment_method: 'contact_request',
+            payment_gateway: 'contact_sales',
+            gateway_reference: '+218 91 555 0000',
+            proof_url: null,
+            screenshot_url: null,
+            status: 'pending',
+        });
+
+        expect(await screen.findByText(/Subscription Request Received/i)).toBeInTheDocument();
+        expect(onSuccess).toHaveBeenCalled();
     });
 });

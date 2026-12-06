@@ -6,22 +6,24 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
-    Wallet, CreditCard, Clock, CheckCircle2, XCircle,
+    Wallet, Clock, CheckCircle2, XCircle,
     ArrowUpRight, Receipt, ShieldCheck, Store, Sparkles,
-    AlertCircle, Loader2, FileText, ExternalLink, Copy
+    AlertCircle, Loader2, FileText, ExternalLink, PhoneCall
 } from "lucide-react";
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import UpgradeRequestForm from '@/components/merchant/UpgradeRequestForm';
-import { getActivePaymentGateways, resolveReceiptHref } from '@/lib/paymentGateways';
+import { resolveReceiptHref } from '@/lib/paymentGateways';
 
 const STATUS_CONFIG = {
-    pending:   { label: 'Pending Review', labelAr: 'قيد المراجعة', color: 'bg-amber-500/10 text-amber-600 border-amber-500/20', icon: Clock },
-    completed: { label: 'Approved',       labelAr: 'مقبول',        color: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20', icon: CheckCircle2 },
-    rejected:  { label: 'Declined',       labelAr: 'مرفوض',        color: 'bg-red-500/10 text-red-600 border-red-500/20', icon: XCircle },
+    pending:   { label: 'Request Received', labelAr: 'تم استلام الطلب', color: 'bg-amber-500/10 text-amber-600 border-amber-500/20', icon: Clock },
+    completed: { label: 'Activated',        labelAr: 'مفعّل',           color: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20', icon: CheckCircle2 },
+    rejected:  { label: 'Declined',         labelAr: 'مرفوض',           color: 'bg-red-500/10 text-red-600 border-red-500/20', icon: XCircle },
 };
 
 const GATEWAY_LABELS = {
+    contact_sales: 'Contact Request (No Payment Yet)',
+    contact_request: 'Contact Request (No Payment Yet)',
     manual_bank:  'Bank Transfer',
     bank_transfer: 'Bank Transfer',
     crypto_usdt:  'USDT (TRC-20)',
@@ -37,9 +39,7 @@ export default function MerchantBilling() {
     const [subscription, setSubscription] = useState(null);
     const [transactions, setTransactions] = useState([]);
     const [quotaUsage, setQuotaUsage] = useState({ locationsUsed: 0, shieldsAssigned: 0, storefrontsAssigned: 0 });
-    const [activeGateways, setActiveGateways] = useState([]);
     const [showUpgradePanel, setShowUpgradePanel] = useState(false);
-    const [copiedId, setCopiedId] = useState('');
 
     const fetchBillingData = useCallback(async () => {
         if (!user || !supabase) {
@@ -49,7 +49,7 @@ export default function MerchantBilling() {
 
         setIsLoading(true);
         try {
-            const [subRes, txnRes, quotaRes, gwRes] = await Promise.all([
+            const [subRes, txnRes, quotaRes] = await Promise.all([
                 supabase
                     .from('subscriptions')
                     .select('*')
@@ -67,8 +67,6 @@ export default function MerchantBilling() {
                     supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'shield').eq('status', 'active'),
                     supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'storefront').eq('status', 'active'),
                 ]),
-                // Unified canonical key matching Admin Settings
-                supabase.from('platform_config').select('value').eq('key', 'payment_gateways').maybeSingle(),
             ]);
 
             if (subRes.data) setSubscription(subRes.data);
@@ -80,8 +78,6 @@ export default function MerchantBilling() {
                 shieldsAssigned: shieldCount.count || 0,
                 storefrontsAssigned: storefrontCount.count || 0,
             });
-
-            setActiveGateways(getActivePaymentGateways(gwRes.data?.value));
 
             // Check for recently resolved upgrade requests -> toast
             if (typeof window !== 'undefined' && txnRes.data) {
@@ -127,17 +123,6 @@ export default function MerchantBilling() {
         fetchBillingData();
     }, [fetchBillingData]);
 
-    const handleCopyValue = async (value, id) => {
-        if (!value) return;
-        try {
-            await navigator.clipboard?.writeText(value);
-            setCopiedId(id);
-            setTimeout(() => setCopiedId(''), 2000);
-        } catch {
-            // Clipboard unavailable
-        }
-    };
-
     const quotas = subscription?.quotas || {};
     const maxLocations = quotas.max_locations ?? 1;
     const maxShields = quotas.max_shields ?? 0;
@@ -157,12 +142,12 @@ export default function MerchantBilling() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-slate-800 tracking-tight">
-                        {isAr ? 'الفواتير والمدفوعات' : 'Billing & Payments'}
+                        {isAr ? 'الاشتراكات وطلبات الباقات' : 'Subscriptions & Plan Requests'}
                     </h1>
                     <p className="text-slate-500 mt-1">
                         {isAr
-                            ? 'تتبع طلبات الترقية والمدفوعات وتفاصيل باقتك'
-                            : 'Track your upgrade requests, payments, and subscription details.'}
+                            ? 'اطلب ترقية باقتك بدون دفع إلكتروني — سيتواصل معك فريق تقدير لإتمام التفعيل'
+                            : 'Request a plan upgrade with no upfront payment — our team will contact you to complete activation.'}
                     </p>
                 </div>
                 <Button
@@ -171,7 +156,7 @@ export default function MerchantBilling() {
                     className="border-indigo-200 text-indigo-600 hover:bg-indigo-50"
                 >
                     <ArrowUpRight className="w-4 h-4 mr-2" />
-                    {isAr ? 'ترقية الباقة' : 'Upgrade Plan'}
+                    {isAr ? 'طلب ترقية الباقة' : 'Request Upgrade'}
                 </Button>
             </div>
 
@@ -353,115 +338,47 @@ export default function MerchantBilling() {
                 </CardContent>
             </Card>
 
-            {/* ─── Section 3: Live Accepted Payment Methods (Synced from Admin Settings) ─── */}
+            {/* ─── Section 3: Concierge Activation Notice (No Online Payment Required) ─── */}
             <Card className="border-slate-200 shadow-sm">
                 <CardHeader className="border-b border-slate-100">
                     <CardTitle className="text-lg flex items-center gap-2 text-slate-800">
-                        <CreditCard className="w-5 h-5 text-blue-500" />
-                        {isAr ? 'طرق الدفع المعتمدة' : 'Accepted Payment Methods'}
+                        <PhoneCall className="w-5 h-5 text-sky-600" />
+                        {isAr ? 'كيف تتم عملية الترقية والتفعيل؟' : 'How Subscription Activation Works'}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6">
-                    {activeGateways.length === 0 ? (
-                        <div className="text-center py-6 text-slate-500 text-sm">
-                            {isAr
-                                ? 'لا توجد طرق دفع مفعّلة حالياً. تواصل مع دعم تقدير.'
-                                : 'No payment methods are currently active. Contact Tagdeer support.'}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                        <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+                            <div className="font-bold text-slate-800">
+                                {isAr ? '1. أرسل طلب الباقة مجاناً' : '1. Submit Your Plan Request'}
+                            </div>
+                            <p className="text-xs text-slate-500 leading-relaxed">
+                                {isAr
+                                    ? 'اختر الباقة المناسبة لنشاطك وأرسل الطلب دون الحاجة لإضافة بطاقة أو إجراء أي دفع إلكتروني.'
+                                    : 'Choose the right tier for your business and submit your request with no card or upfront payment required.'}
+                            </p>
                         </div>
-                    ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {activeGateways.map((gw) => (
-                                <div
-                                    key={gw.id}
-                                    className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-xl">
-                                                {gw.type === 'manual' ? '🏦' : gw.type === 'crypto' ? '🪙' : '💳'}
-                                            </span>
-                                            <div>
-                                                <h4 className="font-bold text-slate-800 text-sm">
-                                                    {isAr ? gw.name_ar : gw.name}
-                                                </h4>
-                                                <span className="text-[11px] text-slate-500">
-                                                    {gw.currency}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <Badge className="bg-emerald-100 text-emerald-700 text-[10px]">
-                                            {isAr ? 'مفعّل' : 'Active'}
-                                        </Badge>
-                                    </div>
-
-                                    {gw.type === 'manual' && (
-                                        <div className="text-xs text-slate-600 space-y-1.5 pt-2 border-t border-slate-200/80">
-                                            {gw.config?.bank_name && (
-                                                <p>
-                                                    <strong>{isAr ? 'المصرف:' : 'Bank:'}</strong> {gw.config.bank_name}
-                                                </p>
-                                            )}
-                                            {gw.config?.account_number && (
-                                                <div className="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-                                                    <span dir="ltr" className="font-mono text-slate-800">
-                                                        {gw.config.account_number}
-                                                    </span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleCopyValue(gw.config.account_number, gw.id)}
-                                                        className="text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1"
-                                                    >
-                                                        <Copy className="w-3 h-3" />
-                                                        {copiedId === gw.id ? (isAr ? 'نُسخ' : 'Copied') : (isAr ? 'نسخ' : 'Copy')}
-                                                    </button>
-                                                </div>
-                                            )}
-                                            {(gw.config?.instructions_ar || gw.config?.instructions) && (
-                                                <p className="text-slate-500">
-                                                    {isAr
-                                                        ? gw.config.instructions_ar || gw.config.instructions
-                                                        : gw.config.instructions || gw.config.instructions_ar}
-                                                </p>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {gw.type === 'crypto' && (
-                                        <div className="text-xs text-slate-600 space-y-1.5 pt-2 border-t border-slate-200/80">
-                                            <p>
-                                                <strong>{isAr ? 'الشبكة:' : 'Network:'}</strong>{' '}
-                                                {gw.config?.network || 'TRC-20'} • 1 USDT ={' '}
-                                                {gw.config?.exchange_rate_lyd_per_usdt || 6.2} LYD
-                                            </p>
-                                            {gw.config?.wallet_address && (
-                                                <div className="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
-                                                    <span dir="ltr" className="font-mono text-slate-800 truncate">
-                                                        {gw.config.wallet_address}
-                                                    </span>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleCopyValue(gw.config.wallet_address, gw.id)}
-                                                        className="text-indigo-600 hover:text-indigo-800 inline-flex items-center gap-1 shrink-0"
-                                                    >
-                                                        <Copy className="w-3 h-3" />
-                                                        {copiedId === gw.id ? (isAr ? 'نُسخ' : 'Copied') : (isAr ? 'نسخ' : 'Copy')}
-                                                    </button>
-                                                </div>
-                                            )}
-                                        </div>
-                                    )}
-
-                                    {gw.type === 'api' && (
-                                        <p className="text-xs text-slate-500 pt-2 border-t border-slate-200/80">
-                                            {isAr
-                                                ? 'دفع إلكتروني متاح مباشرة عند تقديم طلب الترقية.'
-                                                : 'Online checkout available directly when submitting an upgrade request.'}
-                                        </p>
-                                    )}
-                                </div>
-                            ))}
+                        <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+                            <div className="font-bold text-slate-800">
+                                {isAr ? '2. يتواصل معك فريق تقدير' : '2. Our Team Contacts You'}
+                            </div>
+                            <p className="text-xs text-slate-500 leading-relaxed">
+                                {isAr
+                                    ? 'سيتواصل معك فريقنا مباشرة عبر الهاتف أو واتساب لتأكيد احتياجات نشاطك والترتيب لإجراءات الاشتراك.'
+                                    : 'Our onboarding team reaches out via phone or WhatsApp to confirm your setup and arrange activation.'}
+                            </p>
                         </div>
-                    )}
+                        <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-1.5">
+                            <div className="font-bold text-slate-800">
+                                {isAr ? '3. تفعيل فوري للباقة والمزايا' : '3. Direct Plan Activation'}
+                            </div>
+                            <p className="text-xs text-slate-500 leading-relaxed">
+                                {isAr
+                                    ? 'فور التأكيد يتم تفعيل دروع الثقة وواجهة العرض وحصص المواقع لحسابك مباشرة.'
+                                    : 'Once confirmed, your Trust Shields, Storefront Builder, and branch quotas are activated immediately.'}
+                            </p>
+                        </div>
+                    </div>
                 </CardContent>
             </Card>
         </div>

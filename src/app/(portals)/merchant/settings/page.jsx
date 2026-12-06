@@ -343,20 +343,20 @@ export default function MerchantSettings() {
                 business_id: myBusiness.id,
                 amount: tier.price || 0,
                 status: 'pending',
-                payment_method: 'manual',
+                payment_method: 'contact_request',
                 requested_tier: tier.name,
                 upgrade_from_tier: accountTier || 'Free',
                 duration: '1 Month',
                 currency: 'LYD',
-                payment_gateway: 'manual_bank'
+                payment_gateway: 'contact_sales'
             }]);
 
             if (error) throw error;
             setPendingUpgrade({ id: null, tier: tier.name, date: new Date().toLocaleDateString() });
             showToast(
                 lang === 'ar'
-                    ? `تم إرسال طلب الترقية إلى ${tier.name_ar || tier.name}! يرجى إتمام التحويل البنكي. سيتم تفعيل باقتك فور تأكيد الدفع من الإدارة.`
-                    : `Upgrade request to ${tier.name} submitted! Please complete the bank transfer. Your plan will activate once payment is confirmed by admin.`,
+                    ? `تم استلام طلب الاشتراك في باقة ${tier.name_ar || tier.name}! لا يُطلب دفع حالياً — سيتواصل معك فريق تقدير قريباً لإتمام التفعيل.`
+                    : `Subscription request for ${tier.name} received! No upfront payment required — our team will contact you shortly to complete activation.`,
                 'success'
             );
         } catch (err) {
@@ -378,14 +378,19 @@ export default function MerchantSettings() {
                 business_id: myBusiness.id,
                 amount: 0,
                 status: 'pending',
-                payment_method: 'manual',
+                payment_method: 'contact_request',
                 requested_tier: `${addonName} Addon`,
                 duration: '1 Month',
                 currency: 'LYD',
-                payment_gateway: 'manual_bank'
+                payment_gateway: 'contact_sales'
             }]);
             if (error) throw error;
-            if (showToast) showToast(`Purchase request for ${addonName} Addon submitted. Pending bank transfer approval.`, 'success');
+            if (showToast) showToast(
+                lang === 'ar'
+                    ? `تم استلام طلب إضافة ${addonName}. سيتواصل معك فريق تقدير قريباً لإتمام التفعيل.`
+                    : `Request for ${addonName} Addon received. Our team will contact you shortly to complete activation.`,
+                'success'
+            );
         } catch (err) {
             console.error('Failed to request addon:', err);
             if (showToast) showToast(`Failed to request ${addonName} Addon.`, 'error');
