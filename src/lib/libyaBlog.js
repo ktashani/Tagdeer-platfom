@@ -1392,11 +1392,14 @@ export function buildBlogPostJsonLd(post, linkedPlaces = [], lang = 'ar') {
         },
         publisher: {
             '@type': 'Organization',
-            name: 'تقدير ليبيا | Tagdeer',
+            '@id': `${siteUrl}/#organization`,
+            name: 'تقدير ليبيا | Tagdeer Libya',
             url: siteUrl,
             logo: {
                 '@type': 'ImageObject',
-                url: `${siteUrl}/api/og?name=Tagdeer+Libya&region=Libya&category=Verified+Trust+Ledger`,
+                url: `${siteUrl}/icon-512x512.png`,
+                width: 512,
+                height: 512,
             },
         },
         keywords: Array.isArray(post.keywords) ? post.keywords.join(', ') : undefined,
