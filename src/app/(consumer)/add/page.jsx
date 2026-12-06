@@ -2,9 +2,10 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
-import { Globe, Search, AlertTriangle, CheckCircle2, Loader2, Info, Store } from 'lucide-react';
+import { Globe, Search, AlertTriangle, CheckCircle2, Loader2, Info, Store, ShieldAlert } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { validateBusinessListingName } from '@/lib/businessValidation';
 
 export default function AddBusinessRoute() {
     const {
@@ -27,14 +28,14 @@ export default function AddBusinessRoute() {
     const [hasCheckedDuplicates, setHasCheckedDuplicates] = useState(false);
 
     useEffect(() => {
-        const regionNames = regions.map(r => typeof r === 'string' ? r : r.name);
-        const categoryNames = categories.map(c => typeof c === 'string' ? c : c.name);
+        const regionNames = regions.map((r) => (typeof r === 'string' ? r : r.name));
+        const categoryNames = categories.map((c) => (typeof c === 'string' ? c : c.name));
 
         if (regionNames.length > 0 && !newBizRegion) setNewBizRegion(regionNames[0]);
         if (categoryNames.length > 0 && !newBizCategory) setNewBizCategory(categoryNames[0]);
     }, [regions, categories, newBizRegion, newBizCategory]);
 
-    // Debounced duplicate check
+    // Debounced duplicate check (includes published storefront slug)
     const checkDuplicates = useCallback(async (query) => {
         if (!supabase || !query || query.length < 2) {
             setDuplicates([]);
@@ -45,7 +46,7 @@ export default function AddBusinessRoute() {
         try {
             const { data, error } = await supabase
                 .from('businesses')
-                .select('id, name, region, category, claimed_by')
+                .select('id, name, region, category, claimed_by, storefronts ( slug, status )')
                 .ilike('name', `%${query}%`)
                 .limit(5);
 
@@ -67,20 +68,21 @@ export default function AddBusinessRoute() {
         return () => clearTimeout(timer);
     }, [newBizInput, checkDuplicates]);
 
+    const liveValidation = newBizInput.trim()
+        ? validateBusinessListingName(newBizInput, isAr)
+        : { valid: true, code: null, message: null };
+
     const handleSubmit = async () => {
-        const trimmedName = newBizInput.trim();
-        if (!trimmedName) {
-            return showToast(isAr ? 'يرجى إدخال اسم النشاط التجاري' : 'Please enter a business name');
-        }
-        if (/https?:\/\/|www\.|facebook\.com|instagram\.com/i.test(trimmedName)) {
-            return showToast(
-                isAr
-                    ? 'يرجى كتابة اسم النشاط التجاري فقط وليس رابط صفحة فيسبوك أو موقع إلكتروني.'
-                    : 'Please enter the business name itself, not a website or Facebook URL.'
-            );
+        const check = validateBusinessListingName(newBizInput, isAr);
+        if (!check.valid) {
+            return showToast(check.message);
         }
         if (!agreedToTerms) {
-            return showToast(isAr ? 'يرجى الموافقة على شروط الدليل المجتمعي' : 'Please agree to the community directory terms');
+            return showToast(
+                isAr
+                    ? 'يرجى تأكيد أن النشاط تجاري (وليس شخصاً طبيعياً) والموافقة على شروط الاستخدام'
+                    : 'Please confirm this is a business (not a real person) and agree to the Terms of Use'
+            );
         }
 
         setIsSubmitting(true);
@@ -91,7 +93,7 @@ export default function AddBusinessRoute() {
                     region: newBizRegion,
                     category: newBizCategory,
                     source: 'Community Directory',
-                    created_by: user?.id || null
+                    created_by: user?.id || null,
                 };
 
                 const { data, error } = await supabase
@@ -120,12 +122,30 @@ export default function AddBusinessRoute() {
     };
 
     return (
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12" dir={isRTL ? 'rtl' : 'ltr'}>
+        <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12" dir={isRTL ? 'rtl' : 'ltr'}>
+            {/* Strict Businesses-Only Policy Banner (No Real Persons) */}
+            <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 mb-4" role="alert">
+                <div className="flex items-start gap-3">
+                    <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                        <p className="font-extrabold text-rose-900 mb-1">
+                            {isAr
+                                ? 'للأنشطة التجارية فقط — يُمنع إدراج الأشخاص الطبيعيين'
+                                : 'Businesses Only — No Real Persons Allowed'}
+                        </p>
+                        <p className="text-rose-800 text-sm leading-relaxed">
+                            {isAr
+                                ? 'منصة تقدير مخصّصة حصرياً لتقييم الأنشطة التجارية، الشركات، المصحات، والمؤسسات، وليست لتقييم الأفراد أو الأشخاص الطبيعيين. تحتفظ منصة تقدير بالحق الكامل في إزالة أي سجل يخص شخصاً طبيعياً فوراً عند الإبلاغ عنه أو مراجعته.'
+                                : 'Tagdeer is strictly a platform to evaluate commercial businesses, companies, clinics, and institutions — never private individuals or real persons. Tagdeer reserves the full right to immediately remove any person-based record upon reporting or review.'}
+                        </p>
+                    </div>
+                </div>
+            </div>
 
             {/* Community Directory Disclaimer */}
             <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 mb-6">
                 <div className="flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
                     <div>
                         <p className="font-bold text-amber-800 mb-1">
                             {isAr ? 'إشعار مهم — الدليل المجتمعي' : 'Important Notice — Community Directory'}
@@ -142,46 +162,62 @@ export default function AddBusinessRoute() {
             <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
                 <div className="text-center mb-8">
                     <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
-                        <Globe className="h-8 w-8 text-blue-700" />
+                        <Globe className="h-8 w-8 text-blue-700" aria-hidden="true" />
                     </div>
                     <h1 className="text-3xl font-bold text-blue-900 mb-2">{t('add_page_title')}</h1>
                     <p className="text-slate-500 text-sm max-w-md mx-auto">
                         {isAr
-                            ? 'أضف نشاطًا تجاريًا للدليل المجتمعي ليتمكن الآخرون من مشاركة تجربتهم'
-                            : 'Add a business to the community directory so others can share their experiences'}
+                            ? 'أضف نشاطًا تجاريًا أو مؤسسة للدليل المجتمعي ليتمكن الآخرون من مشاركة تقديرهم'
+                            : 'Add a commercial business or institution to the community directory so others can share their Tagdeer'}
                     </p>
                 </div>
 
                 <div className="space-y-5 max-w-lg mx-auto">
-
                     {/* Duplicate Check Reminder */}
                     <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 flex items-start gap-2.5">
-                        <Search className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                        <Search className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" aria-hidden="true" />
                         <p className="text-xs text-blue-700 leading-relaxed">
                             {isAr
                                 ? 'يرجى التأكد من عدم وجود النشاط مسبقًا قبل الإضافة (بالعربية أو الإنجليزية). اكتب الاسم أدناه وسنبحث لك تلقائيًا.'
-                                : 'Please check if the business already exists before adding it (in Arabic or English). Type the name below and we\'ll search automatically.'}
+                                : "Please check if the business already exists before adding it (in Arabic or English). Type the name below and we'll search automatically."}
                         </p>
                     </div>
 
                     {/* Business Name */}
                     <div className="space-y-2">
-                        <label className="text-sm font-semibold text-slate-700 block">
-                            {isAr ? 'اسم النشاط التجاري' : 'Business Name'}
+                        <label htmlFor="business-name-input" className="text-sm font-semibold text-slate-700 block">
+                            {isAr ? 'اسم النشاط التجاري أو المؤسسة' : 'Business or Institution Name'}
                         </label>
                         <div className="relative">
-                            <Store className={`absolute top-4 ${isRTL ? 'right-4' : 'left-4'} w-5 h-5 text-slate-400`} />
+                            <Store className={`absolute top-4 ${isRTL ? 'right-4' : 'left-4'} w-5 h-5 text-slate-400`} aria-hidden="true" />
                             <input
+                                id="business-name-input"
                                 type="text"
                                 value={newBizInput}
                                 onChange={(e) => setNewBizInput(e.target.value)}
-                                placeholder={isAr ? 'مثال: مطعم السراج' : 'e.g., Al-Siraj Restaurant'}
-                                className={`w-full px-12 py-4 rounded-xl border border-slate-300 outline-none bg-slate-50 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all text-base`}
+                                placeholder={isAr ? 'مثال: مصحة المسرة، مطعم السراج، شركة الشحن...' : 'e.g., Al-Masarra Clinic, Al-Siraj Restaurant'}
+                                className={`w-full px-12 py-4 rounded-xl border outline-none bg-slate-50 focus:ring-2 transition-all text-base ${
+                                    !liveValidation.valid
+                                        ? 'border-rose-400 focus:ring-rose-400 focus:border-rose-500'
+                                        : 'border-slate-300 focus:ring-blue-500 focus:border-blue-500'
+                                }`}
                             />
                             {isSearching && (
-                                <Loader2 className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} w-5 h-5 text-blue-500 animate-spin`} />
+                                <Loader2 className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} w-5 h-5 text-blue-500 animate-spin`} aria-hidden="true" />
                             )}
                         </div>
+                        {!liveValidation.valid ? (
+                            <p className="text-xs font-semibold text-rose-600 flex items-start gap-1.5" role="alert">
+                                <ShieldAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                                <span>{liveValidation.message}</span>
+                            </p>
+                        ) : (
+                            <p className="text-xs text-slate-500">
+                                {isAr
+                                    ? 'أدخل الاسم التجاري للنشاط فقط — يُمنع إدراج أسماء أشخاص طبيعيين أو حسابات شخصية أو روابط.'
+                                    : 'Enter the official business or entity name only — private individuals, personal handles, and URLs are prohibited.'}
+                            </p>
+                        )}
                     </div>
 
                     {/* Duplicate Results */}
@@ -190,30 +226,36 @@ export default function AddBusinessRoute() {
                             {duplicates.length > 0 ? (
                                 <div>
                                     <p className="text-sm font-bold text-amber-800 mb-2 flex items-center gap-2">
-                                        <AlertTriangle className="w-4 h-4" />
+                                        <AlertTriangle className="w-4 h-4" aria-hidden="true" />
                                         {isAr ? `وجدنا ${duplicates.length} نتيجة مشابهة — هل تقصد واحداً من هؤلاء؟` : `Found ${duplicates.length} similar listing(s) — did you mean one of these?`}
                                     </p>
                                     <div className="space-y-2">
-                                        {duplicates.map(d => (
-                                            <div key={d.id} className="flex items-center justify-between bg-white rounded-lg p-3 border border-amber-100">
-                                                <div>
-                                                    <span className="font-semibold text-sm text-slate-800">{d.name}</span>
-                                                    <span className="text-xs text-slate-500 mx-2">•</span>
-                                                    <span className="text-xs text-slate-500">{t(d.region) || d.region}</span>
+                                        {duplicates.map((d) => {
+                                            const sf = Array.isArray(d.storefronts) ? d.storefronts[0] : d.storefronts;
+                                            const targetHref = sf?.slug && sf?.status === 'published'
+                                                ? `/b/${sf.slug}`
+                                                : `/discover?q=${encodeURIComponent(d.name)}`;
+                                            return (
+                                                <div key={d.id} className="flex items-center justify-between bg-white rounded-lg p-3 border border-amber-100">
+                                                    <div>
+                                                        <span className="font-semibold text-sm text-slate-800">{d.name}</span>
+                                                        <span className="text-xs text-slate-500 mx-2">•</span>
+                                                        <span className="text-xs text-slate-500">{t(d.region) || d.region}</span>
+                                                    </div>
+                                                    <Link
+                                                        href={targetHref}
+                                                        className="text-xs text-blue-600 hover:underline font-semibold px-3 py-1.5 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                                                    >
+                                                        {isAr ? 'عرض' : 'View'}
+                                                    </Link>
                                                 </div>
-                                                <Link
-                                                    href={`/b/${d.id}`}
-                                                    className="text-xs text-blue-600 hover:underline font-semibold px-3 py-1.5 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
-                                                >
-                                                    {isAr ? 'عرض' : 'View'}
-                                                </Link>
-                                            </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
                                 </div>
                             ) : (
                                 <p className="text-sm text-emerald-700 flex items-center gap-2">
-                                    <CheckCircle2 className="w-4 h-4" />
+                                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                                     {isAr ? 'لا توجد أنشطة مشابهة — يمكنك الإضافة' : 'No similar listings found — you can add it'}
                                 </p>
                             )}
@@ -223,30 +265,32 @@ export default function AddBusinessRoute() {
                     {/* Region & Category */}
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-slate-700 block">
+                            <label htmlFor="business-region-select" className="text-sm font-semibold text-slate-700 block">
                                 {isAr ? 'المنطقة' : 'Region'}
                             </label>
                             <select
+                                id="business-region-select"
                                 value={newBizRegion}
                                 onChange={(e) => setNewBizRegion(e.target.value)}
                                 className="w-full px-4 py-4 rounded-xl border border-slate-300 bg-white appearance-none focus:ring-2 focus:ring-blue-500 outline-none text-sm"
                             >
-                                {regions.map(r => {
+                                {regions.map((r) => {
                                     const val = typeof r === 'string' ? r : r.name;
                                     return <option key={val} value={val}>{t(val)}</option>;
                                 })}
                             </select>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-slate-700 block">
+                            <label htmlFor="business-category-select" className="text-sm font-semibold text-slate-700 block">
                                 {isAr ? 'التصنيف' : 'Category'}
                             </label>
                             <select
+                                id="business-category-select"
                                 value={newBizCategory}
                                 onChange={(e) => setNewBizCategory(e.target.value)}
                                 className="w-full px-4 py-4 rounded-xl border border-slate-300 bg-white appearance-none focus:ring-2 focus:ring-blue-500 outline-none text-sm"
                             >
-                                {categories.map(c => {
+                                {categories.map((c) => {
                                     const val = typeof c === 'string' ? c : c.name;
                                     return <option key={val} value={val}>{t(val)}</option>;
                                 })}
@@ -254,8 +298,8 @@ export default function AddBusinessRoute() {
                         </div>
                     </div>
 
-                    {/* Consent Checkbox */}
-                    <label className="flex items-start gap-2.5 text-xs text-slate-500 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl p-3.5 hover:bg-slate-100 transition-colors">
+                    {/* Mandatory Businesses-Only + Community Attestation Checkbox */}
+                    <label className="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-xl p-3.5 hover:bg-slate-100 transition-colors">
                         <input
                             type="checkbox"
                             checked={agreedToTerms}
@@ -263,41 +307,49 @@ export default function AddBusinessRoute() {
                             className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
                         />
                         <span className="leading-relaxed">
-                            {isAr
-                                ? <>أفهم أنني أنشئ قائمة مجتمعية ولا أدعي الملكية. يمكن لصاحب النشاط المطالبة بهذه القائمة في أي وقت. أوافق على <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">شروط الاستخدام</Link>.</>
-                                : <>I understand I am creating a community listing, not claiming ownership. The business owner may claim this listing at any time. I agree to the <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">Terms of Use</Link>.</>
-                            }
+                            {isAr ? (
+                                <>
+                                    أقرّ بأنني أضيف <strong className="text-slate-800">نشاطاً تجارياً أو مؤسسة (وليس شخصاً طبيعياً)</strong>، وأتفهم أنني أنشئ قائمة مجتمعية لا تمنحني ملكية، وأن <strong className="text-rose-700">لمنصة تقدير الحق الكامل في إزالة أي سجل يخص أشخاصاً طبيعيين فور الإبلاغ عنه</strong>. أوافق على{' '}
+                                    <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">شروط الاستخدام</Link>.
+                                </>
+                            ) : (
+                                <>
+                                    I confirm that I am listing a <strong className="text-slate-800">commercial business or institution (not a real person)</strong>, understand this is a community listing without ownership rights, and acknowledge that <strong className="text-rose-700">Tagdeer reserves the full right to remove any person-based record upon reporting</strong>. I agree to the{' '}
+                                    <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">Terms of Use</Link>.
+                                </>
+                            )}
                         </span>
                     </label>
 
                     {/* Reward hint for verified users */}
                     {user?.phone_verified && (
                         <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3 flex items-center gap-2.5">
-                            <Info className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <Info className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
                             <span className="text-xs text-emerald-700 font-medium">
-                                {isAr ? 'بصفتك مستخدمًا موثقًا، ستحصل على +5 قدر كمكافأة لإضافة هذا النشاط!' : 'As a verified user, you\'ll earn +5 Gader for adding this business!'}
+                                {isAr ? 'بصفتك مستخدمًا موثقًا، ستحصل على +5 قَدْر كمكافأة لإضافة هذا النشاط!' : "As a verified user, you'll earn +5 Gader for adding this business!"}
                             </span>
                         </div>
                     )}
 
                     {/* Submit */}
                     <button
+                        type="button"
                         onClick={handleSubmit}
-                        disabled={isSubmitting || !agreedToTerms || !newBizInput.trim()}
+                        disabled={isSubmitting || !agreedToTerms || !newBizInput.trim() || !liveValidation.valid}
                         className={`w-full py-4 rounded-xl font-bold text-base transition-all flex items-center justify-center gap-2 ${
-                            agreedToTerms && newBizInput.trim()
+                            agreedToTerms && newBizInput.trim() && liveValidation.valid
                                 ? 'bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-500/20 active:scale-[0.98]'
                                 : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                         }`}
                     >
                         {isSubmitting ? (
-                            <><Loader2 className="w-5 h-5 animate-spin" /> {isAr ? 'جاري الإضافة...' : 'Adding...'}</>
+                            <><Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> {isAr ? 'جاري الإضافة...' : 'Adding...'}</>
                         ) : (
                             <>{t('generate_profile')}</>
                         )}
                     </button>
                 </div>
             </div>
-        </div>
+        </main>
     );
 }
