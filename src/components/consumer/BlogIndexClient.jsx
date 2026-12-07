@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { BLOG_CATEGORIES, LIBYA_BLOG_POSTS } from '@/lib/libyaBlog';
+import { LIBYA_GUIDES } from '@/lib/libyaGuides';
 
 export default function BlogIndexClient({ initialLang = null }) {
     const { lang: contextLang } = useTagdeer() || {};
@@ -148,12 +149,12 @@ export default function BlogIndexClient({ initialLang = null }) {
                     {BLOG_CATEGORIES.map((cat) => {
                         const isActive = activeCategory === cat.id;
                         return (
-                            <button
+                                <button
                                 key={cat.id}
                                 type="button"
                                 aria-pressed={isActive}
                                 onClick={() => setActiveCategory(cat.id)}
-                                className={`px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all ${
+                                className={`min-h-[40px] px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition-all ${
                                     isActive
                                         ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
                                         : 'bg-white text-slate-700 border-slate-200 hover:border-emerald-400 hover:text-emerald-700'
@@ -190,14 +191,14 @@ export default function BlogIndexClient({ initialLang = null }) {
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
-                                    <span className="absolute bottom-3 start-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 text-[11px] font-extrabold shadow-sm backdrop-blur-sm">
-                                        <MapPin className="w-3 h-3 text-emerald-600" aria-hidden="true" />
-                                        {isRTL ? post.cityTagAr : post.cityTagEn}
+                                    <span className="absolute bottom-3 start-3 max-w-[44%] truncate inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 text-[11px] font-extrabold shadow-sm backdrop-blur-sm">
+                                        <MapPin className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
+                                        <span className="truncate">{isRTL ? post.cityTagAr : post.cityTagEn}</span>
                                     </span>
                                     {post.photoCredit && (
-                                        <span className="absolute bottom-3 end-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/60 text-white/90 text-[10px] font-medium backdrop-blur-sm">
+                                        <span className="absolute bottom-3 end-3 max-w-[48%] inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 text-white/95 text-[10px] font-medium backdrop-blur-sm">
                                             <Camera className="w-2.5 h-2.5 text-amber-300 shrink-0" aria-hidden="true" />
-                                            <span>{post.photoCredit.author}</span>
+                                            <span className="truncate">{post.photoCredit.author}</span>
                                         </span>
                                     )}
                                 </Link>
@@ -255,16 +256,16 @@ export default function BlogIndexClient({ initialLang = null }) {
                         </h2>
                         <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
                             {isRTL
-                                ? 'تصفح أدلة الترتيب المجتمعي المباشر للمقاهي والمطاعم والمولات وشارك تقديرك الحقيقي ليساعد الزوار والمقيمين على اختيار الأفضل.'
-                                : 'Jump into our live community ranking guides or browse 130+ verified businesses on Tagdeer to share your experience and guide fellow visitors.'}
+                                ? 'تصفح أدلة الترتيب المجتمعي المباشر للمقاهي والمطاعم وصالونات التجميل والمعالم السياحية وشارك تقديرك الحقيقي ليساعد الزوار والمقيمين على اختيار الأفضل.'
+                                : 'Jump into our live community ranking guides or browse 155+ verified businesses on Tagdeer to share your experience and guide fellow visitors.'}
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-3 shrink-0">
                         <Link
-                            href="/guides"
+                            href={`/guides${langSuffix}`}
                             className="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition-colors"
                         >
-                            {isRTL ? 'أدلة الترتيب المباشر (7)' : 'Live Ranking Guides (7)'}
+                            {isRTL ? `أدلة الترتيب المباشر (${LIBYA_GUIDES.length})` : `Live Ranking Guides (${LIBYA_GUIDES.length})`}
                         </Link>
                         <Link
                             href="/discover"

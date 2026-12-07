@@ -68,7 +68,7 @@ function BusinessCard({
     });
 
     return (
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200 hover:shadow-md transition-shadow flex flex-col relative overflow-hidden">
 
             {/* Dynamic Ribbon for Active Business Ribbons */}
             {business.activeRibbon && (
@@ -88,14 +88,14 @@ function BusinessCard({
             {/* Structured Data JSON-LD is rendered server-side on /b/[slug] */}
 
 
-            <div className="flex items-start gap-4 mb-4 relative z-0">
+            <div className="flex items-start gap-3 sm:gap-4 mb-4 relative z-0">
                 {business.storefront?.logo_url ? (
-                    <div className="w-16 h-16 rounded-2xl shrink-0 overflow-hidden shadow-sm border border-slate-100 bg-white">
+                    <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl shrink-0 overflow-hidden shadow-sm border border-slate-100 bg-white">
                         <img src={business.storefront.logo_url} alt={`${business.name} logo`} className="w-full h-full object-cover" loading="lazy" />
                     </div>
                 ) : (
                     <div
-                        className="w-16 h-16 rounded-2xl shrink-0 flex items-center justify-center text-2xl font-bold text-white shadow-inner"
+                        className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl shrink-0 flex items-center justify-center text-xl sm:text-2xl font-bold text-white shadow-inner"
                         style={{ background: getGradient(business.category) }}
                     >
                         {avatarLetter}
@@ -103,8 +103,8 @@ function BusinessCard({
                 )}
 
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-1">
-                        <h3 className="text-xl font-bold text-slate-800 break-words line-clamp-2 leading-tight">
+                    <div className="flex items-center gap-2 sm:gap-3 mb-1">
+                        <h3 className="text-lg sm:text-xl font-bold text-slate-800 break-words line-clamp-2 leading-tight">
                             {hasStorefront && business.storefront?.slug ? (
                                 <Link href={`/b/${business.storefront.slug}`} className="hover:text-emerald-700 transition-colors">
                                     {business.name}
@@ -186,9 +186,14 @@ function BusinessCard({
                     )}
                 </div>
 
-                <div className="flex gap-2 shrink-0">
-                    <button onClick={() => shareToFacebook(business.name, `Tagdeer Gader Index: ${safeIndex}%`)} className="p-2 bg-slate-50 rounded-full hover:bg-slate-100 text-slate-500 transition-colors">
-                        <Share2 className="h-5 w-5" />
+                <div className="flex gap-1.5 sm:gap-2 shrink-0">
+                    <button
+                        type="button"
+                        aria-label={lang === 'ar' ? `مشاركة ${business.name}` : `Share ${business.name}`}
+                        onClick={() => shareToFacebook(business.name, `Tagdeer Gader Index: ${safeIndex}%`)}
+                        className="min-h-[40px] min-w-[40px] flex items-center justify-center bg-slate-50 rounded-full hover:bg-slate-100 text-slate-500 transition-colors"
+                    >
+                        <Share2 className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                     </button>
                     {/* The Shield rendering logic: Level 1 (Trust) and Level 2 (Fatora) */}
                     {business.shield_level > 0 && (
@@ -252,46 +257,48 @@ function BusinessCard({
                     </div>
                 )}
 
-                <div className="flex justify-between text-xs font-bold px-1">
+                <div className="flex flex-wrap justify-between gap-2 text-xs font-bold px-1">
                     <div className="flex items-center gap-1.5 text-green-700 bg-green-50 px-2 py-0.5 rounded">
-                        <ThumbsUp className="w-3 h-3" />
+                        <ThumbsUp className="w-3 h-3 shrink-0" aria-hidden="true" />
                         {rawRecommends} {t('recommend')}
                     </div>
                     <div className="flex items-center gap-1.5 text-red-700 bg-red-50 px-2 py-0.5 rounded">
                         {rawComplains} {t('complain')}
-                        <ThumbsDown className="w-3 h-3" />
+                        <ThumbsDown className="w-3 h-3 shrink-0" aria-hidden="true" />
                     </div>
                 </div>
             </div>
 
             {hasStorefront && (
-                <a href={`/b/${business.storefront.slug}`} className="mb-4 w-full bg-slate-50 hover:bg-blue-50 text-blue-600 border border-slate-200 hover:border-blue-200 py-2.5 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors text-sm">
-                    <Store className="w-4 h-4" />
+                <a href={`/b/${business.storefront.slug}`} className="mb-4 w-full min-h-[44px] bg-slate-50 hover:bg-blue-50 text-blue-600 border border-slate-200 hover:border-blue-200 py-2.5 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors text-sm">
+                    <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
                     {lang === 'ar' ? 'زيارة صفحة النشاط' : 'Visit Storefront'}
                 </a>
             )}
 
             {/* A2: Inline vote buttons — expand section below instead of modal */}
-            <div className="flex gap-3 mb-3">
+            <div className="flex gap-2.5 sm:gap-3 mb-3">
                 <button
+                    type="button"
                     onClick={() => toggleInlineVote(business.id, 'recommend')}
                     disabled={inlineSubmitting}
-                    className={`flex-1 py-3 rounded-xl font-semibold flex justify-center items-center gap-2 transition-all border ${inlineSubmitting ? 'opacity-50 cursor-not-allowed' : ''} ${inlineVoteType === 'recommend'
+                    className={`flex-1 min-h-[46px] py-3 px-2 rounded-xl font-semibold text-sm sm:text-base flex justify-center items-center gap-1.5 sm:gap-2 transition-all border ${inlineSubmitting ? 'opacity-50 cursor-not-allowed' : ''} ${inlineVoteType === 'recommend'
                         ? 'bg-green-100 text-green-800 border-green-300 shadow-inner'
                         : 'bg-green-50 hover:bg-green-100 text-green-700 border-green-200'
                         }`}
                 >
-                    <ThumbsUp className="h-5 w-5" /> {t('recommend')}
+                    <ThumbsUp className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" aria-hidden="true" /> <span>{t('recommend')}</span>
                 </button>
                 <button
+                    type="button"
                     onClick={() => toggleInlineVote(business.id, 'complain')}
                     disabled={inlineSubmitting}
-                    className={`flex-1 py-3 rounded-xl font-semibold flex justify-center items-center gap-2 transition-all border ${inlineSubmitting ? 'opacity-50 cursor-not-allowed' : ''} ${inlineVoteType === 'complain'
+                    className={`flex-1 min-h-[46px] py-3 px-2 rounded-xl font-semibold text-sm sm:text-base flex justify-center items-center gap-1.5 sm:gap-2 transition-all border ${inlineSubmitting ? 'opacity-50 cursor-not-allowed' : ''} ${inlineVoteType === 'complain'
                         ? 'bg-red-100 text-red-800 border-red-300 shadow-inner'
                         : 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'
                         }`}
                 >
-                    <ThumbsDown className="h-5 w-5" /> {t('complain')}
+                    <ThumbsDown className="h-4 w-4 sm:h-5 sm:w-5 shrink-0" aria-hidden="true" /> <span>{t('complain')}</span>
                 </button>
             </div>
 
@@ -401,17 +408,21 @@ function BusinessCard({
                         {business.shadow_score}%
                     </div>
                     <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-                        <div>
-                            <h4 className="font-bold text-white flex items-center gap-2">
-                                <Zap className="w-4 h-4 text-yellow-400" />
-                                Unveil Your Gader
+                        <div className="min-w-0">
+                            <h4 className="font-bold text-white flex items-center gap-2 text-sm sm:text-base">
+                                <Zap className="w-4 h-4 text-yellow-400 shrink-0" aria-hidden="true" />
+                                {lang === 'ar' ? 'اكشف مؤشر القَدْر الحقيقي' : 'Unveil Your Gader'}
                             </h4>
-                            <p className="text-xs text-blue-200 mt-1 max-w-[200px]">
-                                Your true score is an Excellent <strong className="text-white">{business.shadow_score}%</strong>. Claim this profile to remove the limit.
+                            <p className="text-xs text-blue-200 mt-1">
+                                {lang === 'ar' ? (
+                                    <>مؤشرك الحقيقي ممتاز <strong className="text-white">{business.shadow_score}%</strong>. وثّق نشاطك مجاناً لرفع الحد وإطلاق 25 كوبون ولاء.</>
+                                ) : (
+                                    <>Your true score is an Excellent <strong className="text-white">{business.shadow_score}%</strong>. Claim this profile free to unlock it.</>
+                                )}
                             </p>
                         </div>
-                        <a href="/merchant/login" className="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg whitespace-nowrap transition-colors">
-                            Claim Now
+                        <a href="/merchant/login" className="w-full sm:w-auto text-center px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg whitespace-nowrap transition-colors">
+                            {lang === 'ar' ? 'وثّق نشاطك الآن' : 'Claim Now'}
                         </a>
                     </div>
                 </div>

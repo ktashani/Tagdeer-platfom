@@ -1,4 +1,5 @@
 import { getSiteUrl } from '@/lib/seo';
+import { getRegionGeoCoordinates } from '@/lib/seoTaxonomy';
 
 /**
  * Canonical Libya Editorial Guides Catalog ("أدلة تقدير لأشهر العناوين في ليبيا")
@@ -1283,6 +1284,170 @@ export const LIBYA_GUIDES = [
             },
         ],
     },
+    {
+        slug: 'best-ladies-salons-spas-boutiques-libya',
+        citySlug: 'libya',
+        categorySlug: 'beauty-wellness',
+        icon: 'sparkles',
+        accent: 'rose',
+        coverImage: '/images/blog/women-beauty-spa-libya.jpg',
+        photoCredit: {
+            author: 'Shixart1985',
+            authorAr: 'Shixart1985',
+            license: 'CC BY 2.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Various_makeup_brushes.jpg',
+            sourceLabel: 'Wikimedia Commons',
+        },
+        badgeAr: 'دليل عالم المرأة والجمال • طرابلس وبنغازي',
+        badgeEn: 'Women’s Beauty, Spas & Lifestyle • Libya',
+        titleAr: 'دليل عالم المرأة في ليبيا: أفضل صالونات التجميل، سبا السيدات، عيادات البشرة وسوق الذهب',
+        titleEn: 'Libya Women’s Guide: Best Ladies’ Salons, Private Spas, Skincare Clinics & Bridal Spots',
+        subtitleAr: 'من أرقى صالونات التجميل وسبا السيدات في بن عاشور وعيادات الجلدية والليزر في طرابلس وبنغازي إلى سوق المشير للذهب والرداء الطرابلسي وأجمل مقاهي الفطور الهادئة — شاركي تقديركِ وساهمي في الترتيب.',
+        subtitleEn: 'From luxury ladies-only salons and private wellness villas to dermatologist-led skincare clinics, Tripoli’s historic Gold Souk, and aesthetic brunch cafés across Tripoli and Benghazi — ranked live by community Tagdeer.',
+        seoTitleAr: 'أفضل صالونات التجميل، سبا السيدات، عيادات البشرة والمقاهي النسائية في ليبيا 2026 | تقدير',
+        seoTitleEn: 'Best Ladies Beauty Salons, Spas, Skincare & Women-Friendly Cafés in Libya (2026) | Tagdeer',
+        seoDescAr: 'دليل السيدات الموثّق في طرابلس وبنغازي: صالون أيكونيك، فيلا سيلين سبا، عيادة كليوباترا، لاروز، لمسات كلينك، ديرميكا بنغازي، سوق المشير للذهب، وإيلا كافيه — قارني مؤشر القَدْر قبل الحجز.',
+        seoDescEn: 'Compare Tripoli and Benghazi’s premier ladies-only salons, private spas, dermatology clinics, bridal Gold Souk, and sunlit brunch cafés via live Gader Index scores on Tagdeer Libya.',
+        keywords: [
+            'أفضل صالونات التجميل طرابلس',
+            'سبا سيدات طرابلس',
+            'عيادات تجميل وجلدية ليبيا',
+            'أفضل عيادة ليزر طرابلس وبنغازي',
+            'سوق الذهب والرداء الليبي',
+            'مقاهي بنات طرابلس',
+            'best beauty salons Tripoli Libya',
+            'ladies spa skincare clinics Benghazi Tripoli',
+            'Tripoli Gold Souk bridal shopping',
+        ],
+        districtsAr: ['بن عاشور', 'حي الأندلس', 'المدينة القديمة (سوق المشير)', 'الليثي بنغازي', 'الحدائق بنغازي'],
+        districtsEn: ['Ben Ashour', 'Hay Al-Andalus', 'Old City Gold Souk', 'Al-Leithi Benghazi', 'Al-Hadayeq Benghazi'],
+        rankingHookAr: 'ما هو أكثر صالون تجميل أو عيادة بشرة أو مقهى نسائي أعجبكِ في ليبيا؟ شاركي تقديركِ لمساعدة غيركِ!',
+        rankingHookEn: 'Which salon, skincare clinic, spa, or ladies-friendly café impressed you most in Libya? Share your Tagdeer to rank #1!',
+        places: [
+            {
+                slug: 'iconic-beauty-salon-spa-tripoli',
+                englishName: 'ICONIC Beauty Salon & Spa',
+                neighborhoodAr: 'بن عاشور — طرابلس',
+                neighborhoodEn: 'Ben Ashour, Tripoli',
+                vibeAr: 'صالون وسبا فاخر • شعر وهيد سبا وعرائس',
+                vibeEn: 'Luxury Ladies Salon • Hair, Head Spa & Bridal',
+                tipAr: 'وجهة نسائية راقية في بن عاشور للشعر، الهيد سبا، المانيكير العلاجي، وباقات تجهيز العروس.',
+                tipEn: 'Ben Ashour’s premier ladies-only sanctuary for hair styling, Japanese head spa, therapeutic nails, and bridal packages.',
+            },
+            {
+                slug: 'villa-celine-ladies-spa-tripoli',
+                englishName: 'Villa Celine Private Ladies Spa',
+                neighborhoodAr: 'طرابلس',
+                neighborhoodEn: 'Tripoli',
+                vibeAr: 'فيلا سبا خاصة بالكامل • خصوصية واسترخاء',
+                vibeEn: 'Private Spa Villa • Bridal & Wellness Rituals',
+                tipAr: 'تجربة فريدة تتيح حجز فيلا سبا خاصة للسيدات وصديقات العروس في هدوء وخصوصية مطلقة.',
+                tipEn: 'Boutique private-villa spa reserved exclusively for women’s relaxation days and intimate bridal gatherings.',
+            },
+            {
+                slug: 'cleopatra-beauty-clinic-tripoli',
+                englishName: 'Cleopatra Beauty & Dermatology Clinic',
+                neighborhoodAr: 'طرابلس',
+                neighborhoodEn: 'Tripoli',
+                vibeAr: 'جلدية وتجميل طبي • ليزر وهيدرا فيشل',
+                vibeEn: 'Medical Dermatology • Laser & HydraFacial',
+                tipAr: 'عيادة جلدية طبية متخصصة لجلسات الليزر والتقشير والمايكرونيدلنغ بإشراف أطباء مختصين.',
+                tipEn: 'Dermatologist-supervised clinic specializing in medical laser, peels, microneedling, and clinical skin health.',
+            },
+            {
+                slug: 'la-rose-beauty-center-tripoli',
+                englishName: 'La Rose Dermatology & Beauty Center',
+                neighborhoodAr: 'طرابلس',
+                neighborhoodEn: 'Tripoli',
+                vibeAr: 'عناية طبية بالبشرة • علاج حب الشباب والليزر',
+                vibeEn: 'Clinical Skincare • Acne Care & Laser',
+                tipAr: 'مركز معروف لبرامج علاج البشرة وحب الشباب وتقنيات الليزر الحديثة في طرابلس.',
+                tipEn: 'Trusted Tripoli center for personalized acne treatment, modern laser care, and complexion rejuvenation.',
+            },
+            {
+                slug: 'lamasat-clinic-tripoli',
+                englishName: 'Lamasat Dermatology & Aesthetics Clinic',
+                neighborhoodAr: 'طرابلس',
+                neighborhoodEn: 'Tripoli',
+                vibeAr: 'تجميل غير جراحي • جلسات نضارة',
+                vibeEn: 'Aesthetic Dermatology • Skin Glow',
+                tipAr: 'وجهة متخصصة في جلسات النضارة الطبية والعناية التجميلية الآمنة في العاصمة.',
+                tipEn: 'Specialized Tripoli aesthetics clinic focused on non-surgical skin rejuvenation and medical facials.',
+            },
+            {
+                slug: 'dermica-dermatology-benghazi',
+                englishName: 'Dermica Dermatology & Aesthetics Center',
+                neighborhoodAr: 'الليثي — بنغازي',
+                neighborhoodEn: 'Al-Leithi, Benghazi',
+                vibeAr: 'جلدية وتجميل • كادر طبي مختص',
+                vibeEn: 'Benghazi Dermatology • Medical Skincare',
+                tipAr: 'من أبرز مراكز الجلدية والليزر والعناية بالبشرة بإشراف أطباء مختصين في بنغازي.',
+                tipEn: 'Leading Benghazi dermatology and laser aesthetics hub in Al-Leithi with specialist medical supervision.',
+            },
+            {
+                slug: 'microblading-skincare-benghazi',
+                englishName: 'Benghazi Medical Skin Care & Brow Studio',
+                neighborhoodAr: 'الحدائق — بنغازي',
+                neighborhoodEn: 'Al-Hadayeq, Benghazi',
+                vibeAr: 'بشرة وحواجب • دقة وعناية نسائية',
+                vibeEn: 'Brow Artistry • Clinical Facials',
+                tipAr: 'عنوان معروف في منطقة الحدائق ببنغازي لتنسيق الحواجب والرموش وتنظيف البشرة الطبي.',
+                tipEn: 'Highly regarded Al-Hadayeq studio for precision brow styling, lashes, and targeted skin facials.',
+            },
+            {
+                slug: 'souq-al-mushir-gold-souk-tripoli',
+                englishName: 'Souq Al-Mushir & Tripoli Gold Souk',
+                neighborhoodAr: 'المدينة القديمة — طرابلس',
+                neighborhoodEn: 'Old City Medina, Tripoli',
+                photoUrl: '/images/blog/libyan-bridal-gold-souk.jpg',
+                photoCredit: {
+                    author: 'Abdul-Jawad Elhusuni',
+                    authorAr: 'المصوّر الليبي عبدالجواد الحسوني (Abdul-Jawad Elhusuni)',
+                    license: 'CC BY-SA 3.0',
+                    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Souq_el_Siagha_Tripoli_Libya.JPG',
+                },
+                vibeAr: 'تجهيز العروس • ذهب ليبي ورداء طرابلسي',
+                vibeEn: 'Bridal Heritage • Gold Souk & Traditional Rida',
+                tipAr: 'المرجع التاريخي الأول للعروس الليبية: أطقم الذهب التراثي، الرداء الطرابلسي المطرز، وسوق العطارة.',
+                tipEn: 'Tripoli’s historic Medina epicenter for heirloom Libyan bridal gold, embroidered Rida wraps, and perfumes.',
+            },
+            {
+                slug: 'ella-cafe-tripoli',
+                englishName: 'Ella Café',
+                neighborhoodAr: 'قرجي / قرب حي الأندلس — طرابلس',
+                neighborhoodEn: 'Gurji / Near Hay Al-Andalus, Tripoli',
+                vibeAr: 'مقهى أنيق للسيدات • فطور وماتشا',
+                vibeEn: 'Aesthetic Ladies Lounge • Brunch & Matcha',
+                tipAr: 'أجواء زهرية هادئة ومريحة لصباحات الفطور والحلويات والماتشا مع الصديقات.',
+                tipEn: 'Calm floral café celebrated by women for sunlit morning brunch, desserts, and iced matcha.',
+            },
+            {
+                slug: 'bawabat-al-andalus-tripoli',
+                englishName: 'Bawabat Al-Andalus',
+                neighborhoodAr: 'حي الأندلس — طرابلس',
+                neighborhoodEn: 'Hay Al-Andalus, Tripoli',
+                vibeAr: 'تسوق نسائي • عطور وأزياء ومطاعم',
+                vibeEn: 'Modern Shopping • Fashion & Perfumes',
+                tipAr: 'مركز تسوق راقٍ يجمع بوتيكات الأزياء والعطور والمقاهي العائلية في قلب حي الأندلس.',
+                tipEn: 'Stylish Hay Al-Andalus shopping center uniting fashion boutiques, perfumery, and family cafés.',
+            },
+        ],
+        faqs: [
+            {
+                qAr: 'كيف يضمن تقدير حيادية تقييمات صالونات التجميل وعيادات البشرة؟',
+                aAr: 'تعتمد جميع الترتيبات على مؤشر القَدْر المحسوب من تجارب السيدات الحقيقية بأوزان ثقة موثّقة، دون أي إعلانات مدفوعة أو تعديل في النتائج.',
+                qEn: 'How does Tagdeer keep beauty salon and clinic rankings unbiased?',
+                aEn: 'Rankings update automatically from real verified community Tagdeer logs via the Gader Index — with zero paid placements or sponsored rank boosts.',
+            },
+            {
+                qAr: 'هل يمكنني إضافة صالون أو مركز عناية نسائي غير موجود في القائمة؟',
+                aAr: 'نعم، يمكن لأي سيدة مسجّلة إضافة أي صالون، سبا، أو بوتيك تجاري عبر صفحة «أضف نشاط» لتبدأ التقييمات فوراً.',
+                qEn: 'Can I add a ladies salon, spa, or boutique that is not listed yet?',
+                aEn: 'Yes — any registered member can add a commercial beauty venue via Add Business so the community can immediately share their Tagdeer.',
+            },
+        ],
+    },
 ];
 
 export function getGuideBySlug(slug) {
@@ -1318,7 +1483,8 @@ export function buildGuideMetadata(guide, lang = 'ar') {
     const isAr = lang !== 'en';
     const title = isAr ? guide.seoTitleAr : guide.seoTitleEn;
     const description = isAr ? guide.seoDescAr : guide.seoDescEn;
-    const canonical = `${siteUrl}/guides/${guide.slug}`;
+    const baseUrl = `${siteUrl}/guides/${guide.slug}`;
+    const selfCanonical = isAr ? baseUrl : `${baseUrl}?lang=en`;
     const ogImage = guide.coverImage
         ? (guide.coverImage.startsWith('http') ? guide.coverImage : `${siteUrl}${guide.coverImage}`)
         : `${siteUrl}/api/og?name=${encodeURIComponent(isAr ? guide.titleAr : guide.titleEn)}&region=${encodeURIComponent(isAr ? guide.badgeAr : guide.badgeEn)}&category=${encodeURIComponent(isAr ? 'دليل تقدير ليبيا' : 'Tagdeer Libya Guide')}`;
@@ -1328,18 +1494,22 @@ export function buildGuideMetadata(guide, lang = 'ar') {
         description,
         keywords: guide.keywords,
         alternates: {
-            canonical,
+            canonical: selfCanonical,
             languages: {
-                'ar-LY': canonical,
-                'en-US': `${canonical}?lang=en`,
+                'ar-LY': baseUrl,
+                ar: baseUrl,
+                'en-LY': `${baseUrl}?lang=en`,
+                en: `${baseUrl}?lang=en`,
+                'x-default': baseUrl,
             },
         },
         openGraph: {
             title,
             description,
-            url: isAr ? canonical : `${canonical}?lang=en`,
-            siteName: 'تقدير | Tagdeer',
+            url: selfCanonical,
+            siteName: 'تقدير ليبيا | Tagdeer Libya',
             locale: isAr ? 'ar_LY' : 'en_US',
+            alternateLocale: isAr ? ['en_US'] : ['ar_LY'],
             type: 'article',
             images: [{ url: ogImage, width: 1200, height: 630, alt: isAr ? guide.titleAr : guide.titleEn }],
         },
@@ -1360,14 +1530,34 @@ export function buildGuideJsonLd(guide, rankedPlaces = [], lang = 'ar') {
     const coverAbsolute = guide.coverImage
         ? (guide.coverImage.startsWith('http') ? guide.coverImage : `${siteUrl}${guide.coverImage}`)
         : null;
+    const geoInfo = getRegionGeoCoordinates(guide.citySlug || 'libya');
 
     const collectionJsonLd = {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
+        '@id': `${guideUrl}#collection`,
         name: isAr ? guide.titleAr : guide.titleEn,
         description: isAr ? guide.seoDescAr : guide.seoDescEn,
         url: guideUrl,
         inLanguage: isAr ? 'ar-LY' : 'en',
+        keywords: Array.isArray(guide.keywords) ? guide.keywords.join(', ') : undefined,
+        about: {
+            '@type': 'Place',
+            name: isAr ? geoInfo.nameAr : geoInfo.nameEn,
+            address: {
+                '@type': 'PostalAddress',
+                addressCountry: 'LY',
+            },
+            geo: {
+                '@type': 'GeoCoordinates',
+                latitude: geoInfo.latitude,
+                longitude: geoInfo.longitude,
+            },
+        },
+        speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: ['h1', '#guide-places-heading', '#guide-faq-heading'],
+        },
         ...(coverAbsolute
             ? {
                   primaryImageOfPage: {
@@ -1385,7 +1575,8 @@ export function buildGuideJsonLd(guide, rankedPlaces = [], lang = 'ar') {
             : {}),
         isPartOf: {
             '@type': 'WebSite',
-            name: 'تقدير | Tagdeer',
+            '@id': `${siteUrl}/#website`,
+            name: 'تقدير ليبيا | Tagdeer Libya',
             url: siteUrl,
         },
         mainEntity: {
@@ -1415,7 +1606,7 @@ export function buildGuideJsonLd(guide, rankedPlaces = [], lang = 'ar') {
                 '@type': 'ListItem',
                 position: 2,
                 name: isAr ? 'أدلة ليبيا' : 'Libya Guides',
-                item: `${siteUrl}/guides`,
+                item: isAr ? `${siteUrl}/guides` : `${siteUrl}/guides?lang=en`,
             },
             {
                 '@type': 'ListItem',

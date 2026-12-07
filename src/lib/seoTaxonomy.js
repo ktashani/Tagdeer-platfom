@@ -147,6 +147,16 @@ export const SEO_CATEGORIES = [
         introAr: 'استكشف أبرز المعالم السياحية ومواقع التراث العالمي المسجّلة في اليونسكو في ليبيا (لبدة الكبرى، صبراتة، شحات، غدامس، أكاكوس، والسرايا الحمراء) مرتّبة حسب تجارب الزوار ومؤشر القَدْر مع روابط الوصول المباشر.',
         introEn: 'Explore Libya’s UNESCO World Heritage Sites and iconic tourist landmarks (Leptis Magna, Sabratha, Cyrene, Ghadames, Tadrart Acacus, Tripoli’s Red Castle) with live visitor Tagdeer and direct Google Maps navigation.',
     },
+    {
+        slug: 'beauty-wellness',
+        dbValues: ['Beauty & Salon', 'Beauty & Wellness', 'Spa', 'تجميل وصالونات', 'الجمال والعناية والسبا'],
+        ar: 'صالونات التجميل والسبا والعناية بالبشرة',
+        arSingular: 'صالون تجميل أو عيادة عناية بالبشرة',
+        en: 'Beauty Salons, Ladies Spas & Skincare',
+        schemaType: 'BeautySalon',
+        introAr: 'تصفّحي تقييمات وتجارب السيدات لأفضل صالونات التجميل، مكياج العرائس، سبا السيدات، وعيادات الجلدية والليزر والعناية بالبشرة في طرابلس وبنغازي وليبيا عبر مؤشر القَدْر الموثّق.',
+        introEn: 'Browse verified women’s community Tagdeer evaluations and Gader Index rankings for ladies-only beauty salons, bridal makeup studios, private wellness spas, and dermatology clinics across Tripoli, Benghazi, and Libya.',
+    },
 ];
 
 const EXTRA_REGION_LABELS = [
@@ -229,10 +239,42 @@ export function getSchemaTypeForBusiness(business) {
     if (/فندق|hotel|radisson|corinthia|tolip|uzu/i.test(bizName)) return 'Hotel';
     if (/طيران|خطوط|airlines|airways|air|fly oya|medsky/i.test(bizName)) return 'Airline';
     if (/مستشفى|hospital/i.test(bizName)) return 'Hospital';
-    if (/مول|mall/i.test(bizName)) return 'ShoppingCenter';
+    if (/سبا|spa|فيلا سيلين/i.test(bizName) && !/صالون|salon/i.test(bizName)) return 'DaySpa';
+    if (/عيادة|جلدية|تجميل طبي|dermatology|beauty clinic|كلينك|لاروز|ديرميكا/i.test(bizName)) return 'MedicalClinic';
+    if (/صالون|salon|beauty|microblading|العناية الطبية بالبشرة/i.test(bizName) || categoryName.toLowerCase() === 'beauty & salon') return 'BeautySalon';
+    if (/مول|mall|سوق المشير|gold souk/i.test(bizName)) return 'ShoppingCenter';
     if (/صيدلية|pharmacy/i.test(bizName) || categoryName.toLowerCase() === 'pharmacy') return 'Pharmacy';
     if (/مقهى|كافيه|cafe|coffee|espresso/i.test(bizName)) return 'CafeOrCoffeeShop';
 
     const matched = resolveCategoryByDbName(categoryName);
     return matched?.schemaType || 'LocalBusiness';
+}
+
+const REGION_GEO_MAP = {
+    tripoli: { latitude: 32.8872, longitude: 13.1913, nameAr: 'طرابلس، ليبيا', nameEn: 'Tripoli, Libya' },
+    benghazi: { latitude: 32.1194, longitude: 20.0868, nameAr: 'بنغازي، ليبيا', nameEn: 'Benghazi, Libya' },
+    misrata: { latitude: 32.3754, longitude: 15.0925, nameAr: 'مصراتة، ليبيا', nameEn: 'Misrata, Libya' },
+    sabratha: { latitude: 32.8053, longitude: 12.4847, nameAr: 'صبراتة، ليبيا', nameEn: 'Sabratha, Libya' },
+    'al-khums': { latitude: 32.6392, longitude: 14.2906, nameAr: 'لبدة الكبرى، الخمس، ليبيا', nameEn: 'Leptis Magna, Al-Khums, Libya' },
+    ghadames: { latitude: 30.1337, longitude: 9.5007, nameAr: 'غدامس، ليبيا', nameEn: 'Ghadames, Libya' },
+    shahat: { latitude: 32.8256, longitude: 21.8579, nameAr: 'شحات (قورينا)، الجبل الأخضر، ليبيا', nameEn: 'Cyrene (Shahat), Libya' },
+    ghat: { latitude: 24.9633, longitude: 10.1800, nameAr: 'تادرارت أكاكوس، غات، ليبيا', nameEn: 'Tadrart Acacus, Ghat, Libya' },
+    ubari: { latitude: 26.5903, longitude: 12.7751, nameAr: 'بحيرات أوباري، فزان، ليبيا', nameEn: 'Ubari Lakes, Fezzan, Libya' },
+    libya: { latitude: 32.8872, longitude: 13.1913, nameAr: 'ليبيا', nameEn: 'Libya' },
+};
+
+export function getRegionGeoCoordinates(regionInput) {
+    if (!regionInput) return REGION_GEO_MAP.libya;
+    const raw = String(regionInput).trim().toLowerCase();
+    if (REGION_GEO_MAP[raw]) return REGION_GEO_MAP[raw];
+    if (/بنغازي|benghazi/.test(raw)) return REGION_GEO_MAP.benghazi;
+    if (/مصراتة|misrata/.test(raw)) return REGION_GEO_MAP.misrata;
+    if (/طرابلس|tripoli/.test(raw)) return REGION_GEO_MAP.tripoli;
+    if (/صبراتة|sabratha/.test(raw)) return REGION_GEO_MAP.sabratha;
+    if (/لبدة|خمس|khums|khoms/.test(raw)) return REGION_GEO_MAP['al-khums'];
+    if (/غدامس|ghadames/.test(raw)) return REGION_GEO_MAP.ghadames;
+    if (/شحات|قورينا|البيضاء|الجبل|cyrene|shahat|bayda/.test(raw)) return REGION_GEO_MAP.shahat;
+    if (/غات|أكاكوس|ghat|acacus/.test(raw)) return REGION_GEO_MAP.ghat;
+    if (/أوباري|ubari|awbari/.test(raw)) return REGION_GEO_MAP.ubari;
+    return REGION_GEO_MAP.libya;
 }

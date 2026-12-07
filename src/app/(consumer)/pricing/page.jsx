@@ -105,25 +105,25 @@ export default function PricingPage() {
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
 
             {/* Hero */}
-            <section className="bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900 pt-32 pb-24 px-4 relative overflow-hidden">
+            <section className="bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900 pt-16 pb-20 sm:pt-28 sm:pb-24 px-4 relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.18),transparent_55%)] pointer-events-none"></div>
                 <div className="max-w-4xl mx-auto text-center relative z-10">
-                    <h1 className="text-4xl md:text-6xl font-black text-white mb-6 leading-tight">
+                    <h1 className="text-3xl sm:text-4xl md:text-6xl font-black text-white mb-5 sm:mb-6 leading-tight">
                         {lang === 'ar' ? 'تحكم في سمعة نشاطك التجاري.' : 'Take Control of Your Business Reputation.'}
                     </h1>
-                    <p className="text-xl md:text-2xl text-blue-200 mb-10 max-w-3xl mx-auto">
+                    <p className="text-base sm:text-xl md:text-2xl text-blue-200 mb-8 sm:mb-10 max-w-3xl mx-auto leading-relaxed">
                         {lang === 'ar'
                             ? 'انضم إلى منصة تقدير للشركاء. تفاعل مع العملاء، امنع التقييمات الوهمية، وزد من مبيعاتك من خلال أدوات مبنية خصيصاً لنجاحك.'
                             : 'Join the Tagdeer Merchant Platform. Engage customers, block fake reviews, and boost sales with tools built for your success.'}
                     </p>
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                        <Link href="/merchant/login">
-                            <Button size="lg" className="h-14 px-8 text-lg font-bold bg-white text-blue-900 hover:bg-slate-100 shadow-xl rounded-full w-full sm:w-auto">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
+                        <Link href="/merchant/login" className="w-full sm:w-auto">
+                            <Button size="lg" className="h-14 px-8 text-base sm:text-lg font-bold bg-white text-blue-900 hover:bg-slate-100 shadow-xl rounded-full w-full sm:w-auto">
                                 {lang === 'ar' ? 'سجل كشريك الآن' : 'Sign up as a Merchant'}
                             </Button>
                         </Link>
-                        <Link href="#pricing">
-                            <Button size="lg" className="h-14 px-8 text-lg font-bold bg-white/10 border-2 border-white/40 text-white hover:bg-white/20 backdrop-blur-sm rounded-full w-full sm:w-auto">
+                        <Link href="#pricing" className="w-full sm:w-auto">
+                            <Button size="lg" className="h-14 px-8 text-base sm:text-lg font-bold bg-white/10 border-2 border-white/40 text-white hover:bg-white/20 backdrop-blur-sm rounded-full w-full sm:w-auto">
                                 {lang === 'ar' ? 'عرض الباقات' : 'View Pricing Plans'}
                             </Button>
                         </Link>
@@ -178,7 +178,7 @@ export default function PricingPage() {
                         return (
                             <div
                                 key={tier.id}
-                                className={`rounded-3xl border p-10 transition-all relative flex flex-col ${isPopular
+                                className={`rounded-3xl border p-6 sm:p-10 transition-all relative flex flex-col ${isPopular
                                     ? 'bg-gradient-to-b from-indigo-900 to-slate-900 border-indigo-500 shadow-2xl shadow-indigo-500/20 transform md:-translate-y-6'
                                     : isFree
                                         ? 'bg-white dark:bg-slate-900 border-emerald-200 dark:border-emerald-900 shadow-sm hover:shadow-xl'
@@ -186,12 +186,12 @@ export default function PricingPage() {
                                     }`}
                             >
                                 {isPopular && (
-                                    <div className={`absolute top-0 ${isRTL ? 'left-10' : 'right-10'} -translate-y-1/2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-5 py-1.5 rounded-full text-sm font-bold flex items-center gap-1 shadow-lg`}>
+                                    <div className={`absolute top-0 ${isRTL ? 'left-6 sm:left-10' : 'right-6 sm:right-10'} -translate-y-1/2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1 shadow-lg`}>
                                         <Crown className="w-4 h-4" /> {lang === 'ar' ? 'الأكثر رواجاً' : 'MOST POPULAR'}
                                     </div>
                                 )}
                                 {isFree && (
-                                    <div className={`absolute top-0 ${isRTL ? 'left-10' : 'right-10'} -translate-y-1/2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-5 py-1.5 rounded-full text-sm font-bold flex items-center gap-1 shadow-lg`}>
+                                    <div className={`absolute top-0 ${isRTL ? 'left-6 sm:left-10' : 'right-6 sm:right-10'} -translate-y-1/2 bg-gradient-to-r from-emerald-500 to-teal-500 text-white px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1 shadow-lg`}>
                                         <Sparkles className="w-4 h-4" /> {lang === 'ar' ? 'ابدأ مجاناً' : 'START FREE'}
                                     </div>
                                 )}

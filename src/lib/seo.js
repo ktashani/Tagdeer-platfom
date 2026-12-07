@@ -6,6 +6,7 @@
  */
 
 import {
+    getRegionGeoCoordinates,
     getSchemaTypeForBusiness,
     resolveCategoryByDbName,
     resolveRegionByDbName,
@@ -91,23 +92,47 @@ export function buildStorefrontMetadata({ slug, storefront, business, lang = 'ar
 
     const title = seo.title || (isEn ? defaultEnTitle : defaultArTitle);
     const description = seo.description || (isEn ? defaultEnDesc : defaultArDesc);
+    const selfCanonical = isEn ? `${canonicalUrl}?lang=en` : canonicalUrl;
+
+    const autoKeywords = Array.from(
+        new Set(
+            [
+                name,
+                englishName,
+                `تقييم ${name}`,
+                `${name} ${arLocation.primary || regionInfo.ar}`,
+                categoryInfo ? `${categoryInfo.ar} ${regionInfo.arIn}` : null,
+                categoryInfo ? `best ${categoryInfo.en} ${regionInfo.enIn}` : null,
+                englishName ? `${englishName} ${regionInfo.en} reviews` : null,
+                'مؤشر القَدْر',
+                'تقدير ليبيا',
+                'Tagdeer Libya',
+                'Gader Index',
+            ].filter(Boolean)
+        )
+    );
 
     const meta = {
         title,
         description,
+        keywords: autoKeywords,
         alternates: {
-            canonical: canonicalUrl,
+            canonical: selfCanonical,
             languages: {
                 'ar-LY': canonicalUrl,
-                'en-US': `${canonicalUrl}?lang=en`,
+                ar: canonicalUrl,
+                'en-LY': `${canonicalUrl}?lang=en`,
+                en: `${canonicalUrl}?lang=en`,
+                'x-default': canonicalUrl,
             },
         },
         openGraph: {
             title,
             description,
-            url: canonicalUrl,
-            siteName: 'تقدير | Tagdeer Libya',
+            url: selfCanonical,
+            siteName: 'تقدير ليبيا | Tagdeer Libya',
             locale: isEn ? 'en_US' : 'ar_LY',
+            alternateLocale: isEn ? ['ar_LY'] : ['en_US'],
             images: [{ url: ogImageUrl, width: 1200, height: 630, alt: `${name} - مؤشر القَدْر | تقدير` }],
             type: 'website',
         },
@@ -191,9 +216,11 @@ export function buildStorefrontJsonLd({
             },
         }));
 
+    const regionGeo = getRegionGeoCoordinates(business?.region);
     const jsonLd = {
         '@context': 'https://schema.org',
         '@type': schemaType,
+        '@id': `${canonicalUrl}#entity`,
         name: business?.name || storefront?.slug || 'Tagdeer Business',
         ...(seo.english_name ? { alternateName: seo.english_name } : {}),
         description:
@@ -203,12 +230,22 @@ export function buildStorefrontJsonLd({
                 : undefined),
         image: resolvedImage,
         url: canonicalUrl,
+        inLanguage: ['ar-LY', 'en'],
         address: {
             '@type': 'PostalAddress',
             ...(streetAddress ? { streetAddress } : {}),
             addressLocality: business?.region || 'Tripoli',
             addressRegion: business?.region || 'Tripoli',
             addressCountry: 'LY',
+        },
+        geo: {
+            '@type': 'GeoCoordinates',
+            latitude: regionGeo.latitude,
+            longitude: regionGeo.longitude,
+        },
+        areaServed: {
+            '@type': 'City',
+            name: regionInfo.en,
         },
         ...(contacts.phone ? { telephone: contacts.phone } : {}),
         ...(sameAs.length > 0 ? { sameAs } : {}),
@@ -383,16 +420,27 @@ export function buildOrganizationJsonLd() {
             addressLocality: 'Tripoli',
             addressCountry: 'LY',
         },
-        areaServed: {
-            '@type': 'Country',
-            name: 'Libya',
-        },
+        areaServed: [
+            { '@type': 'Country', name: 'Libya' },
+            { '@type': 'City', name: 'Tripoli' },
+            { '@type': 'City', name: 'Benghazi' },
+            { '@type': 'City', name: 'Misrata' },
+            { '@type': 'Place', name: 'Leptis Magna' },
+            { '@type': 'Place', name: 'Sabratha' },
+            { '@type': 'Place', name: 'Cyrene' },
+            { '@type': 'Place', name: 'Ghadames' },
+            { '@type': 'Place', name: 'Tadrart Acacus' },
+        ],
         knowsAbout: [
             'Libya Business Directory',
             'Gader Index Trust Ledger',
             'Tripoli, Benghazi & Misrata Cafes and Restaurants',
             'Libya UNESCO World Heritage Travel Guides',
             'Libyan Traditional Food & Street Food Culture',
+            'International Restaurants in Tripoli & Benghazi',
+            'Libya Ladies Beauty Salons, Spas & Skincare Clinics',
+            'Libyan Bridal Shopping, Gold Souk & Traditional Rida',
+            'Merchant Loyalty Coupons & Digital Gader Card',
         ],
         publishingPrinciples: `${siteUrl}/terms`,
         contactPoint: {
@@ -458,13 +506,13 @@ export function buildSiteNavigationJsonLd() {
             url: `${siteUrl}/blog`,
         },
         {
-            name: 'المطاعم العالمية في ليبيا | International Dining',
-            description: 'دليل أفضل المطاعم الهندية، الإيطالية، التركية، اللبنانية والآسيوية في طرابلس وبنغازي ومصراتة.',
-            url: `${siteUrl}/guides/best-international-restaurants-libya`,
+            name: 'عالم المرأة والجمال في ليبيا | Women & Beauty Guide',
+            description: 'أفضل صالونات التجميل، سبا السيدات، عيادات العناية بالبشرة، والمقاهي النسائية الراقية في طرابلس وبنغازي.',
+            url: `${siteUrl}/guides/best-ladies-salons-spas-boutiques-libya`,
         },
         {
             name: 'أضف نشاطاً تجارياً أو وثّق صفحتك',
-            description: 'أضف نشاطاً تجارياً لدليل الثقة المجتمعي أو وثّق صفحتك مجاناً عبر بوابة التجار.',
+            description: 'أضف نشاطاً تجارياً لدليل الثقة المجتمعي أو وثّق صفحتك مجاناً واحصل على حملة 25 كوبون ولاء.',
             url: `${siteUrl}/add`,
         },
     ];

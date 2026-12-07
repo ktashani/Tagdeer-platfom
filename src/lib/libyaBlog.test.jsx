@@ -27,8 +27,8 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         vi.unstubAllEnvs();
     });
 
-    it('contains 9 complete bilingual editorial tourism, food-culture & international dining articles with real openly-licensed photos', () => {
-        expect(LIBYA_BLOG_POSTS.length).toBe(9);
+    it('contains 12 complete bilingual editorial tourism, food-culture, international dining & women lifestyle articles with real openly-licensed photos', () => {
+        expect(LIBYA_BLOG_POSTS.length).toBe(12);
         const slugs = new Set();
         for (const post of LIBYA_BLOG_POSTS) {
             expect(post.slug).toBeTruthy();
@@ -45,6 +45,26 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
             expect(BLOG_CATEGORIES.some((c) => c.id === post.category)).toBe(true);
         }
 
+        // Verify coffee blog no longer shows tea image
+        const coffeePost = getBlogPostBySlug('specialty-coffee-culture-tripoli-neighborhood-walk');
+        expect(coffeePost).not.toBeNull();
+        expect(coffeePost.coverAltEn.toLowerCase()).not.toContain('tea');
+        expect(coffeePost.coverAltEn.toLowerCase()).toContain('cappuccino');
+        expect(coffeePost.photoCredit.sourceUrl).not.toContain('%D8%B4%D8%A7%D9%87%D9%8A');
+
+        // Verify Libyan photographers are credited on upgraded food, skyline, and bridal gold souk articles
+        expect(getBlogPostBySlug('libyan-food-guide-bazeen-couscous-seafood')?.photoCredit?.author).toBe('Saleh Al-Zahaf');
+        expect(getBlogPostBySlug('best-hotels-malls-family-outings-libya')?.photoCredit?.author).toBe('Sulaiman Al-Barghouthi');
+        expect(getBlogPostBySlug('libyan-traditional-sandwiches-street-food-culture-guide')?.photoCredit?.author).toBe('Wesam alhmale');
+
+        // Verify 3 new women-interest blogs with inline tryAtPlaces venue cards
+        const womenPosts = LIBYA_BLOG_POSTS.filter((p) => p.category === 'women');
+        expect(womenPosts).toHaveLength(3);
+        for (const wp of womenPosts) {
+            expect(wp.sections.every((s) => Array.isArray(s.tryAtPlaces) && s.tryAtPlaces.length >= 2)).toBe(true);
+        }
+        expect(getBlogPostBySlug('libyan-bridal-guide-gold-souk-rida-preparations')?.photoCredit?.author).toBe('Abdul-Jawad Elhusuni');
+
         const foodCulturePost = getBlogPostBySlug('libyan-traditional-sandwiches-street-food-culture-guide');
         expect(foodCulturePost).not.toBeNull();
         expect(foodCulturePost.sections.every((s) => Array.isArray(s.tryAtPlaces) && s.tryAtPlaces.length >= 2)).toBe(true);
@@ -59,19 +79,23 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         expect(getRelatedBlogPosts(tripoliGuide.slug, 3)).toHaveLength(3);
     });
 
-    it('builds bilingual BlogPosting, BreadcrumbList, and FAQPage JSON-LD plus article OpenGraph metadata', () => {
+    it('builds bilingual self-referencing metadata, GEO BlogPosting, BreadcrumbList, and FAQPage JSON-LD', () => {
         vi.stubEnv('NEXT_PUBLIC_ROOT_DOMAIN', 'tagdeer.app');
         const post = getBlogPostBySlug('what-to-do-in-tripoli-libya-48-hour-guide');
 
         const indexMeta = buildBlogIndexMetadata('en');
-        expect(indexMeta.alternates.canonical).toBe('https://tagdeer.app/blog');
+        expect(indexMeta.alternates.canonical).toBe('https://tagdeer.app/blog?lang=en');
+        expect(indexMeta.alternates.languages['x-default']).toBe('https://tagdeer.app/blog');
         expect(indexMeta.openGraph.locale).toBe('en_US');
 
         const metaEn = buildBlogPostMetadata(post, 'en');
         expect(metaEn.title).toContain('Tripoli');
+        expect(metaEn.alternates.canonical).toBe(`https://tagdeer.app/blog/${post.slug}?lang=en`);
         expect(metaEn.openGraph.type).toBe('article');
         expect(metaEn.openGraph.images[0].url).toBe('https://tagdeer.app/images/blog/tripoli-old-city-guide.jpg');
-        expect(metaEn.alternates.languages['en-US']).toBe(`https://tagdeer.app/blog/${post.slug}?lang=en`);
+        expect(metaEn.alternates.languages.en).toBe(`https://tagdeer.app/blog/${post.slug}?lang=en`);
+        expect(metaEn.alternates.languages['ar-LY']).toBe(`https://tagdeer.app/blog/${post.slug}`);
+        expect(metaEn.alternates.languages['x-default']).toBe(`https://tagdeer.app/blog/${post.slug}`);
 
         const { articleJsonLd, breadcrumbJsonLd, faqJsonLd } = buildBlogPostJsonLd(
             post,
@@ -79,6 +103,10 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
             'ar'
         );
         expect(articleJsonLd['@type']).toBe('BlogPosting');
+        expect(articleJsonLd.about['@type']).toBe('Place');
+        expect(articleJsonLd.about.geo['@type']).toBe('GeoCoordinates');
+        expect(articleJsonLd.speakable['@type']).toBe('SpeakableSpecification');
+        expect(articleJsonLd.isAccessibleForFree).toBe(true);
         expect(articleJsonLd.image['@type']).toBe('ImageObject');
         expect(articleJsonLd.image.creator.name).toBe('Abdulaziz alkeelani');
         expect(articleJsonLd.image.creditText).toContain('Abdulaziz alkeelani');

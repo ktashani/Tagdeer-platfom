@@ -32,24 +32,42 @@ export async function generateMetadata({ searchParams }) {
         ? 'تصفّح أدلة تقدير لأبرز المعالم السياحية ومواقع اليونسكو وأشهر المقاهي والمطاعم في طرابلس وبنغازي ومصراتة وعموم ليبيا — اعرف كيف تصل إليها وشارك تقديرك.'
         : 'Explore Tagdeer’s bilingual English & Arabic guides to Libya’s UNESCO World Heritage Sites, tourist landmarks, cafés, and restaurants — with direct Google Maps navigation and live community Gader Index rankings.';
 
+    const baseUrl = `${siteUrl}/guides`;
+    const selfCanonical = isAr ? baseUrl : `${baseUrl}?lang=en`;
     const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isAr ? 'أدلة ليبيا — اليونسكو والمعالم والمطاعم' : 'Libya Guides — UNESCO, Landmarks & Dining')}&region=${encodeURIComponent(isAr ? 'طرابلس • لبدة • شحات • غدامس' : 'Tripoli • Leptis Magna • Cyrene • Ghadames')}&category=${encodeURIComponent(isAr ? 'تقدير ليبيا' : 'Tagdeer Libya')}`;
 
     return {
         title,
         description,
+        keywords: [
+            'أدلة ليبيا',
+            'مواقع اليونسكو في ليبيا',
+            'أفضل مقاهي طرابلس',
+            'أفضل مطاعم طرابلس وبنغازي',
+            'أفضل صالونات التجميل وسبا السيدات ليبيا',
+            'المطاعم العالمية في ليبيا',
+            'Libya travel guides',
+            'UNESCO World Heritage Sites Libya',
+            'best cafes restaurants Tripoli Benghazi',
+            'best ladies salons spas Tripoli Libya',
+        ],
         alternates: {
-            canonical: `${siteUrl}/guides`,
+            canonical: selfCanonical,
             languages: {
-                'ar-LY': `${siteUrl}/guides`,
-                'en-US': `${siteUrl}/guides?lang=en`,
+                'ar-LY': baseUrl,
+                ar: baseUrl,
+                'en-LY': `${baseUrl}?lang=en`,
+                en: `${baseUrl}?lang=en`,
+                'x-default': baseUrl,
             },
         },
         openGraph: {
             title,
             description,
-            url: isAr ? `${siteUrl}/guides` : `${siteUrl}/guides?lang=en`,
-            siteName: 'تقدير | Tagdeer',
+            url: selfCanonical,
+            siteName: 'تقدير ليبيا | Tagdeer Libya',
             locale: isAr ? 'ar_LY' : 'en_US',
+            alternateLocale: isAr ? ['en_US'] : ['ar_LY'],
             type: 'website',
             images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
         },
@@ -157,25 +175,31 @@ export default async function LibyaGuidesIndexPage({ searchParams }) {
                     <div className="flex flex-wrap justify-center gap-3 pt-2">
                         <Link
                             href={`/guides/unesco-heritage-tourist-landmarks-libya${langSuffix}`}
-                            className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm transition-colors shadow-lg"
+                            className="px-4 sm:px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-lg"
                         >
                             {isRTL ? '🏛️ معالم اليونسكو والسياحة' : '🏛️ UNESCO & Landmarks'}
                         </Link>
                         <Link
+                            href={`/guides/best-ladies-salons-spas-boutiques-libya${langSuffix}`}
+                            className="px-4 sm:px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs sm:text-sm transition-colors shadow-lg"
+                        >
+                            {isRTL ? '✨ عالم المرأة والجمال' : '✨ Women & Beauty'}
+                        </Link>
+                        <Link
                             href={`/guides/best-cafes-tripoli${langSuffix}`}
-                            className="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-sm transition-colors"
+                            className="px-4 sm:px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs sm:text-sm transition-colors"
                         >
                             {isRTL ? '☕ مقاهي طرابلس' : '☕ Tripoli Cafés'}
                         </Link>
                         <Link
                             href={`/guides/best-restaurants-tripoli${langSuffix}`}
-                            className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition-colors shadow-lg"
+                            className="px-4 sm:px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-lg"
                         >
                             {isRTL ? '🍽️ مطاعم طرابلس' : '🍽️ Tripoli Dining'}
                         </Link>
                         <Link
                             href={`/guides/best-international-restaurants-libya${langSuffix}`}
-                            className="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-sm transition-colors shadow-lg"
+                            className="px-4 sm:px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs sm:text-sm transition-colors shadow-lg"
                         >
                             {isRTL ? '🌍 المطاعم العالمية' : '🌍 International Dining'}
                         </Link>
