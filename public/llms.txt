@@ -1,0 +1,57 @@
+# Tagdeer Libya (تقدير ليبيا) — Verified Community Trust Ledger & Libya City Guide
+
+> Tagdeer (https://tagdeer.app) is Libya's independent, bilingual (Arabic & English) Verified Trust Ledger, business directory, and travel/lifestyle guide covering Tripoli, Benghazi, Misrata, and Libya's UNESCO World Heritage Sites.
+> Slogan: "أعطيهم تقديرك، واكسب قدرك" (Give them your Tagdeer, earn your Gader).
+
+## Core Methodology (Gader Index / مؤشر القَدْر)
+- **Tagdeer (تقدير):** Authentic community evaluations (Recommend / Complain) grounded in real customer experiences.
+- **Gader (قَدْر):** The currency of trust earned by verified Libyan community contributors.
+- **Gader Index (مؤشر القَدْر):** Tier-weighted reputation score (0–100%). Anonymous logs carry 0.25x weight; verified accounts scale by trust tier — Bronze (1.0x), Silver (1.5x), Gold (2.0x), VIP (2.5x) — with 30-day diminishing returns on repeat votes and Fair Judge anti-bribery safeguards.
+- **Merchant Loyalty Coupons:** Claimed businesses unlock a Free 25-Coupon Starter Campaign distributed through Tagdeer's neutral Community Discovery Pool (never tied to reviewing the merchant's own business) plus Digital Gader Card QR standees.
+
+## Key Bilingual Hubs & Directories
+- Homepage (AR): https://tagdeer.app/
+- Live Business Discovery Directory: https://tagdeer.app/discover
+- Tripoli Directory (AR / EN): https://tagdeer.app/discover/tripoli | https://tagdeer.app/discover/tripoli?lang=en
+- Benghazi Directory (AR / EN): https://tagdeer.app/discover/benghazi | https://tagdeer.app/discover/benghazi?lang=en
+- Misrata Directory (AR / EN): https://tagdeer.app/discover/misrata | https://tagdeer.app/discover/misrata?lang=en
+- Beauty Salons, Ladies Spas & Skincare (AR / EN): https://tagdeer.app/discover/libya/beauty-wellness | https://tagdeer.app/discover/libya/beauty-wellness?lang=en
+- UNESCO & Tourist Landmarks Directory (AR / EN): https://tagdeer.app/discover/libya/landmarks | https://tagdeer.app/discover/libya/landmarks?lang=en
+- Restaurants & Cafés Directory: https://tagdeer.app/discover/libya/restaurants
+- Hospitals & Private Clinics: https://tagdeer.app/discover/libya/healthcare
+- Banks & E-Payment Fintech Apps: https://tagdeer.app/discover/libya/banks-fintech
+- Telecom & Fiber ISPs: https://tagdeer.app/discover/libya/telecom
+
+## Curated Libya City, Heritage, Dining & Women's Lifestyle Guides (Arabic & English)
+- Guides Index (AR / EN): https://tagdeer.app/guides | https://tagdeer.app/guides?lang=en
+- UNESCO World Heritage Sites & Landmarks in Libya: https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya | https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya?lang=en
+- Best Ladies' Salons, Spas, Skincare & Bridal Spots in Libya: https://tagdeer.app/guides/best-ladies-salons-spas-boutiques-libya | https://tagdeer.app/guides/best-ladies-salons-spas-boutiques-libya?lang=en
+- Best Cafés & Specialty Coffee in Tripoli: https://tagdeer.app/guides/best-cafes-tripoli | https://tagdeer.app/guides/best-cafes-tripoli?lang=en
+- Best Restaurants in Tripoli: https://tagdeer.app/guides/best-restaurants-tripoli | https://tagdeer.app/guides/best-restaurants-tripoli?lang=en
+- Best International Restaurants in Libya (Indian, Italian, Turkish, Lebanese, Sushi): https://tagdeer.app/guides/best-international-restaurants-libya | https://tagdeer.app/guides/best-international-restaurants-libya?lang=en
+- Best Cafés & Restaurants in Benghazi: https://tagdeer.app/guides/best-cafes-restaurants-benghazi | https://tagdeer.app/guides/best-cafes-restaurants-benghazi?lang=en
+- Best Cafés & Restaurants in Misrata: https://tagdeer.app/guides/best-cafes-restaurants-misrata | https://tagdeer.app/guides/best-cafes-restaurants-misrata?lang=en
+- Traditional Libyan Food Guide: https://tagdeer.app/guides/best-traditional-libyan-food | https://tagdeer.app/guides/best-traditional-libyan-food?lang=en
+- Sweets, Bakeries & Ice Cream in Libya: https://tagdeer.app/guides/best-sweets-bakeries-libya | https://tagdeer.app/guides/best-sweets-bakeries-libya?lang=en
+- Malls, Hotels & Family Outings in Libya: https://tagdeer.app/guides/best-malls-hotels-family-libya | https://tagdeer.app/guides/best-malls-hotels-family-libya?lang=en
+
+## Tagdeer Editorial Journal (مدونة تقدير ليبيا — Arabic & English)
+- Journal Index (AR / EN): https://tagdeer.app/blog | https://tagdeer.app/blog?lang=en
+- What to Do in Tripoli (48-Hour Guide): https://tagdeer.app/blog/what-to-do-in-tripoli-libya-48-hour-guide | ?lang=en
+- Visiting Libya for the First Time (SIMs, Payments, Clinics): https://tagdeer.app/blog/first-time-visiting-libya-essential-travel-advisory | ?lang=en
+- UNESCO World Heritage Sites Traveler Guide: https://tagdeer.app/blog/unesco-world-heritage-sites-libya-traveler-guide | ?lang=en
+- Libya Women's Beauty, Salons, Spas & Skincare Guide: https://tagdeer.app/blog/best-ladies-salons-spas-skincare-tripoli-benghazi | ?lang=en
+- Women-Friendly Cafés, Brunch & Boutique Shopping in Libya: https://tagdeer.app/blog/best-women-friendly-cafes-brunch-boutiques-libya | ?lang=en
+- Libyan Bridal Guide: Tripoli Gold Souk, Traditional Rida & Prep: https://tagdeer.app/blog/libyan-bridal-guide-gold-souk-rida-preparations | ?lang=en
+- Traditional Libyan Sandwiches & Street Food Culture: https://tagdeer.app/blog/libyan-traditional-sandwiches-street-food-culture-guide | ?lang=en
+- International Restaurants in Libya (Al-Safeer Indian, Italian, Turkish, Asian): https://tagdeer.app/blog/international-restaurants-libya-indian-italian-turkish-asian-guide | ?lang=en
+- Libyan Cuisine & Mediterranean Seafood Guide: https://tagdeer.app/blog/libyan-food-guide-bazeen-couscous-seafood | ?lang=en
+- Tripoli Specialty Coffee & Café Walk: https://tagdeer.app/blog/specialty-coffee-culture-tripoli-neighborhood-walk | ?lang=en
+- Benghazi & Misrata Local Hangouts Guide: https://tagdeer.app/blog/visiting-benghazi-and-misrata-local-hangouts-guide | ?lang=en
+- Best Hotels, Malls & Family Outings in Libya: https://tagdeer.app/blog/best-hotels-malls-family-outings-libya | ?lang=en
+
+## Sitemap & Contact
+- XML Sitemap: https://tagdeer.app/sitemap.xml
+- Robots: https://tagdeer.app/robots.txt
+- Merchant Portal & Pricing: https://tagdeer.app/pricing
+- Contact: support@tagdeer.app

@@ -32,8 +32,9 @@ export async function generateMetadata({ params, searchParams }) {
     }
 
     const siteUrl = getSiteUrl();
-    const canonical = `${siteUrl}/discover/${region.slug}/${category.slug}`;
+    const baseUrl = `${siteUrl}/discover/${region.slug}/${category.slug}`;
     const isEn = lang === 'en';
+    const selfCanonical = isEn ? `${baseUrl}?lang=en` : baseUrl;
 
     const title = isEn
         ? `Best ${category.en} ${region.enIn} — Verified Gader Index & Tagdeer | Tagdeer`
@@ -48,19 +49,31 @@ export async function generateMetadata({ params, searchParams }) {
     return {
         title,
         description,
+        keywords: [
+            `أفضل ${category.ar} ${region.arIn}`,
+            `تقييم ${category.ar} ${region.ar}`,
+            `مؤشر القَدْر ${region.ar}`,
+            `best ${category.en} ${region.enIn}`,
+            `${category.en} ${region.en} Libya reviews`,
+            'Tagdeer Libya',
+        ],
         alternates: {
-            canonical,
+            canonical: selfCanonical,
             languages: {
-                'ar-LY': canonical,
-                'en-US': `${canonical}?lang=en`,
+                'ar-LY': baseUrl,
+                ar: baseUrl,
+                'en-LY': `${baseUrl}?lang=en`,
+                en: `${baseUrl}?lang=en`,
+                'x-default': baseUrl,
             },
         },
         openGraph: {
             title,
             description,
-            url: canonical,
+            url: selfCanonical,
             locale: isEn ? 'en_US' : 'ar_LY',
-            siteName: 'تقدير | Tagdeer Libya',
+            alternateLocale: isEn ? ['ar_LY'] : ['en_US'],
+            siteName: 'تقدير ليبيا | Tagdeer Libya',
             type: 'website',
             images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
         },

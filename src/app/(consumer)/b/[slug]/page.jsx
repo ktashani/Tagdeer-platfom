@@ -250,7 +250,7 @@ export default async function PublicStorefront({ params, searchParams }) {
     const websiteUrl = contacts.website || business.website || business.external_url;
 
     return (
-        <main className="min-h-screen bg-[#f0f2f5] dark:bg-black/95 pb-24" dir={isRTL ? 'rtl' : 'ltr'}>
+        <div className="min-h-screen bg-[#f0f2f5] dark:bg-black/95 pb-28 md:pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
             {/* Structured Data JSON-LD */}
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(entityJsonLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
@@ -297,10 +297,10 @@ export default async function PublicStorefront({ params, searchParams }) {
                         href={bannerPhotoCredit.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="absolute bottom-3 end-3 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white/90 text-[11px] font-medium backdrop-blur-sm transition-colors"
+                        className="absolute bottom-3 end-3 z-20 max-w-[55%] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white/90 text-[11px] font-medium backdrop-blur-sm transition-colors"
                     >
                         <Camera className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
-                        <span>
+                        <span className="truncate">
                             {isRTL
                                 ? `تصوير: ${bannerPhotoCredit.authorAr || bannerPhotoCredit.author} (${bannerPhotoCredit.license})`
                                 : `Photo: ${bannerPhotoCredit.author} (${bannerPhotoCredit.license})`}
@@ -562,11 +562,11 @@ export default async function PublicStorefront({ params, searchParams }) {
                 )}
 
                 {/* ─── Action CTAs ────────────────────────────── */}
-                <div className="grid grid-cols-2 gap-4 mt-8">
+                <div className={`grid gap-3 sm:gap-4 mt-8 ${[contacts.phone, seo.whatsapp, websiteUrl && !contacts.phone, true].filter(Boolean).length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
                     {contacts.phone && (
                         <a
                             href={`tel:${contacts.phone}`}
-                            className="py-4 rounded-xl text-center text-white font-bold text-lg shadow-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                            className="py-3.5 sm:py-4 rounded-xl text-center text-white font-bold text-base sm:text-lg shadow-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
                             style={{ backgroundColor: theme.primaryColor }}
                         >
                             <Phone className="w-5 h-5" aria-hidden="true" /> {t.callNow}
@@ -577,7 +577,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                             href={`https://wa.me/${seo.whatsapp.replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="py-4 rounded-xl text-center bg-green-500 text-white font-bold text-lg shadow-sm hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
+                            className="py-3.5 sm:py-4 rounded-xl text-center bg-green-500 text-white font-bold text-base sm:text-lg shadow-sm hover:bg-green-600 transition-colors flex items-center justify-center gap-2"
                         >
                             <MessageCircle className="w-5 h-5" aria-hidden="true" /> {t.whatsapp}
                         </a>
@@ -587,7 +587,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                             href={ensureAbsoluteUrl(websiteUrl)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="py-4 rounded-xl text-center bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-lg shadow-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+                            className="py-3.5 sm:py-4 rounded-xl text-center bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-bold text-base sm:text-lg shadow-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
                         >
                             <Globe className="w-5 h-5" aria-hidden="true" /> {isRTL ? 'الموقع الرسمي' : 'Official Website'}
                         </a>
@@ -596,7 +596,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="py-4 rounded-xl text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white font-bold text-lg shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
+                        className="py-3.5 sm:py-4 rounded-xl text-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-white font-bold text-base sm:text-lg shadow-sm hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
                     >
                         <MapPin className="w-5 h-5" aria-hidden="true" /> {t.directions}
                     </a>
@@ -694,16 +694,16 @@ export default async function PublicStorefront({ params, searchParams }) {
                 </Link>
             </div>
 
-            {/* ─── Mobile Sticky Footer ──────────────────────── */}
-            <div className="fixed bottom-0 inset-x-0 p-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 md:hidden z-50">
-                <div className="flex gap-3 max-w-sm mx-auto">
+            {/* ─── Mobile Sticky Footer (with iOS Safe Area Inset) ──── */}
+            <div className="fixed bottom-0 inset-x-0 px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 md:hidden z-50">
+                <div className="flex gap-2.5 max-w-sm mx-auto">
                     {contacts.phone && (
                         <a
                             href={`tel:${contacts.phone}`}
-                            className="flex-1 py-3.5 rounded-xl text-center text-white font-bold shadow-md hover:opacity-90 flex items-center justify-center gap-2"
+                            className="flex-1 min-h-[46px] py-3 rounded-xl text-center text-white font-bold shadow-md hover:opacity-90 flex items-center justify-center gap-1.5 text-sm"
                             style={{ backgroundColor: theme.primaryColor }}
                         >
-                            <Phone className="w-5 h-5" aria-hidden="true" /> {t.call}
+                            <Phone className="w-4 h-4 shrink-0" aria-hidden="true" /> {t.call}
                         </a>
                     )}
                     {seo.whatsapp && (
@@ -712,14 +712,14 @@ export default async function PublicStorefront({ params, searchParams }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={t.whatsapp}
-                            className="flex-1 py-3.5 rounded-xl text-center bg-green-500 text-white font-bold shadow-md hover:bg-green-600 flex items-center justify-center gap-2"
+                            className="min-w-[48px] min-h-[46px] px-3.5 py-3 rounded-xl text-center bg-green-500 text-white font-bold shadow-md hover:bg-green-600 flex items-center justify-center"
                         >
                             <MessageCircle className="w-5 h-5" aria-hidden="true" />
                         </a>
                     )}
                     <a
                         href="#storefront-vote-section"
-                        className="flex-1 py-3.5 rounded-xl text-center bg-emerald-600 text-white font-bold shadow-md hover:bg-emerald-700 flex items-center justify-center gap-2 text-sm"
+                        className="flex-1 min-h-[46px] py-3 px-3 rounded-xl text-center bg-emerald-600 text-white font-bold shadow-md hover:bg-emerald-700 flex items-center justify-center gap-1.5 text-sm"
                     >
                         {t.leaveReview}
                     </a>
@@ -728,12 +728,12 @@ export default async function PublicStorefront({ params, searchParams }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={t.directions}
-                        className="px-4 py-3.5 rounded-xl text-center bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white font-bold shadow-sm flex items-center justify-center gap-1"
+                        className="min-w-[48px] min-h-[46px] px-3.5 py-3 rounded-xl text-center bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white font-bold shadow-sm flex items-center justify-center"
                     >
                         <MapPin className="w-5 h-5" aria-hidden="true" />
                     </a>
                 </div>
             </div>
-        </main>
+        </div>
     );
 }

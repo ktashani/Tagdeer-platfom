@@ -54,16 +54,16 @@ export function Navigation({
   return (
     <header className="bg-white shadow-md sticky top-0 z-50">
       <nav aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary Navigation'} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-20">
+        <div className="flex justify-between items-center h-16 sm:h-20">
           <Link
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}
             className="flex items-center gap-2 shrink-0 focus-visible:outline-2 focus-visible:outline-emerald-600 rounded-lg"
           >
-            <BadgeCheck className="h-10 w-10 text-green-600" aria-hidden="true" />
+            <BadgeCheck className="h-8 w-8 sm:h-10 sm:w-10 text-green-600 shrink-0" aria-hidden="true" />
             <div>
-              <span className="font-bold text-2xl text-blue-800 tracking-tight block leading-none">Tagdeer</span>
-              <span className="block text-xs text-slate-500 uppercase tracking-wider font-semibold mt-0.5">تـقــديـــر • Libya</span>
+              <span className="font-bold text-xl sm:text-2xl text-blue-800 tracking-tight block leading-none">Tagdeer</span>
+              <span className="block text-[11px] sm:text-xs text-slate-500 uppercase tracking-wider font-semibold mt-0.5">تـقــديـــر • Libya</span>
             </div>
           </Link>
 
@@ -123,12 +123,12 @@ export function Navigation({
             </div>
           </div>
 
-          <div className="md:hidden flex items-center gap-3">
+          <div className="md:hidden flex items-center gap-2">
             <button
               type="button"
               onClick={handleToggleLang}
               aria-label={lang === 'en' ? 'Switch to Arabic' : 'التبديل إلى الإنجليزية'}
-              className="bg-slate-100 px-3 py-1.5 rounded-lg font-bold text-sm"
+              className="bg-slate-100 hover:bg-slate-200 text-slate-800 min-h-[44px] min-w-[44px] px-3 rounded-xl font-bold text-sm inline-flex items-center justify-center transition-colors"
             >
               {lang === 'en' ? 'AR' : 'EN'}
             </button>
@@ -136,17 +136,21 @@ export function Navigation({
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-primary-menu"
               aria-label={lang === 'ar' ? 'فتح القائمة' : 'Toggle navigation menu'}
-              className="text-slate-600 hover:text-blue-600 p-1"
+              className="text-slate-700 hover:text-blue-600 min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center hover:bg-slate-100 transition-colors"
             >
-              {isMobileMenuOpen ? <X className="h-7 w-7" aria-hidden="true" /> : <Menu className="h-7 w-7" aria-hidden="true" />}
+              {isMobileMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
             </button>
           </div>
         </div>
       </nav>
 
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-white border-t border-slate-100 px-3 pt-2 pb-4 space-y-1 shadow-lg">
+        <div
+          id="mobile-primary-menu"
+          className="md:hidden bg-white border-t border-slate-100 px-3 pt-2 pb-5 space-y-1 shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto"
+        >
           <ul className="space-y-1 list-none m-0 p-0">
             {navItems.map(item => {
               const isActive = isItemActive(item.key);

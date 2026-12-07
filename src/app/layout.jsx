@@ -10,10 +10,14 @@ import {
 
 const siteUrl = getSiteUrl();
 const isNonProdSite = siteUrl.includes('staging.') || siteUrl.includes('.vercel.app');
-const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined;
+const googleVerification =
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || 'MlGJ3Bj1HpfNlL97Pu57slChopPSNnXUNvI2p-W_Yrc';
 const defaultOgImage = `${siteUrl}/api/og?name=${encodeURIComponent('تقدير ليبيا')}&region=${encodeURIComponent('ليبيا')}&category=${encodeURIComponent('سجل الثقة الموثّق')}`;
 
 export const viewport = {
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
     themeColor: '#059669',
 };
 
@@ -61,33 +65,59 @@ export const metadata = {
         'تقييم شركات ليبيا',
         'أفضل مقاهي طرابلس',
         'أفضل مطاعم طرابلس وبنغازي',
+        'مطاعم عالمية في ليبيا',
         'تقييم مصحات طرابلس',
         'تقييم عيادات بنغازي',
+        'أفضل صالونات التجميل طرابلس',
+        'سبا سيدات طرابلس وبنغازي',
+        'عيادات تجميل وجلدية ليبيا',
+        'دليل العروس الليبية سوق الذهب',
+        'السياحة في ليبيا مواقع اليونسكو',
         'مؤشر القَدْر',
         'شركات الشحن ليبيا',
         'تقييم المصارف الليبية',
         'Tagdeer Libya',
+        'Libya travel guide',
+        'what to do in Tripoli Libya',
+        'best cafes restaurants Tripoli Benghazi',
+        'UNESCO World Heritage Sites Libya',
+        'best beauty salons spas Tripoli Libya',
+        'Gader Index Libya',
     ],
     alternates: {
         canonical: siteUrl,
+        languages: {
+            'ar-LY': siteUrl,
+            ar: siteUrl,
+            'en-LY': `${siteUrl}/guides?lang=en`,
+            en: `${siteUrl}/guides?lang=en`,
+            'x-default': siteUrl,
+        },
     },
     openGraph: {
         type: 'website',
         locale: 'ar_LY',
+        alternateLocale: ['en_US'],
         url: siteUrl,
         siteName: 'تقدير ليبيا | Tagdeer Libya',
         title: 'تقدير ليبيا — أعطيهم تقديرك، واكسب قدرك',
         description:
-            'اطلع على مؤشر القَدْر وتجارب العملاء الحقيقية لأشهر الشركات، المقاهي، المطاعم، المصحات، والمصارف في ليبيا قبل ما تدفع.',
+            'اطلع على مؤشر القَدْر وتجارب العملاء الحقيقية لأشهر الشركات، المقاهي، المطاعم، المصحات، صالونات التجميل، ومعالم اليونسكو في ليبيا قبل ما تدفع.',
         images: [{ url: defaultOgImage, width: 1200, height: 630, alt: 'تقدير ليبيا — مؤشر القَدْر' }],
     },
     twitter: {
         card: 'summary_large_image',
         title: 'تقدير ليبيا — سجل الثقة الموثّق',
-        description: 'تقييمات حقيقية وموثّقة للشركات، المقاهي، المطاعم والخدمات في ليبيا عبر مؤشر القَدْر.',
+        description: 'تقييمات حقيقية وموثّقة للشركات، المقاهي، المطاعم، صالونات التجميل والسياحة في ليبيا عبر مؤشر القَدْر.',
         images: [defaultOgImage],
     },
-    ...(googleVerification ? { verification: { google: googleVerification } } : {}),
+    other: {
+        'geo.region': 'LY',
+        'geo.placename': 'Tripoli, Libya',
+        'geo.position': '32.8872;13.1913',
+        ICBM: '32.8872, 13.1913',
+    },
+    ...(googleVerification && !isNonProdSite ? { verification: { google: googleVerification } } : {}),
 };
 
 export default function RootLayout({ children }) {

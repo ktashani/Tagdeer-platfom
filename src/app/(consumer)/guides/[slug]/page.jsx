@@ -268,7 +268,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                 </div>
             </header>
 
-            <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20 space-y-10">
+            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-20 space-y-10">
                 {/* Community Ranking Challenge Banner */}
                 <section className="bg-white rounded-2xl border border-emerald-200 shadow-md p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
@@ -642,7 +642,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                         )}
                     </span>
                 </div>
-            </main>
+            </div>
         </div>
     );
 }

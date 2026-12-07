@@ -268,7 +268,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                     {/* Main Article Column */}
                     <article className="lg:col-span-8 space-y-10">
                         {/* Key Takeaways / At a Glance */}
-                        <section className="bg-gradient-to-br from-emerald-50 to-amber-50/60 rounded-3xl border border-emerald-200/80 p-6 sm:p-7 space-y-3">
+                        <section id="article-highlights" className="bg-gradient-to-br from-emerald-50 to-amber-50/60 rounded-3xl border border-emerald-200/80 p-5 sm:p-7 space-y-3">
                             <h2 className="text-base font-black text-emerald-950 flex items-center gap-2">
                                 <Sparkles className="w-5 h-5 text-emerald-600" aria-hidden="true" />
                                 <span>{isRTL ? 'خلاصة سريعة للزائر' : 'Traveler Quick Takeaways'}</span>
@@ -284,7 +284,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                         </section>
 
                         {/* Long-Form Editorial Sections */}
-                        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 space-y-10">
+                        <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-10 space-y-9 sm:space-y-10">
                             {post.sections.map((section) => (
                                 <section key={section.id} id={section.id} className="scroll-mt-24 space-y-4">
                                     <h2 className="text-2xl sm:text-3xl font-black text-slate-900 leading-snug">

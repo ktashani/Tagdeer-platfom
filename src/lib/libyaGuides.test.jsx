@@ -11,10 +11,10 @@ import {
 import GuideShareButton from '@/components/consumer/GuideShareButton';
 
 describe('libyaGuides SEO Catalog & Community Ranking', () => {
-    it('defines 9 unique curated guides including UNESCO landmarks and International Dining with real photo credits', () => {
-        expect(LIBYA_GUIDES.length).toBe(9);
+    it('defines 10 unique curated guides including UNESCO landmarks, International Dining & Women Beauty/Lifestyle with real photo credits', () => {
+        expect(LIBYA_GUIDES.length).toBe(10);
         const slugs = new Set(LIBYA_GUIDES.map((g) => g.slug));
-        expect(slugs.size).toBe(9);
+        expect(slugs.size).toBe(10);
 
         for (const guide of LIBYA_GUIDES) {
             expect(guide.titleAr.length).toBeGreaterThan(10);
@@ -22,6 +22,11 @@ describe('libyaGuides SEO Catalog & Community Ranking', () => {
             expect(guide.places.length).toBeGreaterThanOrEqual(7);
             expect(guide.faqs.length).toBeGreaterThanOrEqual(1);
         }
+
+        const womenGuide = getGuideBySlug('best-ladies-salons-spas-boutiques-libya');
+        expect(womenGuide).not.toBeNull();
+        expect(womenGuide.places.some((p) => p.slug === 'iconic-beauty-salon-spa-tripoli')).toBe(true);
+        expect(womenGuide.places.some((p) => p.slug === 'souq-al-mushir-gold-souk-tripoli')).toBe(true);
 
         const unescoGuide = getGuideBySlug('unesco-heritage-tourist-landmarks-libya');
         expect(unescoGuide).not.toBeNull();
@@ -64,15 +69,17 @@ describe('libyaGuides SEO Catalog & Community Ranking', () => {
         ]);
     });
 
-    it('generates valid bilingual metadata (ar-LY & en-US alternates) and Schema.org CollectionPage + ItemList + FAQPage JSON-LD', () => {
+    it('generates valid bilingual self-referencing metadata (ar-LY, en & x-default alternates) and GEO CollectionPage + ItemList + FAQPage JSON-LD', () => {
         const guide = getGuideBySlug('unesco-heritage-tourist-landmarks-libya');
         const metaAr = buildGuideMetadata(guide, 'ar');
         expect(metaAr.title).toContain('اليونسكو');
         expect(metaAr.alternates.canonical).toMatch(/\/guides\/unesco-heritage-tourist-landmarks-libya$/);
-        expect(metaAr.alternates.languages['en-US']).toMatch(/\/guides\/unesco-heritage-tourist-landmarks-libya\?lang=en$/);
+        expect(metaAr.alternates.languages.en).toMatch(/\/guides\/unesco-heritage-tourist-landmarks-libya\?lang=en$/);
+        expect(metaAr.alternates.languages['x-default']).toMatch(/\/guides\/unesco-heritage-tourist-landmarks-libya$/);
 
         const metaEn = buildGuideMetadata(guide, 'en');
         expect(metaEn.title).toContain('UNESCO');
+        expect(metaEn.alternates.canonical).toMatch(/\/guides\/unesco-heritage-tourist-landmarks-libya\?lang=en$/);
         expect(metaEn.openGraph.locale).toBe('en_US');
         expect(metaEn.openGraph.images[0].url).toMatch(/\/images\/landmarks\/leptis-magna\.jpg$/);
 
@@ -84,6 +91,8 @@ describe('libyaGuides SEO Catalog & Community Ranking', () => {
 
         expect(collectionJsonLd['@type']).toBe('CollectionPage');
         expect(collectionJsonLd.inLanguage).toBe('en');
+        expect(collectionJsonLd.about.geo['@type']).toBe('GeoCoordinates');
+        expect(collectionJsonLd.speakable['@type']).toBe('SpeakableSpecification');
         expect(collectionJsonLd.primaryImageOfPage['@type']).toBe('ImageObject');
         expect(collectionJsonLd.mainEntity['@type']).toBe('ItemList');
         expect(collectionJsonLd.mainEntity.itemListElement[0].name).toBe('Leptis Magna Archaeological Site');

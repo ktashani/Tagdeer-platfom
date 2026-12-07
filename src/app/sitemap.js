@@ -6,80 +6,131 @@ import { LIBYA_BLOG_POSTS } from '@/lib/libyaBlog';
 
 export const revalidate = 3600;
 
+function bilingualAlternates(arUrl, enUrl) {
+    return {
+        languages: {
+            'ar-LY': arUrl,
+            ar: arUrl,
+            'en-LY': enUrl,
+            en: enUrl,
+            'x-default': arUrl,
+        },
+    };
+}
+
 const STATIC_ROUTES = [
-    { path: '/', changeFrequency: 'daily', priority: 1.0 },
-    { path: '/blog', changeFrequency: 'daily', priority: 0.95 },
-    { path: '/guides', changeFrequency: 'daily', priority: 0.95 },
-    { path: '/discover', changeFrequency: 'hourly', priority: 0.9 },
-    { path: '/pricing', changeFrequency: 'weekly', priority: 0.7 },
-    { path: '/about', changeFrequency: 'monthly', priority: 0.5 },
-    { path: '/privacy', changeFrequency: 'yearly', priority: 0.3 },
-    { path: '/terms', changeFrequency: 'yearly', priority: 0.3 },
+    { path: '/', changeFrequency: 'daily', priority: 1.0, bilingual: false },
+    { path: '/blog', changeFrequency: 'daily', priority: 0.95, bilingual: true },
+    { path: '/guides', changeFrequency: 'daily', priority: 0.95, bilingual: true },
+    { path: '/discover', changeFrequency: 'hourly', priority: 0.9, bilingual: false },
+    { path: '/pricing', changeFrequency: 'weekly', priority: 0.7, bilingual: false },
+    { path: '/about', changeFrequency: 'monthly', priority: 0.5, bilingual: false },
+    { path: '/privacy', changeFrequency: 'yearly', priority: 0.3, bilingual: false },
+    { path: '/terms', changeFrequency: 'yearly', priority: 0.3, bilingual: false },
 ];
 
 export default async function sitemap() {
     const siteUrl = getSiteUrl();
     const now = new Date();
 
-    const staticEntries = STATIC_ROUTES.map((route) => ({
-        url: `${siteUrl}${route.path}`,
-        lastModified: now,
-        changeFrequency: route.changeFrequency,
-        priority: route.priority,
-    }));
-
-    // Programmatic Libyan City & City × Category SEO Hub URLs
-    const hubEntries = [];
-    for (const region of SEO_REGIONS) {
-        hubEntries.push({
-            url: `${siteUrl}/discover/${region.slug}`,
+    const staticEntries = [];
+    for (const route of STATIC_ROUTES) {
+        const arUrl = `${siteUrl}${route.path}`;
+        const enUrl = `${arUrl}?lang=en`;
+        staticEntries.push({
+            url: arUrl,
             lastModified: now,
-            changeFrequency: 'daily',
-            priority: 0.85,
+            changeFrequency: route.changeFrequency,
+            priority: route.priority,
+            ...(route.bilingual ? { alternates: bilingualAlternates(arUrl, enUrl) } : {}),
         });
-        for (const cat of SEO_CATEGORIES) {
-            hubEntries.push({
-                url: `${siteUrl}/discover/${region.slug}/${cat.slug}`,
+        if (route.bilingual) {
+            staticEntries.push({
+                url: enUrl,
                 lastModified: now,
-                changeFrequency: 'daily',
-                priority: 0.8,
+                changeFrequency: route.changeFrequency,
+                priority: Math.max(0.85, route.priority - 0.05),
+                alternates: bilingualAlternates(arUrl, enUrl),
             });
         }
     }
 
-    // Editorial Libya Advised-Address & UNESCO Guides (/guides/[slug]) with Arabic + English alternates
-    const guideEntries = LIBYA_GUIDES.map((guide) => {
-        const url = `${siteUrl}/guides/${guide.slug}`;
-        return {
-            url,
+    // Programmatic Libyan City & City × Category SEO Hub URLs (AR + EN alternates)
+    const hubEntries = [];
+    for (const region of SEO_REGIONS) {
+        const regAr = `${siteUrl}/discover/${region.slug}`;
+        const regEn = `${regAr}?lang=en`;
+        hubEntries.push({
+            url: regAr,
             lastModified: now,
             changeFrequency: 'daily',
-            priority: 0.9,
-            alternates: {
-                languages: {
-                    'ar-LY': url,
-                    'en-US': `${url}?lang=en`,
-                },
-            },
-        };
-    });
+            priority: 0.85,
+            alternates: bilingualAlternates(regAr, regEn),
+        });
+        hubEntries.push({
+            url: regEn,
+            lastModified: now,
+            changeFrequency: 'daily',
+            priority: 0.8,
+            alternates: bilingualAlternates(regAr, regEn),
+        });
+        for (const cat of SEO_CATEGORIES) {
+            const catAr = `${siteUrl}/discover/${region.slug}/${cat.slug}`;
+            const catEn = `${catAr}?lang=en`;
+            hubEntries.push({
+                url: catAr,
+                lastModified: now,
+                changeFrequency: 'daily',
+                priority: 0.8,
+                alternates: bilingualAlternates(catAr, catEn),
+            });
+        }
+    }
 
-    // Editorial Travel & Advisory Blog Articles (/blog/[slug]) with Arabic + English alternates
-    const blogEntries = LIBYA_BLOG_POSTS.map((post) => {
-        const url = `${siteUrl}/blog/${post.slug}`;
-        return {
-            url,
-            lastModified: new Date(post.updatedAt || post.publishedAt || now),
+    // Editorial Libya Advised-Address, UNESCO, Dining & Women Guides (/guides/[slug] AR + EN)
+    const guideEntries = [];
+    for (const guide of LIBYA_GUIDES) {
+        const arUrl = `${siteUrl}/guides/${guide.slug}`;
+        const enUrl = `${arUrl}?lang=en`;
+        const alternates = bilingualAlternates(arUrl, enUrl);
+        guideEntries.push({
+            url: arUrl,
+            lastModified: now,
+            changeFrequency: 'daily',
+            priority: 0.92,
+            alternates,
+        });
+        guideEntries.push({
+            url: enUrl,
+            lastModified: now,
+            changeFrequency: 'daily',
+            priority: 0.88,
+            alternates,
+        });
+    }
+
+    // Editorial Travel, Culinary & Women Lifestyle Blog Articles (/blog/[slug] AR + EN)
+    const blogEntries = [];
+    for (const post of LIBYA_BLOG_POSTS) {
+        const arUrl = `${siteUrl}/blog/${post.slug}`;
+        const enUrl = `${arUrl}?lang=en`;
+        const alternates = bilingualAlternates(arUrl, enUrl);
+        const lastMod = new Date(post.updatedAt || post.publishedAt || now);
+        blogEntries.push({
+            url: arUrl,
+            lastModified: lastMod,
             changeFrequency: 'weekly',
-            priority: 0.9,
-            alternates: {
-                languages: {
-                    'ar-LY': url,
-                    'en-US': `${url}?lang=en`,
-                },
-            },
-        };
-    });
+            priority: 0.92,
+            alternates,
+        });
+        blogEntries.push({
+            url: enUrl,
+            lastModified: lastMod,
+            changeFrequency: 'weekly',
+            priority: 0.88,
+            alternates,
+        });
+    }
 
     const baseEntries = [...staticEntries, ...blogEntries, ...guideEntries, ...hubEntries];
 
@@ -108,12 +159,17 @@ export default async function sitemap() {
 
         const storefrontEntries = storefronts
             .filter((sf) => sf.slug)
-            .map((sf) => ({
-                url: `${siteUrl}/b/${sf.slug}`,
-                lastModified: new Date(sf.updated_at || sf.created_at || now),
-                changeFrequency: 'daily',
-                priority: 0.8,
-            }));
+            .map((sf) => {
+                const arUrl = `${siteUrl}/b/${sf.slug}`;
+                const enUrl = `${arUrl}?lang=en`;
+                return {
+                    url: arUrl,
+                    lastModified: new Date(sf.updated_at || sf.created_at || now),
+                    changeFrequency: 'daily',
+                    priority: 0.8,
+                    alternates: bilingualAlternates(arUrl, enUrl),
+                };
+            });
 
         return [...baseEntries, ...storefrontEntries];
     } catch (err) {
