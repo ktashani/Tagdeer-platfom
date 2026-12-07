@@ -865,16 +865,30 @@ export default function MerchantOnboarding() {
 
                     {/* STEP 4: SUCCESS */}
                     {step === 4 && (
-                        <div className="p-12 text-center animate-in zoom-in duration-500 flex flex-col items-center justify-center h-[500px]">
+                        <div className="p-8 sm:p-12 text-center animate-in zoom-in duration-500 flex flex-col items-center justify-center min-h-[500px]">
                             <div className="w-24 h-24 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white rounded-full flex items-center justify-center mb-6 shadow-xl shadow-emerald-500/30">
                                 <CheckCircle2 className="w-12 h-12" />
                             </div>
                             <h2 className="text-3xl font-black mb-3">{t('success_title')}</h2>
                             {paymentMethod === 'online' ? (
-                                <p className="text-slate-500 max-w-md mx-auto mb-10 text-lg">{t('success_online').replace('{name}', businessData.name)}</p>
+                                <p className="text-slate-500 max-w-md mx-auto mb-6 text-lg">{t('success_online').replace('{name}', businessData.name)}</p>
                             ) : (
-                                <p className="text-slate-500 max-w-md mx-auto mb-10 text-lg">{t('success_manual').replace('{name}', businessData.name)}</p>
+                                <p className="text-slate-500 max-w-md mx-auto mb-6 text-lg">{t('success_manual').replace('{name}', businessData.name)}</p>
                             )}
+
+                            {/* Post-Claim Growth Preview: Loyalty Coupons & Foot Traffic */}
+                            <div className="max-w-lg w-full bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-5 mb-8 text-start space-y-2">
+                                <p className="font-extrabold text-sm text-emerald-900 dark:text-emerald-200">
+                                    {lang === 'ar'
+                                        ? '🎁 ماذا ينتظرك فور تفعيل صفحتك؟'
+                                        : '🎁 What Unlocks Once Your Claim Is Verified:'}
+                                </p>
+                                <p className="text-xs text-emerald-800/90 dark:text-emerald-300/90 leading-relaxed">
+                                    {lang === 'ar'
+                                        ? 'ستحصل مجاناً على حملة كوبونات ولاء للبدء (حتى 25 كوبوناً) في صندوق اكتشاف المجتمع لجذب زوار جدد ورفع المبيعات في فرعك، إلى جانب لوحة QR لبطاقة القَدْر الرقمية.'
+                                        : 'You immediately unlock 1 Free Starter Loyalty Campaign (up to 25 coupons) distributed via Tagdeer’s Community Discovery Pool to attract brand-new visitors & sales, plus your printable Digital Gader Card QR Standee.'}
+                                </p>
+                            </div>
 
                             <Button size="lg" onClick={() => navigateForward('/merchant/dashboard')} className="px-10 rounded-full bg-slate-900 border-0 hover:bg-slate-800 shadow-xl">
                                 {t('enter_dashboard')}

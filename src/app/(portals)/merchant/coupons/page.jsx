@@ -13,15 +13,21 @@ import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { useEffect } from 'react';
 import Pagination from '@/components/ui/PaginationNav';
 import { SkeletonCardGrid } from '@/components/ui/SkeletonLoaders';
+import LoyaltyCouponsPlaybook from '@/components/merchant/LoyaltyCouponsPlaybook';
 
 export default function CouponCommandCenter() {
     const { user, businesses, supabase, showToast, lang } = useTagdeer();
+    const isRTL = lang === 'ar';
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
+    const [merchantTier, setMerchantTier] = useState('Free');
+    const [activeCampaignCount, setActiveCampaignCount] = useState(0);
     const PAGE_SIZE = 8;
+
+    const isFreeTier = String(merchantTier || 'Free').toLowerCase() === 'free';
     
     // Import state
     const [isImportOpen, setIsImportOpen] = useState(false);
@@ -36,7 +42,7 @@ export default function CouponCommandCenter() {
         offerType: 'percentage', // percentage, fixed, free_item
         value: '',
         itemName: '',
-        quantity: '50',
+        quantity: '25',
         distributionRule: 'PUBLIC_POOL', // PUBLIC_POOL, VIP_SCAN, RESOLUTION_ONLY
         expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString().split('T')[0]
     };
@@ -80,6 +86,27 @@ export default function CouponCommandCenter() {
                 setCampaigns(mapped);
                 setTotalCount(count || 0);
             }
+
+            // Fetch active campaign count across all pages + merchant subscription tier for live guardrails
+            const [{ count: activeCount }, { data: subRow }] = await Promise.all([
+                supabase
+                    .from('merchant_coupons')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('business_id', myBusiness.id)
+                    .eq('status', 'active'),
+                user?.id
+                    ? supabase
+                          .from('subscriptions')
+                          .select('tier')
+                          .eq('profile_id', user.id)
+                          .in('status', ['Active', 'Expiring Soon', 'Grace Period'])
+                          .order('created_at', { ascending: false })
+                          .limit(1)
+                          .maybeSingle()
+                    : Promise.resolve({ data: null }),
+            ]);
+            setActiveCampaignCount(activeCount || 0);
+            setMerchantTier(subRow?.tier || 'Free');
         } catch (err) {
             console.error("Failed to fetch campaigns:", err);
             showToast("Failed to fetch campaigns", "error");
@@ -117,10 +144,14 @@ export default function CouponCommandCenter() {
 
     const getRuleName = (rule) => {
         switch (rule) {
-            case 'PUBLIC_POOL': return "Platform Quota Pool";
-            case 'VIP_SCAN': return "Physical VIP Scan";
-            case 'RESOLUTION_ONLY': return "Resolution Only (Hidden)";
-            default: return rule;
+            case 'PUBLIC_POOL':
+                return isRTL ? 'صندوق اكتشاف المجتمع (جذب زوار جدد)' : 'Community Discovery Pool (New Visitors)';
+            case 'VIP_SCAN':
+                return isRTL ? 'منح مباشر بمسح بطاقة القَدْر' : 'In-Store Digital Gader Card Grant';
+            case 'RESOLUTION_ONLY':
+                return isRTL ? 'كوبون اعتذار خاص (صندوق الحلول)' : 'Private Service Recovery (Inbox Only)';
+            default:
+                return rule;
         }
     };
 
@@ -140,14 +171,21 @@ export default function CouponCommandCenter() {
             return;
         }
 
-        // Tier Checks via RPC
+        const qty = parseInt(newCoupon.quantity) || (isFreeTier ? 25 : 50);
+        const effectiveTier = isFreeTier ? 'ALL' : newCoupon.targetTier;
+        const discountVal = parseFloat(newCoupon.value) || null;
+
+        // Tier Checks via RPC (passes quantity + target_tier + distribution_rule)
         const { data: tierCheck, error: tierError } = await supabase.rpc('enforce_subscription_campaign_limits', {
-            p_business_id: myBusiness.id
+            p_business_id: myBusiness.id,
+            p_quantity: qty,
+            p_target_tier: effectiveTier,
+            p_distribution_rule: newCoupon.distributionRule,
         });
 
         if (tierError) {
             console.error("Tier Check Failed:", tierError);
-            showToast("Error checking subscription limits.");
+            showToast(isRTL ? "حدث خطأ أثناء التحقق من حدود الباقة." : "Error checking subscription limits.");
             return;
         }
 
@@ -156,19 +194,16 @@ export default function CouponCommandCenter() {
             return;
         }
 
-        const qty = parseInt(newCoupon.quantity) || 50;
-        const discountVal = parseFloat(newCoupon.value) || null;
-
         const { data, error } = await supabase.from('merchant_coupons').insert([{
             business_id: myBusiness.id,
             created_by: user.id,
             title: newCoupon.title || null,
-            target_tier: newCoupon.targetTier,
+            target_tier: effectiveTier,
             offer_type: newCoupon.offerType,
             discount_value: discountVal,
             item_name: newCoupon.itemName || null,
             initial_quantity: qty,
-            remaining_quantity: qty, // Keep for backward compatibility if needed, or deprecate
+            remaining_quantity: qty,
             claimed_count: 0,
             distribution_rule: newCoupon.distributionRule,
             expiry_date: new Date(newCoupon.expiryDate).toISOString()
@@ -176,7 +211,7 @@ export default function CouponCommandCenter() {
 
         if (error) {
             console.error("Failed to create coupon:", error);
-            showToast("Failed to create campaign");
+            showToast(error.message || (isRTL ? "تعذر إطلاق الحملة" : "Failed to create campaign"));
             return;
         }
 
@@ -218,9 +253,16 @@ export default function CouponCommandCenter() {
 
         if (!supabase || !myBusiness || !user) return;
 
+        const qty = parsedCodes.length;
+        const effectiveTier = isFreeTier ? 'ALL' : newCoupon.targetTier;
+        const discountVal = parseFloat(newCoupon.value) || null;
+
         // Tier Checks via RPC
         const { data: tierCheck, error: tierError } = await supabase.rpc('enforce_subscription_campaign_limits', {
-            p_business_id: myBusiness.id
+            p_business_id: myBusiness.id,
+            p_quantity: qty,
+            p_target_tier: effectiveTier,
+            p_distribution_rule: newCoupon.distributionRule,
         });
 
         if (tierError || (tierCheck && !tierCheck.success)) {
@@ -228,14 +270,11 @@ export default function CouponCommandCenter() {
             return;
         }
 
-        const qty = parsedCodes.length;
-        const discountVal = parseFloat(newCoupon.value) || null;
-
         const { data, error } = await supabase.from('merchant_coupons').insert([{
             business_id: myBusiness.id,
             created_by: user.id,
             title: newCoupon.title || null,
-            target_tier: newCoupon.targetTier,
+            target_tier: effectiveTier,
             offer_type: newCoupon.offerType,
             discount_value: discountVal,
             item_name: newCoupon.itemName || null,
@@ -250,7 +289,7 @@ export default function CouponCommandCenter() {
 
         if (error) {
             console.error("Failed to import campaign:", error);
-            showToast("Failed to import codes");
+            showToast(error.message || "Failed to import codes");
             return;
         }
 
@@ -314,13 +353,28 @@ export default function CouponCommandCenter() {
         if (!supabase) return;
         const nextStatus = currentStatus === 'active' ? 'paused' : 'active';
 
+        // Re-check tier campaign limits before resuming a paused campaign
+        if (nextStatus === 'active' && myBusiness?.id) {
+            const target = campaigns.find(c => c.id === id);
+            const { data: tierCheck, error: tierError } = await supabase.rpc('enforce_subscription_campaign_limits', {
+                p_business_id: myBusiness.id,
+                p_quantity: target?.total || null,
+                p_target_tier: target?.targetTier || null,
+                p_distribution_rule: target?.rule || null,
+            });
+            if (tierError || (tierCheck && !tierCheck.success)) {
+                showToast(tierError ? "Error checking limits." : tierCheck.error);
+                return;
+            }
+        }
+
         // Optimistic UI update
         setCampaigns(prev => prev.map(c => c.id === id ? { ...c, status: nextStatus } : c));
 
         const { error } = await supabase.from('merchant_coupons').update({ status: nextStatus }).eq('id', id);
         if (error) {
             console.error("Failed to toggle status:", error);
-            showToast("Failed to toggle campaign status", "error");
+            showToast(error.message || "Failed to toggle campaign status", "error");
         } else {
             showToast(`Campaign ${nextStatus}`);
         }
@@ -369,13 +423,15 @@ export default function CouponCommandCenter() {
             <div className="max-w-6xl mx-auto space-y-8">
 
                 {/* Header Setup */}
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4" dir={isRTL ? 'rtl' : 'ltr'}>
                     <div>
                         <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                            Campaigns & Coupons
+                            {isRTL ? 'حملات وكوبونات الولاء' : 'Loyalty Campaigns & Coupons'}
                         </h1>
                         <p className="text-slate-500 mt-1">
-                            Create offers to acquire new customers, reward loyalty, or apologize for mistakes.
+                            {isRTL
+                                ? 'اجذب زواراً جدداً وارفع مبيعاتك عبر عروض ولاء يوزّعها تقدير بحيادية على الأعضاء الموثّقين.'
+                                : 'Attract brand-new verified visitors, boost in-store sales, and reward community loyalty — with zero review bias.'}
                         </p>
                     </div>
 
@@ -466,9 +522,9 @@ export default function CouponCommandCenter() {
                                                 <div className="space-y-2">
                                                     <Label>Distribution Channel</Label>
                                                     <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={newCoupon.distributionRule} onChange={(e) => setNewCoupon({ ...newCoupon, distributionRule: e.target.value })}>
-                                                        <option value="PUBLIC_POOL">Platform Quota Pool</option>
-                                                        <option value="VIP_SCAN">Physical VIP Scan</option>
-                                                        <option value="RESOLUTION_ONLY">Resolution Only</option>
+                                                        <option value="PUBLIC_POOL">{isRTL ? 'صندوق اكتشاف المجتمع (جذب زوار جدد)' : 'Community Discovery Pool (New Visitors)'}</option>
+                                                        <option value="VIP_SCAN">{isRTL ? 'منح مباشر بمسح بطاقة القَدْر' : 'In-Store Digital Gader Card Grant'}</option>
+                                                        <option value="RESOLUTION_ONLY">{isRTL ? 'كوبون اعتذار خاص (صندوق الحلول)' : 'Private Service Recovery (Inbox Only)'}</option>
                                                     </select>
                                                 </div>
                                                 <div className="space-y-2">
@@ -510,14 +566,26 @@ export default function CouponCommandCenter() {
                                                 <Input placeholder="e.g. Summer VIP Promo" value={newCoupon.title} onChange={(e) => setNewCoupon({ ...newCoupon, title: e.target.value })} />
                                             </div>
                                             <div className="space-y-2 col-span-2 sm:col-span-1">
-                                                <Label>Target User Tier</Label>
-                                                <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background" value={newCoupon.targetTier} onChange={(e) => setNewCoupon({ ...newCoupon, targetTier: e.target.value })}>
-                                                    <option value="ALL">All Gader Tiers</option>
-                                                    <option value="BRONZE_ONLY">Bronze Only</option>
-                                                    <option value="SILVER_ONLY">Silver Only</option>
-                                                    <option value="GOLD_ONLY">Gold Only</option>
-                                                    <option value="VIP_ONLY">VIP Platinum Only</option>
+                                                <Label>{isRTL ? 'الفئة المستهدفة' : 'Target User Tier'}</Label>
+                                                <select
+                                                    disabled={isFreeTier}
+                                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background disabled:opacity-70"
+                                                    value={isFreeTier ? 'ALL' : newCoupon.targetTier}
+                                                    onChange={(e) => setNewCoupon({ ...newCoupon, targetTier: e.target.value })}
+                                                >
+                                                    <option value="ALL">{isRTL ? 'جميع الأعضاء الموثّقين (200+ قَدْر)' : 'All Unlocked Members (200+ Gader)'}</option>
+                                                    <option value="BRONZE_ONLY">Bronze Only (200–999)</option>
+                                                    <option value="SILVER_ONLY">Silver Only (1,000–4,999)</option>
+                                                    <option value="GOLD_ONLY">Gold Only (5,000–19,999)</option>
+                                                    <option value="VIP_ONLY">VIP Platinum Only (20,000+)</option>
                                                 </select>
+                                                {isFreeTier && (
+                                                    <p className="text-[11px] text-emerald-700 font-medium">
+                                                        {isRTL
+                                                            ? 'حملات البداية المجانية تصل لجميع الأعضاء الموثّقين لتعظيم الزيارات. الترقية لـ Pro تفتح استهداف VIP.'
+                                                            : 'Free Starter reaches all unlocked community members to maximize foot traffic. Upgrade to Pro for VIP-only targeting.'}
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -572,9 +640,20 @@ export default function CouponCommandCenter() {
                                     {/* Step 3: Quantity & Expiry */}
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="space-y-2">
-                                            <Label>Initial Quantity</Label>
-                                            <Input type="number" placeholder="50" value={newCoupon.quantity} onChange={(e) => setNewCoupon({ ...newCoupon, quantity: e.target.value })} />
-                                            <p className="text-xs text-slate-500">How many to give away?</p>
+                                            <Label>{isRTL ? 'عدد الكوبونات' : 'Initial Quantity'}</Label>
+                                            <Input
+                                                type="number"
+                                                min={1}
+                                                max={isFreeTier ? 25 : undefined}
+                                                placeholder={isFreeTier ? '25' : '50'}
+                                                value={newCoupon.quantity}
+                                                onChange={(e) => setNewCoupon({ ...newCoupon, quantity: e.target.value })}
+                                            />
+                                            <p className="text-xs text-slate-500">
+                                                {isFreeTier
+                                                    ? (isRTL ? 'الحد الأقصى لحملة البداية المجانية: 25 كوبوناً.' : 'Free Starter limit: up to 25 coupons.')
+                                                    : (isRTL ? 'كم عدد الكوبونات المتاحة في هذه الحملة؟' : 'How many coupons to offer in this campaign?')}
+                                            </p>
                                         </div>
                                         <div className="space-y-2">
                                             <Label>Expiry Date</Label>
@@ -596,8 +675,14 @@ export default function CouponCommandCenter() {
                                                     <Sparkles className="w-6 h-6" />
                                                 </div>
                                                 <div>
-                                                    <h4 className="font-semibold text-slate-900 dark:text-slate-100">Platform Quota Pool</h4>
-                                                    <p className="text-sm text-slate-500 mt-1">Donated to Tagdeer Admin. We distribute these to high-tier app users who log places weekly. Great for acquiring new customers.</p>
+                                                    <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+                                                        {isRTL ? 'صندوق اكتشاف المجتمع (جذب زوار جدد)' : 'Community Discovery Pool (Attract New Visitors)'}
+                                                    </h4>
+                                                    <p className="text-sm text-slate-500 mt-1">
+                                                        {isRTL
+                                                            ? 'يوزّعه تقدير تلقائياً وبحيادية على الأعضاء الموثّقين (200+ قَدْر) مع أولوية لمن لم يزوروا نشاطك بعد — لجلب زوار جدد ومبيعات حقيقية دون أي تحيّز في مؤشر القَدْر.'
+                                                            : 'Distributed neutrally by Tagdeer to verified members (200+ Gader), prioritizing people who have never visited your business — drives fresh foot traffic with zero Gader Index bias.'}
+                                                    </p>
                                                 </div>
                                             </div>
 
@@ -609,8 +694,14 @@ export default function CouponCommandCenter() {
                                                     <QrCode className="w-6 h-6" />
                                                 </div>
                                                 <div>
-                                                    <h4 className="font-semibold text-slate-900 dark:text-slate-100">Physical VIP Scan</h4>
-                                                    <p className="text-sm text-slate-500 mt-1">Keep these in your pocket. Manually push them to a customer's phone when you scan their VIP passport in-store. Great for loyalty.</p>
+                                                    <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+                                                        {isRTL ? 'منح مباشر بمسح بطاقة القَدْر' : 'In-Store Digital Gader Card Grant'}
+                                                    </h4>
+                                                    <p className="text-sm text-slate-500 mt-1">
+                                                        {isRTL
+                                                            ? 'احتفظ بها لمنحها مباشرة لعملائك داخل الفرع عند مسح بطاقة القَدْر الرقمية الخاصة بهم كمكافأة ولاء.'
+                                                            : 'Manually award directly to a customer’s wallet when you scan their Digital Gader Card in-store to reward loyal repeat visits.'}
+                                                    </p>
                                                 </div>
                                             </div>
 
@@ -622,8 +713,14 @@ export default function CouponCommandCenter() {
                                                     <MessageCircle className="w-6 h-6" />
                                                 </div>
                                                 <div>
-                                                    <h4 className="font-semibold text-slate-900 dark:text-slate-100">Resolution Only</h4>
-                                                    <p className="text-sm text-slate-500 mt-1">Hidden from public view. Can only be attached as an "Apology Gift" when chatting with an angry customer in your Inbox.</p>
+                                                    <h4 className="font-semibold text-slate-900 dark:text-slate-100">
+                                                        {isRTL ? 'كوبون اعتذار خاص (صندوق الحلول)' : 'Private Service Recovery (Inbox Only)'}
+                                                    </h4>
+                                                    <p className="text-sm text-slate-500 mt-1">
+                                                        {isRTL
+                                                            ? 'مخفي عن الصندوق العام؛ يُستخدم فقط كهدية اعتذار عند التواصل الخاص لحل مشكلة عميل عبر صندوق الحلول.'
+                                                            : 'Hidden from public pools; attach privately as a goodwill gift when resolving a customer issue in your Resolution Inbox.'}
+                                                    </p>
                                                 </div>
                                             </div>
 
@@ -642,6 +739,15 @@ export default function CouponCommandCenter() {
 
                     </div>
                 </div>
+
+                {/* Bilingual Merchant Loyalty Coupons Playbook & Anti-Bias Explainer */}
+                <LoyaltyCouponsPlaybook
+                    lang={lang || 'ar'}
+                    tier={merchantTier}
+                    activeCampaignCount={activeCampaignCount}
+                    onCreateClick={() => setIsCreateOpen(true)}
+                    defaultExpanded={campaigns.length === 0}
+                />
 
                 {/* Campaign List */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -811,11 +917,11 @@ export default function CouponCommandCenter() {
                             </div>
 
                             <div className="space-y-2">
-                                <Label>Distribution Channel</Label>
+                                <Label>{isRTL ? 'قناة التوزيع' : 'Distribution Channel'}</Label>
                                 <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={editingCampaign.rule} onChange={(e) => setEditingCampaign({ ...editingCampaign, rule: e.target.value })}>
-                                    <option value="PUBLIC_POOL">Platform Quota Pool</option>
-                                    <option value="VIP_SCAN">Physical VIP Scan</option>
-                                    <option value="RESOLUTION_ONLY">Resolution Only</option>
+                                    <option value="PUBLIC_POOL">{isRTL ? 'صندوق اكتشاف المجتمع (جذب زوار جدد)' : 'Community Discovery Pool (New Visitors)'}</option>
+                                    <option value="VIP_SCAN">{isRTL ? 'منح مباشر بمسح بطاقة القَدْر' : 'In-Store Digital Gader Card Grant'}</option>
+                                    <option value="RESOLUTION_ONLY">{isRTL ? 'كوبون اعتذار خاص (صندوق الحلول)' : 'Private Service Recovery (Inbox Only)'}</option>
                                 </select>
                             </div>
 

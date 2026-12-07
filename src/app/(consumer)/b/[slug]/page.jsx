@@ -550,8 +550,8 @@ export default async function PublicStorefront({ params, searchParams }) {
                             <div>
                                 <p className="text-xs text-amber-700 dark:text-amber-400 leading-relaxed">
                                     {isRTL
-                                        ? 'هذه القائمة مدرجة ضمن دليل الثقة المجتمعي. هل أنت صاحب أو مدير هذا النشاط؟ وثّق صفحتك مجاناً وأضف أرقام التواصل الرسمية.'
-                                        : 'This listing is part of the Tagdeer community ledger. Are you the owner or manager? Claim your page for free to add official contacts and reply to customers.'}
+                                        ? 'هذه القائمة مدرجة ضمن دليل الثقة المجتمعي. هل أنت صاحب أو مدير هذا النشاط؟ وثّق صفحتك مجاناً لإضافة أرقام التواصل الرسمية وإطلاق حملة كوبونات ولاء مجانية (حتى 25 كوبوناً) لجذب زوار جدد ورفع مبيعاتك.'
+                                        : 'This listing is part of the Tagdeer community ledger. Own or manage this business? Claim your page for free to add official contacts, reply to customers, and launch a free 25-coupon loyalty campaign to attract new visitors.'}
                                 </p>
                                 <Link href="/merchant/login" className="text-xs text-amber-800 dark:text-amber-300 font-bold hover:underline mt-1 inline-block">
                                     {isRTL ? 'وثّق نشاطك التجاري مجاناً ←' : 'Claim your business for free →'}
