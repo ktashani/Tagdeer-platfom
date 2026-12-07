@@ -129,7 +129,25 @@ export function WalletTab() {
                             </div>
                         </div>
 
-                        <div className="pt-4">
+                        <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-start space-y-2 text-xs text-slate-600 dark:text-slate-400">
+                            <p className="font-bold text-slate-800 dark:text-slate-200">
+                                {lang === 'ar' ? 'ما الذي تكسبه فوراً مقابل ما يُفتح عند 200 قَدْر؟' : 'What you earn right now vs. at 200 Gader:'}
+                            </p>
+                            <ul className="space-y-1.5 list-disc ps-4">
+                                <li>
+                                    {lang === 'ar'
+                                        ? 'فوراً: +10 قَدْر لكل تقدير موثّق، وزن ثقة أعلى (1.0x حتى 2.5x مقارنة بـ 0.25x للزوار)، وبطاقة القَدْر الرقمية الخاصة بك.'
+                                        : 'Immediately: +10 Gader per verified Tagdeer, higher trust weight (1.0x–2.5x vs. 0.25x anonymous), and your Digital Gader Card.'}
+                                </li>
+                                <li>
+                                    {lang === 'ar'
+                                        ? 'عند 200 قَدْر + هاتف موثّق: تُفتح محفظتك لاستقبال كوبونات من صندوق اكتشاف المجتمع (حتى مكافأتين أسبوعياً حسب توفر عروض الشركاء، ولا تُمنح أبداً مقابل تقييم نشاط معيّن).'
+                                        : 'At 200 Gader + verified phone: unlocks neutral Community Discovery Pool drops (up to 2 rewards/week, subject to active partner availability — never tied to reviewing a specific store).'}
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div className="pt-2">
                             <Button onClick={() => router.push('/discover')} className="rounded-full px-8">
                                 {lang === 'ar' ? 'اكتشف واكسب قدر' : 'Discover & Earn Gader'}
                             </Button>
@@ -247,8 +265,10 @@ export function WalletTab() {
                         <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-2">
                             {lang === 'ar' ? 'محفظتك فارغة' : 'Your wallet is empty'}
                         </h3>
-                        <p className="text-slate-500 max-w-sm mx-auto mb-6">
-                            {lang === 'ar' ? 'قم بتسجيل تجاربك في الأنشطة التجارية لفتح مكافآت حصرية.' : 'Log your experiences at businesses to unlock exclusive rewards.'}
+                        <p className="text-slate-500 max-w-md mx-auto mb-6 text-sm leading-relaxed">
+                            {lang === 'ar'
+                                ? 'محفظتك مفتوحة وجاهزة! استمر في مشاركة تقديرك الصادق — يوزّع صندوق اكتشاف المجتمع كوبونات الشركاء تلقائياً (حتى مكافأتين أسبوعياً حسب توفر العروض النشطة) لأماكن لم تزرها من قبل.'
+                                : 'Your wallet is unlocked and ready! Keep sharing honest Tagdeer — our neutral Community Discovery Pool automatically drops partner coupons (up to 2 rewards/week, subject to active partner availability) for places you haven’t tried yet.'}
                         </p>
                         <Button onClick={() => router.push('/discover')} className="rounded-full px-8">
                             {lang === 'ar' ? 'استكشف لتربح' : 'Discover & Earn'}

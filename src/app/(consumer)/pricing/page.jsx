@@ -53,8 +53,10 @@ export default function PricingPage() {
         },
         {
             icon: <Users className="w-6 h-6 text-purple-600" />,
-            title: lang === 'ar' ? 'ولاء العملاء المقدرين' : 'VIP Loyalty',
-            desc: lang === 'ar' ? 'قدم عروض خاصة وحصرية لعملاء تقدير المميزين لجذبهم كعملاء دائمين.' : 'Offer exclusive, special deals to premium Tagdeer customers to win their loyalty.'
+            title: lang === 'ar' ? 'كوبونات الولاء وجذب الزوار الجدد' : 'Loyalty Coupons & New Foot Traffic',
+            desc: lang === 'ar'
+                ? 'ابدأ مجاناً بحملة حتى 25 كوبوناً في صندوق اكتشاف المجتمع لجذب زوار لم يجربوا نشاطك بعد وزيادة مبيعاتك بحيادية تامة.'
+                : 'Start free with a 25-coupon Starter Campaign in Tagdeer’s neutral Community Discovery Pool to attract brand-new verified visitors and grow sales.'
         }
     ];
 
@@ -72,8 +74,10 @@ export default function PricingPage() {
             a: lang === 'ar' ? 'باقة (برو) هي الخيار الأمثل لك. تتيح لك إدارة فروع غير محدودة من حساب واحد، وإضافة مدراء الفروع كأعضاء فريق لإدارة كل فرع على حدة.' : 'The Pro plan is perfect for you. It allows you to manage unlimited locations from one account and invite branch managers as team members to handle specific locations.'
         },
         {
-            q: lang === 'ar' ? 'هل الحساب المجاني محدود؟' : 'Is the free account limited?',
-            a: lang === 'ar' ? 'الحساب المجاني يسمح لك بإدارة فرع واحد واستقبال التقييمات. للحصول على ميزات متقدمة مثل إدارة عدة فروع، والتقارير، وصفحة النشاط الرقمية، يمكنك الترقية في أي وقت.' : 'The free account lets you manage one location and receive reviews. For advanced features like multi-location management, reports, and digital storefronts, you can upgrade anytime.'
+            q: lang === 'ar' ? 'هل يشمل الحساب المجاني حملة كوبونات ولاء لجذب الزوار؟' : 'Does the free account include loyalty coupons to attract visitors?',
+            a: lang === 'ar'
+                ? 'نعم! فور توثيق نشاطك مجاناً تحصل على فرع واحد، استقبال والرد على التقديرات، وحملة كوبونات ولاء مجانية للبدء (حتى 25 كوبوناً لجميع الأعضاء الموثّقين) لجذب زوار جدد إلى فرعك. للترقية إلى 3 حملات نشطة واستهداف فئات VIP يمكنك اختيار باقة برو في أي وقت.'
+                : 'Yes! Once verified on the Free tier, you manage 1 location, reply to community Tagdeer, and unlock 1 Free Starter Loyalty Campaign (up to 25 coupons for all unlocked members) to bring new visitors to your door. Upgrade to Pro anytime for up to 3 active campaigns and VIP tier targeting.'
         }
     ];
 

@@ -18,7 +18,7 @@ const dict = {
     
     // Consumer Guide
     consumerGaderTitle: "محفظة قَدْر (Gader Wallet)",
-    consumerGaderDesc: "الحد الأدنى لفتح المحفظة واستقبال قسائم الخصم التلقائية هو 200 قَدْر مع تفعيل الحساب بالهاتف. التقييم الصادق (تقدير) يمنحك +10 قَدْر.",
+    consumerGaderDesc: "الحد الأدنى لفتح المحفظة واستقبال قسائم صندوق اكتشاف المجتمع هو 200 قَدْر مع تفعيل الحساب بالهاتف. كل تقييم صادق (تقدير) يمنحك +10 قَدْر. المكافآت تصل تلقائياً (حتى مكافأتين أسبوعياً حسب توفر عروض الشركاء) لأماكن جديدة ولا تُمنح أبداً مقابل تقييم نفس النشاط.",
     
     consumerScanTitle: "مسح الكود (QR Scanning)",
     consumerScanDesc: "امسح رمز المحل لكسب نقاط قَدْر: اشتراك مجاني (+5)، اشتراك برو (+15)، اشتراك مؤسسة (+30 + كوبون فوري).",
@@ -55,14 +55,14 @@ const dict = {
     tierListingsEnterprise: "فروع غير محدودة",
     
     tierCampaigns: "الحملات النشطة",
-    tierCampaignsFree: "غير متاح (0)",
-    tierCampaignsPro: "حملة واحدة نشطة",
+    tierCampaignsFree: "حملة بداية مجانية (1)",
+    tierCampaignsPro: "حتى 3 حملات نشطة",
     tierCampaignsEnterprise: "حملات غير محدودة",
     
-    tierCoupons: "الكوبونات النشطة",
-    tierCouponsFree: "لا يوجد",
-    tierCouponsPro: "حتى 5 كوبونات نشطة",
-    tierCouponsEnterprise: "كوبونات غير محدودة",
+    tierCoupons: "الكوبونات والفئات المستهدفة",
+    tierCouponsFree: "حتى 25 كوبوناً (جميع الأعضاء ALL)",
+    tierCouponsPro: "غير محدود + استهداف فئات VIP",
+    tierCouponsEnterprise: "غير محدود + استهداف فئات VIP",
     
     tierPoints: "نقاط كسب الزبائن",
     tierPointsFree: "5 قَدْر لكل مسح",
@@ -90,7 +90,7 @@ const dict = {
     
     // Consumer Guide
     consumerGaderTitle: "Gader Wallet",
-    consumerGaderDesc: "To unlock the automatic coupon reward pool, your wallet must hold at least 200 Gader and your phone must be OTP verified. Submit an honest evaluation (Tagdeer) to earn +10 Gader.",
+    consumerGaderDesc: "To unlock the neutral Community Discovery reward pool, your wallet must hold at least 200 Gader and your phone must be OTP verified. Every honest evaluation (Tagdeer) earns +10 Gader. Pool coupons drop automatically (up to 2/week, subject to active partner availability) for businesses you haven’t visited yet — never in exchange for reviewing a store.",
     
     consumerScanTitle: "QR Code Scanning",
     consumerScanDesc: "Scan the in-store placard to earn Gader instantly: Free tier store (+5 Gader), Pro tier store (+15 Gader), Enterprise tier store (+30 Gader & instant coupon drop).",
@@ -127,14 +127,14 @@ const dict = {
     tierListingsEnterprise: "Unlimited branches",
     
     tierCampaigns: "Active Campaigns",
-    tierCampaignsFree: "Disabled (0)",
-    tierCampaignsPro: "1 active campaign",
+    tierCampaignsFree: "1 Free Starter Campaign",
+    tierCampaignsPro: "Up to 3 active campaigns",
     tierCampaignsEnterprise: "Unlimited campaigns",
     
-    tierCoupons: "Coupons per Campaign",
-    tierCouponsFree: "None",
-    tierCouponsPro: "Up to 5 active coupons",
-    tierCouponsEnterprise: "Unlimited",
+    tierCoupons: "Coupons & VIP Targeting",
+    tierCouponsFree: "Up to 25 coupons (ALL tier)",
+    tierCouponsPro: "Unlimited + VIP tier targeting",
+    tierCouponsEnterprise: "Unlimited + VIP tier targeting",
     
     tierPoints: "Points per Customer Scan",
     tierPointsFree: "5 Gader",
@@ -331,13 +331,13 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                                         </tr>
                                         <tr className="hover:bg-slate-50/50">
                                             <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-250 text-right">{t.tierCampaigns}</td>
-                                            <td className="px-4 py-3 text-center text-slate-400">{t.tierCampaignsFree}</td>
+                                            <td className="px-4 py-3 text-center font-semibold text-emerald-700">{t.tierCampaignsFree}</td>
                                             <td className="px-4 py-3 text-center font-medium">{t.tierCampaignsPro}</td>
                                             <td className="px-4 py-3 text-center font-medium">{t.tierCampaignsEnterprise}</td>
                                         </tr>
                                         <tr className="hover:bg-slate-50/50">
                                             <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-250 text-right">{t.tierCoupons}</td>
-                                            <td className="px-4 py-3 text-center text-slate-400">{t.tierCouponsFree}</td>
+                                            <td className="px-4 py-3 text-center font-medium text-emerald-700">{t.tierCouponsFree}</td>
                                             <td className="px-4 py-3 text-center font-medium">{t.tierCouponsPro}</td>
                                             <td className="px-4 py-3 text-center font-medium">{t.tierCouponsEnterprise}</td>
                                         </tr>

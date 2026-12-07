@@ -666,6 +666,34 @@ export default function MerchantDashboard() {
                 </div>
             </div>
 
+            {/* 1b. Post-Claim Starter Loyalty Campaign Growth Banner (shown when merchant has 0 active campaigns) */}
+            {myBusiness && activeCampaigns.length === 0 && (
+                <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-700 text-white p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3.5">
+                        <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                            <Ticket className="w-6 h-6 text-amber-300" aria-hidden="true" />
+                        </div>
+                        <div className="space-y-1">
+                            <p className="font-black text-base sm:text-lg">
+                                {lang === 'ar'
+                                    ? '🎁 حملتك المجانية جاهزة: أضف حتى 25 كوبون ولاء لجذب زوار جدد!'
+                                    : '🎁 Ready to Attract New Visitors? Launch Your Free 25-Coupon Starter Campaign!'}
+                            </p>
+                            <p className="text-xs sm:text-sm text-emerald-50/90 leading-relaxed max-w-2xl">
+                                {lang === 'ar'
+                                    ? 'يوزّع تقدير كوبونك تلقائياً عبر صندوق اكتشاف المجتمع على أعضاء موثّقين لم يزوروا نشاطك من قبل — زيادة حقيقية في الزيارات والمبيعات بدون إعلانات مدفوعة وبمؤشر قَدْر محايد 100%.'
+                                    : 'Tagdeer drops your loyalty coupon neutrally into verified members’ wallets — prioritizing people who have never visited you before to drive fresh foot traffic and sales with zero ad spend.'}
+                            </p>
+                        </div>
+                    </div>
+                    <Link href="/merchant/coupons" className="shrink-0">
+                        <Button className="bg-white text-emerald-800 hover:bg-emerald-50 font-extrabold rounded-xl px-5 h-11 shadow-sm w-full md:w-auto">
+                            {lang === 'ar' ? 'أضف كوبونات الولاء الآن ←' : 'Launch Loyalty Coupons →'}
+                        </Button>
+                    </Link>
+                </div>
+            )}
+
             {/* 2. Pulse Cards (5 Column Grid) */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
 

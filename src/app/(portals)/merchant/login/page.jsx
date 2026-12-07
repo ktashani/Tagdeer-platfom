@@ -541,6 +541,20 @@ export default function MerchantLogin() {
                     </CardContent>
                 </Card>
 
+                {/* Post-Claim Loyalty Coupons Value Callout */}
+                <div className="mt-5 rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-start space-y-1">
+                    <p className="text-xs font-extrabold text-emerald-900">
+                        {lang === 'ar'
+                            ? '🎁 ميزة مجانية فور توثيق نشاطك: حملة ولاء (حتى 25 كوبوناً)'
+                            : '🎁 Free After Claiming: 25-Coupon Starter Loyalty Campaign'}
+                    </p>
+                    <p className="text-[11px] text-emerald-800/90 leading-relaxed">
+                        {lang === 'ar'
+                            ? 'أضف كوبونات ولاء في صندوق اكتشاف المجتمع لجذب زوار جدد ومبيعات حقيقية لفرعك — توزيع محايد تماماً يحافظ على مصداقية مؤشر القَدْر.'
+                            : 'Contribute loyalty coupons to Tagdeer’s neutral Community Discovery Pool to attract brand-new verified visitors and boost in-store sales with zero ad spend.'}
+                    </p>
+                </div>
+
                 {/* Footer info */}
                 <div className="text-center mt-6 space-y-3">
                     <p className="text-xs text-slate-400">
