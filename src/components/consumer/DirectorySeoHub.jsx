@@ -1,17 +1,19 @@
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, MapPin, ShieldCheck, Store, PlusCircle, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, ShieldCheck, Store, PlusCircle, Sparkles, Globe } from 'lucide-react';
 import { SEO_CATEGORIES, SEO_REGIONS, resolveCategoryByDbName, resolveRegionByDbName } from '@/lib/seoTaxonomy';
 import { buildHubItemListJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
 
 export default function DirectorySeoHub({ region, category = null, storefronts = [], lang = 'ar' }) {
     const isRTL = lang !== 'en';
+    const langSuffix = isRTL ? '' : '?lang=en';
     const siteUrl = getSiteUrl();
     const BreadcrumbSep = isRTL ? ChevronLeft : ChevronRight;
 
-    const hubUrl = category
-        ? `${siteUrl}/discover/${region.slug}/${category.slug}`
-        : `${siteUrl}/discover/${region.slug}`;
+    const hubBasePath = category
+        ? `/discover/${region.slug}/${category.slug}`
+        : `/discover/${region.slug}`;
+    const hubUrl = `${siteUrl}${hubBasePath}${langSuffix}`;
 
     const h1Text = category
         ? isRTL
@@ -59,46 +61,55 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
     });
 
     return (
-        <main className="min-h-screen bg-slate-50 pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
+        <div className="min-h-screen bg-slate-50 pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(itemListJsonLd) }} />
 
             {/* Hero Header */}
             <section className="bg-slate-900 text-white border-b border-slate-800">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 md:py-14">
-                    <nav aria-label="Breadcrumb" className="mb-4">
-                        <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
-                            <li>
-                                <Link href="/" className="hover:text-emerald-400 transition-colors">
-                                    {isRTL ? 'الرئيسية' : 'Home'}
-                                </Link>
-                            </li>
-                            <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
-                            <li>
-                                <Link href="/discover" className="hover:text-emerald-400 transition-colors">
-                                    {isRTL ? 'اكتشف' : 'Discover'}
-                                </Link>
-                            </li>
-                            <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
-                            {category ? (
-                                <>
-                                    <li>
-                                        <Link href={`/discover/${region.slug}`} className="hover:text-emerald-400 transition-colors">
-                                            {isRTL ? region.ar : region.en}
-                                        </Link>
-                                    </li>
-                                    <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
-                                    <li aria-current="page" className="text-emerald-300 font-semibold">
-                                        {isRTL ? category.ar : category.en}
-                                    </li>
-                                </>
-                            ) : (
-                                <li aria-current="page" className="text-emerald-300 font-semibold">
-                                    {isRTL ? region.ar : region.en}
+                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <nav aria-label="Breadcrumb">
+                            <ol className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+                                <li>
+                                    <Link href="/" className="hover:text-emerald-400 transition-colors">
+                                        {isRTL ? 'الرئيسية' : 'Home'}
+                                    </Link>
                                 </li>
-                            )}
-                        </ol>
-                    </nav>
+                                <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
+                                <li>
+                                    <Link href="/discover" className="hover:text-emerald-400 transition-colors">
+                                        {isRTL ? 'اكتشف' : 'Discover'}
+                                    </Link>
+                                </li>
+                                <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
+                                {category ? (
+                                    <>
+                                        <li>
+                                            <Link href={`/discover/${region.slug}${langSuffix}`} className="hover:text-emerald-400 transition-colors">
+                                                {isRTL ? region.ar : region.en}
+                                            </Link>
+                                        </li>
+                                        <li aria-hidden="true"><BreadcrumbSep className="w-3.5 h-3.5" /></li>
+                                        <li aria-current="page" className="text-emerald-300 font-semibold">
+                                            {isRTL ? category.ar : category.en}
+                                        </li>
+                                    </>
+                                ) : (
+                                    <li aria-current="page" className="text-emerald-300 font-semibold">
+                                        {isRTL ? region.ar : region.en}
+                                    </li>
+                                )}
+                            </ol>
+                        </nav>
+                        <Link
+                            href={isRTL ? `${hubBasePath}?lang=en` : hubBasePath}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-colors"
+                        >
+                            <Globe className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
+                            <span>{isRTL ? 'English' : 'العربية'}</span>
+                        </Link>
+                    </div>
 
                     <h1 className="text-3xl md:text-4xl font-black tracking-tight leading-tight">
                         {h1Text}
@@ -112,7 +123,7 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                         <ul className="flex flex-wrap gap-2">
                             {SEO_REGIONS.map((r) => {
                                 const active = r.slug === region.slug;
-                                const href = category ? `/discover/${r.slug}/${category.slug}` : `/discover/${r.slug}`;
+                                const href = category ? `/discover/${r.slug}/${category.slug}${langSuffix}` : `/discover/${r.slug}${langSuffix}`;
                                 return (
                                     <li key={r.slug}>
                                         <Link
@@ -143,7 +154,7 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                     <ul className="flex flex-wrap gap-2">
                         <li>
                             <Link
-                                href={`/discover/${region.slug}`}
+                                href={`/discover/${region.slug}${langSuffix}`}
                                 className={`inline-block px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                                     !category
                                         ? 'bg-emerald-600 text-white border-emerald-600'
@@ -158,7 +169,7 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                             return (
                                 <li key={c.slug}>
                                     <Link
-                                        href={`/discover/${region.slug}/${c.slug}`}
+                                        href={`/discover/${region.slug}/${c.slug}${langSuffix}`}
                                         className={`inline-block px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-colors ${
                                             active
                                                 ? 'bg-emerald-600 text-white border-emerald-600'
@@ -290,7 +301,7 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                                                 )}
                                             </div>
 
-                                            <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+                                            <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
                                                 <span className="text-slate-500 font-medium">
                                                     {totalVotes > 0
                                                         ? isRTL
@@ -301,7 +312,7 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                                                             : 'Be the first to rate'}
                                                 </span>
                                                 <Link
-                                                    href={`/b/${sf.slug}`}
+                                                    href={`/b/${sf.slug}${langSuffix}`}
                                                     className="font-bold text-emerald-600 hover:text-emerald-700"
                                                 >
                                                     {isRTL ? 'عرض التقييمات وإضافة تقديرك ←' : 'View & Share Tagdeer →'}
@@ -348,6 +359,6 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                     </div>
                 </section>
             </div>
-        </main>
+        </div>
     );
 }

@@ -1,4 +1,5 @@
 import { getSiteUrl } from '@/lib/seo';
+import { getRegionGeoCoordinates } from '@/lib/seoTaxonomy';
 
 /**
  * Tagdeer Libya Editorial Journal & Visitor Advisory Catalog ("مدونة تقدير ليبيا")
@@ -15,6 +16,7 @@ import { getSiteUrl } from '@/lib/seo';
 
 export const BLOG_CATEGORIES = [
     { id: 'all', ar: 'جميع المقالات', en: 'All Stories' },
+    { id: 'women', ar: 'عالم المرأة والجمال', en: 'Women & Lifestyle' },
     { id: 'travel', ar: 'السياحة ودليل الزوار', en: 'Travel & Itineraries' },
     { id: 'culture', ar: 'الثقافة والأكل الشعبي', en: 'Culture & Street Food' },
     { id: 'essentials', ar: 'نصائح المسافرين', en: 'Visitor Essentials' },
@@ -277,16 +279,16 @@ export const LIBYA_BLOG_POSTS = [
         updatedAt: '2026-12-06',
         readMinutes: 6,
         coverImage: '/images/blog/libyan-food-seafood.jpg',
-        coverAltAr: 'طبق كسكسي ليبي تقليدي باللحم والحمص والخضار والسلطة الطازجة',
-        coverAltEn: 'Authentic traditional Libyan couscous with tender lamb, chickpeas, spiced sauce, and fresh salad',
+        coverAltAr: 'تحضير حبات الكسكسي الليبي الذهبي يدوياً — تصوير المصوّر الليبي صالح الزحاف',
+        coverAltEn: 'Traditional hand-rolled golden Libyan couscous preparation — photographed by Libyan artist Saleh Al-Zahaf',
         photoCredit: {
-            author: 'HGGI 777',
-            authorAr: 'HGGI 777 (Wiki Loves Africa — ليبيا)',
-            locationAr: 'المطبخ الليبي الأصيل — ليبيا',
-            locationEn: 'Authentic Libyan Cuisine, Libya',
+            author: 'Saleh Al-Zahaf',
+            authorAr: 'المصوّر الليبي صالح الزحاف (Saleh Al-Zahaf)',
+            locationAr: 'تراث المطبخ الليبي الأصيل — ليبيا',
+            locationEn: 'Authentic Libyan Culinary Heritage, Libya',
             license: 'CC BY-SA 4.0',
             licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-            sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D8%B7%D8%A8%D9%82_%D9%83%D8%B3%D9%83%D8%B3%D9%8A.jpg',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:714A0211.jpg',
             sourceLabel: 'Wikimedia Commons',
         },
         cityTagAr: 'ليبيا',
@@ -389,16 +391,16 @@ export const LIBYA_BLOG_POSTS = [
         updatedAt: '2026-12-06',
         readMinutes: 5,
         coverImage: '/images/blog/tripoli-specialty-coffee.jpg',
-        coverAltAr: 'طويسة شاهي ليبي بالرغوة على صينية تقليدية — رمز الضيافة والمقاهي في ليبيا',
-        coverAltEn: 'Authentic frothy Libyan tea served on a traditional silver tray — iconic hospitality in Libya',
+        coverAltAr: 'كوب كابتشينو ولاتيه آرت بالقهوة المختصة — ثقافة المقاهي العصرية في طرابلس ليبيا',
+        coverAltEn: 'Velvety specialty cappuccino with rosetta latte art — Tripoli’s thriving café & espresso culture',
         photoCredit: {
-            author: 'HGGI 777',
-            authorAr: 'HGGI 777 (Wiki Loves Africa — ليبيا)',
-            locationAr: 'الضيافة والمقاهي الليبية — ليبيا',
-            locationEn: 'Libyan Tea & Café Hospitality, Libya',
-            license: 'CC BY-SA 4.0',
-            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-            sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D8%B7%D9%88%D9%8A%D8%B3%D8%A9_%D8%B4%D8%A7%D9%87%D9%8A.jpg',
+            author: 'Drew Coffman',
+            authorAr: 'درو كوفمان (Drew Coffman)',
+            locationAr: 'ثقافة القهوة المختصة والإسبريسو — دليل مقاهي طرابلس',
+            locationEn: 'Specialty Espresso & Latte Art — Tripoli Café Walk',
+            license: 'CC0 (Unsplash)',
+            licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Latte_art_on_cappuccino_(Unsplash).jpg',
             sourceLabel: 'Wikimedia Commons',
         },
         cityTagAr: 'طرابلس',
@@ -609,16 +611,16 @@ export const LIBYA_BLOG_POSTS = [
         updatedAt: '2026-12-06',
         readMinutes: 5,
         coverImage: '/images/blog/tripoli-hotels-malls.jpg',
-        coverAltAr: 'فندق كورنثيا وأبراج طريق الشط والكورنيش في طرابلس، ليبيا',
-        coverAltEn: 'Corinthia Hotel and coastal towers along Al-Shatt Corniche Road in Tripoli, Libya',
+        coverAltAr: 'لقطة جوية ساحرة وقت الغروب لأبراج ذات العماد وفنادق الكورنيش والواجهة البحرية في طرابلس — تصوير المصوّر الليبي سليمان البرغوثي',
+        coverAltEn: 'Twilight aerial view of Tripoli’s iconic Five Towers, luxury waterfront hotels, and Mediterranean coastline — photographed by Libyan artist Sulaiman Al-Barghouthi',
         photoCredit: {
-            author: 'Jaw101ie',
-            authorAr: 'Jaw101ie (ملكية عامة — Wikimedia Commons)',
-            locationAr: 'فندق كورنثيا وأبراج طريق الشط — طرابلس',
-            locationEn: 'Corinthia Hotel & Al-Shatt Corniche, Tripoli, Libya',
-            license: 'Public Domain',
-            licenseUrl: 'https://creativecommons.org/publicdomain/mark/1.0/',
-            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Tripoli_CBD.JPG',
+            author: 'Sulaiman Al-Barghouthi',
+            authorAr: 'المصوّر الليبي سليمان البرغوثي (Sulaiman Al-Barghouthi)',
+            locationAr: 'أبراج ذات العماد وواجهة طرابلس البحرية — ليبيا',
+            locationEn: 'Tripoli Towers & Waterfront Skyline, Libya',
+            license: 'CC BY-SA 4.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D8%A7%D8%AD%D8%AF_%D8%B2%D9%88%D8%A7%D9%8A%D8%A7_%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D8%A9_%D8%B7%D8%B1%D8%A7%D8%A8%D9%84%D8%B3_01.jpg',
             sourceLabel: 'Wikimedia Commons',
         },
         cityTagAr: 'طرابلس وبنغازي',
@@ -833,16 +835,16 @@ export const LIBYA_BLOG_POSTS = [
         updatedAt: '2026-12-06',
         readMinutes: 7,
         coverImage: '/images/blog/libyan-bazeen-culture.jpg',
-        coverAltAr: 'طبق البازين الليبي التقليدي بالمرق الأحمر والبطاطا واللحم والبيض المسلوق في قصعة خشبية',
-        coverAltEn: 'Authentic Libyan Bazeen served in a traditional wooden bowl with rich spiced tomato stew, lamb, potatoes, and boiled eggs',
+        coverAltAr: 'تحضير العصبان الليبي التقليدي بالأعشاب والتوابل العطرية — تصوير المصوّر الليبي وسام الهمالي',
+        coverAltEn: 'Artisanal preparation of traditional herb-spiced Libyan Usban — photographed by Libyan photographer Wesam alhmale',
         photoCredit: {
-            author: 'Libiya11',
-            authorAr: 'المساهم الليبي Libiya11',
-            locationAr: 'طبق البازين التقليدي — المطبخ الليبي الأصيل',
-            locationEn: 'Traditional Libyan Bazeen — Authentic Libyan Cuisine',
-            license: 'CC BY-SA 3.0',
-            licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Bazin.jpg',
+            author: 'Wesam alhmale',
+            authorAr: 'المصوّر الليبي وسام الهمالي (Wesam alhmale)',
+            locationAr: 'فن الطهي الشعبي الليبي — ليبيا',
+            locationEn: 'Libyan Heritage Culinary Craft, Libya',
+            license: 'CC BY-SA 4.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Inbound5341948087640157830.jpg',
             sourceLabel: 'Wikimedia Commons',
         },
         cityTagAr: 'الثقافة الليبية • طرابلس وبنغازي',
@@ -1036,16 +1038,16 @@ export const LIBYA_BLOG_POSTS = [
         updatedAt: '2026-12-06',
         readMinutes: 6,
         coverImage: '/images/blog/international-dining-libya.jpg',
-        coverAltAr: 'أطباق دجاج تيكا ماسالا الهندي مع خبز النان بالزبدة الساخن — المطبخ العالمي في ليبيا',
-        coverAltEn: 'Aromatic Indian Chicken Tikka Masala served with freshly baked blistered Butter Naan — International Dining in Libya',
+        coverAltAr: 'دجاج بالزبدة الهندي الساخن مع خبز النان الطازج وصلصة الرايتا — دليل المطاعم العالمية في ليبيا',
+        coverAltEn: 'Steaming Indian Butter Chicken with freshly baked warm Naan and Raita — International Restaurants in Libya',
         photoCredit: {
-            author: 'Sohini Kumar',
-            authorAr: 'سوهيني كومار (Sohini Kumar)',
-            locationAr: 'دجاج تيكا ماسالا وخبز النان — دليل المطاعم العالمية في ليبيا',
-            locationEn: 'Chicken Tikka Masala & Butter Naan — International Dining Guide',
-            license: 'CC BY-SA 4.0',
-            licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Butter_Nan_and_Chicken_Tikka_Masala.jpg',
+            author: 'cyclonebill',
+            authorAr: 'cyclonebill',
+            locationAr: 'المطبخ الهندي والعالمي الفاخر — دليل المطاعم العالمية في ليبيا',
+            locationEn: 'Fine Indian & Global Dining — Libya Restaurant Guide',
+            license: 'CC BY-SA 2.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Butter_chicken_med_raita_og_naan_(5158340847).jpg',
             sourceLabel: 'Wikimedia Commons',
         },
         cityTagAr: 'طرابلس • بنغازي • مصراتة',
@@ -1237,6 +1239,530 @@ export const LIBYA_BLOG_POSTS = [
             },
         ],
     },
+    {
+        slug: 'best-ladies-salons-spas-skincare-tripoli-benghazi',
+        category: 'women',
+        featured: false,
+        publishedAt: '2026-12-07',
+        updatedAt: '2026-12-07',
+        readMinutes: 7,
+        coverImage: '/images/blog/women-beauty-spa-libya.jpg',
+        coverAltAr: 'أدوات مكياج وفرش تجميل فاخرة للعناية بجمال المرأة — دليل صالونات التجميل والسبا في طرابلس وبنغازي',
+        coverAltEn: 'Luxury rose-gold makeup brushes and beauty vanity essentials — Ladies Salons, Spas & Skincare in Tripoli & Benghazi',
+        photoCredit: {
+            author: 'Shixart1985',
+            authorAr: 'Shixart1985',
+            locationAr: 'عالم الجمال والعناية النسائية — طرابلس وبنغازي، ليبيا',
+            locationEn: 'Beauty, Bridal Makeup & Wellness — Tripoli & Benghazi, Libya',
+            license: 'CC BY 2.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Various_makeup_brushes.jpg',
+            sourceLabel: 'Wikimedia Commons',
+        },
+        cityTagAr: 'طرابلس وبنغازي • عالم المرأة',
+        cityTagEn: 'Tripoli & Benghazi • Women’s Beauty',
+        badgeAr: 'عالم المرأة والجمال',
+        badgeEn: 'Women’s Beauty & Wellness',
+        titleAr: 'دليل المرأة الليبية 2026: أفضل صالونات التجميل، سبا السيدات وعيادات العناية بالبشرة في طرابلس وبنغازي',
+        titleEn: 'Libya Women’s Beauty & Wellness Guide (2026): Best Ladies’ Salons, Private Spas & Skincare Clinics in Tripoli & Benghazi',
+        excerptAr: 'قبل حجز موعدكِ للشعر، مكياج العروس، جلسة الهيدرا فيشل، الليزر، أو يوم استرخاء في سبا نسائي خاص — اكتشفي أشهر الصالونات والعيادات الجلدية الموثّقة في طرابلس وبنغازي وراجعي مؤشر القَدْر الحقيقي من تجارب السيدات.',
+        excerptEn: 'Before booking bridal makeup, hair treatments, HydraFacials, laser dermatology, or a private ladies-only spa day — explore Tripoli and Benghazi’s most talked-about salons and skincare clinics ranked live by women’s Tagdeer.',
+        seoTitleAr: 'أفضل صالونات التجميل، سبا السيدات وعيادات العناية بالبشرة في طرابلس وبنغازي 2026 | تقدير',
+        seoTitleEn: 'Best Ladies Beauty Salons, Private Spas & Skincare Clinics in Tripoli & Benghazi Libya (2026) | Tagdeer',
+        seoDescAr: 'دليل شامل للمرأة الليبية حول أفضل صالونات التجميل النسائية (أيكونيك بن عاشور)، سبا السيدات الخاص (فيلا سيلين)، وعيادات الجلدية والليزر في طرابلس وبنغازي (كليوباترا، لاروز، لمسات كلينك، ديرميكا) عبر مؤشر القَدْر.',
+        seoDescEn: 'Trusted women’s guide to ladies-only beauty salons, bridal styling, private spas (ICONIC, Villa Celine), and dermatologist-led skincare & laser clinics (Cleopatra, La Rose, Lamasat, Dermica) in Tripoli and Benghazi.',
+        keywords: [
+            'أفضل صالونات التجميل في طرابلس',
+            'سبا سيدات طرابلس',
+            'عيادات تجميل وجلدية طرابلس',
+            'أفضل عيادة ليزر وبشرة بنغازي',
+            'صالون أيكونيك بن عاشور',
+            'فيلا سيلين سبا طرابلس',
+            'عيادة كليوباترا طرابلس',
+            'ديرميكا بنغازي',
+            'مكياج عرائس طرابلس وبنغازي',
+            'best ladies beauty salons Tripoli Libya',
+            'women spa Tripoli Benghazi',
+            'skincare dermatology clinics Libya',
+            'bridal makeup Tripoli Libya',
+        ],
+        highlightsAr: [
+            'تتميّز أرقى صالونات وسبا طرابلس وبنغازي بخصوصية نسائية كاملة (Ladies-Only) وأجواء هادئة مخصّصة للراحة.',
+            'احرصي عند حجز جلسات الليزر أو الفيلر أو التقشير على اختيار عيادة طبية بإشراف أطباء جلدية مرخّصين.',
+            'شاركي تقديركِ الحقيقي على تقدير بعد كل زيارة لتساعدي آلاف السيدات في اختيار الصالون أو العيادة الأكثر نظافة والتزاماً بالمواعيد.',
+        ],
+        highlightsEn: [
+            'Top salons and spas across Tripoli and Benghazi operate as serene, strictly ladies-only spaces with full privacy.',
+            'For laser treatments, clinical peels, or injectables, always verify that sessions are supervised by licensed dermatologists.',
+            'Share your real Tagdeer after every appointment so Libyan women can compare hygiene, staff skill, and pricing transparently.',
+        ],
+        sections: [
+            {
+                id: 'luxury-salons-and-private-spas-tripoli',
+                headingAr: 'أرقى صالونات التجميل وسبا السيدات الخاص في طرابلس',
+                headingEn: 'Premier Ladies’ Salons & Private Boutique Spas in Tripoli',
+                paragraphsAr: [
+                    'شهدت طرابلس خلال السنوات الأخيرة نقلة نوعية في مستوى صالونات التجميل ومراكز الاسترخاء النسائية، خصوصاً في أحياء بن عاشور، حي الأندلس وقرقارش. لم تعد الزيارة تقتصر على تصفيف الشعر السريع، بل أصبحت تجربة عناية متكاملة تشمل الهيد سبا، علاجات الشعر بالبروتين والكافيار، المانيكير والباديكير العلاجي، وباقات تجهيز العروس.',
+                    'للباحثات عن أجواء عصرية راقية في قلب بن عاشور يبرز صالون وسبا أيكونيك للسيدات بخدمات الشعر والمكياج والعناية بالأظافر، بينما تقدّم فيلا سيلين تجربة فريدة عبر حجز سبا نسائي خاص بالكامل للاسترخاء أو حفلات صديقات العروس في خصوصية تامة.',
+                ],
+                paragraphsEn: [
+                    'Tripoli’s beauty and wellness scene — centered around Ben Ashour, Hay Al-Andalus, and Gargaresh — has evolved into full-service luxury sanctuaries offering Japanese head spas, restorative hair treatments, therapeutic nail care, and bespoke bridal suites.',
+                    'ICONIC Beauty Salon & Spa in Ben Ashour leads for modern hair, bridal styling, and HydraFacials, while Villa Celine introduces an exclusive private-villa spa concept designed for unhurried wellness rituals and intimate bridal parties.',
+                ],
+                proTipAr: 'نصيحة حجز: في مواسم الأعراس (الصيف وبعد الأعياد)، احجزي موعدكِ قبل أسبوعين إلى شهر على الأقل، واسألي عن تجربة المكياج (Trial) للعرائس.',
+                proTipEn: 'Booking tip: During peak Libyan wedding seasons (summer and post-Eid), reserve salon and bridal slots 2–4 weeks ahead and ask about bridal makeup trials.',
+                tryAtPlaces: [
+                    {
+                        slug: 'iconic-beauty-salon-spa-tripoli',
+                        dishNoteAr: 'تصفيف شعر، هيد سبا، مكياج عرائس، وعناية بالأظافر والبشرة في بن عاشور.',
+                        dishNoteEn: 'Luxury hair, head spa, nail care, HydraFacial & bridal packages in Ben Ashour.',
+                    },
+                    {
+                        slug: 'villa-celine-ladies-spa-tripoli',
+                        dishNoteAr: 'فيلا سبا نسائية خاصة بالكامل لجلسات المساج والاسترخاء وحفلات العروس.',
+                        dishNoteEn: 'Exclusive private ladies-only spa villa for massage rituals & bridal pampering.',
+                    },
+                ],
+            },
+            {
+                id: 'dermatology-and-skincare-clinics-tripoli',
+                headingAr: 'عيادات الجلدية، الليزر والنضارة الطبية في طرابلس',
+                headingEn: 'Dermatologist-Led Skincare, Laser & Aesthetics Clinics in Tripoli',
+                paragraphsAr: [
+                    'تبحث الكثير من السيدات في طرابلس عن نتائج آمنة وطويلة المدى لبشرتهن بعيداً عن العشوائية، سواء في إزالة الشعر بالليزر، علاج حب الشباب وآثاره، جلسات الهيدرا فيشل العميقة، أو إبر النضارة.',
+                    'تتصدر عيادات طبية معروفة مثل عيادة كليوباترا للجلدية والتجميل، مركز لاروز للجلدية والتجميل، ولمسات كلينك قائمة الاختيارات التي تعتمد على تشخيص طبي مسبق وأجهزة أصلية معقمة.',
+                ],
+                paragraphsEn: [
+                    'More women across Tripoli are choosing clinical, dermatologist-led centers over unverified studios for medical laser hair removal, acne therapy, microneedling, and HydraFacials.',
+                    'Established names such as Cleopatra Beauty & Dermatology Clinic, La Rose Dermatology & Beauty Center, and Lamasat Clinic focus on pre-treatment skin assessments and medical-grade hygiene.',
+                ],
+                proTipAr: 'اسألي دائماً قبل أول جلسة ليزر عن نوع الجهاز وملاءمته للون بشرتكِ، واطلبي خطة واضحة لعدد الجلسات والأسعار.',
+                proTipEn: 'Before starting laser sessions, always confirm the laser wavelength suits your skin tone and request transparent per-session pricing.',
+                tryAtPlaces: [
+                    {
+                        slug: 'cleopatra-beauty-clinic-tripoli',
+                        dishNoteAr: 'أطباء جلدية مختصون: ليزر، هيدرا فيشل، تقشير طبي، وعناية متقدمة بالبشرة.',
+                        dishNoteEn: 'Medical dermatology, clinical peels, laser & HydraFacials.',
+                    },
+                    {
+                        slug: 'la-rose-beauty-center-tripoli',
+                        dishNoteAr: 'برامج علاج حب الشباب، الليزر الحديث، وجلسات النضارة الطبية.',
+                        dishNoteEn: 'Acne care, modern laser technology & tailored skin rejuvenation.',
+                    },
+                    {
+                        slug: 'lamasat-clinic-tripoli',
+                        dishNoteAr: 'عيادة جلدية وتجميل طبي غير جراحي وجلسات نضارة البشرة.',
+                        dishNoteEn: 'Non-surgical aesthetic dermatology and clinical facial care.',
+                    },
+                ],
+            },
+            {
+                id: 'benghazi-beauty-skincare-destinations',
+                headingAr: 'أبرز وجهات العناية بالبشرة والجمال للسيدات في بنغازي',
+                headingEn: 'Top Women’s Skincare, Brow Artistry & Beauty Centers in Benghazi',
+                paragraphsAr: [
+                    'في بنغازي، تمتلك السيدات خيارات طبية وتجميلية مميزة في مناطق الليثي، الحدائق، الفويهات وشارع فينيسيا. يبرز مركز ديرميكا للجلدية والتجميل في الليثي بالاستشارات الطبية وعلاجات البشرة والليزر، كما يحظى مركز العناية الطبية بالبشرة في الحدائق بإقبال واسع لخدمات تنظيف البشرة العميق وتنسيق الحواجب والرموش بدقة عالية.',
+                ],
+                paragraphsEn: [
+                    'In Benghazi, ladies’ wellness and dermatology hotspots span Al-Leithi, Al-Hadayeq, Al-Fuwaihat, and Venezia Street. Dermica Dermatology & Aesthetics Center in Al-Leithi is trusted for clinical skin care, while Benghazi Medical Skin Care & Brow Studio in Al-Hadayeq is widely sought after for facials and brow artistry.',
+                ],
+                proTipAr: 'هل لديكِ صالونكِ المفضل في بنغازي أو مصراتة غير مدرج بعد؟ أضيفيه في ثوانٍ عبر صفحة «أضف نشاط» وشاركي تقديركِ مع سيدات مدينتكِ!',
+                proTipEn: 'Love a ladies salon in Benghazi or Misrata that is not listed yet? Add it in seconds on Tagdeer and help women in your city discover it.',
+                tryAtPlaces: [
+                    {
+                        slug: 'dermica-dermatology-benghazi',
+                        dishNoteAr: 'جلدية، ليزر، وعناية طبية متقدمة بالبشرة في منطقة الليثي ببنغازي.',
+                        dishNoteEn: 'Clinical dermatology, laser & anti-aging care in Al-Leithi, Benghazi.',
+                    },
+                    {
+                        slug: 'microblading-skincare-benghazi',
+                        dishNoteAr: 'تنظيف بشرة طبي وتنسيق حواجب ورموش بدقة عالية في الحدائق.',
+                        dishNoteEn: 'Precision brow artistry, lashes & clinical facials in Al-Hadayeq.',
+                    },
+                ],
+            },
+        ],
+        featuredPlaceSlugs: [
+            'iconic-beauty-salon-spa-tripoli',
+            'villa-celine-ladies-spa-tripoli',
+            'cleopatra-beauty-clinic-tripoli',
+            'la-rose-beauty-center-tripoli',
+            'lamasat-clinic-tripoli',
+            'dermica-dermatology-benghazi',
+            'microblading-skincare-benghazi',
+        ],
+        relatedGuideSlugs: ['best-ladies-salons-spas-boutiques-libya', 'best-cafes-tripoli'],
+        faqs: [
+            {
+                qAr: 'كيف أختار أفضل صالون تجميل أو عيادة بشرة موثوقة في طرابلس وبنغازي؟',
+                aAr: 'تحققي أولاً من مؤشر القَدْر وتجارب السيدات الحقيقية على منصة تقدير ليبيا حول النظافة والتعقيم، الالتزام بالمواعيد، وشفافية الأسعار قبل الحجز.',
+                qEn: 'How can women find trustworthy beauty salons and skincare clinics in Tripoli and Benghazi?',
+                aEn: 'Check live community Tagdeer logs and the Gader Index on Tagdeer Libya to compare verified feedback on hygiene, punctuality, specialist credentials, and fair pricing before booking.',
+            },
+            {
+                qAr: 'هل صالونات التجميل ومراكز السبا في ليبيا مخصّصة للسيدات فقط؟',
+                aAr: 'نعم، جميع صالونات التجميل النسائية ومراكز السبا مثل أيكونيك وفيلا سيلين توفر خصوصية كاملة للسيدات فقط بطاقم نسائي متخصص.',
+                qEn: 'Are beauty salons and spas in Libya women-only?',
+                aEn: 'Yes — virtually all luxury beauty salons and boutique spas in Libya operate as strictly ladies-only spaces staffed by female specialists for complete privacy.',
+            },
+        ],
+    },
+    {
+        slug: 'best-women-friendly-cafes-brunch-boutiques-libya',
+        category: 'women',
+        featured: false,
+        publishedAt: '2026-12-07',
+        updatedAt: '2026-12-07',
+        readMinutes: 6,
+        coverImage: '/images/blog/women-cafes-brunch-libya.jpg',
+        coverAltAr: 'جلسة فطور صباحي راقية بالكرواسون الطازج والقهوة والعصير — أجمل المقاهي النسائية والعائلية في ليبيا',
+        coverAltEn: 'Sunlit aesthetic café brunch with warm flaky croissants, specialty coffee, and fresh juice — Best Women-Friendly Cafés in Libya',
+        photoCredit: {
+            author: 'Shixart1985',
+            authorAr: 'Shixart1985',
+            locationAr: 'ثقافة الفطور والمقاهي الراقية للسيدات والعائلات — طرابلس وبنغازي',
+            locationEn: 'Women-Friendly Brunch, Cafés & Shopping — Tripoli & Benghazi',
+            license: 'CC BY 2.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by/2.0/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Delicious_coffee_and_pastries_on_a_wooden_table_in_a_cozy_cafe_setting_during_a_sunny_morning.jpg',
+            sourceLabel: 'Wikimedia Commons',
+        },
+        cityTagAr: 'طرابلس وبنغازي • جلسات السيدات',
+        cityTagEn: 'Tripoli & Benghazi • Ladies Outings',
+        badgeAr: 'جلسات نسائية وتسوق راقٍ',
+        badgeEn: 'Ladies Cafés, Brunch & Shopping',
+        titleAr: 'أين تخرج السيدات والصديقات في طرابلس وبنغازي؟ أجمل مقاهي الفطور الهادئة، الحلويات والتسوق العصري',
+        titleEn: 'Where Women & Friends Go Out in Tripoli & Benghazi: Aesthetic Brunch Cafés, Dessert Lounges & Modern Shopping',
+        excerptAr: 'تبحثين عن مقهى هادئ ومريح للفطور الصباحي مع صديقاتكِ، مكان راقٍ للحلويات والماتشا، أو جولة تسوق عصرية في مولات طرابلس وبنغازي؟ إليكِ دليل الخروج النسائي والعائلي الموثّق عبر مؤشر القَدْر.',
+        excerptEn: 'Looking for sunlit aesthetic cafés for morning brunch with girlfriends, calm dessert & matcha lounges, or modern boutique shopping in Tripoli and Benghazi? Explore community-vetted women-friendly venues on Tagdeer.',
+        seoTitleAr: 'أفضل مقاهي السيدات والعائلات، جلسات الفطور والتسوق النسائي في طرابلس وبنغازي 2026 | تقدير',
+        seoTitleEn: 'Best Women-Friendly Cafés, Brunch Spots & Boutique Shopping in Tripoli & Benghazi (2026) | Tagdeer',
+        seoDescAr: 'اكتشفي أجمل مقاهي الفطور الهادئة وجلسات الصديقات والحلويات الراقية والتسوق في طرابلس وبنغازي: إيلا كافيه، كازاميا، بيغ شيفز، إيت ويل، شوغر كافيه، ليبيا مول، بوابة الأندلس وفينيسيا.',
+        seoDescEn: 'Curated guide to aesthetic women-friendly cafés, brunch spots, healthy bowls, desserts, and shopping malls in Tripoli & Benghazi: Ella Café, Casamia, Big Chefs, Eeetwell, SUGAR, Libya Mall, Bawabat Al-Andalus & Venezia.',
+        keywords: [
+            'أماكن خروج للبنات في طرابلس',
+            'مقاهي عائلية وهادئة طرابلس',
+            'أفضل فطور صباحي طرابلس',
+            'كافيهات بنات بنغازي',
+            'تسوق نسائي طرابلس',
+            'إيلا كافيه طرابلس',
+            'كازاميا كافيه بن عاشور',
+            'بيغ شيفز طرابلس',
+            'ليبيا مول طرابلس',
+            'women friendly cafes Tripoli Libya',
+            'best brunch spots Tripoli Benghazi',
+            'aesthetic cafes Tripoli',
+            'shopping malls Tripoli Libya',
+        ],
+        highlightsAr: [
+            'صباح أيام الأسبوع (9:30 صباحاً – 1:00 ظهراً) هو التوقيت الذهبي لجلسات الفطور الهادئة مع الصديقات في بن عاشور وحي الأندلس.',
+            'تجمع وجهات مثل إيلا كافيه، كازاميا، وبيغ شيفز بين التصميم الأنيق، الخصوصية العائلية، وقوائم الفطور والماتشا والحلويات.',
+            'لجولات التسوق المتكاملة تبرز بوابة الأندلس، ليبيا مول، وشارع قرقارش في طرابلس، وساحة فيوري وشارع فينيسيا في بنغازي.',
+        ],
+        highlightsEn: [
+            'Weekday mornings (9:30 AM – 1:00 PM) offer the calmest, sunniest vibe for ladies’ brunch across Ben Ashour and Hay Al-Andalus.',
+            'Spots like Ella Café, Casamia Caffè, and Big Chefs pair floral/modern interiors with family-friendly seating, matcha, and pastries.',
+            'Combine coffee with modern boutique shopping at Bawabat Al-Andalus, Libya Mall, Gargaresh Road, and Benghazi’s Fiori Square.',
+        ],
+        sections: [
+            {
+                id: 'aesthetic-morning-brunch-tripoli',
+                headingAr: 'جلسات الفطور الصباحي والقهوة الهادئة في طرابلس',
+                headingEn: 'Sunlit Morning Brunch, Matcha & Aesthetic Cafés in Tripoli',
+                paragraphsAr: [
+                    'أصبحت جلسة الفطور الصباحي أو قهوة الضحى مع الصديقات طقساً أسبوعياً محبباً لدى السيدات في طرابلس. وتتميّز مناطق بن عاشور وقرجي وحي الأندلس بباقة من المقاهي التي تهتم بالتصميم الداخلي الأنيق، الإضاءة الطبيعية، والخدمة الراقية المناسبة للجلسات النسائية والعائلية.',
+                    'يتصدر إيلا كافيه القائمة بديكوره الزهري الهادئ ومشروبات الماتشا والحلويات، بينما يقدّم كازاميا كافيه في بن عاشور كرواسون الفستق والفطور الفاخر، كما يشتهر بيغ شيفز في السياحية بأطباق الفطور التركي الغنية والجلسات الواسعة المريحة للعائلات.',
+                ],
+                paragraphsEn: [
+                    'Mid-morning brunch and coffee catch-ups have become a signature social ritual for women in Tripoli. Ben Ashour, Gurji, and Hay Al-Andalus shine for sunlit interiors, comfortable seating, and respectful family-first hospitality.',
+                    'Ella Café charms with floral decor, iced matcha, and photogenic pastries; Casamia Caffè in Ben Ashour is a go-to for pistachio croissants and upscale breakfast; and Big Chefs in Al-Siyahiya delivers generous Turkish breakfast spreads ideal for group outings.',
+                ],
+                proTipAr: 'لعشاق الخيارات الصحية بعد النادي الرياضي، جرّبي أطباق البولز والسلطات الطازجة والعصائر الطبيعية في إيت ويل بشارع أحمد رفيق المهدوي.',
+                proTipEn: 'Looking for post-gym healthy dining? Eeetwell on Ahmed Rafiq Al-Mahdawi Street serves fresh Mediterranean bowls, wraps, and cold-pressed juices.',
+                tryAtPlaces: [
+                    {
+                        slug: 'ella-cafe-tripoli',
+                        dishNoteAr: 'ديكور أنيق وهادئ، ماتشا باردة، فطور صباحي وحلويات عصرية.',
+                        dishNoteEn: 'Floral aesthetic lounge beloved for brunch, iced matcha & desserts.',
+                    },
+                    {
+                        slug: 'casamia-caffe-tripoli',
+                        dishNoteAr: 'كرواسون الفستق الطازج، قهوة مختصة، وجلسات راقية في بن عاشور.',
+                        dishNoteEn: 'Pistachio croissants, specialty espresso & stylish Ben Ashour seating.',
+                    },
+                    {
+                        slug: 'big-chefs-tripoli',
+                        dishNoteAr: 'فطور تركي فاخر وجلسات عائلية ونسائية واسعة في السياحية.',
+                        dishNoteEn: 'Spacious Turkish brasserie perfect for ladies’ breakfast & group lunches.',
+                    },
+                    {
+                        slug: 'eeetwell-tripoli',
+                        dishNoteAr: 'خيارات صحية متوازنة، سوشي طازج، سلطات وعصائر طبيعية.',
+                        dishNoteEn: 'Healthy bowls, fresh salads, wraps & juices for wellness-minded outings.',
+                    },
+                ],
+            },
+            {
+                id: 'desserts-shopping-malls-tripoli',
+                headingAr: 'الحلويات المسائية وجولات التسوق العصرية في طرابلس',
+                headingEn: 'Evening Desserts, Perfume Boutiques & Modern Mall Shopping in Tripoli',
+                paragraphsAr: [
+                    'في المساء، تجمع طرابلس بين متعة التسوق في المولات المكيفة وجلسات الشوكولاتة والحلويات. توفّر بوابة الأندلس في حي الأندلس وليبيا مول على طريق المطار خيارات متنوعة من الأزياء، العطور، الإكسسوارات ومناطق العائلة.',
+                    'وبعد جولة التسوق، تتجه الصديقات والعائلات إلى ديب إن ديب على الواجهة البحرية بحي الأندلس لعشاق الشوكولاتة البلجيكية، أو إلى شوغر كافيه في بن عاشور للحلويات الخفيفة والمشروبات الباردة.',
+                ],
+                paragraphsEn: [
+                    'By late afternoon and evening, Tripoli pairs relaxed indoor mall browsing with rich dessert lounges. Bawabat Al-Andalus and Libya Mall bring together fashion boutiques, perfumery, cosmetics, and family-friendly dining under one roof.',
+                    'Wrap up a shopping trip with seaside Belgian chocolate crepes at Dip n Dip in Hay Al-Andalus or sweet treats and iced lattes at SUGAR Café in Ben Ashour.',
+                ],
+                proTipAr: 'أيام السبت إلى الأربعاء مساءً تكون المولات أكثر هدوءاً من زحمة مساء الخميس والجمعة.',
+                proTipEn: 'Saturday through Wednesday evenings offer noticeably calmer shopping than busy Thursday and Friday nights.',
+                tryAtPlaces: [
+                    {
+                        slug: 'bawabat-al-andalus-tripoli',
+                        dishNoteAr: 'وجهة تسوق وعطور وأزياء راقية ومطاعم عائلية في قلب حي الأندلس.',
+                        dishNoteEn: 'Upscale fashion, perfumes, and family dining in Hay Al-Andalus.',
+                    },
+                    {
+                        slug: 'libya-mall-tripoli',
+                        dishNoteAr: 'مول عائلي متكامل للتسوق والترفيه والمقاهي على طريق المطار.',
+                        dishNoteEn: 'Comprehensive indoor shopping, fashion & café hub on Airport Road.',
+                    },
+                    {
+                        slug: 'dip-n-dip-tripoli',
+                        dishNoteAr: 'جلسة مسائية بحرية لعشاق الشوكولاتة والكريب والقهوة.',
+                        dishNoteEn: 'Seaside Belgian chocolate crepes, waffles & evening coffee.',
+                    },
+                    {
+                        slug: 'sugar-cafe-tripoli',
+                        dishNoteAr: 'حلويات خفيفة ومشروبات باردة بأجواء شبابية أنيقة في بن عاشور.',
+                        dishNoteEn: 'Modern dessert & iced coffee lounge in Ben Ashour.',
+                    },
+                ],
+            },
+            {
+                id: 'benghazi-ladies-cafes-venezia',
+                headingAr: 'أجمل جلسات السيدات والعائلات في بنغازي: شارع فينيسيا والفويهات',
+                headingEn: 'Benghazi’s Best Ladies & Family Café Hangouts: Venezia Street & Fuwaihat',
+                paragraphsAr: [
+                    'تنبض مناطق شارع فينيسيا، ساحة فيوري (Fiori Square)، والفويهات في بنغازي بحياة مسائية عائلية وراقية. يوفّر مقهى ومطعم فينيسيا وبوز كافيه جلسات مريحة وعصرية للقاءات الصديقات والعائلات، إلى جانب سهرة هادئة حول نوافير ساحة فيوري ومطاعمها المتنوعة.',
+                ],
+                paragraphsEn: [
+                    'In Benghazi, Venezia Street, Fiori Square, and Al-Fuwaihat set the gold standard for elegant family and ladies’ evenings — with Venesia Cafe and Pause Café offering stylish coffee, desserts, and welcoming seating.',
+                ],
+                proTipAr: 'قارني مؤشر القَدْر لمقاهي بنغازي وشاركي تجربتكِ حول جودة القهوة والخدمة والخصوصية العائلية.',
+                proTipEn: 'Compare live Gader Index ratings for Benghazi cafés and leave your Tagdeer on seating comfort, service, and dessert quality.',
+                tryAtPlaces: [
+                    {
+                        slug: 'venesia-cafe-benghazi',
+                        dishNoteAr: 'مقهى ومطعم عائلي معروف في شارع فينيسيا للقهوة والحلويات والجلسات الراقية.',
+                        dishNoteEn: 'Signature Venezia Street family-friendly café & dining lounge.',
+                    },
+                    {
+                        slug: 'pause-cafe-benghazi',
+                        dishNoteAr: 'قهوة مختصة وحلويات عصرية بأجواء هادئة في بنغازي.',
+                        dishNoteEn: 'Calm modern café for specialty coffee & pastries in Benghazi.',
+                    },
+                ],
+            },
+        ],
+        featuredPlaceSlugs: [
+            'ella-cafe-tripoli',
+            'casamia-caffe-tripoli',
+            'big-chefs-tripoli',
+            'eeetwell-tripoli',
+            'bawabat-al-andalus-tripoli',
+            'libya-mall-tripoli',
+            'venesia-cafe-benghazi',
+            'pause-cafe-benghazi',
+        ],
+        relatedGuideSlugs: ['best-ladies-salons-spas-boutiques-libya', 'best-cafes-tripoli', 'best-malls-hotels-family-libya'],
+        faqs: [
+            {
+                qAr: 'ما هي أفضل المقاهي الهادئة والمناسبة للسيدات والعائلات في طرابلس؟',
+                aAr: 'تحظى مقاهي إيلا كافيه، كازاميا كافيه في بن عاشور، بيغ شيفز في السياحية، شوغر كافيه، وإسبريسولاب على الكورنيش بإقبال واسع للجلسات النسائية والعائلية الراقية.',
+                qEn: 'Which cafés in Tripoli are best for women, friends, and families?',
+                aEn: 'Ella Café, Casamia Caffè (Ben Ashour), Big Chefs (Al-Siyahiya), SUGAR Café, and Espressolab Corniche are widely favored for stylish, comfortable women- and family-friendly seating.',
+            },
+            {
+                qAr: 'أين يمكن الجمع بين التسوق والقهوة في مكان واحد بطرابلس؟',
+                aAr: 'تتيح بوابة الأندلس في حي الأندلس، ليبيا مول على طريق المطار، وشارع قرقارش الجمع بسهولة بين التسوق للأزياء والعطور وجلسات القهوة والحلويات.',
+                qEn: 'Where can women combine boutique shopping and coffee in one Tripoli trip?',
+                aEn: 'Bawabat Al-Andalus (Hay Al-Andalus), Libya Mall (Airport Road), and Gargaresh Road pair fashion/perfume shopping directly with modern cafés and family dining.',
+            },
+        ],
+    },
+    {
+        slug: 'libyan-bridal-guide-gold-souk-rida-preparations',
+        category: 'women',
+        featured: false,
+        publishedAt: '2026-12-07',
+        updatedAt: '2026-12-07',
+        readMinutes: 7,
+        coverImage: '/images/blog/libyan-bridal-gold-souk.jpg',
+        coverAltAr: 'سوق الصياغة وسوق الذهب التاريخي في المدينة القديمة بطرابلس — تصوير المصوّر الليبي عبدالجواد الحسوني',
+        coverAltEn: 'Historic Gold & Jewelry Souk (Souq Al-Siagha) in Tripoli’s Old City Medina — photographed by Libyan photographer Abdul-Jawad Elhusuni',
+        photoCredit: {
+            author: 'Abdul-Jawad Elhusuni',
+            authorAr: 'المصوّر الليبي عبدالجواد الحسوني (Abdul-Jawad Elhusuni)',
+            locationAr: 'سوق الصياغة وسوق الذهب، المدينة القديمة — طرابلس، ليبيا',
+            locationEn: 'Souq Al-Siagha (Gold Souk), Old City Medina, Tripoli, Libya',
+            license: 'CC BY-SA 3.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+            sourceUrl: 'https://commons.wikimedia.org/wiki/File:Souq_el_Siagha_Tripoli_Libya.JPG',
+            sourceLabel: 'Wikimedia Commons',
+        },
+        cityTagAr: 'العروس الليبية والتراث • طرابلس',
+        cityTagEn: 'Libyan Bridal Heritage • Tripoli Medina',
+        badgeAr: 'دليل العروس والتراث الليبي',
+        badgeEn: 'Libyan Bridal & Heritage Style',
+        titleAr: 'دليل العروس الليبية والتجهيز: من سوق الذهب والرداء التقليدي في المدينة القديمة إلى صالون العروس والضيافة',
+        titleEn: 'The Libyan Bridal & Heritage Style Guide: Tripoli’s Gold Souk, Traditional Rida, Beauty Prep & Ceremonial Sweets',
+        excerptAr: 'سواء كنتِ عروساً ليبية تخططين لجهازكِ خطوة بخطوة، أو زائرة تريد فهم جمال التراث النسائي الليبي — إليكِ الدليل الكامل لسوق المشير وسوق الصياغة، الرداء الطرابلسي المطرز، تحضير البشرة والسبا، وحلويات الضيافة الأصيلة.',
+        excerptEn: 'Whether you are a Libyan bride planning your trousseau step by step or a traveler fascinated by North African heritage — discover Tripoli’s Gold Souk, hand-embroidered Rida textiles, bridal beauty prep, and ceremonial sweets.',
+        seoTitleAr: 'دليل تجهيز العروس الليبية 2026: سوق الذهب وسوق المشير، الرداء الطرابلسي، الصالونات والحلويات | تقدير',
+        seoTitleEn: 'Libyan Bridal & Gold Souk Guide (2026): Souq Al-Mushir, Traditional Rida, Beauty Prep & Sweets | Tagdeer',
+        seoDescAr: 'كل ما تحتاجه العروس الليبية والزوار عن سوق المشير وسوق الصياغة (الذهب) في المدينة القديمة بطرابلس، الرداء الليبي التقليدي والمرتعشة، جدول العناية بالبشرة والسبا، وأعرق محلات حلويات المناسبات الليبية.',
+        seoDescEn: 'Explore Libyan bridal traditions and shopping: Tripoli’s Souq Al-Mushir & Gold Souk, traditional embroidered Rida, bridal skincare & spa countdown, and iconic Tripolitan & Benghazi wedding sweets.',
+        keywords: [
+            'تجهيز العروس الليبية',
+            'سوق المشير سوق الذهب طرابلس',
+            'سوق الصياغة المدينة القديمة طرابلس',
+            'الرداء الليبي الطرابلسي',
+            'الزي الليبي التقليدي للعروس',
+            'حلويات أعراس طرابلس وبنغازي',
+            'سبا وتجهيز العروس طرابلس',
+            'Libyan bridal traditions Rida',
+            'Tripoli Gold Souk Souq Al Mushir',
+            'Libyan wedding jewelry shopping',
+            'traditional Libyan women dress',
+        ],
+        highlightsAr: [
+            'يظل سوق المشير وسوق الصياغة في المدينة القديمة بطرابلس المرجع الأول للذهب الليبي التقليدي (المرتعشة، الدملج، الخلال، والشرتة).',
+            'لأجمل إطلالة تقليدية بالرداء الحصيرة أو الفضي المطرز، زوري ورش النسيج والملابس التراثية في أزقة المدينة القديمة قبل الزفاف بشهرين.',
+            'ابدئي خطة العناية بالبشرة والليزر قبل 3–6 أشهر، وخصّصي الأسبوع الأخير لجلسة استرخاء في سبا نسائي خاص.',
+        ],
+        highlightsEn: [
+            'Souq Al-Mushir and Souq Al-Siagha in Tripoli’s Old City remain the heart of traditional Libyan bridal gold jewelry.',
+            'For custom handwoven Libyan Rida and embroidered silver/gold ceremonial attire, visit Medina heritage tailors at least 6–8 weeks ahead.',
+            'Begin dermatologist-led skincare 3–6 months before the wedding and reserve your final week for a private bridal spa ritual.',
+        ],
+        sections: [
+            {
+                id: 'souq-al-mushir-gold-and-rida',
+                headingAr: 'سوق المشير وسوق الصياغة: قلب الذهب الليبي والرداء الطرابلسي',
+                headingEn: 'Souq Al-Mushir & Souq Al-Siagha: Tripoli’s Iconic Gold & Rida District',
+                paragraphsAr: [
+                    'في قلب المدينة القديمة بطرابلس، تمتد أزقة سوق المشير وسوق الصياغة (سوق الذهب) التي شهدت تجهيز أجيال متعاقبة من العرائس الليبيات. هنا تتلألأ واجهات الصاغة بأطقم الذهب الليبي العريق مثل «المرتعشة»، «الدملج»، «الخلال»، و«الشرتة»، جنباً إلى جنب مع التصاميم الإيطالية والتركية الحديثة.',
+                    'وعلى بُعد خطوات داخل السوق، تنتشر محلات الأقمشة الحريرية و«الرداء الليبي» المطرز بخيوط الفضة والذهب (رداء الحصيرة، رداء الكتان، والفرملة)، بالإضافة إلى سوق العطارة الذي يوفر البخور الليبي الأصيل وماء الزهر والعطور الشرقية للضيافة وليلة الحناء.',
+                ],
+                paragraphsEn: [
+                    'Inside Tripoli’s walled Medina, Souq Al-Mushir and Souq Al-Siagha (the Gold Souk) have outfitted generations of Libyan brides. Gleaming shop windows display traditional heirloom gold pieces — from intricate Murtasha necklaces and Khilal brooches to contemporary Italian designs.',
+                    'Steps away, heritage textile merchants showcase the iconic Libyan Rida (ceremonial handwoven silk wrap embroidered with silver and gold thread), alongside Souq Al-Attara’s fragrant bukhoor incense, orange-blossom water, and henna-night essentials.',
+                ],
+                proTipAr: 'نصيحة ذهبية عند شراء الذهب: تحققي دائماً من ختم العيار (18 أو 21 قيراط) واطلبي فاتورة مفصّلة بالوزن والمصنعية، وقارني بين أكثر من محل داخل سوق الصياغة.',
+                proTipEn: 'Gold-buying tip: Always verify the hallmark (18K or 21K), compare craftsmanship charges across two or three shops in Souq Al-Siagha, and keep a detailed weight receipt.',
+                tryAtPlaces: [
+                    {
+                        slug: 'souq-al-mushir-gold-souk-tripoli',
+                        dishNoteAr: 'الذهب التقليدي والحديث، الرداء الطرابلسي المطرز، وتجهيزات ليلة الحناء.',
+                        dishNoteEn: 'Traditional Libyan bridal gold, embroidered Rida textiles & Medina boutiques.',
+                    },
+                    {
+                        slug: 'tripoli-old-city-medina',
+                        dishNoteAr: 'سوق العطارة والبخور وماء الزهر والحرف التراثية الطرابلسية.',
+                        dishNoteEn: 'Historic Souq Al-Attara spices, bukhoor incense & artisanal crafts.',
+                    },
+                ],
+            },
+            {
+                id: 'bridal-beauty-skincare-countdown',
+                headingAr: 'جدول العناية بالعروس: من عيادة البشرة إلى يوم السبا وصالون الزفاف',
+                headingEn: 'The Bridal Beauty Countdown: Clinical Skincare, Private Spa & Wedding Makeup',
+                paragraphsAr: [
+                    'سرّ إشراقة العروس في ليلة السيرة والزفاف يبدأ مبكراً وليس في ليلة الحفل فقط. قبل 3 إلى 6 أشهر يُنصح بزيارة عيادة جلدية موثوقة لوضع برنامج متكامل للبشرة أو جلسات الليزر، ثم قبل أسبوعين تبدأ جلسات الهيدرا فيشل وعلاجات الشعر.',
+                    'وفي الأيام الأخيرة قبل الزفاف، تختار الكثير من العرائس الليبيات وصديقاتهن قضاء يوم استرخاء خاص في فيلا سبا نسائية مثل فيلا سيلين، متبوعاً بباقة تجهيز العروس الكاملة في صالون متخصص مثل أيكونيك بن عاشور لضمان إطلالة راقية وثابتة طوال السهرة.',
+                ],
+                paragraphsEn: [
+                    'A radiant bridal glow starts months before the henna night. Schedule dermatologist consultations and laser sessions 3–6 months out, transition to gentle HydraFacials and nourishing hair masks two weeks prior, and avoid trying harsh new treatments right before the big day.',
+                    'During wedding week, gather bridesmaids for an intimate relaxation day at a private spa villa like Villa Celine, followed by full bridal hair and makeup prep at a trusted luxury studio like ICONIC in Ben Ashour.',
+                ],
+                proTipAr: 'لا تجرّبي أي تقشير كيميائي أو مستحضر جديد قوي قبل موعد الزفاف بأقل من أسبوعين لتجنّب أي تهيّج مفاجئ للبشرة.',
+                proTipEn: 'Never introduce strong chemical peels or unfamiliar actives within 14 days of your wedding events to keep skin calm and glowing.',
+                tryAtPlaces: [
+                    {
+                        slug: 'iconic-beauty-salon-spa-tripoli',
+                        dishNoteAr: 'باقات تجهيز العروس (أساسية وVIP)، مكياج وشعر وهيد سبا في بن عاشور.',
+                        dishNoteEn: 'Full bridal VIP packages, hair styling, head spa & makeup artistry.',
+                    },
+                    {
+                        slug: 'villa-celine-ladies-spa-tripoli',
+                        dishNoteAr: 'حجز فيلا سبا خاصة ليوم استرخاء العروس وصديقاتها بخصوصية تامة.',
+                        dishNoteEn: 'Private spa villa bookings for bridal parties & pre-wedding relaxation.',
+                    },
+                    {
+                        slug: 'cleopatra-beauty-clinic-tripoli',
+                        dishNoteAr: 'برنامج تجهيز بشرة العروس قبل الزفاف بإشراف أطباء جلدية.',
+                        dishNoteEn: 'Dermatologist-guided pre-wedding skincare & glow programs.',
+                    },
+                ],
+            },
+            {
+                id: 'ceremonial-sweets-and-hosting',
+                headingAr: 'حلويات الضيافة والمناسبات الليبية: اللمسة الفاخرة لكل فرح',
+                headingEn: 'Ceremonial Libyan Wedding Sweets: Baklava, Maqroud & Heritage Confectionery',
+                paragraphsAr: [
+                    'تُعد صواني الحلويات الليبية الفاخرة باللوز والفستق — من المقروض والغريبة والكعك المالح والحلو إلى البقلاوة الطرابلسية والجزرية — عنوان الكرم في كل مناسبة وفرح ليبي.',
+                    'لتجهيز ضيافة تشرّفكِ أمام ضيوفكِ، قارني تجارب العائلات ومؤشر القَدْر لأعرق بيوت الحلويات في طرابلس وبنغازي مثل حلويات نوح الحداد، حلويات العالم، وحلويات البيت الطرابلسي.',
+                ],
+                paragraphsEn: [
+                    'Lavish platters of almond-and-pistachio pastries — maqroud, ghraiba, Tripolitan baklava, and heritage jazariyah — are the centerpiece of Libyan wedding hospitality.',
+                    'Compare live community Tagdeer ratings before ordering large bridal trays from heritage confectioners such as Nouh Al-Haddad, Al-Aalam Sweets, and Al-Bayt Al-Tarabulsi.',
+                ],
+                proTipAr: 'احجزي طلبيات حلويات المناسبات قبل 10 أيام على الأقل واطلبي عينة تذوق طازجة قبل تأكيد الكمية الكبيرة.',
+                proTipEn: 'Order ceremonial wedding sweet trays at least 10 days ahead and sample a fresh box before finalizing large quantities.',
+                tryAtPlaces: [
+                    {
+                        slug: 'nouh-al-haddad-tripoli',
+                        dishNoteAr: 'أشهر الجزرية الطرابلسية والحلويات التراثية الأصيلة في المدينة القديمة.',
+                        dishNoteEn: 'Historic Old City confectioner famous for traditional Tripolitan sweets.',
+                    },
+                    {
+                        slug: 'al-aalam-sweets-tripoli',
+                        dishNoteAr: 'تشكيلات بقلاوة وحلويات مناسبات فاخرة للضيافة والأعراس.',
+                        dishNoteEn: 'Signature Libyan baklava and ceremonial wedding pastry trays.',
+                    },
+                    {
+                        slug: 'al-bayt-al-tarabulsi-tripoli',
+                        dishNoteAr: 'حلويات ليبية تقليدية راقية بمذاق بيتي أصيل للمناسبات.',
+                        dishNoteEn: 'Refined traditional Tripolitan sweets crafted for family celebrations.',
+                    },
+                ],
+            },
+        ],
+        featuredPlaceSlugs: [
+            'souq-al-mushir-gold-souk-tripoli',
+            'tripoli-old-city-medina',
+            'iconic-beauty-salon-spa-tripoli',
+            'villa-celine-ladies-spa-tripoli',
+            'cleopatra-beauty-clinic-tripoli',
+            'nouh-al-haddad-tripoli',
+        ],
+        relatedGuideSlugs: ['best-ladies-salons-spas-boutiques-libya', 'best-sweets-bakeries-libya'],
+        faqs: [
+            {
+                qAr: 'أين يقع سوق الذهب وسوق المشير لتجهيز العروس في طرابلس؟',
+                aAr: 'يقع سوق المشير وسوق الصياغة (الذهب) مباشرةً داخل المدينة القديمة بطرابلس بجوار السرايا الحمراء وميدان الشهداء، ويضم عشرات محلات الذهب التقليدي والرداء الليبي والملابس التراثية.',
+                qEn: 'Where is Tripoli’s Gold Souk for bridal jewelry and traditional Libyan Rida?',
+                aEn: 'Souq Al-Mushir and Souq Al-Siagha (the Gold Souk) sit right inside Tripoli’s historic Old City Medina beside the Red Castle and Martyrs’ Square.',
+            },
+            {
+                qAr: 'ما هو الرداء الليبي التقليدي الذي ترتديه العروس في ليبيا؟',
+                aAr: 'الرداء الطرابلسي (مثل رداء الحصيرة أو الفضي أو الكتان) هو زي نسائي ليبي عريق منسوج بعناية ومطرّز بالخيوط الفضية والذهبية، تتألق به العروس الليبية في ليلة الحناء أو السيرة مع أطقم الذهب التراثية.',
+                qEn: 'What is the traditional Libyan Rida worn by brides?',
+                aEn: 'The Libyan Rida is an iconic handwoven ceremonial silk wrap embroidered with silver and gold threads, worn by Libyan brides alongside heirloom gold jewelry during henna nights and wedding celebrations.',
+            },
+        ],
+    },
 ];
 
 export function getBlogPostBySlug(slug) {
@@ -1261,31 +1787,48 @@ export function getRelatedBlogPosts(currentSlug, limit = 3) {
 export function buildBlogIndexMetadata(lang = 'ar') {
     const siteUrl = getSiteUrl();
     const isAr = lang !== 'en';
-    const canonical = `${siteUrl}/blog`;
+    const baseUrl = `${siteUrl}/blog`;
+    const selfCanonical = isAr ? baseUrl : `${baseUrl}?lang=en`;
     const title = isAr
-        ? 'مدونة تقدير ليبيا — أدلة السياحة، أين تذهب في طرابلس وبنغازي، ونصائح الزوار | تقدير'
-        : 'Tagdeer Libya Journal — What to Do in Tripoli, Travel Guides & Local Advisory | Tagdeer';
+        ? 'مدونة تقدير ليبيا — أدلة السياحة، أين تذهب في طرابلس وبنغازي، وعالم المرأة | تقدير'
+        : 'Tagdeer Libya Journal — What to Do in Tripoli, Travel Guides, Food & Women’s Lifestyle | Tagdeer';
     const description = isAr
-        ? 'مقالات وأدلة تحريرية فاخرة للزوار والسياح والمقيمين: أين تذهب في طرابلس، أفضل المطاعم والمقاهي والفنادق في ليبيا، ونصائح السفر العملية مرتبطة بمؤشر القَدْر المباشر.'
-        : 'Curated Libya travel & lifestyle advisory: what to do in Tripoli, where to eat Libyan food & seafood, specialty coffee walks, Benghazi & Misrata guides, and practical first-timer tips backed by live Tagdeer ratings.';
+        ? 'مقالات وأدلة تحريرية فاخرة للزوار والسياح والمقيمين: أين تذهب في طرابلس، أفضل المطاعم والمقاهي والصالونات وسبا السيدات ومواقع اليونسكو في ليبيا مرتبطة بمؤشر القَدْر المباشر.'
+        : 'Curated Libya travel, culinary & women’s lifestyle advisory: what to do in Tripoli, UNESCO landmarks, Libyan & international dining, specialty coffee walks, and top ladies’ salons & cafés backed by live Tagdeer ratings.';
     const ogImage = `${siteUrl}/images/blog/tripoli-old-city-guide.jpg`;
 
     return {
         title,
         description,
+        keywords: [
+            'مدونة تقدير ليبيا',
+            'أين تذهب في طرابلس',
+            'السياحة في ليبيا',
+            'مواقع اليونسكو في ليبيا',
+            'أفضل صالونات التجميل طرابلس وبنغازي',
+            'أفضل مقاهي ومطاعم ليبيا',
+            'Tagdeer Libya blog',
+            'what to do in Tripoli Libya',
+            'Libya travel guide 2026',
+            'best beauty salons cafes Tripoli Benghazi',
+        ],
         alternates: {
-            canonical,
+            canonical: selfCanonical,
             languages: {
-                'ar-LY': canonical,
-                'en-US': `${canonical}?lang=en`,
+                'ar-LY': baseUrl,
+                ar: baseUrl,
+                'en-LY': `${baseUrl}?lang=en`,
+                en: `${baseUrl}?lang=en`,
+                'x-default': baseUrl,
             },
         },
         openGraph: {
             title,
             description,
-            url: canonical,
-            siteName: 'تقدير | Tagdeer Libya',
+            url: selfCanonical,
+            siteName: 'تقدير ليبيا | Tagdeer Libya',
             locale: isAr ? 'ar_LY' : 'en_US',
+            alternateLocale: isAr ? ['en_US'] : ['ar_LY'],
             type: 'website',
             images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
         },
@@ -1301,7 +1844,8 @@ export function buildBlogIndexMetadata(lang = 'ar') {
 export function buildBlogPostMetadata(post, lang = 'ar') {
     const siteUrl = getSiteUrl();
     const isAr = lang !== 'en';
-    const canonical = `${siteUrl}/blog/${post.slug}`;
+    const baseUrl = `${siteUrl}/blog/${post.slug}`;
+    const selfCanonical = isAr ? baseUrl : `${baseUrl}?lang=en`;
     const title = isAr ? post.seoTitleAr : post.seoTitleEn;
     const description = isAr ? post.seoDescAr : post.seoDescEn;
     const coverAbsolute = post.coverImage?.startsWith('http')
@@ -1313,26 +1857,30 @@ export function buildBlogPostMetadata(post, lang = 'ar') {
         description,
         keywords: post.keywords,
         alternates: {
-            canonical,
+            canonical: selfCanonical,
             languages: {
-                'ar-LY': canonical,
-                'en-US': `${canonical}?lang=en`,
+                'ar-LY': baseUrl,
+                ar: baseUrl,
+                'en-LY': `${baseUrl}?lang=en`,
+                en: `${baseUrl}?lang=en`,
+                'x-default': baseUrl,
             },
         },
         openGraph: {
             title,
             description,
-            url: canonical,
-            siteName: 'تقدير | Tagdeer Libya',
+            url: selfCanonical,
+            siteName: 'تقدير ليبيا | Tagdeer Libya',
             locale: isAr ? 'ar_LY' : 'en_US',
+            alternateLocale: isAr ? ['en_US'] : ['ar_LY'],
             type: 'article',
             publishedTime: post.publishedAt,
             modifiedTime: post.updatedAt,
             images: [
                 {
                     url: coverAbsolute,
-                    width: 1200,
-                    height: 675,
+                    width: 1400,
+                    height: 788,
                     alt: isAr ? post.coverAltAr : post.coverAltEn,
                 },
             ],
@@ -1350,14 +1898,22 @@ export function buildBlogPostMetadata(post, lang = 'ar') {
 export function buildBlogPostJsonLd(post, linkedPlaces = [], lang = 'ar') {
     const siteUrl = getSiteUrl();
     const isAr = lang !== 'en';
-    const postUrl = `${siteUrl}/blog/${post.slug}`;
+    const postUrl = isAr ? `${siteUrl}/blog/${post.slug}` : `${siteUrl}/blog/${post.slug}?lang=en`;
     const coverAbsolute = post.coverImage?.startsWith('http')
         ? post.coverImage
         : `${siteUrl}${post.coverImage}`;
+    const geoInfo = getRegionGeoCoordinates(post.cityTagEn || post.cityTagAr || 'Libya');
+
+    const totalWords = (post.sections || []).reduce((acc, s) => {
+        const paras = isAr ? s.paragraphsAr : s.paragraphsEn;
+        return acc + (paras || []).join(' ').split(/\s+/).filter(Boolean).length;
+    }, 0);
 
     const imageObject = {
         '@type': 'ImageObject',
         url: coverAbsolute,
+        width: 1400,
+        height: 788,
         caption: isAr ? post.coverAltAr : post.coverAltEn,
         ...(post.photoCredit
             ? {
@@ -1375,15 +1931,38 @@ export function buildBlogPostJsonLd(post, linkedPlaces = [], lang = 'ar') {
     const articleJsonLd = {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
+        '@id': `${postUrl}#article`,
         headline: isAr ? post.titleAr : post.titleEn,
+        alternativeHeadline: isAr ? post.titleEn : post.titleAr,
         description: isAr ? post.seoDescAr : post.seoDescEn,
+        articleSection: isAr ? post.badgeAr : post.badgeEn,
         image: imageObject,
         datePublished: post.publishedAt,
         dateModified: post.updatedAt,
         inLanguage: isAr ? 'ar-LY' : 'en',
+        isAccessibleForFree: true,
+        ...(totalWords > 0 ? { wordCount: totalWords } : {}),
+        ...(post.readMinutes ? { timeRequired: `PT${post.readMinutes}M` } : {}),
         mainEntityOfPage: {
             '@type': 'WebPage',
             '@id': postUrl,
+        },
+        about: {
+            '@type': 'Place',
+            name: isAr ? geoInfo.nameAr : geoInfo.nameEn,
+            address: {
+                '@type': 'PostalAddress',
+                addressCountry: 'LY',
+            },
+            geo: {
+                '@type': 'GeoCoordinates',
+                latitude: geoInfo.latitude,
+                longitude: geoInfo.longitude,
+            },
+        },
+        speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: ['h1', '#article-highlights', '#blog-faq-heading'],
         },
         author: {
             '@type': 'Organization',
@@ -1407,8 +1986,8 @@ export function buildBlogPostJsonLd(post, linkedPlaces = [], lang = 'ar') {
             ? {
                   mentions: linkedPlaces.map((place) => ({
                       '@type': 'LocalBusiness',
-                      name: place.name,
-                      url: `${siteUrl}/b/${place.slug}`,
+                      name: isAr ? place.name : (place.englishName || place.name),
+                      url: `${siteUrl}/b/${place.slug}${isAr ? '' : '?lang=en'}`,
                   })),
               }
             : {}),
@@ -1428,7 +2007,7 @@ export function buildBlogPostJsonLd(post, linkedPlaces = [], lang = 'ar') {
                 '@type': 'ListItem',
                 position: 2,
                 name: isAr ? 'المدونة' : 'Blog',
-                item: `${siteUrl}/blog`,
+                item: isAr ? `${siteUrl}/blog` : `${siteUrl}/blog?lang=en`,
             },
             {
                 '@type': 'ListItem',

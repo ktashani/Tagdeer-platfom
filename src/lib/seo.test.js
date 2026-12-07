@@ -57,6 +57,9 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(getSchemaTypeForBusiness({ name: 'فندق كورنثيا طرابلس', category: 'Travel' })).toBe('Hotel');
         expect(getSchemaTypeForBusiness({ name: 'ليبيا مول طرابلس', category: 'Fashion & Retail' })).toBe('ShoppingCenter');
         expect(getSchemaTypeForBusiness({ name: 'لبدة الكبرى الأثرية', category: 'Tourism & Landmarks' })).toBe('TouristAttraction');
+        expect(getSchemaTypeForBusiness({ name: 'صالون وسبا أيكونيك للسيدات', category: 'Beauty & Salon' })).toBe('BeautySalon');
+        expect(getSchemaTypeForBusiness({ name: 'فيلا سيلين سبا للسيدات', category: 'Beauty & Salon' })).toBe('DaySpa');
+        expect(getSchemaTypeForBusiness({ name: 'عيادة كليوباترا للجلدية والتجميل', category: 'Beauty & Salon' })).toBe('MedicalClinic');
 
         const jsonLd = buildStorefrontJsonLd({
             slug: 'al-masarra-clinic-tripoli',
@@ -130,12 +133,16 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
 
         const metaEn = buildStorefrontMetadata({ slug: 'pizza-fakhry-tripoli', storefront, business, lang: 'en' });
         expect(metaEn.title).toContain('in Zawiya Street, Tripoli');
+        expect(metaEn.alternates.canonical).toBe('https://tagdeer.app/b/pizza-fakhry-tripoli?lang=en');
+        expect(metaEn.alternates.languages['x-default']).toBe('https://tagdeer.app/b/pizza-fakhry-tripoli');
+        expect(metaEn.keywords).toContain('Tagdeer Libya');
 
         const jsonLd = buildStorefrontJsonLd({ slug: 'pizza-fakhry-tripoli', storefront, business });
         expect(jsonLd.name).toBe('بيتزا فخري');
         expect(jsonLd.address.streetAddress).toBe('شارع الزاوية');
         expect(jsonLd.address.addressLocality).toBe('Tripoli');
         expect(jsonLd.address.addressCountry).toBe('LY');
+        expect(jsonLd.geo['@type']).toBe('GeoCoordinates');
     });
 
     it('builds BreadcrumbList, FAQPage, and WebSite SearchAction JSON-LD', () => {
@@ -227,7 +234,11 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(urls).toContain('https://tagdeer.app/discover/libya/banks-fintech');
         expect(urls).toContain('https://tagdeer.app/discover/libya/shipping');
         expect(urls).toContain('https://tagdeer.app/discover/libya/landmarks');
+        expect(urls).toContain('https://tagdeer.app/discover/libya/beauty-wellness');
         expect(urls).toContain('https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya');
+        expect(urls).toContain('https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya?lang=en');
+        expect(urls).toContain('https://tagdeer.app/guides/best-ladies-salons-spas-boutiques-libya');
+        expect(urls).toContain('https://tagdeer.app/blog/best-ladies-salons-spas-skincare-tripoli-benghazi?lang=en');
     });
 
     it('resolves canonical Libyan regions and categories by slug', () => {
@@ -235,6 +246,7 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(resolveRegionBySlug('misrata')?.ar).toBe('مصراتة');
         expect(resolveCategoryBySlug('banks-fintech')?.dbValues).toContain('Banking & Finance');
         expect(resolveCategoryBySlug('landmarks')?.schemaType).toBe('TouristAttraction');
+        expect(resolveCategoryBySlug('beauty-wellness')?.schemaType).toBe('BeautySalon');
     });
 
     it('uses http protocol for localhost domains in getSiteUrl', () => {

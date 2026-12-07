@@ -179,9 +179,9 @@ function DiscoverContent() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
             <h1 className="text-3xl font-bold text-blue-900 mb-8">{t('discover_title')}</h1>
 
-            <search aria-label={lang === 'ar' ? 'البحث وتصفية الأنشطة التجارية' : 'Search and filter businesses'} className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8 space-y-4">
-                <div className="flex flex-col md:flex-row gap-4">
-                    <div className="flex-1 relative">
+            <search aria-label={lang === 'ar' ? 'البحث وتصفية الأنشطة التجارية' : 'Search and filter businesses'} className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 mb-8 space-y-4">
+                <div className="flex flex-col md:flex-row gap-3 sm:gap-4">
+                    <div className="flex-1 min-w-0 relative">
                         <Search className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 text-slate-400 h-5 w-5`} aria-hidden="true" />
                         <input
                             type="search"
@@ -189,15 +189,15 @@ function DiscoverContent() {
                             placeholder={lang === 'ar'
                                 ? 'ابحث باسم النشاط أو الحي أو الشارع (مثل: بيتزا، حي الأندلس، بن عاشور)...'
                                 : 'Search by business name, neighborhood, or street...'}
-                            className={`w-full ${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none`}
+                            className={`w-full min-w-0 ${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-base`}
                             value={searchQuery}
                             onChange={(e) => handleSearchChange(e.target.value)}
                         />
                     </div>
-                    <div className="flex gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:flex gap-3 sm:gap-4 shrink-0">
                         <select
                             aria-label={lang === 'ar' ? 'تصفية حسب المدينة' : 'Filter by city'}
-                            className="px-4 py-3 rounded-xl border border-slate-300 bg-white"
+                            className="w-full md:w-auto min-w-0 min-h-[46px] px-3.5 sm:px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm sm:text-base"
                             value={selectedRegion}
                             onChange={(e) => handleRegionChange(e.target.value)}
                         >
@@ -205,7 +205,7 @@ function DiscoverContent() {
                         </select>
                         <select
                             aria-label={lang === 'ar' ? 'تصفية حسب القطاع' : 'Filter by category'}
-                            className="px-4 py-3 rounded-xl border border-slate-300 bg-white"
+                            className="w-full md:w-auto min-w-0 min-h-[46px] px-3.5 sm:px-4 py-3 rounded-xl border border-slate-300 bg-white text-sm sm:text-base"
                             value={selectedCategory}
                             onChange={(e) => setSelectedCategory(e.target.value)}
                         >
