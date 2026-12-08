@@ -28,7 +28,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
     });
 
     it('contains 12 complete bilingual editorial tourism, food-culture, international dining & women lifestyle articles with real openly-licensed photos', () => {
-        expect(LIBYA_BLOG_POSTS.length).toBe(12);
+        expect(LIBYA_BLOG_POSTS.length).toBe(15);
         const slugs = new Set();
         for (const post of LIBYA_BLOG_POSTS) {
             expect(post.slug).toBeTruthy();
@@ -154,5 +154,22 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         for (const post of LIBYA_BLOG_POSTS) {
             expect(urls).toContain(`https://tagdeer.app/blog/${post.slug}`);
         }
+    });
+
+    it('includes dedicated Gold Markets, Gyms & Fitness, and Tourist Rent-a-Car blogs with verified place cards', () => {
+        const goldBlog = getBlogPostBySlug('libya-gold-markets-jewelry-buying-guide');
+        const gymsBlog = getBlogPostBySlug('best-gyms-fitness-salons-clubs-libya-guide');
+        const rentalBlog = getBlogPostBySlug('how-to-rent-a-car-libya-tourist-driving-guide');
+
+        expect(goldBlog?.category).toBe('gold');
+        expect(goldBlog?.sections.some((s) => s.tryAtPlaces?.some((p) => p.slug === 'abu-hajar-jewelry-tripoli'))).toBe(true);
+
+        expect(gymsBlog?.category).toBe('fitness');
+        expect(gymsBlog?.sections.some((s) => s.tryAtPlaces?.some((p) => p.slug === 'corinthia-spa-gym-tripoli'))).toBe(true);
+        expect(gymsBlog?.sections.some((s) => s.tryAtPlaces?.some((p) => p.slug === 'super-lady-gym-benghazi'))).toBe(true);
+
+        expect(rentalBlog?.category).toBe('transport');
+        expect(rentalBlog?.sections.some((s) => s.tryAtPlaces?.some((p) => p.slug === 'sixt-tripoli-mitiga-libya'))).toBe(true);
+        expect(rentalBlog?.faqs.length).toBeGreaterThanOrEqual(2);
     });
 });

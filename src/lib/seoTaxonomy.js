@@ -157,6 +157,36 @@ export const SEO_CATEGORIES = [
         introAr: 'تصفّحي تقييمات وتجارب السيدات لأفضل صالونات التجميل، مكياج العرائس، سبا السيدات، وعيادات الجلدية والليزر والعناية بالبشرة في طرابلس وبنغازي وليبيا عبر مؤشر القَدْر الموثّق.',
         introEn: 'Browse verified women’s community Tagdeer evaluations and Gader Index rankings for ladies-only beauty salons, bridal makeup studios, private wellness spas, and dermatology clinics across Tripoli, Benghazi, and Libya.',
     },
+    {
+        slug: 'gold-jewelry',
+        dbValues: ['Gold & Jewelry', 'Jewelry', 'Gold', 'الذهب والمجوهرات', 'مجوهرات'],
+        ar: 'أسواق الذهب ومحلات المجوهرات',
+        arSingular: 'محل ذهب ومجوهرات',
+        en: 'Gold Markets & Jewelry Stores',
+        schemaType: 'JewelryStore',
+        introAr: 'دليل الثقة لأشهر أسواق الذهب ومحلات المجوهرات في ليبيا (سوق المشير وسوق الترك والنافورة وقرقارش في طرابلس، وشارع عشرين في بنغازي، وشارع طرابلس في مصراتة) عبر مؤشر القَدْر.',
+        introEn: 'Browse verified community evaluations and Gader Index scores for Libya’s renowned gold souks and jewelry houses across Tripoli, Benghazi, and Misrata.',
+    },
+    {
+        slug: 'gyms-fitness',
+        dbValues: ['Gyms & Fitness', 'Gym', 'Fitness', 'Sports Club', 'صالات الرياضة واللياقة', 'نوادي رياضية'],
+        ar: 'الصالات الرياضية (الجيم) ونوادي اللياقة',
+        arSingular: 'صالة رياضية أو نادي لياقة',
+        en: 'Gyms, Fitness Salons & Health Clubs',
+        schemaType: 'ExerciseGym',
+        introAr: 'قارن واختر أفضل صالات الجيم، النوادي الصحية، ونوادي اللياقة النسائية والرجالية في طرابلس وبنغازي ومصراتة حسب النظافة وجودة الأجهزة وتجارب المشتركين.',
+        introEn: 'Compare Tripoli, Benghazi, and Misrata’s top gyms, luxury hotel health clubs, bodybuilding studios, and ladies-only fitness centers via verified Gader Index scores.',
+    },
+    {
+        slug: 'car-rental',
+        dbValues: ['Car Rental', 'Rent a Car', 'تأجير السيارات', 'تأجير سيارات'],
+        ar: 'شركات ومكاتب تأجير السيارات',
+        arSingular: 'شركة أو مكتب تأجير سيارات',
+        en: 'Car Rental Agencies (Rent-a-Car)',
+        schemaType: 'AutoRental',
+        introAr: 'دليل شركات ومكاتب تأجير السيارات في طرابلس ومطار معيتيقة وبنغازي ومصراتة — قارن جودة الأسطول، التأمين، وخدمة الزوار قبل الحجز.',
+        introEn: 'Compare verified international and local car rental agencies in Tripoli (Mitiga Airport), Benghazi, and Misrata before booking your rental vehicle in Libya.',
+    },
 ];
 
 const EXTRA_REGION_LABELS = [
@@ -236,13 +266,16 @@ export function getSchemaTypeForBusiness(business) {
     ) {
         return 'TouristAttraction';
     }
-    if (/فندق|hotel|radisson|corinthia|tolip|uzu/i.test(bizName)) return 'Hotel';
+    if (/فندق|hotel|radisson|corinthia|tolip|uzu/i.test(bizName) && !/جيم|سبا|health club|gym/i.test(bizName)) return 'Hotel';
     if (/طيران|خطوط|airlines|airways|air|fly oya|medsky/i.test(bizName)) return 'Airline';
+    if (/تأجير|rent a car|sixt|europcar|الرفاهية لتأجير|الجميرا لتأجير|كاتو لتأجير|القلعة لتأجير|الأجواد لتأجير/i.test(bizName) || categoryName.toLowerCase() === 'car rental') return 'AutoRental';
+    if (/جيم|لياقة|فتنس|صالة|نادي|gym|fitness|body station|maxfit|power gym|super lady/i.test(bizName) || categoryName.toLowerCase() === 'gyms & fitness') return 'ExerciseGym';
+    if (/ذهب|مجوهرات|صياغة|jewelry|jeweler|gold souk/i.test(bizName) || categoryName.toLowerCase() === 'gold & jewelry') return 'JewelryStore';
     if (/مستشفى|hospital/i.test(bizName)) return 'Hospital';
     if (/سبا|spa|فيلا سيلين/i.test(bizName) && !/صالون|salon/i.test(bizName)) return 'DaySpa';
-    if (/عيادة|جلدية|تجميل طبي|dermatology|beauty clinic|كلينك|لاروز|ديرميكا/i.test(bizName)) return 'MedicalClinic';
+    if (/عيادة|جلدية|تجميل طبي|dermatology|beauty clinic|كلينك|لاروز|ديرميكا|سيف التجميلية/i.test(bizName)) return 'MedicalClinic';
     if (/صالون|salon|beauty|microblading|العناية الطبية بالبشرة/i.test(bizName) || categoryName.toLowerCase() === 'beauty & salon') return 'BeautySalon';
-    if (/مول|mall|سوق المشير|gold souk/i.test(bizName)) return 'ShoppingCenter';
+    if (/مول|mall/i.test(bizName)) return 'ShoppingCenter';
     if (/صيدلية|pharmacy/i.test(bizName) || categoryName.toLowerCase() === 'pharmacy') return 'Pharmacy';
     if (/مقهى|كافيه|cafe|coffee|espresso/i.test(bizName)) return 'CafeOrCoffeeShop';
 
