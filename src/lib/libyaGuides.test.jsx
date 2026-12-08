@@ -12,9 +12,9 @@ import GuideShareButton from '@/components/consumer/GuideShareButton';
 
 describe('libyaGuides SEO Catalog & Community Ranking', () => {
     it('defines 10 unique curated guides including UNESCO landmarks, International Dining & Women Beauty/Lifestyle with real photo credits', () => {
-        expect(LIBYA_GUIDES.length).toBe(10);
+        expect(LIBYA_GUIDES.length).toBe(13);
         const slugs = new Set(LIBYA_GUIDES.map((g) => g.slug));
-        expect(slugs.size).toBe(10);
+        expect(slugs.size).toBe(13);
 
         for (const guide of LIBYA_GUIDES) {
             expect(guide.titleAr.length).toBeGreaterThan(10);
@@ -26,7 +26,8 @@ describe('libyaGuides SEO Catalog & Community Ranking', () => {
         const womenGuide = getGuideBySlug('best-ladies-salons-spas-boutiques-libya');
         expect(womenGuide).not.toBeNull();
         expect(womenGuide.places.some((p) => p.slug === 'iconic-beauty-salon-spa-tripoli')).toBe(true);
-        expect(womenGuide.places.some((p) => p.slug === 'souq-al-mushir-gold-souk-tripoli')).toBe(true);
+        expect(womenGuide.places.some((p) => p.slug === 'seif-beauty-clinic-tripoli')).toBe(true);
+        expect(womenGuide.places.some((p) => p.slug === 'souq-al-mushir-gold-souk-tripoli')).toBe(false);
 
         const unescoGuide = getGuideBySlug('unesco-heritage-tourist-landmarks-libya');
         expect(unescoGuide).not.toBeNull();
@@ -99,6 +100,32 @@ describe('libyaGuides SEO Catalog & Community Ranking', () => {
         expect(collectionJsonLd.mainEntity.itemListElement[0].url).toMatch(/\/b\/leptis-magna-libya\?lang=en$/);
         expect(breadcrumbJsonLd['@type']).toBe('BreadcrumbList');
         expect(faqJsonLd['@type']).toBe('FAQPage');
+    });
+
+    it('separates Gold & Jewelry into its own guide without mixing gold stores into Women Beauty guide, and includes Gyms & Car Rental guides', () => {
+        const womenGuide = getGuideBySlug('best-ladies-salons-spas-boutiques-libya');
+        const goldGuide = getGuideBySlug('best-gold-jewelry-stores-libya');
+        const gymsGuide = getGuideBySlug('best-gyms-fitness-clubs-libya');
+        const rentalGuide = getGuideBySlug('best-car-rental-companies-libya');
+
+        expect(womenGuide).not.toBeNull();
+        expect(womenGuide.places.map((p) => p.slug)).not.toContain('souq-al-mushir-gold-souk-tripoli');
+        expect(womenGuide.places.map((p) => p.slug)).toContain('seif-beauty-clinic-tripoli');
+
+        expect(goldGuide?.categorySlug).toBe('gold-jewelry');
+        expect(goldGuide?.places.map((p) => p.slug)).toContain('souq-al-mushir-gold-souk-tripoli');
+        expect(goldGuide?.places.map((p) => p.slug)).toContain('abu-hajar-jewelry-tripoli');
+        expect(goldGuide?.places.map((p) => p.slug)).toContain('gold-souk-sharee-20-benghazi');
+
+        expect(gymsGuide?.categorySlug).toBe('gyms-fitness');
+        expect(gymsGuide?.places.length).toBe(10);
+        expect(gymsGuide?.places.map((p) => p.slug)).toContain('corinthia-spa-gym-tripoli');
+        expect(gymsGuide?.places.map((p) => p.slug)).toContain('super-lady-gym-benghazi');
+
+        expect(rentalGuide?.categorySlug).toBe('car-rental');
+        expect(rentalGuide?.places.length).toBe(8);
+        expect(rentalGuide?.places.map((p) => p.slug)).toContain('sixt-tripoli-mitiga-libya');
+        expect(rentalGuide?.faqs.length).toBeGreaterThanOrEqual(2);
     });
 });
 

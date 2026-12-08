@@ -235,10 +235,19 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(urls).toContain('https://tagdeer.app/discover/libya/shipping');
         expect(urls).toContain('https://tagdeer.app/discover/libya/landmarks');
         expect(urls).toContain('https://tagdeer.app/discover/libya/beauty-wellness');
+        expect(urls).toContain('https://tagdeer.app/discover/libya/gold-jewelry');
+        expect(urls).toContain('https://tagdeer.app/discover/libya/gyms-fitness');
+        expect(urls).toContain('https://tagdeer.app/discover/libya/car-rental');
         expect(urls).toContain('https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya');
         expect(urls).toContain('https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya?lang=en');
         expect(urls).toContain('https://tagdeer.app/guides/best-ladies-salons-spas-boutiques-libya');
+        expect(urls).toContain('https://tagdeer.app/guides/best-gold-jewelry-stores-libya');
+        expect(urls).toContain('https://tagdeer.app/guides/best-gyms-fitness-clubs-libya');
+        expect(urls).toContain('https://tagdeer.app/guides/best-car-rental-companies-libya');
         expect(urls).toContain('https://tagdeer.app/blog/best-ladies-salons-spas-skincare-tripoli-benghazi?lang=en');
+        expect(urls).toContain('https://tagdeer.app/blog/libya-gold-markets-jewelry-buying-guide');
+        expect(urls).toContain('https://tagdeer.app/blog/best-gyms-fitness-salons-clubs-libya-guide?lang=en');
+        expect(urls).toContain('https://tagdeer.app/blog/how-to-rent-a-car-libya-tourist-driving-guide?lang=en');
     });
 
     it('resolves canonical Libyan regions and categories by slug', () => {
@@ -247,6 +256,9 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(resolveCategoryBySlug('banks-fintech')?.dbValues).toContain('Banking & Finance');
         expect(resolveCategoryBySlug('landmarks')?.schemaType).toBe('TouristAttraction');
         expect(resolveCategoryBySlug('beauty-wellness')?.schemaType).toBe('BeautySalon');
+        expect(resolveCategoryBySlug('gold-jewelry')?.schemaType).toBe('JewelryStore');
+        expect(resolveCategoryBySlug('gyms-fitness')?.schemaType).toBe('ExerciseGym');
+        expect(resolveCategoryBySlug('car-rental')?.schemaType).toBe('AutoRental');
     });
 
     it('uses http protocol for localhost domains in getSiteUrl', () => {

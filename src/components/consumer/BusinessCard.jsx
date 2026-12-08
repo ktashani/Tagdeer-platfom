@@ -51,6 +51,9 @@ function BusinessCard({
             'Café & Restaurants': 'linear-gradient(135deg, #f59e0b, #b45309)',
             'Bakery': 'linear-gradient(135deg, #f59e0b, #b45309)',
             'Beauty & Salon': 'linear-gradient(135deg, #ec4899, #be185d)',
+            'Gold & Jewelry': 'linear-gradient(135deg, #f59e0b, #92400e)',
+            'Gyms & Fitness': 'linear-gradient(135deg, #0ea5e9, #0369a1)',
+            'Car Rental': 'linear-gradient(135deg, #f97316, #c2410c)',
         };
         return gradients[category] || 'linear-gradient(135deg, #64748b, #334155)';
     };

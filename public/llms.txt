@@ -16,6 +16,9 @@
 - Benghazi Directory (AR / EN): https://tagdeer.app/discover/benghazi | https://tagdeer.app/discover/benghazi?lang=en
 - Misrata Directory (AR / EN): https://tagdeer.app/discover/misrata | https://tagdeer.app/discover/misrata?lang=en
 - Beauty Salons, Ladies Spas & Skincare (AR / EN): https://tagdeer.app/discover/libya/beauty-wellness | https://tagdeer.app/discover/libya/beauty-wellness?lang=en
+- Gold Markets & Jewelry Stores (AR / EN): https://tagdeer.app/discover/libya/gold-jewelry | https://tagdeer.app/discover/libya/gold-jewelry?lang=en
+- Gyms, Health Clubs & Ladies Fitness Studios (AR / EN): https://tagdeer.app/discover/libya/gyms-fitness | https://tagdeer.app/discover/libya/gyms-fitness?lang=en
+- Car Rental Agencies — Mitiga Airport, Tripoli, Benghazi & Misrata (AR / EN): https://tagdeer.app/discover/libya/car-rental | https://tagdeer.app/discover/libya/car-rental?lang=en
 - UNESCO & Tourist Landmarks Directory (AR / EN): https://tagdeer.app/discover/libya/landmarks | https://tagdeer.app/discover/libya/landmarks?lang=en
 - Restaurants & Cafés Directory: https://tagdeer.app/discover/libya/restaurants
 - Hospitals & Private Clinics: https://tagdeer.app/discover/libya/healthcare
@@ -25,7 +28,10 @@
 ## Curated Libya City, Heritage, Dining & Women's Lifestyle Guides (Arabic & English)
 - Guides Index (AR / EN): https://tagdeer.app/guides | https://tagdeer.app/guides?lang=en
 - UNESCO World Heritage Sites & Landmarks in Libya: https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya | https://tagdeer.app/guides/unesco-heritage-tourist-landmarks-libya?lang=en
-- Best Ladies' Salons, Spas, Skincare & Bridal Spots in Libya: https://tagdeer.app/guides/best-ladies-salons-spas-boutiques-libya | https://tagdeer.app/guides/best-ladies-salons-spas-boutiques-libya?lang=en
+- Best Ladies' Salons, Spas, Skincare & Cafés in Libya: https://tagdeer.app/guides/best-ladies-salons-spas-boutiques-libya | https://tagdeer.app/guides/best-ladies-salons-spas-boutiques-libya?lang=en
+- Libya Gold Markets & Trusted Jewelry Stores: https://tagdeer.app/guides/best-gold-jewelry-stores-libya | https://tagdeer.app/guides/best-gold-jewelry-stores-libya?lang=en
+- Best Gyms, Health Clubs & Ladies Fitness Studios in Libya: https://tagdeer.app/guides/best-gyms-fitness-clubs-libya | https://tagdeer.app/guides/best-gyms-fitness-clubs-libya?lang=en
+- Best Car Rental Companies & Tourist Driving Guide: https://tagdeer.app/guides/best-car-rental-companies-libya | https://tagdeer.app/guides/best-car-rental-companies-libya?lang=en
 - Best Cafés & Specialty Coffee in Tripoli: https://tagdeer.app/guides/best-cafes-tripoli | https://tagdeer.app/guides/best-cafes-tripoli?lang=en
 - Best Restaurants in Tripoli: https://tagdeer.app/guides/best-restaurants-tripoli | https://tagdeer.app/guides/best-restaurants-tripoli?lang=en
 - Best International Restaurants in Libya (Indian, Italian, Turkish, Lebanese, Sushi): https://tagdeer.app/guides/best-international-restaurants-libya | https://tagdeer.app/guides/best-international-restaurants-libya?lang=en
@@ -49,6 +55,9 @@
 - Tripoli Specialty Coffee & Café Walk: https://tagdeer.app/blog/specialty-coffee-culture-tripoli-neighborhood-walk | ?lang=en
 - Benghazi & Misrata Local Hangouts Guide: https://tagdeer.app/blog/visiting-benghazi-and-misrata-local-hangouts-guide | ?lang=en
 - Best Hotels, Malls & Family Outings in Libya: https://tagdeer.app/blog/best-hotels-malls-family-outings-libya | ?lang=en
+- Libya Gold Markets & 18K/21K Buying Guide: https://tagdeer.app/blog/libya-gold-markets-jewelry-buying-guide | ?lang=en
+- Best Gyms & Ladies Fitness Salons in Libya: https://tagdeer.app/blog/best-gyms-fitness-salons-clubs-libya-guide | ?lang=en
+- How to Rent a Car in Libya (Tourist Advisory & Agencies): https://tagdeer.app/blog/how-to-rent-a-car-libya-tourist-driving-guide | ?lang=en
 
 ## Sitemap & Contact
 - XML Sitemap: https://tagdeer.app/sitemap.xml
