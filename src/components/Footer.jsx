@@ -50,13 +50,19 @@ export function Footer({ t }) {
                         <Link href="/blog/best-hotels-malls-family-outings-libya" className="hover:text-amber-300 transition-colors">الفنادق والمولات العائلية</Link>
                         <Link href="/blog/best-ladies-salons-spas-skincare-tripoli-benghazi" className="hover:text-rose-300 transition-colors">صالونات التجميل وسبا السيدات</Link>
                         <Link href="/blog/best-women-friendly-cafes-brunch-boutiques-libya" className="hover:text-rose-300 transition-colors">مقاهي السيدات والتسوق النسائي</Link>
-                        <Link href="/blog/libyan-bridal-guide-gold-souk-rida-preparations" className="hover:text-rose-300 transition-colors">دليل العروس وسوق الذهب</Link>
+                        <Link href="/blog/libyan-bridal-guide-gold-souk-rida-preparations" className="hover:text-rose-300 transition-colors">دليل العروس والرداء الليبي</Link>
+                        <Link href="/blog/libya-gold-markets-jewelry-buying-guide" className="hover:text-amber-300 transition-colors">دليل أسواق الذهب والمجوهرات</Link>
+                        <Link href="/blog/best-gyms-fitness-salons-clubs-libya-guide" className="hover:text-emerald-300 transition-colors">أفضل صالات الرياضة والجيم</Link>
+                        <Link href="/blog/how-to-rent-a-car-libya-tourist-driving-guide" className="hover:text-sky-300 transition-colors">كيف تستأجر سيارة في ليبيا</Link>
                     </div>
                     <div className="flex flex-wrap justify-center gap-x-4 gap-y-2">
                         <Link href="/guides" className="text-emerald-400 font-bold hover:text-emerald-300 transition-colors">أدلة ليبيا</Link>
                         <Link href="/guides/unesco-heritage-tourist-landmarks-libya" className="hover:text-emerald-400 transition-colors">معالم اليونسكو والسياحة</Link>
                         <Link href="/guides/unesco-heritage-tourist-landmarks-libya?lang=en" className="hover:text-emerald-400 transition-colors">Libya UNESCO Guide (EN)</Link>
                         <Link href="/guides/best-ladies-salons-spas-boutiques-libya" className="hover:text-rose-300 transition-colors">دليل عالم المرأة والجمال</Link>
+                        <Link href="/guides/best-gold-jewelry-stores-libya" className="hover:text-amber-300 transition-colors">أسواق الذهب والمجوهرات</Link>
+                        <Link href="/guides/best-gyms-fitness-clubs-libya" className="hover:text-emerald-300 transition-colors">صالات الرياضة واللياقة</Link>
+                        <Link href="/guides/best-car-rental-companies-libya" className="hover:text-sky-300 transition-colors">شركات تأجير السيارات</Link>
                         <Link href="/guides/best-international-restaurants-libya" className="hover:text-emerald-400 transition-colors">المطاعم العالمية في ليبيا</Link>
                         <Link href="/guides/best-cafes-tripoli" className="hover:text-emerald-400 transition-colors">أفضل مقاهي طرابلس</Link>
                         <Link href="/guides/best-restaurants-tripoli" className="hover:text-emerald-400 transition-colors">أفضل مطاعم طرابلس</Link>
@@ -77,6 +83,9 @@ export function Footer({ t }) {
                         <Link href="/discover/libya/shipping" className="hover:text-emerald-400 transition-colors">شركات الشحن والتوصيل</Link>
                         <Link href="/discover/libya/landmarks" className="hover:text-emerald-400 transition-colors">المعالم السياحية واليونسكو</Link>
                         <Link href="/discover/libya/beauty-wellness" className="hover:text-rose-300 transition-colors">صالونات التجميل والسبا</Link>
+                        <Link href="/discover/libya/gold-jewelry" className="hover:text-amber-300 transition-colors">الذهب والمجوهرات</Link>
+                        <Link href="/discover/libya/gyms-fitness" className="hover:text-emerald-300 transition-colors">صالات الرياضة والجيم</Link>
+                        <Link href="/discover/libya/car-rental" className="hover:text-sky-300 transition-colors">تأجير السيارات</Link>
                         <Link href="/discover/libya/travel" className="hover:text-emerald-400 transition-colors">الطيران والفنادق</Link>
                         <Link href="/discover/libya/shopping" className="hover:text-emerald-400 transition-colors">المولات والمتاجر</Link>
                     </div>

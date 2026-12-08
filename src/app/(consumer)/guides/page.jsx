@@ -186,6 +186,24 @@ export default async function LibyaGuidesIndexPage({ searchParams }) {
                             {isRTL ? '✨ عالم المرأة والجمال' : '✨ Women & Beauty'}
                         </Link>
                         <Link
+                            href={`/guides/best-gold-jewelry-stores-libya${langSuffix}`}
+                            className="px-4 sm:px-5 py-2.5 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-lg"
+                        >
+                            {isRTL ? '💍 أسواق الذهب' : '💍 Gold & Jewelry'}
+                        </Link>
+                        <Link
+                            href={`/guides/best-gyms-fitness-clubs-libya${langSuffix}`}
+                            className="px-4 sm:px-5 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-lg"
+                        >
+                            {isRTL ? '🏋️ صالات الرياضة' : '🏋️ Gyms & Fitness'}
+                        </Link>
+                        <Link
+                            href={`/guides/best-car-rental-companies-libya${langSuffix}`}
+                            className="px-4 sm:px-5 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-extrabold text-xs sm:text-sm transition-colors shadow-lg"
+                        >
+                            {isRTL ? '🚗 تأجير السيارات' : '🚗 Rent a Car'}
+                        </Link>
+                        <Link
                             href={`/guides/best-cafes-tripoli${langSuffix}`}
                             className="px-4 sm:px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs sm:text-sm transition-colors"
                         >
