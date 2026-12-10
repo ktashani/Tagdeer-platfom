@@ -52,6 +52,7 @@ export default function MerchantInbox() {
             const mapped = complains.map(c => ({
                 id: c.id,
                 log_id: c.id,
+                consumer_id: c.profile_id || null,
                 user: c.is_verified ? 'VIP' : `Anon`,
                 reason: 'Complaint',
                 comment: c.text,
@@ -88,7 +89,8 @@ export default function MerchantInbox() {
                         .insert([{
                             log_id: selectedChat.log_id,
                             business_id: myBusiness.id,
-                            merchant_id: myBusiness.owner_id
+                            merchant_id: myBusiness.owner_id,
+                            ...(selectedChat.consumer_id ? { consumer_id: selectedChat.consumer_id } : {})
                         }])
                         .select('id, status')
                         .single();
@@ -176,8 +178,10 @@ export default function MerchantInbox() {
 
         setShowCouponModal(false);
 
-        // Optimistic
-        const msgText = `Apology Attached: ${coupon.title || (coupon.discount_value + '% Discount')}`;
+        const offerSummary = coupon.offer_type === 'free_item'
+            ? (coupon.item_name || coupon.title || 'Free Item')
+            : `${coupon.discount_value}${coupon.offer_type === 'percentage' ? '%' : ' LYD'} Discount`;
+        const msgText = `Apology Attached: ${coupon.title || offerSummary}`;
         const tempId = Date.now();
         setMessages(prev => [...prev, {
             id: tempId,
@@ -188,27 +192,32 @@ export default function MerchantInbox() {
         }]);
 
         try {
-            const { data, error } = await supabase.from('resolution_messages').insert([{
-                thread_id: selectedChat.thread_id,
-                sender_id: user.id,
-                sender_role: 'merchant',
-                message: msgText,
-                coupon_id: coupon.id
-            }]).select().single();
+            const { data, error } = await supabase.rpc('grant_resolution_coupon', {
+                p_thread_id: selectedChat.thread_id,
+                p_campaign_id: coupon.id,
+            });
 
             if (error) throw error;
+            if (!data?.success) {
+                throw new Error(data?.error || 'Failed to issue apology coupon');
+            }
 
-            if (data) {
+            const msgRow = data.message_row;
+            if (msgRow) {
                 setMessages(prev => prev.map(m => m.id === tempId ? {
-                    id: data.id,
-                    sender: data.sender_role,
+                    id: msgRow.id,
+                    sender: msgRow.sender_role,
                     isCoupon: true,
-                    text: data.message,
-                    time: new Date(data.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    text: msgRow.message,
+                    time: new Date(msgRow.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                 } : m));
             }
+            setMerchantCoupons(prev => prev.map(c => c.id === coupon.id
+                ? { ...c, remaining_quantity: Math.max(0, (c.remaining_quantity || 1) - 1) }
+                : c));
+            showToast(`🎟️ Apology coupon ${data.serial} issued to customer's wallet!`);
         } catch (err) {
-            showToast("Failed to attach apology coupon");
+            showToast(err.message || "Failed to attach apology coupon");
             setMessages(prev => prev.filter(m => m.id !== tempId));
         }
     };

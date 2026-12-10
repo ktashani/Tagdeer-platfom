@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabaseClient';
 
 /**
  * Merchant Coupon Verification Page
- * Scan a coupon QR code or enter coupon ID to verify and redeem.
+ * Looks up coupons by serial code (TAG-XXX-YYYYYY) or UUID and redeems via redeem_coupon RPC.
  */
 export default function MerchantVerifyPage() {
     const [couponId, setCouponId] = useState('');
@@ -17,70 +17,82 @@ export default function MerchantVerifyPage() {
     const [recentVerifications, setRecentVerifications] = useState([]);
     const inputRef = useRef(null);
 
-    // Fetch recent verifications
     useEffect(() => {
         const fetchRecent = async () => {
+            if (!supabase) return;
             const { data: user } = await supabase.auth.getUser();
             if (!user?.user) return;
 
-            const { data } = await supabase
-                .from('user_coupons')
-                .select('id, coupon_code, discount_value, merchant_verified_at, status, created_at')
-                .not('merchant_verified_at', 'is', null)
-                .order('merchant_verified_at', { ascending: false })
-                .limit(10);
+            const { data, error: recentErr } = await supabase.rpc('get_recent_merchant_redemptions', {
+                p_limit: 10,
+            });
 
-            setRecentVerifications(data || []);
+            if (!recentErr && Array.isArray(data)) {
+                setRecentVerifications(data);
+            }
         };
         fetchRecent();
     }, [result]);
 
-    // Look up coupon details
+    const formatDiscount = (item) => {
+        if (!item) return '';
+        if (item.offer_type === 'free_item') {
+            return item.item_name || item.title || 'هدية مجانية';
+        }
+        if (item.offer_type === 'percentage') {
+            return `${item.discount_value}%`;
+        }
+        return `${item.discount_value} د.ل`;
+    };
+
     const handleLookup = async () => {
-        if (!couponId.trim()) return;
+        if (!couponId.trim() || !supabase) return;
         setLoading(true);
         setError(null);
         setCouponData(null);
         setResult(null);
 
         try {
-            const { data, error: fetchErr } = await supabase
-                .from('user_coupons')
-                .select('id, coupon_code, discount_value, discount_type, status, merchant_verified_at, created_at, user_id, business_id')
-                .eq('id', couponId.trim())
-                .maybeSingle();
+            const { data, error: rpcErr } = await supabase.rpc('lookup_coupon_for_redemption', {
+                p_lookup: couponId.trim(),
+            });
 
-            if (fetchErr) throw fetchErr;
-            if (!data) {
-                setError('لم يتم العثور على الكوبون');
+            if (rpcErr) throw rpcErr;
+            if (!data?.success || !data?.coupon) {
+                setError(data?.error || 'لم يتم العثور على الكوبون ضمن حملات نشاطك');
                 return;
             }
-            setCouponData(data);
+            setCouponData(data.coupon);
         } catch (err) {
             setError(err.message || 'خطأ في البحث');
+        } finally {
+            setLoading(false);
         }
-        setLoading(false);
     };
 
-    // Verify and redeem the coupon
     const handleVerify = async () => {
-        if (!couponData) return;
+        if (!couponData || !supabase) return;
         setVerifying(true);
         setError(null);
 
         try {
-            const { data, error: rpcErr } = await supabase.rpc('merchant_verify_coupon', {
-                p_coupon_id: couponData.id,
+            const { data, error: rpcErr } = await supabase.rpc('redeem_coupon', {
+                p_serial_code: couponData.serial_code,
+                p_merchant_id: couponData.business_id,
             });
             if (rpcErr) throw rpcErr;
+            if (!data?.success) {
+                throw new Error(data?.error || data?.message || 'فشل في التحقق');
+            }
 
             setResult(data);
             setCouponData(null);
             setCouponId('');
         } catch (err) {
             setError(err.message || 'فشل في التحقق');
+        } finally {
+            setVerifying(false);
         }
-        setVerifying(false);
     };
 
     const statusLabels = {
@@ -91,15 +103,13 @@ export default function MerchantVerifyPage() {
 
     return (
         <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in duration-500">
-            {/* Header */}
             <div>
                 <h1 className="text-2xl font-bold text-white">التحقق من الكوبون</h1>
-                <p className="text-slate-400 mt-1">أدخل رقم الكوبون أو امسح رمز QR للتحقق</p>
+                <p className="text-slate-400 mt-1">أدخل رمز الكوبون (مثل TAG-XXX-YYYYYY) أو امسح رمز QR للتحقق واستخدامه</p>
             </div>
 
-            {/* Lookup Input */}
             <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-6">
-                <label className="block text-sm font-medium text-slate-300 mb-2">رقم الكوبون</label>
+                <label className="block text-sm font-medium text-slate-300 mb-2">رمز الكوبون</label>
                 <div className="flex gap-3">
                     <input
                         ref={inputRef}
@@ -107,11 +117,12 @@ export default function MerchantVerifyPage() {
                         value={couponId}
                         onChange={(e) => setCouponId(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleLookup()}
-                        placeholder="الصق رقم الكوبون هنا..."
+                        placeholder="TAG-XXX-YYYYYY"
                         className="flex-1 px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm font-mono"
                         dir="ltr"
                     />
                     <button
+                        type="button"
                         onClick={handleLookup}
                         disabled={loading || !couponId.trim()}
                         className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2 text-sm"
@@ -123,25 +134,27 @@ export default function MerchantVerifyPage() {
                 </div>
             </div>
 
-            {/* Error */}
             {error && (
                 <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 text-red-400 text-sm">
                     ⚠️ {error}
                 </div>
             )}
 
-            {/* Success Result */}
             {result && (
                 <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-6 text-center animate-in zoom-in-95 duration-300">
                     <div className="text-4xl mb-3">✅</div>
-                    <h3 className="text-lg font-bold text-emerald-400">تم التحقق بنجاح!</h3>
-                    <p className="text-emerald-400/70 text-sm mt-1">
-                        {result.business_name} — {new Date(result.verified_at).toLocaleString('ar-LY')}
+                    <h3 className="text-lg font-bold text-emerald-400">تم استخدام الكوبون بنجاح!</h3>
+                    <p className="text-emerald-300/80 text-sm mt-1">
+                        {result.business_name} — {new Date(result.verified_at || Date.now()).toLocaleString('ar-LY')}
                     </p>
+                    {result.points_awarded && (
+                        <p className="text-xs text-emerald-400 font-bold mt-2">
+                            +{result.points_awarded} قَدْر مُنحت للعميل {result.hot_coupon ? '🔥 (كوبون ساخن خلال 48 ساعة)' : ''}
+                        </p>
+                    )}
                 </div>
             )}
 
-            {/* Coupon Preview */}
             {couponData && (
                 <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-6 space-y-4 animate-in slide-in-from-bottom-2 duration-300">
                     <h3 className="text-lg font-bold text-white flex items-center gap-2">
@@ -150,16 +163,12 @@ export default function MerchantVerifyPage() {
 
                     <div className="grid grid-cols-2 gap-4 text-sm">
                         <div>
-                            <span className="text-slate-400 block mb-1">الكود</span>
-                            <span className="text-white font-mono">{couponData.coupon_code || couponData.id.slice(0, 8)}</span>
+                            <span className="text-slate-400 block mb-1">الرمز</span>
+                            <span className="text-white font-mono">{couponData.serial_code}</span>
                         </div>
                         <div>
-                            <span className="text-slate-400 block mb-1">الخصم</span>
-                            <span className="text-white font-bold">
-                                {couponData.discount_type === 'percentage'
-                                    ? `${couponData.discount_value}%`
-                                    : `${couponData.discount_value} LYD`}
-                            </span>
+                            <span className="text-slate-400 block mb-1">العرض / الخصم</span>
+                            <span className="text-white font-bold">{formatDiscount(couponData)}</span>
                         </div>
                         <div>
                             <span className="text-slate-400 block mb-1">الحالة</span>
@@ -171,14 +180,27 @@ export default function MerchantVerifyPage() {
                             <span className="text-slate-400 block mb-1">تاريخ الإصدار</span>
                             <span className="text-white text-xs">{new Date(couponData.created_at).toLocaleDateString('ar-LY')}</span>
                         </div>
+                        {couponData.holder_name && (
+                            <div>
+                                <span className="text-slate-400 block mb-1">حامل البطاقة</span>
+                                <span className="text-white text-xs">{couponData.holder_name} ({couponData.holder_tier || 'Bronze'})</span>
+                            </div>
+                        )}
+                        {couponData.valid_until && (
+                            <div>
+                                <span className="text-slate-400 block mb-1">صالح حتى</span>
+                                <span className="text-white text-xs">{new Date(couponData.valid_until).toLocaleDateString('ar-LY')}</span>
+                            </div>
+                        )}
                     </div>
 
-                    {couponData.merchant_verified_at ? (
+                    {couponData.merchant_verified_at || couponData.redeemed_at ? (
                         <div className="text-amber-400 text-sm bg-amber-500/10 border border-amber-500/20 rounded-lg p-3">
-                            ⚠️ تم التحقق مسبقاً في {new Date(couponData.merchant_verified_at).toLocaleString('ar-LY')}
+                            ⚠️ تم استخدام هذا الكوبون مسبقاً في {new Date(couponData.merchant_verified_at || couponData.redeemed_at).toLocaleString('ar-LY')}
                         </div>
                     ) : couponData.status === 'ACTIVE' ? (
                         <button
+                            type="button"
                             onClick={handleVerify}
                             disabled={verifying}
                             className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-xl transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-sm shadow-lg shadow-emerald-500/20"
@@ -195,17 +217,16 @@ export default function MerchantVerifyPage() {
                 </div>
             )}
 
-            {/* Recent Verifications */}
             {recentVerifications.length > 0 && (
                 <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 rounded-2xl p-6">
                     <h3 className="text-sm font-bold text-slate-300 mb-3">آخر التحققات</h3>
                     <div className="space-y-2">
                         {recentVerifications.map(v => (
                             <div key={v.id} className="flex items-center justify-between text-xs text-slate-400 py-2 border-b border-slate-700/50 last:border-0">
-                                <span className="font-mono text-slate-300">{v.coupon_code || v.id.slice(0, 8)}</span>
-                                <span>{v.discount_value}%</span>
+                                <span className="font-mono text-slate-300">{v.serial_code}</span>
+                                <span>{formatDiscount(v)}</span>
                                 <span className="text-emerald-400">
-                                    {new Date(v.merchant_verified_at).toLocaleDateString('ar-LY', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                    {new Date(v.merchant_verified_at || v.redeemed_at).toLocaleDateString('ar-LY', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                                 </span>
                             </div>
                         ))}
