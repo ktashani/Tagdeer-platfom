@@ -38,6 +38,33 @@ function AuthCallbackInner() {
             return basePath;
         };
 
+        // Persist ToS consent when user completed signup via OAuth / Magic Link with consent checked
+        const persistSignupTosIfNeeded = async (authUser, profile) => {
+            const hasPendingConsent = typeof window !== 'undefined' && sessionStorage.getItem('tagdeer_tos_pending') === '1';
+            const hasMetadataConsent = authUser?.user_metadata?.tos_accepted === true;
+            if ((hasPendingConsent || hasMetadataConsent) && !profile?.tos_accepted_at) {
+                try {
+                    const { data: tosRes } = await supabase.rpc('accept_tos');
+                    if (typeof window !== 'undefined') {
+                        sessionStorage.removeItem('tagdeer_tos_pending');
+                    }
+                    if (tosRes?.success) {
+                        return {
+                            ...profile,
+                            tos_accepted_at: tosRes.accepted_at || new Date().toISOString(),
+                            tos_version: tosRes.version || '1.0',
+                        };
+                    }
+                } catch (tosErr) {
+                    console.warn('[AuthCallback] accept_tos warning:', tosErr);
+                }
+            }
+            if (typeof window !== 'undefined') {
+                sessionStorage.removeItem('tagdeer_tos_pending');
+            }
+            return profile;
+        };
+
         // Helper to fetch profile with retries (solves race condition with auth triggers)
         const fetchProfileWithRetry = async (userId, maxRetries = 3) => {
             for (let i = 0; i < maxRetries; i++) {
@@ -78,7 +105,8 @@ function AuthCallbackInner() {
                         }
                     }
 
-                    const profile = await fetchProfileWithRetry(session.user.id);
+                    const rawProfile = await fetchProfileWithRetry(session.user.id);
+                    const profile = await persistSignupTosIfNeeded(session.user, rawProfile);
 
                     if (isMounted) {
                         if (profile) {
@@ -90,6 +118,8 @@ function AuthCallbackInner() {
                                 role: profile.role,
                                 full_name: profile.full_name || prev?.full_name,
                                 status: profile.status || prev?.status,
+                                tos_accepted_at: profile.tos_accepted_at || prev?.tos_accepted_at || null,
+                                tos_version: profile.tos_version || prev?.tos_version || null,
                             }));
                             router.push(getRedirectPath(profile?.role));
                         } else {
@@ -125,7 +155,8 @@ function AuthCallbackInner() {
                             }
                         }
 
-                        const profile = await fetchProfileWithRetry(newSession.user.id);
+                        const rawProfile = await fetchProfileWithRetry(newSession.user.id);
+                        const profile = await persistSignupTosIfNeeded(newSession.user, rawProfile);
 
                         if (isMounted) {
                             if (profile) {
@@ -137,6 +168,8 @@ function AuthCallbackInner() {
                                     role: profile.role,
                                     full_name: profile.full_name || prev?.full_name,
                                     status: profile.status || prev?.status,
+                                    tos_accepted_at: profile.tos_accepted_at || prev?.tos_accepted_at || null,
+                                    tos_version: profile.tos_version || prev?.tos_version || null,
                                 }));
                                 router.push(getRedirectPath(profile?.role));
                             } else {

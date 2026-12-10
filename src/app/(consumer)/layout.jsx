@@ -120,7 +120,7 @@ export default function ClientLayout({ children }) {
                     }}
                     t={t}
                     type={voteModal.type}
-                    isAnonymous={!user}
+                    isAnonymous={!user || !user?.tos_accepted_at}
                     lang={lang}
                 />
             )}

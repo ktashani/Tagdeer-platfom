@@ -14,7 +14,7 @@ import {
 import { Phone, ShieldCheck, Loader2, ArrowLeft, Sparkles, Mail, Timer, Facebook } from 'lucide-react';
 
 export function LoginModal() {
-    const { showLoginModal, setShowLoginModal, loginWithOtp, login, t, lang, isRTL, supabase } = useTagdeer();
+    const { showLoginModal, setShowLoginModal, loginWithOtp, login, acceptTos, showToast, t, lang, isRTL, supabase } = useTagdeer();
 
     const [step, setStep] = useState('phone'); // 'phone' | 'email' | 'otp'
     const [phone, setPhone] = useState('');
@@ -24,7 +24,50 @@ export function LoginModal() {
     const [error, setError] = useState('');
     const [otpChannel, setOtpChannel] = useState('whatsapp'); // 'whatsapp' or 'email'
     const [fbLoading, setFbLoading] = useState(false);
+    const [termsAccepted, setTermsAccepted] = useState(false);
     const inputRefs = useRef([]);
+
+    const renderConsentTick = (checkboxId) => (
+        <label
+            htmlFor={checkboxId}
+            className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer select-none transition-colors ${
+                termsAccepted
+                    ? 'bg-emerald-50/70 border-emerald-200 text-slate-700'
+                    : 'bg-amber-50/60 border-amber-200 text-slate-700 hover:bg-amber-50'
+            }`}
+        >
+            <input
+                id={checkboxId}
+                type="checkbox"
+                required
+                checked={termsAccepted}
+                onChange={(e) => {
+                    setTermsAccepted(e.target.checked);
+                    if (error) setError('');
+                }}
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+            />
+            <span className="leading-relaxed">
+                {lang === 'ar' ? (
+                    <>
+                        أقرّ بقراءة والموافقة على{' '}
+                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">شروط الاستخدام</a>
+                        {' '}و{' '}
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">سياسة الخصوصية</a>
+                        {' '}قبل إتمام التسجيل. <span className="text-red-500 font-bold">*</span>
+                    </>
+                ) : (
+                    <>
+                        I agree to the{' '}
+                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">Terms of Service</a>
+                        {' '}and{' '}
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">Privacy Policy</a>
+                        {' '}to finalize signup. <span className="text-red-500 font-bold">*</span>
+                    </>
+                )}
+            </span>
+        </label>
+    );
 
     // Safely detect localhost on client to avoid Next.js hydration mismatch
     const [isLocalhost, setIsLocalhost] = useState(false);
@@ -65,6 +108,13 @@ export function LoginModal() {
     const handleSendOtp = async (e, forceDevBypass = false) => {
         if (e) e.preventDefault();
         setError('');
+
+        if (!termsAccepted) {
+            setError(lang === 'ar'
+                ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية أولاً'
+                : 'Please accept the Terms of Service and Privacy Policy first');
+            return;
+        }
 
         if (cooldownSeconds > 0) {
             setError(lang === 'ar' ? `انتظر ${cooldownSeconds} ثانية` : `Please wait ${cooldownSeconds}s`);
@@ -136,6 +186,13 @@ export function LoginModal() {
         e.preventDefault();
         setError('');
 
+        if (!termsAccepted) {
+            setError(lang === 'ar'
+                ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية أولاً'
+                : 'Please accept the Terms of Service and Privacy Policy first');
+            return;
+        }
+
         if (cooldownSeconds > 0) {
             setError(lang === 'ar' ? `انتظر ${cooldownSeconds} ثانية` : `Please wait ${cooldownSeconds}s`);
             return;
@@ -150,10 +207,14 @@ export function LoginModal() {
         try {
             const envSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
             const redirectOrigin = envSiteUrl || window.location.origin;
+            if (typeof window !== 'undefined') {
+                sessionStorage.setItem('tagdeer_tos_pending', '1');
+            }
             const { error: otpError } = await supabase.auth.signInWithOtp({
                 email,
                 options: {
-                    emailRedirectTo: `${redirectOrigin}/auth/callback`
+                    emailRedirectTo: `${redirectOrigin}/auth/callback`,
+                    data: { tos_accepted: true }
                 }
             });
 
@@ -203,6 +264,13 @@ export function LoginModal() {
         e.preventDefault();
         setError('');
 
+        if (!termsAccepted) {
+            setError(lang === 'ar'
+                ? 'يرجى تأكيد الموافقة على شروط الاستخدام وسياسة الخصوصية لإتمام التسجيل'
+                : 'Please tick the Terms & Privacy consent checkbox to finalize signup');
+            return;
+        }
+
         const token = devTokenBypass || otpDigits.join('');
         if (token.length < 6) {
             setError(lang === 'ar' ? 'يرجى إدخال الرمز المكون من 6 أرقام' : 'Please enter the full 6-digit code');
@@ -251,11 +319,20 @@ export function LoginModal() {
                     throw new Error(lastVerifyErr.message || (lang === 'ar' ? 'رمز غير صحيح أو منتهي الصلاحية' : 'Invalid or expired code'));
                 }
 
-                // After email verification, use the login function with email
-                await login(email);
+                // Persist ToS acceptance for the verified email session and close modal cleanly
+                if (acceptTos) {
+                    await acceptTos();
+                }
+                if (typeof window !== 'undefined') {
+                    sessionStorage.removeItem('tagdeer_tos_pending');
+                }
+                setShowLoginModal(false);
+                if (showToast) {
+                    showToast(lang === 'ar' ? 'تم تسجيل الدخول بنجاح' : 'Successfully logged in');
+                }
             } else {
                 // Verify via Edge Function for WhatsApp
-                await loginWithOtp(phone, token);
+                await loginWithOtp(phone, token, { tosAccepted: termsAccepted });
             }
             resetState();
         } catch (err) {
@@ -273,6 +350,7 @@ export function LoginModal() {
             setOtpDigits(['', '', '', '', '', '']);
             setOtpChannel('whatsapp');
             setFbLoading(false);
+            setTermsAccepted(false);
         }, 500);
     };
 
@@ -286,6 +364,7 @@ export function LoginModal() {
                 setOtpDigits(['', '', '', '', '', '']);
                 setError('');
                 setOtpChannel('whatsapp');
+                setTermsAccepted(false);
             }, 300);
         }
     };
@@ -355,12 +434,14 @@ export function LoginModal() {
                                 </span>
                             </div>
 
+                            {renderConsentTick('login-tos-phone')}
+
                             {error && <p className="text-sm text-red-500 font-medium text-center">{error}</p>}
 
                             <Button
                                 type="submit"
                                 className="w-full h-12 text-base bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold transition-all shadow-md hover:shadow-lg rounded-xl"
-                                disabled={isLoading || !phone || cooldownSeconds > 0}
+                                disabled={isLoading || !phone || !termsAccepted || cooldownSeconds > 0}
                             >
                                 {isLoading ? (
                                     <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> {lang === 'ar' ? 'جارِ الإرسال...' : 'Sending...'}</>
@@ -386,13 +467,22 @@ export function LoginModal() {
                             {/* ── Facebook Login Button ── */}
                             <button
                                 type="button"
-                                disabled={fbLoading}
+                                disabled={fbLoading || !termsAccepted}
                                 onClick={async () => {
+                                    if (!termsAccepted) {
+                                        setError(lang === 'ar'
+                                            ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية أولاً'
+                                            : 'Please accept the Terms of Service and Privacy Policy first');
+                                        return;
+                                    }
                                     setFbLoading(true);
                                     setError('');
                                     try {
                                         const envSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
                                         const redirectOrigin = envSiteUrl || window.location.origin;
+                                        if (typeof window !== 'undefined') {
+                                            sessionStorage.setItem('tagdeer_tos_pending', '1');
+                                        }
                                         const { error: oauthErr } = await supabase.auth.signInWithOAuth({
                                             provider: 'facebook',
                                             options: {
@@ -411,7 +501,7 @@ export function LoginModal() {
                                         setFbLoading(false);
                                     }
                                 }}
-                                className="w-full h-12 flex items-center justify-center gap-2.5 rounded-xl font-bold text-base text-white transition-all shadow-md hover:shadow-lg"
+                            className={`w-full h-12 flex items-center justify-center gap-2.5 rounded-xl font-bold text-base text-white transition-all shadow-md hover:shadow-lg ${!termsAccepted ? 'opacity-50 cursor-not-allowed' : ''}`}
                                 style={{ backgroundColor: '#1877F2' }}
                             >
                                 {fbLoading ? (
@@ -472,12 +562,14 @@ export function LoginModal() {
                                 </span>
                             </div>
 
+                            {renderConsentTick('login-tos-email')}
+
                             {error && <p className="text-sm text-red-500 font-medium text-center">{error}</p>}
 
                             <Button
                                 type="submit"
                                 className="w-full h-12 text-base bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold transition-all shadow-md hover:shadow-lg rounded-xl"
-                                disabled={isLoading || !email || cooldownSeconds > 0}
+                                disabled={isLoading || !email || !termsAccepted || cooldownSeconds > 0}
                             >
                                 {isLoading ? (
                                     <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> {lang === 'ar' ? 'جارِ الإرسال...' : 'Sending...'}</>
@@ -559,12 +651,14 @@ export function LoginModal() {
                                 </div>
                             )}
 
+                            {renderConsentTick('login-tos-otp')}
+
                             {error && <p className="text-sm text-red-500 font-medium text-center">{error}</p>}
 
                             <Button
                                 type="submit"
                                 className="w-full h-12 text-base bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold transition-all shadow-md hover:shadow-lg rounded-xl"
-                                disabled={isLoading || otpDigits.join('').length < 6}
+                                disabled={isLoading || otpDigits.join('').length < 6 || !termsAccepted}
                             >
                                 {isLoading ? (
                                     <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> {lang === 'ar' ? 'جارِ التحقق...' : 'Verifying...'}</>

@@ -324,17 +324,8 @@ function BusinessCard({
                     />
 
                     {/* Anti-Defamation & Legal Consent */}
-                    {user?.id ? (
-                        /* Logged-in: explicit anti-defamation reminder */
-                        <p className="text-xs text-slate-500 mt-3 leading-relaxed">
-                            {lang === 'ar' ? (
-                                <>بالإرسال، أقرّ بأن تقديري يعبّر عن تجربتي الشخصية بحسن نية ويخلو من التشهير أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">لشروط الاستخدام</Link>.</>
-                            ) : (
-                                <>By submitting, I warrant this Tagdeer reflects my genuine personal experience in good faith without defamation or false accusations, and accept sole legal liability per the <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">Terms of Service</Link>.</>
-                            )}
-                        </p>
-                    ) : (
-                        /* Anonymous: mandatory anti-defamation checkbox */
+                    {(!user?.id || !user?.tos_accepted_at) ? (
+                        /* Anonymous OR logged-in user missing DB consent: mandatory anti-defamation checkbox */
                         <label className="flex items-start gap-2 mt-3 cursor-pointer select-none group">
                             <input
                                 type="checkbox"
@@ -350,6 +341,15 @@ function BusinessCard({
                                 )}
                             </span>
                         </label>
+                    ) : (
+                        /* Logged-in & consented: explicit anti-defamation reminder */
+                        <p className="text-xs text-slate-500 mt-3 leading-relaxed">
+                            {lang === 'ar' ? (
+                                <>بالإرسال، أقرّ بأن تقديري يعبّر عن تجربتي الشخصية بحسن نية ويخلو من التشهير أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">لشروط الاستخدام</Link>.</>
+                            ) : (
+                                <>By submitting, I warrant this Tagdeer reflects my genuine personal experience in good faith without defamation or false accusations, and accept sole legal liability per the <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">Terms of Service</Link>.</>
+                            )}
+                        </p>
                     )}
 
                     <div className="flex gap-2 mt-3">
@@ -363,9 +363,9 @@ function BusinessCard({
                                 toggleInlineVote(business.id, inlineVoteType);
                                 setInlineSubmitting(false);
                             }}
-                            disabled={inlineSubmitting || (!user?.id && !inlineConsent)}
+                            disabled={inlineSubmitting || ((!user?.id || !user?.tos_accepted_at) && !inlineConsent)}
                             className={`flex-1 py-2.5 rounded-lg font-bold text-sm text-white transition-colors ${inlineVoteType === 'recommend' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
-                                } ${(inlineSubmitting || (!user?.id && !inlineConsent)) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                } ${(inlineSubmitting || ((!user?.id || !user?.tos_accepted_at) && !inlineConsent)) ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
                             {inlineSubmitting
                                 ? (lang === 'ar' ? 'جارٍ الإرسال...' : 'Submitting...')
