@@ -128,6 +128,7 @@ export default function MerchantOnboarding() {
     const [paymentMethod, setPaymentMethod] = useState('manual_bank');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [receiptFile, setReceiptFile] = useState(null); // Bank transfer receipt
+    const [agreedToTerms, setAgreedToTerms] = useState(false);
 
     // Pricing Math
     const shieldPrice = shieldLevel === 1 ? shieldPricing.trust : (shieldLevel === 2 ? shieldPricing.fatora : 0);
@@ -228,6 +229,12 @@ export default function MerchantOnboarding() {
     };
 
     const submitOrder = async () => {
+        if (!agreedToTerms) {
+            toast.error(lang === 'ar'
+                ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية وإرشادات التجار قبل الإرسال.'
+                : 'Please agree to the Terms of Service, Privacy Policy, and Merchant Guidelines before submitting.');
+            return;
+        }
         setIsSubmitting(true);
         try {
             let activeUser = user;
@@ -235,6 +242,10 @@ export default function MerchantOnboarding() {
                 // Fallback attempt to retrieve session if React context dropped
                 const { data: { session } } = await supabase.auth.getSession();
                 activeUser = session?.user;
+            }
+
+            if (activeUser && supabase && !activeUser.tos_accepted_at) {
+                await supabase.rpc('accept_tos').catch(() => {});
             }
 
             if (!activeUser) {
@@ -836,11 +847,31 @@ export default function MerchantOnboarding() {
                                             {paymentMethod === 'online' ? t('online_desc') : t('manual_desc')}
                                         </p>
 
+                                        <label
+                                            htmlFor="onboarding-tos-agree"
+                                            className="flex items-start gap-2.5 p-3 mb-5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 cursor-pointer select-none relative z-10 text-start hover:bg-white/10 transition-colors"
+                                        >
+                                            <input
+                                                id="onboarding-tos-agree"
+                                                type="checkbox"
+                                                required
+                                                checked={agreedToTerms}
+                                                onChange={(e) => setAgreedToTerms(e.target.checked)}
+                                                className="mt-0.5 w-4 h-4 rounded border-slate-400 text-blue-500 focus:ring-blue-500 shrink-0"
+                                            />
+                                            <span className="leading-relaxed">
+                                                {lang === 'ar'
+                                                    ? <>أقرّ بالموافقة على <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-semibold">سياسة الخصوصية</a> وإرشادات التجار. <span className="text-red-400">*</span></>
+                                                    : <>I agree to Tagdeer <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-semibold">Terms of Service</a>, <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-semibold">Privacy Policy</a>, and Merchant Guidelines. <span className="text-red-400">*</span></>
+                                                }
+                                            </span>
+                                        </label>
+
                                         <Button
                                             size="lg"
-                                            className="w-full rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-6 text-lg shadow-xl shadow-blue-500/20 active:scale-95 transition-all relative z-10"
+                                            className="w-full rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-6 text-lg shadow-xl shadow-blue-500/20 active:scale-95 transition-all relative z-10 disabled:opacity-50"
                                             onClick={submitOrder}
-                                            disabled={isSubmitting}
+                                            disabled={isSubmitting || !agreedToTerms}
                                         >
                                             {isSubmitting ? (
                                                 <div className="flex items-center gap-2">
@@ -851,10 +882,10 @@ export default function MerchantOnboarding() {
                                                 paymentMethod === 'online' ? t('proceed_payment') : t('submit_request')
                                             )}
                                         </Button>
-                                        <p className="text-[10px] text-slate-500 mt-6 text-center italic relative z-10">
+                                        <p className="text-[10px] text-slate-500 mt-4 text-center italic relative z-10">
                                             {lang === 'ar'
-                                                ? <>بالنقر، فإنك توافق على <a href="/terms" target="_blank" className="text-blue-400 hover:underline">شروط الاستخدام</a> و <a href="/privacy" target="_blank" className="text-blue-400 hover:underline">سياسة الخصوصية</a> وإرشادات التجار.</>
-                                                : <>By clicking, you agree to Tagdeer <a href="/terms" target="_blank" className="text-blue-400 hover:underline">Terms of Service</a>, <a href="/privacy" target="_blank" className="text-blue-400 hover:underline">Privacy Policy</a>, and Merchant Guidelines.</>
+                                                ? 'الموافقة المطلوبة أعلاه تضمن توثيق نشاطك وفق معايير تقدير.'
+                                                : 'Consent above is required to activate your verified merchant storefront.'
                                             }
                                         </p>
                                     </div>

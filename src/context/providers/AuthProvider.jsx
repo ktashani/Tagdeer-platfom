@@ -151,6 +151,8 @@ export function AuthProvider({ children }) {
                             city: profile.city,
                             gender: profile.gender,
                             birth_date: profile.birth_date,
+                            tos_accepted_at: profile.tos_accepted_at || null,
+                            tos_version: profile.tos_version || null,
                             profile_email: (() => {
                                 const em = profile.email || prev.email;
                                 return em && !em.endsWith('@phone.tagdeer.app') ? em : null;
@@ -273,7 +275,25 @@ export function AuthProvider({ children }) {
         }
     };
 
-    const loginWithOtp = async (phone, token) => {
+    const acceptTos = async () => {
+        if (!supabase) return { success: false };
+        try {
+            const { data, error } = await supabase.rpc('accept_tos');
+            if (!error && data?.success) {
+                const acceptedAt = data.accepted_at || new Date().toISOString();
+                const version = data.version || '1.0';
+                setUser(prev => prev ? { ...prev, tos_accepted_at: acceptedAt, tos_version: version } : prev);
+                return { success: true, accepted_at: acceptedAt, version };
+            }
+            return { success: false, error };
+        } catch (err) {
+            console.warn('[AuthProvider] accept_tos exception:', err);
+            return { success: false, error: err };
+        }
+    };
+
+    const loginWithOtp = async (phone, token, options = {}) => {
+        const { tosAccepted = true } = options;
         if (!supabase) {
             const randomAlphanumeric = Math.random().toString(36).substring(2, 7).toUpperCase();
             setUser({
@@ -297,7 +317,7 @@ export function AuthProvider({ children }) {
         }
 
         const { data, error: functionError } = await supabase.functions.invoke('whatsapp-otp-verify', {
-            body: { phone, code: token }
+            body: { phone, code: token, tos_accepted: Boolean(tosAccepted) }
         });
 
         if (functionError || !data || data.error) {
@@ -347,8 +367,15 @@ export function AuthProvider({ children }) {
                 role: profile.role || 'user',
                 weekly_log_count: profile.weekly_log_count || 0,
                 coupon_difficulty_level: profile.coupon_difficulty_level || 0,
+                tos_accepted_at: profile.tos_accepted_at || (tosAccepted ? new Date().toISOString() : null),
+                tos_version: profile.tos_version || null,
             });
             setShowLoginModal(false);
+
+            // Guarantee ToS acceptance is stored even if profile had none yet
+            if (tosAccepted && !profile.tos_accepted_at) {
+                await acceptTos();
+            }
 
             if (data.isNewUser) {
                 showToast(lang === 'ar' ? 'مرحباً بك في تقدير! حصلت على +20 قَدْر مكافأة' : 'Welcome to Tagdeer! You earned +20 Gader bonus');
@@ -360,7 +387,8 @@ export function AuthProvider({ children }) {
         }
     };
 
-    const loginWithEmail = async (email, redirectFrom, trialCampaign) => {
+    const loginWithEmail = async (email, redirectFrom, trialCampaign, options = {}) => {
+        const { tosAccepted = false } = options;
         if (!supabase) {
             showToast(lang === 'ar' ? 'فشل الاتصال بقاعدة البيانات' : 'Database connection failed');
             return;
@@ -387,7 +415,10 @@ export function AuthProvider({ children }) {
 
             const { error } = await supabase.auth.signInWithOtp({
                 email,
-                options: { emailRedirectTo: callbackUrl },
+                options: {
+                    emailRedirectTo: callbackUrl,
+                    ...(tosAccepted ? { data: { tos_accepted: true } } : {}),
+                },
             });
 
             if (error) throw error;
@@ -425,7 +456,10 @@ export function AuthProvider({ children }) {
             }
 
             if (lastError && !resultData) throw lastError;
-            if (resultData?.user) return resultData.user;
+            if (resultData?.user) {
+                await acceptTos();
+                return resultData.user;
+            }
         } catch (err) {
             console.error("OTP Verification Error:", err);
             showToast(err.message || (lang === 'ar' ? 'رمز غير صحيح أو منتهي الصلاحية' : 'Invalid or expired code'));
@@ -487,7 +521,7 @@ export function AuthProvider({ children }) {
         <AuthContext.Provider value={{
             lang, setLang, t, isRTL,
             user, setUser, loading, showLoginModal, setShowLoginModal,
-            login, loginWithOtp, loginWithEmail, verifyEmailOtp, loginWithPassword, setMerchantPassword, logout,
+            login, loginWithOtp, loginWithEmail, verifyEmailOtp, loginWithPassword, setMerchantPassword, acceptTos, logout,
             supabase,
             toastMessage, setToastMessage, showToast,
             ...platformConfig

@@ -272,4 +272,50 @@ describe('useVoteSubmission — RPC-based submission', () => {
         expect(setAnonInteractions).toHaveBeenCalledWith(3);
         expect(localStorageMock.setItem).toHaveBeenCalledWith('trust_ledger_interactions', '3');
     });
+
+    it('records accept_tos safety net automatically when a signed-in user is missing tos_accepted_at', async () => {
+        const sbMock = {
+            rpc: vi.fn((fnName) => {
+                if (fnName === 'accept_tos') {
+                    return Promise.resolve({ data: { success: true, accepted_at: '2026-12-10T07:00:00Z', version: '1.0' }, error: null });
+                }
+                return Promise.resolve({
+                    data: {
+                        success: true,
+                        weight: 1.0,
+                        log_id: 'log-uuid-tos',
+                        created_at: new Date().toISOString(),
+                        new_gader_total: 30,
+                        past_vote_count: 0,
+                        profile_id: 'user-no-tos',
+                        fingerprint: 'anon-test-fingerprint',
+                        interaction_type: 'recommend',
+                    },
+                    error: null,
+                });
+            }),
+        };
+        const setUser = vi.fn();
+
+        const { result } = renderHook(() => useVoteSubmission({
+            user: { id: 'user-no-tos', gader: 20, role: 'user', tos_accepted_at: null },
+            supabase: sbMock,
+            lang: 'en',
+            anonInteractions: 0,
+            setAnonInteractions: vi.fn(),
+            setUser,
+            showToast: vi.fn(),
+            setShowLimitModal: vi.fn(),
+            setBusinesses: vi.fn(),
+        }));
+
+        let outcome;
+        await act(async () => {
+            outcome = await result.current.submitVote('biz-1', 'recommend', 'Great!', true);
+        });
+
+        expect(sbMock.rpc).toHaveBeenCalledWith('accept_tos');
+        expect(sbMock.rpc).toHaveBeenCalledWith('submit_vote', expect.objectContaining({ p_profile_id: 'user-no-tos' }));
+        expect(outcome).toEqual({ success: true, weight: 1.0 });
+    });
 });
