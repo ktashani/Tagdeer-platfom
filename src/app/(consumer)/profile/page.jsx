@@ -19,7 +19,7 @@ import { GaderPassModal } from '@/components/profile/GaderPassModal';
 import { MilestoneChecklist } from '@/components/profile/MilestoneChecklist';
 
 export default function ProfilePage() {
-    const { user, logout, t, isRTL, setShowLoginModal, lang, supabase } = useTagdeer();
+    const { user, setUser, logout, t, isRTL, setShowLoginModal, lang, supabase } = useTagdeer();
     const platformConfig = usePlatformConfig();
 
     // Check if we are in a dev/localhost environment for safe bypasses
@@ -43,6 +43,7 @@ export default function ProfilePage() {
     const [emailStep, setEmailStep] = useState(savedEmail ? 'verified' : 'idle'); // idle, otp, saving, verified
     const [emailOtp, setEmailOtp] = useState('');
     const [emailError, setEmailError] = useState('');
+    const [isSendingEmailOtp, setIsSendingEmailOtp] = useState(false);
 
     // Real Log History State
     const [historyLogs, setHistoryLogs] = useState([]);
@@ -75,6 +76,10 @@ export default function ProfilePage() {
             if (user.birth_date) setDob(user.birth_date);
             if (user.city) setCity(user.city);
             if (user.gender) setGender(user.gender);
+            if (user.profile_email) {
+                setEmail(user.profile_email);
+                setEmailStep('verified');
+            }
         }
     }, [user]);
 
@@ -258,52 +263,90 @@ export default function ProfilePage() {
     const minGaderForRewards = platformConfig?.minGaderForRewards || 200;
     const barrierProgress = getBarrierProgress(user, minGaderForRewards);
 
-    // Step 1: Confirm email → show OTP input
-    const handleConfirmEmail = () => {
-        if (!email || !email.includes('@')) {
+    // Step 1: Send verification OTP to new email via Supabase Auth
+    const handleConfirmEmail = async () => {
+        const cleanEmail = email.trim().toLowerCase();
+        if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
             setEmailError(lang === 'ar' ? 'يرجى إدخال بريد إلكتروني صحيح' : 'Invalid email format');
             return;
         }
+        if (!user || !user.id) return;
+
         setEmailError('');
-        setEmailOtp('');
-        setEmailStep('otp');
+        setIsSendingEmailOtp(true);
+
+        const skipAuthVault = isDevEnv && user.isDevBypass;
+        try {
+            if (!skipAuthVault && supabase) {
+                const origin = typeof window !== 'undefined' ? window.location.origin : 'https://tagdeer.app';
+                const { error: authError } = await supabase.auth.updateUser(
+                    { email: cleanEmail },
+                    { emailRedirectTo: `${origin}/auth/callback` }
+                );
+
+                if (authError) {
+                    console.error('Auth Email Send Error:', authError);
+                    const msg = String(authError.message || '').toLowerCase();
+                    const isUnique = msg.includes('already') || msg.includes('unique') || msg.includes('duplicate') || msg.includes('registered');
+                    const isRateLimit = msg.includes('rate') || msg.includes('seconds') || authError.status === 429;
+                    setEmailError(
+                        isUnique
+                            ? (lang === 'ar' ? 'هذا البريد الإلكتروني مستخدم بالفعل' : 'This email is already in use')
+                            : isRateLimit
+                                ? (lang === 'ar' ? 'تم إرسال عدة طلبات مؤخراً. يرجى الانتظار دقيقة ثم المحاولة.' : 'Please wait a minute before requesting another code.')
+                                : (lang === 'ar' ? 'تعذر إرسال رمز التحقق حالياً. يرجى المحاولة لاحقاً.' : 'Failed to send verification code. Please try again.')
+                    );
+                    return;
+                }
+            }
+
+            setEmail(cleanEmail);
+            setEmailOtp('');
+            setEmailStep('otp');
+            setToastMessage(lang === 'ar' ? 'تم إرسال رمز التحقق إلى بريدك الإلكتروني' : 'Verification code sent to your email');
+            setTimeout(() => setToastMessage(''), 3000);
+        } catch (err) {
+            console.error('Exception sending email verification OTP:', err);
+            setEmailError(lang === 'ar' ? 'حدث خطأ أثناء إرسال الرمز' : 'Connection error while sending code');
+        } finally {
+            setIsSendingEmailOtp(false);
+        }
     };
 
-    // Step 2: Verify OTP → update Auth Vault → then save to profiles DB
+    // Step 2: Verify 6-digit email_change OTP → then save to profiles DB
     const handleVerifyEmailOtp = async () => {
+        const cleanEmail = email.trim().toLowerCase();
         if (emailOtp.length < 6) {
             setEmailError(lang === 'ar' ? 'يرجى إدخال الرمز المكون من 6 أرقام' : 'Please enter the full 6-digit code');
             return;
         }
         if (!user || !user.id || (isDevEnv && user.id === 'mock-uuid')) return;
 
-        // Dev bypass: skip supabase.auth.updateUser (no native session)
+        // Dev bypass: skip supabase.auth.verifyOtp (no native session)
         const skipAuthVault = isDevEnv && user.isDevBypass;
 
         setEmailError('');
         setEmailStep('saving');
         try {
             if (!skipAuthVault) {
-                // ── Step 1: Register email in Supabase Auth vault ──
-                const { data: authData, error: authError } = await supabase.auth.updateUser({ email: email });
+                const { error: verifyError } = await supabase.auth.verifyOtp({
+                    email: cleanEmail,
+                    token: emailOtp,
+                    type: 'email_change',
+                });
 
-                if (authError) {
-                    console.error('Auth Update Error:', authError);
-                    const isUnique = authError.message?.toLowerCase().includes('already') ||
-                        authError.message?.toLowerCase().includes('unique') ||
-                        authError.message?.toLowerCase().includes('duplicate');
-                    setEmailError(isUnique
-                        ? (lang === 'ar' ? 'هذا البريد الإلكتروني مستخدم بالفعل' : 'This email is already in use')
-                        : (lang === 'ar' ? 'حدث خطأ أثناء تحديث البريد' : 'Error updating email'));
+                if (verifyError) {
+                    console.error('Email OTP Verify Error:', verifyError);
+                    setEmailError(lang === 'ar' ? 'الرمز غير صحيح أو منتهي الصلاحية' : 'Invalid or expired verification code');
                     setEmailStep('otp');
                     return;
                 }
             }
 
-            // ── Step 2: Update profiles table (only if Step 1 succeeded) ──
+            // ── Update profiles table after OTP verified ──
             const { error: profileError } = await supabase
                 .from('profiles')
-                .update({ email: email })
+                .update({ email: cleanEmail })
                 .eq('id', user.id);
 
             if (profileError) {
@@ -313,7 +356,11 @@ export default function ProfilePage() {
                 return;
             }
 
-            // ── Step 3: Both succeeded → show verified state ──
+            if (setUser) {
+                setUser(prev => prev ? { ...prev, email: cleanEmail, profile_email: cleanEmail } : prev);
+            }
+
+            // ── Both succeeded → show verified state ──
             setEmailStep('verified');
             setToastMessage(lang === 'ar' ? 'تم توثيق البريد الإلكتروني بنجاح' : 'Email verified successfully');
             setTimeout(() => setToastMessage(''), 3000);
@@ -614,8 +661,10 @@ export default function ProfilePage() {
                         </div>
 
                         {!savedEmail && emailStep === 'idle' && (
-                            <Button onClick={handleConfirmEmail} disabled={!email} className="bg-slate-800 hover:bg-slate-900 text-white shrink-0">
-                                {lang === 'ar' ? 'تأكيد' : 'Confirm'}
+                            <Button onClick={handleConfirmEmail} disabled={!email || isSendingEmailOtp} className="bg-slate-800 hover:bg-slate-900 text-white shrink-0">
+                                {isSendingEmailOtp
+                                    ? (lang === 'ar' ? 'جارٍ الإرسال...' : 'Sending...')
+                                    : (lang === 'ar' ? 'تأكيد' : 'Confirm')}
                             </Button>
                         )}
 
@@ -654,12 +703,25 @@ export default function ProfilePage() {
                                 </Button>
                             </div>
                             {emailError && <p className="text-xs text-rose-500 mt-2">{emailError}</p>}
-                            <button
-                                onClick={() => { setEmailStep('idle'); setEmailOtp(''); setEmailError(''); }}
-                                className="text-xs text-blue-500 hover:text-blue-700 mt-2 font-medium"
-                            >
-                                {lang === 'ar' ? '← تغيير البريد' : '← Change email'}
-                            </button>
+                            <div className="flex items-center justify-between mt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => { setEmailStep('idle'); setEmailOtp(''); setEmailError(''); }}
+                                    className="text-xs text-blue-500 hover:text-blue-700 font-medium"
+                                >
+                                    {lang === 'ar' ? '← تغيير البريد' : '← Change email'}
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={isSendingEmailOtp}
+                                    onClick={handleConfirmEmail}
+                                    className="text-xs text-blue-600 hover:text-blue-800 font-semibold disabled:opacity-50"
+                                >
+                                    {isSendingEmailOtp
+                                        ? (lang === 'ar' ? 'جارٍ الإرسال...' : 'Sending...')
+                                        : (lang === 'ar' ? 'إعادة إرسال الرمز' : 'Resend code')}
+                                </button>
+                            </div>
                         </div>
                     )}
 
