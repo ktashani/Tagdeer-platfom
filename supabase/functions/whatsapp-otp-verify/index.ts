@@ -35,6 +35,7 @@ serve(async (req) => {
         const body = await req.json().catch(() => ({}));
         const normalizedPhone = normalizeInternationalPhone(body?.phone);
         const code = typeof body?.code === "string" ? body.code.replace(/\D/g, "") : "";
+        const tosAccepted = body?.tos_accepted === true;
 
         if (!normalizedPhone || code.length !== 6) {
             return new Response(
@@ -86,6 +87,20 @@ serve(async (req) => {
 
         const phoneDigits = normalizedPhone.replace(/\D/g, "");
         const shadowEmail = `wa_${phoneDigits}@phone.tagdeer.app`;
+
+        // Resolve active ToS version if user consented during signup/login
+        let activeTosVersion: string | null = null;
+        let tosAcceptedAt: string | null = null;
+        if (tosAccepted) {
+            const { data: tosCfg } = await supabaseAdmin
+                .from("platform_config")
+                .select("value")
+                .eq("key", "tos_version")
+                .maybeSingle();
+            const rawVer = tosCfg?.value ? String(tosCfg.value).replace(/^"|"$/g, "").trim() : "1.0";
+            activeTosVersion = rawVer || "1.0";
+            tosAcceptedAt = new Date().toISOString();
+        }
 
         // Step 3: Check/create user in auth.users and public.profiles
         let isNewUser = false;
@@ -143,6 +158,7 @@ serve(async (req) => {
                             vip_tier: "Bronze",
                             role: "user",
                             status: "Active",
+                            ...(tosAcceptedAt ? { tos_accepted_at: tosAcceptedAt, tos_version: activeTosVersion } : {}),
                         },
                     ],
                     { onConflict: "id" }
@@ -165,11 +181,19 @@ serve(async (req) => {
                 { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
             );
         } else if (profile) {
-            // Existing profile: ensure phone_verified = true
+            // Existing profile: ensure phone_verified = true and persist ToS consent if not yet recorded
+            const profilePatch: Record<string, unknown> = {};
             if (!profile.phone_verified) {
+                profilePatch.phone_verified = true;
+            }
+            if (tosAcceptedAt && (!profile.tos_accepted_at || profile.tos_version !== activeTosVersion)) {
+                profilePatch.tos_accepted_at = tosAcceptedAt;
+                profilePatch.tos_version = activeTosVersion;
+            }
+            if (Object.keys(profilePatch).length > 0) {
                 const { data: updatedProfile } = await supabaseAdmin
                     .from("profiles")
-                    .update({ phone_verified: true })
+                    .update(profilePatch)
                     .eq("id", profile.id)
                     .select()
                     .single();
@@ -230,6 +254,8 @@ serve(async (req) => {
                     birth_date: profile.birth_date,
                     weekly_log_count: profile.weekly_log_count || 0,
                     coupon_difficulty_level: profile.coupon_difficulty_level || 0,
+                    tos_accepted_at: profile.tos_accepted_at || tosAcceptedAt,
+                    tos_version: profile.tos_version || activeTosVersion,
                 },
             }),
             { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }

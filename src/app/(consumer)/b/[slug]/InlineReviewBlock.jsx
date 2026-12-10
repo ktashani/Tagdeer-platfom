@@ -260,8 +260,8 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
                             )}
 
                             {/* ═══ ANTI-DEFAMATION & LEGAL CONSENT ═══ */}
-                            {!user?.id ? (
-                                /* Anonymous: mandatory anti-defamation checkbox */
+                            {(!user?.id || !user?.tos_accepted_at) ? (
+                                /* Anonymous or missing DB consent: mandatory anti-defamation checkbox */
                                 <label className="flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer select-none bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-xl p-3 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                                     <input
                                         type="checkbox"
@@ -288,11 +288,11 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
 
                             <button
                                 type="submit"
-                                disabled={loading || (!user?.id && !tosAccepted)}
+                                disabled={loading || ((!user?.id || !user?.tos_accepted_at) && !tosAccepted)}
                                 className="w-full py-4 rounded-2xl text-white font-bold text-base shadow-lg hover:shadow-xl disabled:opacity-50 transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-[0.98]"
                                 style={{
-                                    backgroundColor: (user?.id || tosAccepted) ? primaryColor : '#94a3b8',
-                                    boxShadow: (user?.id || tosAccepted) ? `0 8px 24px ${primaryColor}30` : 'none'
+                                    backgroundColor: ((user?.id && user?.tos_accepted_at) || tosAccepted) ? primaryColor : '#94a3b8',
+                                    boxShadow: ((user?.id && user?.tos_accepted_at) || tosAccepted) ? `0 8px 24px ${primaryColor}30` : 'none'
                                 }}
                             >
                                 {loading ? (

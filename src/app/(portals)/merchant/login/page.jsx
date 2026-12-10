@@ -21,12 +21,52 @@ export default function MerchantLogin() {
     const [isCheckingPassword, setIsCheckingPassword] = useState(false);
     const [isRedirecting, setIsRedirecting] = useState(false);
     const [fbLoading, setFbLoading] = useState(false);
+    const [termsAccepted, setTermsAccepted] = useState(false);
     const router = useRouter();
     const searchParams = useSearchParams();
     const {
         loginWithEmail, verifyEmailOtp, loginWithPassword,
-        setMerchantPassword, user, loading, logout, supabase, setUser, lang = 'en'
+        setMerchantPassword, acceptTos, user, loading, logout, supabase, setUser, lang = 'en'
     } = useTagdeer();
+
+    const renderConsentCheckbox = (id) => (
+        <label
+            htmlFor={id}
+            className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs cursor-pointer select-none transition-colors ${
+                termsAccepted
+                    ? 'bg-emerald-50/70 border-emerald-200 text-slate-700'
+                    : 'bg-amber-50/60 border-amber-200 text-slate-700 hover:bg-amber-50'
+            }`}
+        >
+            <input
+                id={id}
+                type="checkbox"
+                required
+                checked={termsAccepted}
+                onChange={(e) => setTermsAccepted(e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+            />
+            <span className="leading-relaxed">
+                {lang === 'ar' ? (
+                    <>
+                        أقرّ بالموافقة على{' '}
+                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">شروط الاستخدام</a>
+                        {' '}و{' '}
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">سياسة الخصوصية</a>
+                        {' '}لإتمام التسجيل. <span className="text-red-500 font-bold">*</span>
+                    </>
+                ) : (
+                    <>
+                        I agree to Tagdeer&apos;s{' '}
+                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">Terms of Service</a>
+                        {' '}and{' '}
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">Privacy Policy</a>
+                        {' '}to finalize signup. <span className="text-red-500 font-bold">*</span>
+                    </>
+                )}
+            </span>
+        </label>
+    );
 
     // Detect if user was redirected here because they need a merchant account
     const merchantRequired = searchParams.get('reason') === 'merchant_required';
@@ -72,6 +112,10 @@ export default function MerchantLogin() {
 
     const handleEmailSubmit = async (e) => {
         e.preventDefault();
+        if (!termsAccepted) {
+            toast.error(lang === 'ar' ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية' : 'Please accept the Terms of Service and Privacy Policy');
+            return;
+        }
         if (!email.includes('@')) {
             toast.error("Please enter a valid email address");
             return;
@@ -98,7 +142,10 @@ export default function MerchantLogin() {
             } else {
                 // Brand new user → send OTP to create their account
                 try {
-                    await loginWithEmail(email, 'merchant', trialCampaign);
+                    if (typeof window !== 'undefined') {
+                        sessionStorage.setItem('tagdeer_tos_pending', '1');
+                    }
+                    await loginWithEmail(email, 'merchant', trialCampaign, { tosAccepted: termsAccepted });
                     setStep('otp');
                     toast.info("We sent a verification code to your email. Check your inbox.");
                 } catch (otpErr) {
@@ -118,6 +165,10 @@ export default function MerchantLogin() {
      */
     const handlePasswordSubmit = async (e) => {
         e.preventDefault();
+        if (!termsAccepted) {
+            toast.error(lang === 'ar' ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية' : 'Please accept the Terms of Service and Privacy Policy');
+            return;
+        }
         if (!password) {
             toast.error("Please enter your password");
             return;
@@ -126,6 +177,7 @@ export default function MerchantLogin() {
         setIsLoading(true);
         try {
             await loginWithPassword(email, password);
+            if (acceptTos) await acceptTos();
             // loginWithPassword signs in via Supabase Auth → onAuthStateChange handles profile sync
             // Then the auto-redirect useEffect above pushes to /merchant/dashboard
         } catch (err) {
@@ -140,9 +192,16 @@ export default function MerchantLogin() {
      * This replaces the old "Forgot password?" → now covers both forgot + no-password scenarios
      */
     const handleSendCode = async () => {
+        if (!termsAccepted) {
+            toast.error(lang === 'ar' ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية' : 'Please accept the Terms of Service and Privacy Policy');
+            return;
+        }
         setIsLoading(true);
         try {
-            await loginWithEmail(email, 'merchant', trialCampaign);
+            if (typeof window !== 'undefined') {
+                sessionStorage.setItem('tagdeer_tos_pending', '1');
+            }
+            await loginWithEmail(email, 'merchant', trialCampaign, { tosAccepted: termsAccepted });
             setStep('otp');
             toast.info("Verification code sent to your email.");
         } catch (err) {
@@ -179,6 +238,10 @@ export default function MerchantLogin() {
      */
     const handleOtpSubmit = async (e) => {
         e.preventDefault();
+        if (!termsAccepted) {
+            toast.error(lang === 'ar' ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية' : 'Please accept the Terms of Service and Privacy Policy');
+            return;
+        }
         const code = otp.join('');
         if (code.length < 6) {
             toast.error("Please enter the full 6-digit code");
@@ -188,6 +251,7 @@ export default function MerchantLogin() {
         setIsLoading(true);
         try {
             await verifyEmailOtp(email, code);
+            if (acceptTos) await acceptTos();
 
             // Ensure the user gets merchant role after OTP verification
             try {
@@ -330,10 +394,11 @@ export default function MerchantLogin() {
                                         />
                                     </div>
                                 </div>
+                                {renderConsentCheckbox('merchant-tos-email')}
                                 <Button
                                     type="submit"
                                     className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl"
-                                    disabled={isCheckingPassword || !email}
+                                    disabled={isCheckingPassword || !email || !termsAccepted}
                                 >
                                     {isCheckingPassword ? (
                                         <Loader2 className="w-5 h-5 animate-spin" />
@@ -352,12 +417,19 @@ export default function MerchantLogin() {
                                 {/* ── Facebook Login Button ── */}
                                 <button
                                     type="button"
-                                    disabled={fbLoading}
+                                    disabled={fbLoading || !termsAccepted}
                                     onClick={async () => {
+                                        if (!termsAccepted) {
+                                            toast.error(lang === 'ar' ? 'يرجى الموافقة على شروط الاستخدام وسياسة الخصوصية أولاً' : 'Please accept the Terms of Service and Privacy Policy first');
+                                            return;
+                                        }
                                         setFbLoading(true);
                                         try {
                                             const envSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
                                             const redirectOrigin = envSiteUrl || window.location.origin;
+                                            if (typeof window !== 'undefined') {
+                                                sessionStorage.setItem('tagdeer_tos_pending', '1');
+                                            }
                                             const callbackUrl = `${redirectOrigin}/auth/callback?from=merchant${trialCampaign ? `&trial_campaign=${trialCampaign}` : ''}`;
                                             const { error: oauthErr } = await supabase.auth.signInWithOAuth({
                                                 provider: 'facebook',
@@ -377,7 +449,7 @@ export default function MerchantLogin() {
                                             setFbLoading(false);
                                         }
                                     }}
-                                    className="w-full h-12 flex items-center justify-center gap-2.5 rounded-xl font-bold text-base text-white transition-all shadow-md hover:shadow-lg"
+                                    className={`w-full h-12 flex items-center justify-center gap-2.5 rounded-xl font-bold text-base text-white transition-all shadow-md hover:shadow-lg ${!termsAccepted ? 'opacity-50 cursor-not-allowed' : ''}`}
                                     style={{ backgroundColor: '#1877F2' }}
                                 >
                                     {fbLoading ? (
@@ -429,10 +501,11 @@ export default function MerchantLogin() {
                                         </div>
                                     </div>
 
+                                    {renderConsentCheckbox('merchant-tos-password')}
                                     <Button
                                         type="submit"
                                         className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl"
-                                        disabled={isLoading || !password}
+                                        disabled={isLoading || !password || !termsAccepted}
                                     >
                                         {isLoading ? (
                                             <Loader2 className="w-5 h-5 animate-spin" />
@@ -505,10 +578,12 @@ export default function MerchantLogin() {
                                     </div>
                                 </div>
 
+                                {renderConsentCheckbox('merchant-tos-otp')}
+
                                 <Button
                                     type="submit"
                                     className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl"
-                                    disabled={isLoading || otp.join('').length < 6}
+                                    disabled={isLoading || otp.join('').length < 6 || !termsAccepted}
                                 >
                                     {isLoading ? (
                                         <Loader2 className="w-5 h-5 animate-spin" />

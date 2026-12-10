@@ -3,19 +3,21 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import BusinessCard from './BusinessCard';
 
+const mockUseTagdeer = vi.fn(() => ({
+    voteReason: '',
+    setVoteReason: vi.fn(),
+    user: null,
+    supabase: null,
+    anonInteractions: 0,
+    setAnonInteractions: vi.fn(),
+    setUser: vi.fn(),
+    showToast: vi.fn(),
+    setShowLimitModal: vi.fn(),
+    setBusinesses: vi.fn(),
+}));
+
 vi.mock('@/context/TagdeerContext', () => ({
-    useTagdeer: () => ({
-        voteReason: '',
-        setVoteReason: vi.fn(),
-        user: null,
-        supabase: null,
-        anonInteractions: 0,
-        setAnonInteractions: vi.fn(),
-        setUser: vi.fn(),
-        showToast: vi.fn(),
-        setShowLimitModal: vi.fn(),
-        setBusinesses: vi.fn(),
-    }),
+    useTagdeer: () => mockUseTagdeer(),
 }));
 
 vi.mock('@/hooks/useVoteSubmission', () => ({
@@ -137,5 +139,73 @@ describe('BusinessCard — context-aware location UX', () => {
         expect(screen.getByText('مطعم الروبيان للمأكولات البحرية')).toBeInTheDocument();
         expect(screen.queryByText('طرابلس')).not.toBeInTheDocument();
         expect(screen.getByText('مقاهي ومطاعم')).toBeInTheDocument();
+    });
+
+    it('lets logged-in users with tos_accepted_at submit immediately, while showing consent checkbox if tos_accepted_at is missing', () => {
+        mockUseTagdeer.mockReturnValue({
+            voteReason: '',
+            setVoteReason: vi.fn(),
+            user: { id: 'u-consented', tos_accepted_at: '2026-12-10T07:00:00Z' },
+            supabase: null,
+            anonInteractions: 0,
+            setAnonInteractions: vi.fn(),
+            setUser: vi.fn(),
+            showToast: vi.fn(),
+            setShowLimitModal: vi.fn(),
+            setBusinesses: vi.fn(),
+        });
+
+        const { unmount } = render(
+            <BusinessCard
+                business={sampleBusiness}
+                t={mockT}
+                lang="en"
+                isRTL={false}
+                shareToFacebook={vi.fn()}
+                expandedLogs={{}}
+                toggleLogs={vi.fn()}
+                inlineVoteType="recommend"
+                toggleInlineVote={vi.fn()}
+                activeRegionFilter="All"
+            />
+        );
+
+        expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Submit' })).not.toBeDisabled();
+        unmount();
+
+        mockUseTagdeer.mockReturnValue({
+            voteReason: '',
+            setVoteReason: vi.fn(),
+            user: { id: 'u-legacy', tos_accepted_at: null },
+            supabase: null,
+            anonInteractions: 0,
+            setAnonInteractions: vi.fn(),
+            setUser: vi.fn(),
+            showToast: vi.fn(),
+            setShowLimitModal: vi.fn(),
+            setBusinesses: vi.fn(),
+        });
+
+        render(
+            <BusinessCard
+                business={sampleBusiness}
+                t={mockT}
+                lang="en"
+                isRTL={false}
+                shareToFacebook={vi.fn()}
+                expandedLogs={{}}
+                toggleLogs={vi.fn()}
+                inlineVoteType="recommend"
+                toggleInlineVote={vi.fn()}
+                activeRegionFilter="All"
+            />
+        );
+
+        const consentBox = screen.getByRole('checkbox');
+        const submitBtn = screen.getByRole('button', { name: 'Submit' });
+        expect(submitBtn).toBeDisabled();
+        fireEvent.click(consentBox);
+        expect(submitBtn).not.toBeDisabled();
     });
 });

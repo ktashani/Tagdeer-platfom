@@ -81,6 +81,16 @@ export function useVoteSubmission({
                 return false;
             }
 
+            // Safety net: if logged-in user's hydrated DB profile explicitly has tos_accepted_at === null,
+            // record accept_tos() when they submit via the consented vote UI
+            if (user?.id && user?.tos_accepted_at === null) {
+                try {
+                    await supabase.rpc('accept_tos');
+                } catch (tosErr) {
+                    console.warn('[submitVote] accept_tos safety-net error:', tosErr);
+                }
+            }
+
             // ── Call server-side submit_vote RPC ────────────────
             const rpcParams = {
                 p_business_id: businessId,
@@ -92,10 +102,24 @@ export function useVoteSubmission({
                 p_receipt_url: null,
             };
             console.log('[submit_vote] calling RPC with:', rpcParams);
-            const { data: result, error: rpcError } = await supabase.rpc('submit_vote', rpcParams);
+            let { data: result, error: rpcError } = await supabase.rpc('submit_vote', rpcParams);
+
+            // Auto-recover if authenticated user hits stale ToS guard (P0012) after consenting in UI
+            if (rpcError && user?.id && (rpcError.code === 'P0012' || String(rpcError.message || '').includes('Terms of Service'))) {
+                const { data: tosRes } = await supabase.rpc('accept_tos');
+                if (tosRes?.success) {
+                    ({ data: result, error: rpcError } = await supabase.rpc('submit_vote', rpcParams));
+                }
+            }
 
             if (rpcError) {
                 console.error("submit_vote RPC error:", JSON.stringify(rpcError), "message:", rpcError.message, "code:", rpcError.code, "details:", rpcError.details, "hint:", rpcError.hint);
+                if (rpcError.code === 'P0012' || String(rpcError.message || '').includes('Terms of Service')) {
+                    showToast(lang === 'ar'
+                        ? 'يرجى تأكيد الموافقة على شروط الاستخدام ثم إعادة المحاولة.'
+                        : 'Please accept the Terms of Service and try again.');
+                    return false;
+                }
                 showToast(lang === 'ar' ? "حدث خطأ: " + (rpcError.message || 'Unknown') : "Error: " + (rpcError.message || 'Unknown'));
                 return false;
             }
