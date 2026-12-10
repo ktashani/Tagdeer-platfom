@@ -18,6 +18,7 @@ export function WalletTab() {
     const [coupons, setCoupons] = useState([]);
     const [isLoadingCoupons, setIsLoadingCoupons] = useState(true);
     const [selectedCoupon, setSelectedCoupon] = useState(null);
+    const [walletTab, setWalletTab] = useState('ACTIVE'); // 'ACTIVE' | 'REDEEMED' | 'EXPIRED'
 
     // Barrier + Phone Gate (200 Gader + phone_verified)
     const barrierProgress = getBarrierProgress(user);
@@ -30,22 +31,22 @@ export function WalletTab() {
     }, [user, loading, router]);
 
     useEffect(() => {
-        if (user && isEligible && supabase) {
+        if (user?.id && supabase) {
             const fetchCoupons = async () => {
                 setIsLoadingCoupons(true);
                 try {
                     const { data, error } = await supabase
                         .from('user_coupons')
                         .select(`
-                            id, serial_code, generated_at, valid_until, status, source,
+                            id, serial_code, generated_at, valid_until, redeemed_at, merchant_verified_at, redemption_metadata, status, source,
                             merchant_coupons:campaign_id (
                                 id, title, offer_type, discount_value, item_name,
                                 businesses:business_id ( name, region, category )
                             )
                         `)
                         .eq('user_id', user.id)
-                        .in('status', ['ACTIVE'])
-                        .order('valid_until', { ascending: true });
+                        .in('status', ['ACTIVE', 'REDEEMED', 'EXPIRED'])
+                        .order('generated_at', { ascending: false });
 
                     if (error) throw error;
                     setCoupons(data || []);
@@ -59,7 +60,19 @@ export function WalletTab() {
         } else {
             setIsLoadingCoupons(false);
         }
-    }, [user, isEligible, supabase]);
+    }, [user?.id, supabase]);
+
+    const directOrResolutionCoupons = coupons.filter(
+        c => (c.source === 'DIRECT' || c.source === 'RESOLUTION') && c.status === 'ACTIVE'
+    );
+    const activeCoupons = coupons.filter(c => c.status === 'ACTIVE');
+    const redeemedCoupons = coupons.filter(c => c.status === 'REDEEMED');
+    const expiredCoupons = coupons.filter(c => c.status === 'EXPIRED');
+    const visibleCoupons = walletTab === 'REDEEMED'
+        ? redeemedCoupons
+        : walletTab === 'EXPIRED'
+            ? expiredCoupons
+            : activeCoupons;
 
     if (loading) {
         return (
@@ -69,10 +82,138 @@ export function WalletTab() {
         );
     }
 
-    // ═══ Locked State — Phone not verified OR Gader < 200 ═══
+    const renderCouponCard = (coupon) => {
+        const mc = coupon.merchant_coupons;
+        if (!mc) return null;
+        const biz = mc.businesses;
+        const couponName = mc.offer_type === 'free_item'
+            ? (mc.item_name || mc.title || (lang === 'ar' ? 'هدية مجانية' : 'Free Item'))
+            : `${mc.discount_value}${mc.offer_type === 'percentage' ? '%' : ' LYD'} Off`;
+
+        const isRedeemed = coupon.status === 'REDEEMED';
+        const isExpired = coupon.status === 'EXPIRED';
+        const isActive = coupon.status === 'ACTIVE';
+        const wasHotBonus = Boolean(coupon.redemption_metadata?.hot_coupon);
+        const ptsAwarded = coupon.redemption_metadata?.points_awarded;
+
+        // Check Hot Coupon status (< 48 hours from acquired)
+        const ageHours = (new Date() - new Date(coupon.generated_at)) / (1000 * 60 * 60);
+        const isHot = isActive && ageHours < 48;
+
+        const expiryDate = new Date(coupon.valid_until || coupon.generated_at);
+        const daysToExpiry = Math.ceil((expiryDate - new Date()) / (1000 * 60 * 60 * 24));
+        const isExpiringSoon = isActive && daysToExpiry <= 3;
+
+        const headerBg = isRedeemed
+            ? 'from-slate-600 to-slate-700'
+            : isExpired
+                ? 'from-rose-700 to-slate-800'
+                : 'from-blue-600 to-indigo-600';
+
+        return (
+            <Card
+                key={coupon.id}
+                className={`overflow-hidden transition-all border-slate-200 dark:border-slate-800 group ${isActive ? 'cursor-pointer hover:shadow-lg' : 'opacity-90'}`}
+                onClick={() => isActive && setSelectedCoupon(coupon)}
+            >
+                <div className={`bg-gradient-to-r ${headerBg} p-6 relative overflow-hidden`}>
+                    <div className="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-xl group-hover:scale-150 transition-transform"></div>
+                    <div className="relative z-10 flex justify-between items-start">
+                        <div>
+                            <div className="flex flex-wrap items-center gap-2 mb-3">
+                                <Badge className="bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-md">
+                                    {mc.title || (lang === 'ar' ? 'مكافأة تقدير' : 'Tagdeer Reward')}
+                                </Badge>
+                                {coupon.source === 'DIRECT' && (
+                                    <Badge className="bg-emerald-500/30 hover:bg-emerald-500/40 text-white border-0 backdrop-blur-md text-xs">
+                                        {lang === 'ar' ? 'مباشر' : 'Direct'}
+                                    </Badge>
+                                )}
+                                {coupon.source === 'RESOLUTION' && (
+                                    <Badge className="bg-teal-500/30 hover:bg-teal-500/40 text-white border-0 backdrop-blur-md text-xs">
+                                        {lang === 'ar' ? 'اعتذار ودي' : 'Resolution'}
+                                    </Badge>
+                                )}
+                                {isRedeemed && (
+                                    <Badge className="bg-emerald-400 text-slate-950 border-0 text-xs font-bold">
+                                        {lang === 'ar' ? 'تم الاستخدام ✓' : 'Used ✓'}
+                                    </Badge>
+                                )}
+                                {isExpired && (
+                                    <Badge className="bg-red-500/80 text-white border-0 text-xs">
+                                        {lang === 'ar' ? 'منتهي' : 'Expired'}
+                                    </Badge>
+                                )}
+                            </div>
+                            <h3 className="text-2xl font-black text-white mb-1">{couponName}</h3>
+                            <p className="text-blue-100 flex items-center gap-1 text-sm font-medium">
+                                <Store className="w-4 h-4" /> {biz?.name}
+                            </p>
+                        </div>
+                        <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-md">
+                            <Ticket className="w-6 h-6 text-white" />
+                        </div>
+                    </div>
+                </div>
+
+                <CardContent className="p-4 bg-white dark:bg-slate-900 border-t border-dashed border-slate-300 dark:border-slate-700 relative">
+                    {/* Semi-circles for ticket effect */}
+                    <div className="absolute -top-3 -left-3 w-6 h-6 bg-slate-50 dark:bg-slate-950 rounded-full"></div>
+                    <div className="absolute -top-3 -right-3 w-6 h-6 bg-slate-50 dark:bg-slate-950 rounded-full"></div>
+
+                    <div className="flex justify-between items-center mt-2">
+                        <div className="space-y-1">
+                            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
+                                {isRedeemed
+                                    ? (lang === 'ar' ? 'تاريخ الاستخدام' : 'Redeemed On')
+                                    : (lang === 'ar' ? 'صالح حتى' : 'Valid Until')}
+                            </p>
+                            <p className={`text-sm font-bold flex items-center gap-1 ${isExpiringSoon ? 'text-red-600' : 'text-slate-800 dark:text-slate-200'}`}>
+                                <Clock className="w-4 h-4" />
+                                {isRedeemed && (coupon.redeemed_at || coupon.merchant_verified_at)
+                                    ? new Date(coupon.redeemed_at || coupon.merchant_verified_at).toLocaleDateString()
+                                    : expiryDate.toLocaleDateString()}
+                            </p>
+                        </div>
+                        {isRedeemed && ptsAwarded && (
+                            <Badge className="bg-emerald-100 text-emerald-700 hover:bg-emerald-100 border-0 flex items-center gap-1">
+                                <ShieldCheck className="w-3 h-3" />
+                                +{ptsAwarded} {lang === 'ar' ? 'قَدْر' : 'Gader'} {wasHotBonus ? '🔥' : ''}
+                            </Badge>
+                        )}
+                        {isHot && (
+                            <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-0 flex items-center gap-1 animate-pulse">
+                                <Zap className="w-3 h-3" />
+                                {lang === 'ar' ? '🔥 جديد!' : '🔥 Hot!'}
+                            </Badge>
+                        )}
+                        {isExpiringSoon && !isHot && (
+                            <Badge className="bg-red-100 text-red-700 hover:bg-red-100 border-0 flex items-center gap-1">
+                                <AlertCircle className="w-3 h-3" />
+                                {lang === 'ar' ? `${daysToExpiry} يوم` : `${daysToExpiry}d left`}
+                            </Badge>
+                        )}
+                    </div>
+                </CardContent>
+            </Card>
+        );
+    };
+
+    // ═══ Locked Pool State — Still surfaces DIRECT / RESOLUTION coupons if granted ═══
     if (!isEligible) {
         return (
             <div className="w-full max-w-4xl mx-auto pt-4 space-y-8">
+                {directOrResolutionCoupons.length > 0 && (
+                    <div className="space-y-4">
+                        <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+                            <Gift className="w-5 h-5 text-emerald-600" />
+                            {lang === 'ar' ? 'كوبوناتك المباشرة والخاصة' : 'Your Direct & Recovery Coupons'}
+                        </h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {directOrResolutionCoupons.map(renderCouponCard)}
+                        </div>
+                    </div>
+                )}
                 <div className="min-h-[400px] flex items-center justify-center p-6 bg-slate-50/50 rounded-2xl border border-slate-100 mt-2">
                     <div className="max-w-md w-full text-center space-y-5">
                         <div className="w-20 h-20 bg-slate-200 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto">
@@ -155,101 +296,97 @@ export function WalletTab() {
                     </div>
                 </div>
                 <PlatformHelp defaultTab="consumer" role="consumer" />
+                {selectedCoupon && (
+                    <div
+                        className="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
+                        onClick={() => setSelectedCoupon(null)}
+                    >
+                        <div
+                            className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2rem] overflow-hidden shadow-2xl relative"
+                            onClick={e => e.stopPropagation()}
+                        >
+                            <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-8 text-center relative">
+                                <button
+                                    onClick={() => setSelectedCoupon(null)}
+                                    className="absolute top-4 right-4 w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-colors"
+                                >
+                                    ✕
+                                </button>
+                                <h3 className="text-2xl font-black text-white mb-2">
+                                    {selectedCoupon.merchant_coupons?.offer_type === 'free_item'
+                                        ? (selectedCoupon.merchant_coupons.item_name || selectedCoupon.merchant_coupons.title || (lang === 'ar' ? 'هدية مجانية' : 'Free Item'))
+                                        : `${selectedCoupon.merchant_coupons?.discount_value}${selectedCoupon.merchant_coupons?.offer_type === 'percentage' ? '%' : ' LYD'} Off`}
+                                </h3>
+                                <p className="text-indigo-100 font-medium bg-black/20 inline-block px-3 py-1 rounded-full text-sm">
+                                    {selectedCoupon.merchant_coupons?.businesses?.name}
+                                </p>
+                            </div>
+                            <div className="p-8 flex flex-col items-center bg-white relative">
+                                <p className="text-slate-500 text-sm mb-6 text-center">
+                                    {lang === 'ar' ? 'أظهر هذا الرمز للتاجر عند الدفع' : 'Show this QR code to the merchant at checkout'}
+                                </p>
+                                <div className="p-4 rounded-3xl bg-white shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] border border-slate-100 mb-6">
+                                    <QRCodeSVG
+                                        value={`https://tagdeer.app/redeem/${selectedCoupon.serial_code}`}
+                                        size={200}
+                                        fgColor="#0f172a"
+                                        level="H"
+                                    />
+                                </div>
+                                <div className="text-center w-full bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300">
+                                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">
+                                        {lang === 'ar' ? 'رمز القسيمة' : 'Coupon Code'}
+                                    </p>
+                                    <p className="text-xl font-mono font-black tracking-widest text-slate-800">
+                                        {selectedCoupon.serial_code}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         );
     }
 
-    const renderCouponCard = (coupon) => {
-        const mc = coupon.merchant_coupons;
-        if (!mc) return null;
-        const biz = mc.businesses;
-        const couponName = mc.offer_type === 'free_item' ? mc.item_name : `${mc.discount_value}${mc.offer_type === 'percentage' ? '%' : ' LYD'} Off`;
-
-        // Check Hot Coupon status (< 48 hours from acquired)
-        const ageHours = (new Date() - new Date(coupon.generated_at)) / (1000 * 60 * 60);
-        const isHot = ageHours < 48;
-
-        const expiryDate = new Date(coupon.valid_until);
-        const daysToExpiry = Math.ceil((expiryDate - new Date()) / (1000 * 60 * 60 * 24));
-        const isExpiringSoon = daysToExpiry <= 3;
-
-        return (
-            <Card
-                key={coupon.id}
-                className="overflow-hidden cursor-pointer hover:shadow-lg transition-all border-slate-200 dark:border-slate-800 group"
-                onClick={() => setSelectedCoupon(coupon)}
-            >
-                <div className="bg-gradient-to-r from-blue-600 to-indigo-600 p-6 relative overflow-hidden">
-                    <div className="absolute -right-4 -top-4 w-24 h-24 bg-white/10 rounded-full blur-xl group-hover:scale-150 transition-transform"></div>
-                    <div className="relative z-10 flex justify-between items-start">
-                        <div>
-                            <div className="flex items-center gap-2 mb-3">
-                                <Badge className="bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-md">
-                                    {mc.title || (lang === 'ar' ? 'مكافأة تقدير' : 'Tagdeer Reward')}
-                                </Badge>
-                                {coupon.source === 'DIRECT' && (
-                                    <Badge className="bg-emerald-500/30 hover:bg-emerald-500/40 text-white border-0 backdrop-blur-md text-xs">
-                                        {lang === 'ar' ? 'مباشر' : 'Direct'}
-                                    </Badge>
-                                )}
-                            </div>
-                            <h3 className="text-2xl font-black text-white mb-1">{couponName}</h3>
-                            <p className="text-blue-100 flex items-center gap-1 text-sm font-medium">
-                                <Store className="w-4 h-4" /> {biz?.name}
-                            </p>
-                        </div>
-                        <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-md">
-                            <Ticket className="w-6 h-6 text-white" />
-                        </div>
-                    </div>
-                </div>
-
-                <CardContent className="p-4 bg-white dark:bg-slate-900 border-t border-dashed border-slate-300 dark:border-slate-700 relative">
-                    {/* Semi-circles for ticket effect */}
-                    <div className="absolute -top-3 -left-3 w-6 h-6 bg-slate-50 dark:bg-slate-950 rounded-full"></div>
-                    <div className="absolute -top-3 -right-3 w-6 h-6 bg-slate-50 dark:bg-slate-950 rounded-full"></div>
-
-                    <div className="flex justify-between items-center mt-2">
-                        <div className="space-y-1">
-                            <p className="text-xs text-slate-500 font-semibold uppercase tracking-wider">
-                                {lang === 'ar' ? 'صالح حتى' : 'Valid Until'}
-                            </p>
-                            <p className={`text-sm font-bold flex items-center gap-1 ${isExpiringSoon ? 'text-red-600' : 'text-slate-800 dark:text-slate-200'}`}>
-                                <Clock className="w-4 h-4" /> {expiryDate.toLocaleDateString()}
-                            </p>
-                        </div>
-                        {isHot && (
-                            <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-100 border-0 flex items-center gap-1 animate-pulse">
-                                <Zap className="w-3 h-3" />
-                                {lang === 'ar' ? '🔥 جديد!' : '🔥 Hot!'}
-                            </Badge>
-                        )}
-                        {isExpiringSoon && !isHot && (
-                            <Badge className="bg-red-100 text-red-700 hover:bg-red-100 border-0 flex items-center gap-1">
-                                <AlertCircle className="w-3 h-3" />
-                                {lang === 'ar' ? `${daysToExpiry} يوم` : `${daysToExpiry}d left`}
-                            </Badge>
-                        )}
-                    </div>
-                </CardContent>
-            </Card>
-        );
-    };
-
     return (
         <div className="w-full max-w-4xl mx-auto pt-4">
             <div>
-                <div className="flex items-center gap-3 mb-8">
-                    <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
-                        <Gift className="w-6 h-6" />
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 rounded-2xl flex items-center justify-center shadow-inner">
+                            <Gift className="w-6 h-6" />
+                        </div>
+                        <div>
+                            <h1 className="text-3xl font-black text-slate-900 dark:text-white">
+                                {lang === 'ar' ? 'محفظة المكافآت' : 'My Wallet'}
+                            </h1>
+                            <p className="text-slate-500 font-medium mt-1">
+                                {lang === 'ar' ? 'استخدم تصاريح الخصم الخاصة بك قبل انتهائها.' : 'Redeem your acquired coupons before they expire.'}
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className="text-3xl font-black text-slate-900 dark:text-white">
-                            {lang === 'ar' ? 'محفظة المكافآت' : 'My Wallet'}
-                        </h1>
-                        <p className="text-slate-500 font-medium mt-1">
-                            {lang === 'ar' ? 'استخدم تصاريح الخصم الخاصة بك قبل انتهائها.' : 'Redeem your acquired coupons before they expire.'}
-                        </p>
+
+                    {/* Wallet Status Tabs */}
+                    <div className="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl self-start">
+                        {[
+                            { id: 'ACTIVE', labelAr: `نشطة (${activeCoupons.length})`, labelEn: `Active (${activeCoupons.length})` },
+                            { id: 'REDEEMED', labelAr: `مستخدمة (${redeemedCoupons.length})`, labelEn: `Used (${redeemedCoupons.length})` },
+                            { id: 'EXPIRED', labelAr: `منتهية (${expiredCoupons.length})`, labelEn: `Expired (${expiredCoupons.length})` },
+                        ].map(tab => (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                onClick={() => setWalletTab(tab.id)}
+                                className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all ${
+                                    walletTab === tab.id
+                                        ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                                        : 'text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                                }`}
+                            >
+                                {lang === 'ar' ? tab.labelAr : tab.labelEn}
+                            </button>
+                        ))}
                     </div>
                 </div>
 
@@ -259,11 +396,15 @@ export function WalletTab() {
                             <div key={i} className="h-48 bg-slate-200 dark:bg-slate-800 rounded-xl animate-pulse"></div>
                         ))}
                     </div>
-                ) : coupons.length === 0 ? (
+                ) : visibleCoupons.length === 0 ? (
                     <div className="text-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
                         <Ticket className="w-16 h-16 text-slate-300 mx-auto mb-4" />
                         <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-2">
-                            {lang === 'ar' ? 'محفظتك فارغة' : 'Your wallet is empty'}
+                            {walletTab === 'REDEEMED'
+                                ? (lang === 'ar' ? 'لا توجد كوبونات مستخدمة بعد' : 'No redeemed coupons yet')
+                                : walletTab === 'EXPIRED'
+                                    ? (lang === 'ar' ? 'لا توجد كوبونات منتهية' : 'No expired coupons')
+                                    : (lang === 'ar' ? 'محفظتك فارغة' : 'Your wallet is empty')}
                         </h3>
                         <p className="text-slate-500 max-w-md mx-auto mb-6 text-sm leading-relaxed">
                             {lang === 'ar'
@@ -276,7 +417,7 @@ export function WalletTab() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {coupons.map(renderCouponCard)}
+                        {visibleCoupons.map(renderCouponCard)}
                     </div>
                 )}
             </div>
@@ -304,7 +445,7 @@ export function WalletTab() {
                             </button>
                             <h3 className="text-2xl font-black text-white mb-2">
                                 {selectedCoupon.merchant_coupons?.offer_type === 'free_item'
-                                    ? selectedCoupon.merchant_coupons.item_name
+                                    ? (selectedCoupon.merchant_coupons.item_name || selectedCoupon.merchant_coupons.title || (lang === 'ar' ? 'هدية مجانية' : 'Free Item'))
                                     : `${selectedCoupon.merchant_coupons?.discount_value}${selectedCoupon.merchant_coupons?.offer_type === 'percentage' ? '%' : ' LYD'} Off`}
                             </h3>
                             <p className="text-indigo-100 font-medium bg-black/20 inline-block px-3 py-1 rounded-full text-sm">

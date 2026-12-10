@@ -62,9 +62,9 @@ export function CouponAwardModal({ isOpen, onClose, data, t, isRTL, showToast })
                         <div className="text-sm font-bold text-slate-400 uppercase tracking-widest mb-1">{data.business}</div>
                         
                         <div className="text-3xl font-black text-slate-800 dark:text-white my-3 flex items-center justify-center gap-2">
-                            {data.offer_type === 'percentage' && `${data.discount_value}% OFF`}
-                            {data.offer_type === 'fixed' && `${data.discount_value} LYD OFF`}
-                            {data.offer_type === 'free_item' && 'FREE ITEM'}
+                            {String(data.offer_type || '').toLowerCase() === 'percentage' && `${data.discount_value}% OFF`}
+                            {String(data.offer_type || '').toLowerCase() === 'fixed' && `${data.discount_value} LYD OFF`}
+                            {String(data.offer_type || '').toLowerCase() === 'free_item' && (data.item_name || data.title || 'FREE ITEM')}
                         </div>
 
                         <div className="flex justify-center my-6">
