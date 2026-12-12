@@ -94,6 +94,13 @@ Paste this section to your agent. It is written to be followed literally.
 - Customer identity is never shared with merchants' systems (Odoo) — anonymous codes only.
 - Ask the owner before anything irreversible on a hosted database.
 
+### B0. No CLI or database URL? One paste in the dashboard
+`supabase/tests/staging/one_paste_apply.sql` = pre-flight + migration + verification.
+Supabase dashboard → project → *SQL Editor* → paste the whole file → *Run*.
+- Pre-flight problem → stops with `PRE-FLIGHT FAILED (nothing was changed): …`.
+- Success → a table where every row is `OK` (one `INFO` row about reminders).
+- Safe to run twice. Staging first; production only after the staging smoke test.
+
 ### B1. Pre-flight (read-only) on staging
 ```bash
 psql "$STAGING_DB_URL" -f supabase/tests/staging/preflight.sql
