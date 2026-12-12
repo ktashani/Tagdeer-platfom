@@ -80,10 +80,16 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
+      # `next build` / `next start` must run with NODE_ENV=production; the workflow-level
+      # NODE_ENV=development makes prerendering fail ("reading 'useState'" on /auth/callback).
       - name: Build Next.js
+        env:
+          NODE_ENV: production
         run: npm run build
 
       - name: Start server & run tests
+        env:
+          NODE_ENV: production
         run: |
           npm run start &
           npx wait-on http://localhost:3000 --timeout 30000
