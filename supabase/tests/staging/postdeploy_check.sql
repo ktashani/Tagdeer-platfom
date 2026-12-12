@@ -1,0 +1,53 @@
+-- Read-only verification AFTER applying 20261212000100 on staging/production:
+--   psql "$DATABASE_URL" -f supabase/tests/staging/postdeploy_check.sql
+-- Every row must be OK.
+
+WITH checks(check_name, ok) AS (
+    VALUES
+    ('gader_pass_tokens table + RLS on',
+        COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.gader_pass_tokens')), false)),
+    ('users cannot read pass tokens',
+        to_regclass('public.gader_pass_tokens') IS NOT NULL AND NOT has_table_privilege('authenticated', 'public.gader_pass_tokens', 'SELECT')),
+    ('issue_gader_pass_token: authenticated yes, anon no',
+        has_function_privilege('authenticated', 'public.issue_gader_pass_token(text)', 'EXECUTE')
+        AND NOT has_function_privilege('anon', 'public.issue_gader_pass_token(text)', 'EXECUTE')),
+    ('scan_gader_pass: authenticated yes, anon no',
+        has_function_privilege('authenticated', 'public.scan_gader_pass(text,uuid)', 'EXECUTE')
+        AND NOT has_function_privilege('anon', 'public.scan_gader_pass(text,uuid)', 'EXECUTE')),
+    ('internal helpers not callable by users',
+        NOT has_function_privilege('authenticated', 'public._record_walk_in_scan(uuid,uuid,uuid,uuid,text,text)', 'EXECUTE')
+        AND NOT has_function_privilege('authenticated', 'public._issue_coupon_from_campaign(uuid,uuid,text,text,uuid,integer,numeric)', 'EXECUTE')
+        AND NOT has_function_privilege('authenticated', 'public.notify_expiring_coupons()', 'EXECUTE')),
+    ('campaign limits not callable anonymously',
+        NOT has_function_privilege('anon', 'public.enforce_subscription_campaign_limits(uuid,integer,text,text)', 'EXECUTE')),
+    ('award_scan_points has a single overload',
+        (SELECT count(*) FROM pg_proc WHERE proname = 'award_scan_points' AND pronamespace = 'public'::regnamespace) = 1),
+    ('self-insert policy on business_interactions removed',
+        NOT EXISTS (SELECT 1 FROM pg_policy WHERE polrelid = 'public.business_interactions'::regclass AND polname = 'Users can log interactions')),
+    ('users cannot insert visits',
+        NOT has_table_privilege('authenticated', 'public.business_interactions', 'INSERT')),
+    ('validity_days default 14, check 3-90',
+        (SELECT column_default = '14' FROM information_schema.columns WHERE table_schema='public' AND table_name='merchant_coupons' AND column_name='validity_days')
+        AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'merchant_coupons_validity_days_check')),
+    ('status check allows archived',
+        (SELECT pg_get_constraintdef(oid) LIKE '%archived%' FROM pg_constraint WHERE conname = 'merchant_coupons_status_check')),
+    ('delete guard trigger present',
+        EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_protect_issued_campaign_delete')),
+    ('one-apology-per-complaint index present',
+        to_regclass('public.user_coupons_one_apology_per_thread') IS NOT NULL),
+    ('redemption lookup index present',
+        to_regclass('public.idx_user_coupons_serial_upper') IS NOT NULL),
+    ('coupon_expiring notification type allowed',
+        (SELECT pg_get_constraintdef(oid) LIKE '%coupon_expiring%' FROM pg_constraint WHERE conname = 'notifications_type_check')),
+    ('profile guard blocks phone_verified',
+        (SELECT prosrc LIKE '%phone_verified%' FROM pg_proc WHERE proname = 'protect_profile_sensitive_columns')),
+    ('no campaign without validity_days',
+        NOT EXISTS (SELECT 1 FROM public.merchant_coupons WHERE validity_days IS NULL))
+)
+SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
+FROM checks
+ORDER BY ok, check_name;
+
+SELECT 'pg_cron reminder job' AS item,
+       CASE WHEN NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN 'pg_cron not installed: deploy coupon-expiry-cron edge function and schedule it'
+            ELSE 'pg_cron installed: check cron.job for notify_expiring_coupons' END AS status;
