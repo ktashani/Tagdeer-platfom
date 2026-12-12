@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { getRequestUser, linkVerifiedPhone } from "../_shared/linkVerifiedPhone.ts";
 
 function normalizeInternationalPhone(raw: unknown): string | null {
     if (typeof raw !== "string") return null;
@@ -36,6 +37,9 @@ serve(async (req) => {
         const normalizedPhone = normalizeInternationalPhone(body?.phone);
         const code = typeof body?.code === "string" ? body.code.replace(/\D/g, "") : "";
         const tosAccepted = body?.tos_accepted === true;
+        // "link": a signed-in user (email / Google / Facebook) verifies a phone for
+        // their OWN account. Default: WhatsApp login / sign-up.
+        const linkMode = body?.mode === "link";
 
         if (!normalizedPhone || code.length !== 6) {
             return new Response(
@@ -48,6 +52,19 @@ serve(async (req) => {
             Deno.env.get("SUPABASE_URL")!,
             Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
         );
+
+        // Link mode needs a signed-in caller; check before the code is used up.
+        let linkUserId: string | null = null;
+        if (linkMode) {
+            const linkUser = await getRequestUser(supabaseAdmin, req.headers.get("authorization"));
+            if (!linkUser) {
+                return new Response(
+                    JSON.stringify({ error: "Sign in to verify a phone for your account" }),
+                    { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+                );
+            }
+            linkUserId = linkUser.id;
+        }
 
         // Rate limit — max 5 verify attempts per phone per 15 minutes
         const { data: verifyAllowed, error: rlError } = await supabaseAdmin.rpc(
@@ -84,6 +101,14 @@ serve(async (req) => {
             .from("otp_verifications")
             .update({ verified: true })
             .eq("id", otpRecord.id);
+
+        if (linkMode && linkUserId) {
+            const linked = await linkVerifiedPhone(supabaseAdmin, linkUserId, normalizedPhone);
+            return new Response(
+                JSON.stringify(linked.body),
+                { status: linked.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+            );
+        }
 
         const phoneDigits = normalizedPhone.replace(/\D/g, "");
         const shadowEmail = `wa_${phoneDigits}@phone.tagdeer.app`;
