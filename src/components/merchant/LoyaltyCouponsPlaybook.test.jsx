@@ -42,4 +42,9 @@ describe('LoyaltyCouponsPlaybook Component', () => {
         expect(screen.queryByText(/The Fair Judge Rule/)).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: /How It Works/ })).toBeInTheDocument();
     });
+
+    it('shows per-channel plan usage when channel counts are given', () => {
+        render(<LoyaltyCouponsPlaybook lang="en" tier="Free" poolCount={1} walkInCount={0} />);
+        expect(screen.getByText(/Pool 1\/1 • Walk-in 0\/1 • Apology offers not counted/)).toBeInTheDocument();
+    });
 });

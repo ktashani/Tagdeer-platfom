@@ -27,6 +27,8 @@ export default function LoyaltyCouponsPlaybook({
     lang = 'ar',
     tier = 'Free',
     activeCampaignCount = 0,
+    poolCount = null,
+    walkInCount = null,
     onCreateClick = null,
     defaultExpanded = true,
 }) {
@@ -82,14 +84,23 @@ export default function LoyaltyCouponsPlaybook({
               },
           ];
 
+    // Plan limits are per channel: pool and walk-in counted separately, apology never counted.
+    const hasChannelCounts = poolCount !== null && walkInCount !== null;
+    const channelLimit = isFree ? 1 : 3;
+    const channelText = hasChannelCounts
+        ? isRTL
+            ? `صندوق المجتمع ${poolCount}/${channelLimit} • كوبونات الزيارة ${walkInCount}/${channelLimit} • كوبونات الاعتذار غير محسوبة`
+            : `Pool ${poolCount}/${channelLimit} • Walk-in ${walkInCount}/${channelLimit} • Apology offers not counted`
+        : null;
+
     const tierBadgeText = isFree
         ? isRTL
-            ? `باقة البداية المجانية: ${activeCampaignCount}/1 حملة نشطة • حتى 25 كوبوناً • جميع الأعضاء الموثّقين (ALL)`
-            : `Free Starter Plan: ${activeCampaignCount}/1 Active Campaign • Up to 25 Coupons • All Unlocked Members (ALL)`
+            ? (channelText ? `باقة البداية المجانية: ${channelText} • حتى 25 كوبوناً` : `باقة البداية المجانية: ${activeCampaignCount}/1 حملة نشطة • حتى 25 كوبوناً • جميع الأعضاء الموثّقين (ALL)`)
+            : (channelText ? `Free Starter Plan: ${channelText} • Up to 25 Coupons` : `Free Starter Plan: ${activeCampaignCount}/1 Active Campaign • Up to 25 Coupons • All Unlocked Members (ALL)`)
         : isPro
           ? isRTL
-              ? `باقة برو: ${activeCampaignCount}/3 حملات نشطة • استهداف فئات VIP متاح`
-              : `Pro Plan: ${activeCampaignCount}/3 Active Campaigns • VIP Tier Targeting Unlocked`
+              ? (channelText ? `باقة برو: ${channelText}` : `باقة برو: ${activeCampaignCount}/3 حملات نشطة • استهداف فئات VIP متاح`)
+              : (channelText ? `Pro Plan: ${channelText}` : `Pro Plan: ${activeCampaignCount}/3 Active Campaigns • VIP Tier Targeting Unlocked`)
           : isRTL
             ? `باقة المؤسسة: حملات غير محدودة • استهداف VIP ومكافآت المسح الفوري`
             : `Enterprise Plan: Unlimited Campaigns • VIP Targeting & Instant Scan Drops`;

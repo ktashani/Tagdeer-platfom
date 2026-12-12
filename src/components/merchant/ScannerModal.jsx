@@ -6,8 +6,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Gift, XCircle, AlertCircle, Scan, Keyboard } from 'lucide-react';
+import { CheckCircle2, Gift, XCircle, Scan, Keyboard } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
+import { parseScanInput, describeSkippedGader, campaignLabel, LEGACY_PASS_MESSAGE } from '@/lib/gaderPass';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { toast } from 'sonner';
 
@@ -22,6 +23,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
     const [errorMessage, setErrorMessage] = useState('');
     const [showCoupons, setShowCoupons] = useState(false);
     const [scanResult, setScanResult] = useState(null);
+    const [customer, setCustomer] = useState(null);
 
     useEffect(() => {
         let scanner = null;
@@ -53,89 +55,48 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         }
     }, [isOpen, scanStatus, scanMode]);
 
-    const onScanSuccess = async (decodedText, decodedResult) => {
-        if (scannerRef.current) {
-            scannerRef.current.clear();
+    const redeemSerial = async (serial) => {
+        const { data, error } = await supabase.rpc('redeem_coupon', {
+            p_serial_code: serial,
+            p_merchant_id: businessId
+        });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || data?.message || 'Redemption failed');
+
+        const offerLabel = data.coupon_details?.item_name || data.coupon_details?.title || 'Discount Applied';
+        toast.success(`🎉 Coupon Redeemed! ${offerLabel}`);
+        setScanResult(null);
+        setCustomer(null);
+        setScanStatus('success');
+    };
+
+    const scanPass = async (pass) => {
+        const { data, error } = await supabase.rpc('scan_gader_pass', {
+            p_pass: pass,
+            p_business_id: businessId
+        });
+        if (error) throw error;
+        if (!data?.success) throw new Error(data?.error || 'Scan failed');
+
+        setScanResult(data);
+        setCustomer(data.customer || null);
+        setScannedUserId(data.customer?.id || null);
+        setScanStatus('success');
+        if (data.points_awarded > 0) {
+            toast.success(`Gader awarded! (+${data.points_awarded})`);
+        } else if (!data.replay) {
+            toast.message(describeSkippedGader(data.points_skipped_reason));
         }
+    };
 
+    const processInput = async (raw) => {
         setScanStatus('processing');
-
         try {
-            let targetUserId;
-            let couponSerial;
-
-            // Check if it's a Coupon Code scan
-            if (decodedText.includes('tagdeer.app/redeem/')) {
-                couponSerial = decodedText.split('redeem/')[1];
-            } else if (decodedText.trim().startsWith('TAG-')) {
-                couponSerial = decodedText.trim();
-            }
-            // Otherwise check if it's a Passport User ID scan
-            else if (decodedText.includes('tagdeer.app/verify-user/t=')) {
-                const token = decodedText.split('verify-user/t=')[1];
-                try {
-                    const payload = JSON.parse(atob(token));
-                    if (Date.now() > payload.exp) {
-                        throw new Error('QR Code expired. Please ask the user to refresh their pass.');
-                    }
-                    targetUserId = payload.id;
-                } catch (e) {
-                    throw new Error(e.message.includes('expired') ? e.message : 'Invalid Tagdeer Token Format.');
-                }
-            } else if (decodedText.includes('tagdeer.app/verify-user/')) {
-                targetUserId = decodedText.split('verify-user/')[1];
-            } else if (decodedText.trim().length === 36) {
-                targetUserId = decodedText.trim();
-            } else {
-                throw new Error('Invalid Tagdeer QR Code format.');
-            }
-
-            const isDevEnv = process.env.NODE_ENV === 'development' || (typeof window !== 'undefined' && window.location.hostname === 'localhost');
-
-            if (couponSerial) {
-                // 1. Redeem the coupon using the new RPC
-                const { data, error } = await supabase.rpc('redeem_coupon', {
-                    p_serial_code: couponSerial,
-                    p_merchant_id: businessId
-                });
-
-                if (error) throw error;
-                if (!data.success) throw new Error(data.error || data.message || 'Redemption failed');
-
-                const offerLabel = data.coupon_details?.item_name || data.coupon_details?.title || 'Discount Applied';
-                toast.success(`🎉 Coupon Redeemed! ${offerLabel}`);
-                setScanStatus('success');
-
-            } else if (targetUserId) {
-                setScannedUserId(targetUserId);
-
-                if (isDevEnv && targetUserId === 'mock-user-id') {
-                    // UI testing mock bypass
-                } else {
-                    // 2. Award Scan Points via economy-aligned RPC v2
-                    const { data, error } = await supabase.rpc('award_scan_points', {
-                        p_user_id: targetUserId,
-                        p_business_id: businessId
-                    });
-
-                    if (error) {
-                        if (error.message.includes('Wait 24 hours') || error.message.includes('Daily scan limit')) {
-                            throw new Error(error.message);
-                        }
-                        throw error;
-                    }
-                    if (!data.success) throw new Error(data.error);
-
-                    setScanResult(data);
-                    setScanStatus('success');
-                    toast.success(`Gader awarded! (+${data.points_awarded || 5})`);
-                    return;
-                }
-
-                setScanStatus('success');
-                toast.success('Gader awarded! (+5)');
-            }
-
+            const parsed = parseScanInput(raw);
+            if (parsed.kind === 'coupon') return await redeemSerial(parsed.serial);
+            if (parsed.kind === 'pass') return await scanPass(parsed.pass);
+            if (parsed.kind === 'legacy') throw new Error(LEGACY_PASS_MESSAGE.en);
+            throw new Error('Invalid code. Scan the customer\'s Gader Pass, or enter its 6-character code or a TAG- coupon serial.');
         } catch (err) {
             console.error('Scan error:', err);
             setErrorMessage(err.message || 'Failed to process scan.');
@@ -143,61 +104,23 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         }
     };
 
+    const onScanSuccess = async (decodedText) => {
+        if (scannerRef.current) {
+            scannerRef.current.clear().catch(() => {});
+        }
+        await processInput(decodedText);
+    };
+
     const handleManualSubmit = async (e) => {
         e.preventDefault();
-        if (!otpCode || otpCode.length < 3) {
+        if (!otpCode || otpCode.trim().length < 6) {
             toast.error("Please enter a valid code.");
             return;
         }
-
-        setScanStatus('processing');
-
-        try {
-            const code = otpCode.trim();
-
-            // Check if it's a coupon serial (TAG-XXXX format)
-            if (code.startsWith('TAG-')) {
-                const { data, error } = await supabase.rpc('redeem_coupon', {
-                    p_serial_code: code,
-                    p_merchant_id: businessId
-                });
-                if (error) throw error;
-                if (!data.success) throw new Error(data.error || data.message || 'Redemption failed');
-                toast.success(`🎉 Coupon Redeemed! ${data.coupon_details?.item_name || data.coupon_details?.title || 'Discount Applied'}`);
-                setScanStatus('success');
-            }
-            // Check if it's a VIP-XXXXX user ID
-            else if (code.startsWith('VIP-')) {
-                // Single-lookup non-PII Gader Card RPC
-                const { data: cardRows, error: profileErr } = await supabase.rpc('get_public_gader_card', {
-                    p_lookup: code,
-                });
-                const profile = Array.isArray(cardRows) ? cardRows[0] : cardRows;
-                if (profileErr || !profile) throw new Error('User not found with that VIP code.');
-
-                const { data, error } = await supabase.rpc('award_scan_points', {
-                    p_user_id: profile.id,
-                    p_business_id: businessId
-                });
-                if (error) throw error;
-                if (!data.success) throw new Error(data.error);
-
-                setScannedUserId(profile.id);
-                setScanResult(data);
-                setScanStatus('success');
-                toast.success(`Gader Points awarded! (+${data.points_awarded})`);
-            }
-            else {
-                throw new Error('Invalid code. Enter a TAG-XXXX coupon serial or VIP-XXXXX user code.');
-            }
-        } catch (err) {
-            console.error('Manual submit error:', err);
-            setErrorMessage(err.message || 'Failed to process code.');
-            setScanStatus('error');
-        }
+        await processInput(otpCode);
     };
 
-    const onScanFailure = (error) => {
+    const onScanFailure = () => {
         // html5-qrcode triggers this constantly while seeking a QR code. Ignore it to prevent console spam.
     };
 
@@ -205,16 +128,17 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setScanStatus('scanning');
         setScannedUserId(null);
         setScanResult(null);
+        setCustomer(null);
         setErrorMessage('');
         setOtpCode('');
         setShowCoupons(false);
     };
 
     const handleAllocateCoupon = async (coupon) => {
-        const couponName = coupon.offer_type === 'free_item' ? coupon.item_name : `${coupon.discount_value}${coupon.offer_type === 'percentage' ? '%' : ' LYD'} Off`;
+        const couponName = campaignLabel(coupon);
 
         try {
-            // Use the grant_direct_coupon RPC — bypasses 200 Gader barrier, requires phone_verified
+            // Walk-in coupon: VIP_SCAN campaigns only, within 10 minutes of this scan, verified customers only.
             const { data, error } = await supabase.rpc('grant_direct_coupon', {
                 p_campaign_id: coupon.id,
                 p_target_user_id: scannedUserId,
@@ -242,7 +166,9 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                     .from('merchant_coupons')
                     .select('*')
                     .eq('business_id', businessId)
-                    .eq('status', 'active');
+                    .eq('status', 'active')
+                    .eq('distribution_rule', 'VIP_SCAN')
+                    .gt('remaining_quantity', 0);
 
                 if (!error && data) {
                     setRealCoupons(data);
@@ -257,9 +183,9 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-md bg-white dark:bg-slate-950">
                 <DialogHeader>
-                    <DialogTitle>Scan Tagdeer VIP Passport</DialogTitle>
+                    <DialogTitle>Scan Gader Pass</DialogTitle>
                     <DialogDescription>
-                        Reward your visitors and boost your interaction rate.
+                        Scan the customer's live Gader Pass, or a TAG- coupon to redeem it.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -289,14 +215,15 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                 </div>
                             ) : (
                                 <form onSubmit={handleManualSubmit} className="w-full flex flex-col items-center pt-8 animate-in fade-in duration-300">
-                                    <p className="text-sm text-slate-500 mb-4 text-center">Ask the customer for their dynamically generated 6-digit VIP code.</p>
+                                    <p className="text-sm text-slate-500 mb-4 text-center">Enter the 6-character code under the customer's Gader Pass, or a TAG- coupon serial.</p>
                                     <div className="flex gap-2 w-full max-w-[250px] mb-6">
                                         <Input
                                             value={otpCode}
                                             onChange={(e) => setOtpCode(e.target.value.toUpperCase())}
-                                            placeholder="e.g. A49X-8M"
+                                            placeholder="e.g. K7M2QX"
                                             className="text-center text-lg tracking-widest uppercase py-6 font-bold"
-                                            maxLength={8}
+                                            maxLength={32}
+                                            aria-label="Pass or coupon code"
                                         />
                                     </div>
                                     <Button type="submit" className="w-full max-w-[250px]" disabled={!otpCode}>
@@ -310,7 +237,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                     {scanStatus === 'processing' && (
                         <div className="flex flex-col items-center animate-pulse">
                             <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4" />
-                            <p className="text-slate-500 font-medium">Verifying VIP ID...</p>
+                            <p className="text-slate-500 font-medium">Verifying...</p>
                         </div>
                     )}
 
@@ -320,29 +247,54 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                 <CheckCircle2 className="w-10 h-10" />
                             </div>
                             <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Verification Successful!</h3>
-                            {scanResult && (
-                                <div className="text-sm text-slate-600 mb-4 space-y-1">
-                                    <p className="font-semibold text-emerald-600">+{scanResult.points_awarded} Gader Points awarded</p>
-                                    {scanResult.milestone_bonus > 0 && (
-                                        <p className="text-amber-600">🏆 +{scanResult.milestone_bonus} Milestone Bonus!</p>
+                            {customer && (
+                                <div className="flex items-center gap-3 mb-3 p-3 rounded-xl bg-slate-50 border w-full text-left" data-testid="scanned-customer">
+                                    {customer.avatar_url ? (
+                                        <img src={customer.avatar_url} alt="" className="w-12 h-12 rounded-full object-cover" />
+                                    ) : (
+                                        <div className="w-12 h-12 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-600">
+                                            {(customer.full_name || '?').charAt(0)}
+                                        </div>
                                     )}
-                                    <p className="text-xs text-slate-400">Streak: {scanResult.current_streak} days • Tier: {scanResult.business_tier}</p>
+                                    <div className="min-w-0">
+                                        <p className="font-semibold text-slate-900 truncate">{customer.full_name}</p>
+                                        <p className="text-xs text-slate-500">
+                                            {Number(customer.gader_points || 0).toLocaleString()} Gader • {customer.vip_tier || 'Bronze'}
+                                            {!customer.phone_verified && ' • not verified'}
+                                        </p>
+                                    </div>
                                 </div>
                             )}
-                            {!scanResult && (
-                                <p className="text-slate-500 mb-6 font-medium">Customer interaction logged.</p>
+                            {scanResult ? (
+                                <div className="text-sm text-slate-600 mb-4 space-y-1">
+                                    {scanResult.points_awarded > 0 ? (
+                                        <p className="font-semibold text-emerald-600">+{scanResult.points_awarded} Gader awarded</p>
+                                    ) : scanResult.replay ? (
+                                        <p className="text-slate-500">Visit already recorded.</p>
+                                    ) : (
+                                        <p className="text-amber-600">{describeSkippedGader(scanResult.points_skipped_reason)}</p>
+                                    )}
+                                    {scanResult.must_receive_coupon && (
+                                        <p className="text-indigo-600 text-xs">Your plan expects a walk-in coupon for this visit.</p>
+                                    )}
+                                </div>
+                            ) : (
+                                <p className="text-slate-500 mb-6 font-medium">Coupon redeemed.</p>
                             )}
 
                             <div className="w-full space-y-3">
                                 {!showCoupons ? (
                                     <>
+                                        {scannedUserId && (
                                         <Button
                                             onClick={() => setShowCoupons(true)}
+                                            disabled={customer && !customer.phone_verified}
                                             className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white h-11"
                                         >
                                             <Gift className="w-4 h-4 mr-2" />
-                                            Push Instant Coupon
+                                            Give walk-in coupon
                                         </Button>
+                                        )}
 
                                         <Button variant="outline" onClick={handleReset} className="w-full h-11">
                                             Scan Next Customer
@@ -351,15 +303,15 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                 ) : (
                                     <div className="w-full border rounded-xl overflow-hidden animate-in slide-in-from-bottom-2 duration-300 bg-slate-50/50">
                                         <div className="p-3 bg-slate-100 border-b text-sm font-semibold text-slate-700">
-                                            Select Active Campaign
+                                            Select walk-in campaign
                                         </div>
                                         {isLoadingCoupons ? (
                                             <div className="p-6 text-center text-slate-500">Loading active coupons...</div>
                                         ) : realCoupons.length === 0 ? (
-                                            <div className="p-6 text-center text-slate-500 italic">No active coupons available.</div>
+                                            <div className="p-6 text-center text-slate-500 italic">No active walk-in (Gader Card) campaigns. Create one in Coupons.</div>
                                         ) : (
                                             realCoupons.map(coupon => {
-                                                const couponName = coupon.offer_type === 'free_item' ? coupon.item_name : `${coupon.discount_value}${coupon.offer_type === 'percentage' ? '%' : ' LYD'} Off`;
+                                                const couponName = campaignLabel(coupon);
                                                 return (
                                                     <button
                                                         key={coupon.id}
