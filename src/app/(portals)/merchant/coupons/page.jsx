@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Gift, QrCode, Sparkles, MessageCircle, Play, Pause, Trash2, Edit, Upload, FileUp } from "lucide-react";
+import { Plus, Gift, QrCode, Sparkles, MessageCircle, Play, Pause, Trash2, Edit, Upload, FileUp, Archive } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 import Pagination from '@/components/ui/PaginationNav';
 import { SkeletonCardGrid } from '@/components/ui/SkeletonLoaders';
 import LoyaltyCouponsPlaybook from '@/components/merchant/LoyaltyCouponsPlaybook';
+import { clampValidityDays } from '@/lib/gaderPass';
 
 export default function CouponCommandCenter() {
     const { user, businesses, supabase, showToast, lang } = useTagdeer();
@@ -25,6 +26,7 @@ export default function CouponCommandCenter() {
     const [totalCount, setTotalCount] = useState(0);
     const [merchantTier, setMerchantTier] = useState('Free');
     const [activeCampaignCount, setActiveCampaignCount] = useState(0);
+    const [channelCounts, setChannelCounts] = useState({ pool: 0, walkIn: 0 });
     const PAGE_SIZE = 8;
 
     const isFreeTier = String(merchantTier || 'Free').toLowerCase() === 'free';
@@ -44,6 +46,7 @@ export default function CouponCommandCenter() {
         itemName: '',
         quantity: '25',
         distributionRule: 'PUBLIC_POOL', // PUBLIC_POOL, VIP_SCAN, RESOLUTION_ONLY
+        validityDays: '14', // days a wallet coupon stays valid after it is issued (3–90)
         expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString().split('T')[0]
     };
 
@@ -81,6 +84,7 @@ export default function CouponCommandCenter() {
                     total: c.initial_quantity,
                     claimed: c.claimed_count || 0,
                     status: c.status,
+                    validityDays: c.validity_days,
                     expiry: new Date(c.expiry_date).toISOString().split('T')[0]
                 }));
                 setCampaigns(mapped);
@@ -88,10 +92,10 @@ export default function CouponCommandCenter() {
             }
 
             // Fetch active campaign count across all pages + merchant subscription tier for live guardrails
-            const [{ count: activeCount }, { data: subRow }] = await Promise.all([
+            const [{ data: activeRows }, { data: subRow }] = await Promise.all([
                 supabase
                     .from('merchant_coupons')
-                    .select('id', { count: 'exact', head: true })
+                    .select('id, distribution_rule')
                     .eq('business_id', myBusiness.id)
                     .eq('status', 'active'),
                 user?.id
@@ -105,7 +109,12 @@ export default function CouponCommandCenter() {
                           .maybeSingle()
                     : Promise.resolve({ data: null }),
             ]);
-            setActiveCampaignCount(activeCount || 0);
+            const rows = activeRows || [];
+            setActiveCampaignCount(rows.length);
+            setChannelCounts({
+                pool: rows.filter(r => r.distribution_rule === 'PUBLIC_POOL').length,
+                walkIn: rows.filter(r => r.distribution_rule === 'VIP_SCAN').length,
+            });
             setMerchantTier(subRow?.tier || 'Free');
         } catch (err) {
             console.error("Failed to fetch campaigns:", err);
@@ -129,6 +138,7 @@ export default function CouponCommandCenter() {
             case 'paused': return <Badge variant="secondary" className="bg-amber-100 text-amber-800">Paused</Badge>;
             case 'exhausted': return <Badge variant="destructive">Exhausted</Badge>;
             case 'expired': return <Badge variant="outline" className="text-slate-500">Expired</Badge>;
+            case 'archived': return <Badge variant="outline" className="text-slate-400">Archived</Badge>;
             default: return null;
         }
     };
@@ -206,6 +216,7 @@ export default function CouponCommandCenter() {
             remaining_quantity: qty,
             claimed_count: 0,
             distribution_rule: newCoupon.distributionRule,
+            validity_days: clampValidityDays(newCoupon.validityDays),
             expiry_date: new Date(newCoupon.expiryDate).toISOString()
         }]).select().single();
 
@@ -282,6 +293,7 @@ export default function CouponCommandCenter() {
             remaining_quantity: qty,
             claimed_count: 0,
             distribution_rule: newCoupon.distributionRule,
+            validity_days: clampValidityDays(newCoupon.validityDays),
             expiry_date: new Date(newCoupon.expiryDate).toISOString(),
             source: 'merchant_import',
             imported_codes: parsedCodes
@@ -381,6 +393,21 @@ export default function CouponCommandCenter() {
         fetchCampaigns(currentPage);
     };
 
+    // Campaigns that already issued coupons are archived, never deleted:
+    // deleting would remove the coupons from customers' wallets.
+    const archiveCampaign = async (id) => {
+        if (!supabase) return;
+        setCampaigns(prev => prev.map(c => c.id === id ? { ...c, status: 'archived' } : c));
+        const { error } = await supabase.from('merchant_coupons').update({ status: 'archived' }).eq('id', id);
+        if (error) {
+            console.error("Failed to archive campaign:", error);
+            showToast(error.message || "Failed to archive campaign", "error");
+        } else {
+            showToast("Campaign archived. Coupons already issued stay valid in customers' wallets.");
+        }
+        fetchCampaigns(currentPage);
+    };
+
     const deleteCampaign = async (id) => {
         if (!supabase) return;
 
@@ -390,7 +417,7 @@ export default function CouponCommandCenter() {
         const { error } = await supabase.from('merchant_coupons').delete().eq('id', id);
         if (error) {
             console.error("Failed to delete campaign:", error);
-            showToast("Failed to delete campaign", "error");
+            showToast(error.message || "Failed to delete campaign", "error");
             fetchCampaigns(currentPage);
             return;
         }
@@ -531,6 +558,10 @@ export default function CouponCommandCenter() {
                                                     <Label>Expiry Date</Label>
                                                     <Input type="date" value={newCoupon.expiryDate} onChange={(e) => setNewCoupon({ ...newCoupon, expiryDate: e.target.value })} />
                                                 </div>
+                                                <div className="space-y-2">
+                                                    <Label>{isRTL ? 'صلاحية الكوبون في المحفظة (أيام)' : 'Coupon validity in wallet (days)'}</Label>
+                                                    <Input type="number" min={3} max={90} value={newCoupon.validityDays} onChange={(e) => setNewCoupon({ ...newCoupon, validityDays: e.target.value })} />
+                                                </div>
                                             </div>
 
                                             <Button type="submit" className="w-full bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900">
@@ -660,6 +691,11 @@ export default function CouponCommandCenter() {
                                             <Input type="date" value={newCoupon.expiryDate} onChange={(e) => setNewCoupon({ ...newCoupon, expiryDate: e.target.value })} />
                                             <p className="text-xs text-slate-500">When does this campaign end?</p>
                                         </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="validity-days">{isRTL ? 'صلاحية الكوبون في المحفظة (أيام)' : 'Coupon validity in wallet (days)'}</Label>
+                                            <Input id="validity-days" type="number" min={3} max={90} value={newCoupon.validityDays} onChange={(e) => setNewCoupon({ ...newCoupon, validityDays: e.target.value })} />
+                                            <p className="text-xs text-slate-500">{isRTL ? 'من 3 إلى 90 يوماً من تاريخ استلام الزبون للكوبون. ينتهي الكوبون أبكر إذا انتهت الحملة.' : '3 to 90 days from when the customer receives it. Ends earlier if the campaign ends first.'}</p>
+                                        </div>
                                     </div>
 
                                     {/* Step 4: Distribution Rule */}
@@ -745,6 +781,8 @@ export default function CouponCommandCenter() {
                     lang={lang || 'ar'}
                     tier={merchantTier}
                     activeCampaignCount={activeCampaignCount}
+                    poolCount={channelCounts.pool}
+                    walkInCount={channelCounts.walkIn}
                     onCreateClick={() => setIsCreateOpen(true)}
                     defaultExpanded={campaigns.length === 0}
                 />
@@ -788,7 +826,7 @@ export default function CouponCommandCenter() {
                                     </div>
 
                                     <p className="text-xs text-slate-400 mt-4 flex items-center justify-between">
-                                        <span>Expires: {campaign.expiry}</span>
+                                        <span>Expires: {campaign.expiry}{campaign.validityDays ? ` • Coupons valid ${campaign.validityDays} days` : ''}</span>
                                         <Badge variant="outline" className="text-[10px] uppercase">{campaign.targetTier}</Badge>
                                     </p>
                                 </div>
@@ -797,16 +835,22 @@ export default function CouponCommandCenter() {
                                     <button onClick={() => { setEditingCampaign(campaign); setIsEditOpen(true); }} className="flex items-center justify-center py-3 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors border-r border-slate-100 dark:border-slate-800">
                                         <Edit className="w-4 h-4 mr-2" /> Edit
                                     </button>
-                                    <button onClick={() => toggleStatus(campaign.id, campaign.status)} disabled={campaign.status === 'exhausted' || campaign.status === 'expired'} className="flex items-center justify-center py-3 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors border-r border-slate-100 dark:border-slate-800 disabled:opacity-50">
+                                    <button onClick={() => toggleStatus(campaign.id, campaign.status)} disabled={campaign.status === 'exhausted' || campaign.status === 'expired' || campaign.status === 'archived'} className="flex items-center justify-center py-3 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors border-r border-slate-100 dark:border-slate-800 disabled:opacity-50">
                                         {campaign.status === 'paused' || campaign.status === 'exhausted' ? (
                                             <><Play className="w-4 h-4 mr-1" /> Resume</>
                                         ) : (
                                             <><Pause className="w-4 h-4 mr-1" /> Pause</>
                                         )}
                                     </button>
-                                    <button onClick={() => deleteCampaign(campaign.id)} className="flex items-center justify-center py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors">
-                                        <Trash2 className="w-4 h-4 mr-1" /> Del
-                                    </button>
+                                    {campaign.claimed > 0 ? (
+                                        <button onClick={() => archiveCampaign(campaign.id)} disabled={campaign.status === 'archived'} title="Customers hold coupons from this campaign, so it is archived instead of deleted" className="flex items-center justify-center py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors disabled:opacity-50">
+                                            <Archive className="w-4 h-4 mr-1" /> Archive
+                                        </button>
+                                    ) : (
+                                        <button onClick={() => deleteCampaign(campaign.id)} className="flex items-center justify-center py-3 text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors">
+                                            <Trash2 className="w-4 h-4 mr-1" /> Del
+                                        </button>
+                                    )}
                                 </div>
                             </CardContent>
                         </Card>

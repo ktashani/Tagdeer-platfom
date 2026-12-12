@@ -10,6 +10,7 @@ import { EyeOff, Send, Gift, Clock, ShieldAlert, CheckCircle2 } from "lucide-rea
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { SkeletonList } from '@/components/ui/SkeletonLoaders';
+import { campaignLabel } from '@/lib/gaderPass';
 
 export default function MerchantInbox() {
     const { user, businesses, supabase, showToast } = useTagdeer();
@@ -32,7 +33,9 @@ export default function MerchantInbox() {
                 .from('merchant_coupons')
                 .select('*')
                 .eq('business_id', myBusiness.id)
-                .eq('status', 'active');
+                .eq('status', 'active')
+                .eq('distribution_rule', 'RESOLUTION_ONLY')
+                .gt('remaining_quantity', 0);
             if (data) setMerchantCoupons(data);
         };
         fetchCoupons();
@@ -405,11 +408,11 @@ export default function MerchantInbox() {
                 <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center animate-in fade-in p-4">
                     <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
                         <h2 className="text-xl font-bold text-white mb-2">Attach Apology Coupon</h2>
-                        <p className="text-sm text-slate-400 mb-6">Select an active campaign to offer to the customer privately.</p>
+                        <p className="text-sm text-slate-400 mb-6">Select an apology campaign. One apology per complaint; the customer must have a verified phone.</p>
 
                         <div className="space-y-3 max-h-64 overflow-y-auto mb-6 pr-2">
                             {merchantCoupons.length === 0 ? (
-                                <p className="text-slate-500 text-center py-6 border border-dashed border-slate-700 rounded-xl">No active campaigns found.<br /><span className="text-xs">Create one in the Coupons tab first.</span></p>
+                                <p className="text-slate-500 text-center py-6 border border-dashed border-slate-700 rounded-xl">No active apology campaigns.<br /><span className="text-xs">Create one with the &quot;Resolution / apology&quot; channel in the Coupons tab.</span></p>
                             ) : (
                                 merchantCoupons.map(coupon => (
                                     <button
@@ -419,7 +422,7 @@ export default function MerchantInbox() {
                                     >
                                         <div>
                                             <p className="font-bold text-white group-hover:text-emerald-400 transition-colors">{coupon.title || 'Special Discount'}</p>
-                                            <p className="text-xs text-slate-400 mt-1">Value: {coupon.discount_value}%</p>
+                                            <p className="text-xs text-slate-400 mt-1">{campaignLabel(coupon)}</p>
                                         </div>
                                         <Gift className="w-5 h-5 text-slate-500 group-hover:text-emerald-500" />
                                     </button>

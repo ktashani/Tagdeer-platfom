@@ -39,10 +39,17 @@ serve(async (req) => {
 
         console.log("Coupon expiry batch result:", data);
 
+        // Wallet reminders 3 days and 1 day before a coupon expires (each sent once).
+        const { data: reminders, error: reminderError } = await supabase.rpc("notify_expiring_coupons");
+        if (reminderError) {
+            console.error("Coupon reminder error:", reminderError);
+        }
+
         return new Response(
             JSON.stringify({
                 message: "Successfully processed expired coupons.",
                 ...data,
+                reminders: reminders ?? null,
             }),
             {
                 status: 200,

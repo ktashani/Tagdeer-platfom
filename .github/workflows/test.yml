@@ -2,13 +2,15 @@ name: Test Suite
 
 on:
   push:
-    branches: [main, feat/*, feature/*]
+    branches: [main, Staging, 'feat/*', 'feature/*', 'claude/**']
   pull_request:
-    branches: [main]
+    branches: [main, Staging]
 
 env:
   NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
   NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+  # Server routes create an admin client at build time; use the STAGING key, never production.
+  SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   NODE_ENV: development
 
 jobs:
@@ -30,10 +32,39 @@ jobs:
       - name: Run Vitest
         run: npx vitest run
 
+  db-tests:
+    name: Database migrations & SQL tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        # Same Postgres build Supabase hosts (auth schema, roles, pgcrypto in extensions)
+        image: supabase/postgres:17.6.1.063
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -h localhost"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Replay all migrations and run supabase/tests/*.test.sql
+        env:
+          PGURL: postgres://postgres:postgres@127.0.0.1:55432/postgres
+        run: |
+          sleep 5
+          bash supabase/tests/replay.sh
+
   e2e-tests:
     name: Playwright E2E Tests
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, which Playwright 1.58 cannot install browsers on.
+    runs-on: ubuntu-24.04
     needs: unit-tests
+    # Agent branches run unit + database tests only; E2E runs against the real Supabase secrets.
+    if: ${{ !startsWith(github.ref, 'refs/heads/claude/') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,10 +80,16 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
+      # `next build` / `next start` must run with NODE_ENV=production; the workflow-level
+      # NODE_ENV=development makes prerendering fail ("reading 'useState'" on /auth/callback).
       - name: Build Next.js
+        env:
+          NODE_ENV: production
         run: npm run build
 
       - name: Start server & run tests
+        env:
+          NODE_ENV: production
         run: |
           npm run start &
           npx wait-on http://localhost:3000 --timeout 30000

@@ -7,105 +7,138 @@ import { useTagdeer } from '@/context/TagdeerContext';
 import { BadgeCheck, ShieldCheck, MapPin, Zap, Gift, Loader2, UserX, CheckCircle2, X, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { describeSkippedGader, campaignLabel, LEGACY_PASS_MESSAGE } from '@/lib/gaderPass';
 
 export default function VerifyUserPage() {
     const params = useParams();
-    const rawId = params.id;
-    const { lang, t, user: viewerUser } = useTagdeer();
+    const rawId = decodeURIComponent(params.id || '');
+    const { lang, t, user: viewerUser, loading: authLoading } = useTagdeer();
+    const isAr = lang === 'ar';
+
+    // A live Gader Pass (p-<token>) is business-facing; anything else is the public card.
+    const isLivePass = rawId.startsWith('p-');
 
     const [profile, setProfile] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
+    const [error, setError] = useState('');
 
-    // Merchant direct coupon state
+    // Business-facing preview state (live pass)
+    const [staffBusinesses, setStaffBusinesses] = useState(null); // null = not loaded yet
+    const [selectedBusinessId, setSelectedBusinessId] = useState(null);
+    const [scanResult, setScanResult] = useState(null);
+
+    // Walk-in coupon state
     const [showCouponPicker, setShowCouponPicker] = useState(false);
     const [merchantCoupons, setMerchantCoupons] = useState([]);
     const [loadingCoupons, setLoadingCoupons] = useState(false);
     const [grantingId, setGrantingId] = useState(null);
     const [grantSuccess, setGrantSuccess] = useState(null);
 
-    // Determine if current viewer is a merchant with businesses
-    const isMerchant = viewerUser?.role === 'merchant';
-
+    // ── Public card (legacy links: /verify-user/<uuid or member id>) ──
     useEffect(() => {
+        if (isLivePass) return;
         const fetchProfile = async () => {
-            if (!rawId || !supabase) {
-                setError(true);
+            if (!rawId || !supabase || rawId.startsWith('t=')) {
+                setError(rawId.startsWith('t=') ? 'legacy' : 'not_found');
                 setLoading(false);
                 return;
             }
-
             try {
-                // If the raw ID contains "t=", extract the token payload
-                let targetId = rawId;
-                if (rawId.startsWith('t=')) {
-                    try {
-                        const token = rawId.substring(2);
-                        const payload = JSON.parse(atob(token));
-                        if (Date.now() > payload.exp) {
-                            setError(true);
-                            setLoading(false);
-                            return;
-                        }
-                        targetId = payload.id;
-                    } catch (e) {
-                        setError(true);
-                        setLoading(false);
-                        return;
-                    }
-                }
-
                 // Single-lookup non-PII RPC (never exposes phone/email or allows bulk profile enumeration)
                 const { data: rpcRows, error: err } = await supabase.rpc('get_public_gader_card', {
-                    p_lookup: targetId,
+                    p_lookup: rawId,
                 });
                 const data = Array.isArray(rpcRows) ? rpcRows[0] : rpcRows;
-
-                if (err || !data) {
-                    setError(true);
-                } else {
-                    setProfile(data);
-                }
+                if (err || !data) setError('not_found');
+                else setProfile(data);
             } catch (e) {
                 console.error('Error fetching user:', e);
-                setError(true);
+                setError('not_found');
             } finally {
                 setLoading(false);
             }
         };
-
         fetchProfile();
-    }, [rawId]);
+    }, [rawId, isLivePass]);
 
-    // Fetch merchant's active coupons when coupon picker opens
+    // ── Live pass: find the businesses this viewer staffs ──
     useEffect(() => {
-        if (!showCouponPicker || !isMerchant || !viewerUser?.id) return;
+        if (!isLivePass || authLoading) return;
+        if (!viewerUser?.id) {
+            setStaffBusinesses([]);
+            setLoading(false);
+            return;
+        }
+        const loadBusinesses = async () => {
+            try {
+                const [{ data: owned }, { data: memberships }] = await Promise.all([
+                    supabase.from('businesses').select('id, name').eq('claimed_by', viewerUser.id),
+                    supabase.from('business_team_members').select('business_id, businesses(id, name)').eq('profile_id', viewerUser.id),
+                ]);
+                const byId = new Map();
+                (owned || []).forEach(b => byId.set(b.id, b));
+                (memberships || []).forEach(m => {
+                    const b = m.businesses || { id: m.business_id, name: '' };
+                    if (b.id && !byId.has(b.id)) byId.set(b.id, b);
+                });
+                const list = [...byId.values()];
+                setStaffBusinesses(list);
+                if (list.length === 1) setSelectedBusinessId(list[0].id);
+            } catch (e) {
+                console.error('Error loading businesses:', e);
+                setStaffBusinesses([]);
+            } finally {
+                setLoading(false);
+            }
+        };
+        loadBusinesses();
+    }, [isLivePass, authLoading, viewerUser?.id]);
 
+    // ── Live pass: scan it for the chosen business (records the visit) ──
+    useEffect(() => {
+        if (!isLivePass || !selectedBusinessId) return;
+        let cancelled = false;
+        const scan = async () => {
+            setLoading(true);
+            setError('');
+            try {
+                const { data, error: rpcError } = await supabase.rpc('scan_gader_pass', {
+                    p_pass: rawId,
+                    p_business_id: selectedBusinessId,
+                });
+                if (cancelled) return;
+                if (rpcError || !data?.success) {
+                    setError(data?.error || rpcError?.message || 'scan_failed');
+                    return;
+                }
+                setScanResult(data);
+                setProfile(data.customer);
+                if (data.points_awarded > 0) {
+                    toast.success(isAr ? `تم منح +${data.points_awarded} قدر` : `+${data.points_awarded} Gader awarded`);
+                }
+            } catch (e) {
+                if (!cancelled) setError(e?.message || 'scan_failed');
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+        scan();
+        return () => { cancelled = true; };
+    }, [isLivePass, selectedBusinessId, rawId, isAr]);
+
+    // Walk-in campaigns of the scanning business only
+    useEffect(() => {
+        if (!showCouponPicker || !selectedBusinessId) return;
         const fetchCoupons = async () => {
             setLoadingCoupons(true);
             try {
-                // Get businesses claimed by this merchant
-                const { data: businesses } = await supabase
-                    .from('businesses')
-                    .select('id, name')
-                    .eq('claimed_by', viewerUser.id);
-
-                if (!businesses || businesses.length === 0) {
-                    setMerchantCoupons([]);
-                    setLoadingCoupons(false);
-                    return;
-                }
-
-                const bizIds = businesses.map(b => b.id);
-
-                // Get active campaigns for those businesses
                 const { data: campaigns } = await supabase
                     .from('merchant_coupons')
                     .select('*, businesses!inner(name)')
-                    .in('business_id', bizIds)
+                    .eq('business_id', selectedBusinessId)
                     .eq('status', 'active')
+                    .eq('distribution_rule', 'VIP_SCAN')
                     .gt('remaining_quantity', 0);
-
                 setMerchantCoupons(campaigns || []);
             } catch (err) {
                 console.error('Error fetching merchant coupons:', err);
@@ -113,26 +146,23 @@ export default function VerifyUserPage() {
                 setLoadingCoupons(false);
             }
         };
-
         fetchCoupons();
-    }, [showCouponPicker, isMerchant, viewerUser?.id]);
+    }, [showCouponPicker, selectedBusinessId]);
 
     const handleGrantCoupon = async (campaign) => {
         if (!profile?.id || !viewerUser?.id) return;
         setGrantingId(campaign.id);
-
         try {
-            const { data, error } = await supabase.rpc('grant_direct_coupon', {
+            const { data, error: rpcError } = await supabase.rpc('grant_direct_coupon', {
                 p_campaign_id: campaign.id,
                 p_target_user_id: profile.id,
                 p_merchant_id: viewerUser.id
             });
-
-            if (error) throw error;
+            if (rpcError) throw rpcError;
             if (!data.success) throw new Error(data.error);
 
             setGrantSuccess(data);
-            toast.success(lang === 'ar'
+            toast.success(isAr
                 ? `🎟️ تم إرسال الكوبون إلى ${data.user_name}`
                 : `🎟️ Coupon sent to ${data.user_name}'s wallet!`);
         } catch (err) {
@@ -141,6 +171,52 @@ export default function VerifyUserPage() {
             setGrantingId(null);
         }
     };
+
+    // ── Live pass, viewer is not staff anywhere ──
+    if (isLivePass && !loading && staffBusinesses && staffBusinesses.length === 0) {
+        return (
+            <div className="flex justify-center items-center min-h-[70vh] px-4" dir={isAr ? 'rtl' : 'ltr'}>
+                <div className="text-center max-w-md" data-testid="pass-staff-only">
+                    <div className="bg-slate-100 w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center">
+                        <Lock className="w-10 h-10 text-slate-400" />
+                    </div>
+                    <h1 className="text-2xl font-bold text-slate-800 mb-2">
+                        {isAr ? 'بطاقة قَدِّر لزبون' : 'A customer\'s Gader Pass'}
+                    </h1>
+                    <p className="text-slate-500 mb-6">
+                        {isAr
+                            ? 'يمكن لفريق النشاط التجاري فقط فتح هذه البطاقة. سجّل الدخول بحساب التاجر أو امسحها من لوحة التاجر.'
+                            : 'Only a business team can open this pass. Sign in with your business account, or scan it from your merchant dashboard.'}
+                    </p>
+                    <Link href="/discover" className="inline-flex items-center gap-2 bg-blue-700 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-800 transition-colors">
+                        {isAr ? 'العودة للاستكشاف' : 'Back to Discover'}
+                    </Link>
+                </div>
+            </div>
+        );
+    }
+
+    // ── Live pass, viewer staffs several businesses: choose which one is scanning ──
+    if (isLivePass && !loading && !selectedBusinessId && staffBusinesses?.length > 1) {
+        return (
+            <div className="max-w-md mx-auto px-4 py-16" dir={isAr ? 'rtl' : 'ltr'}>
+                <h1 className="text-xl font-bold text-slate-800 mb-4 text-center">
+                    {isAr ? 'أي نشاط يستقبل هذا الزبون؟' : 'Which business is this visit for?'}
+                </h1>
+                <div className="space-y-2">
+                    {staffBusinesses.map(b => (
+                        <button
+                            key={b.id}
+                            onClick={() => setSelectedBusinessId(b.id)}
+                            className="w-full p-4 rounded-xl border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50 font-semibold text-slate-800 text-start"
+                        >
+                            {b.name || b.id}
+                        </button>
+                    ))}
+                </div>
+            </div>
+        );
+    }
 
     if (loading) {
         return (
@@ -161,12 +237,18 @@ export default function VerifyUserPage() {
                         <UserX className="w-10 h-10 text-red-400" />
                     </div>
                     <h1 className="text-2xl font-bold text-slate-800 mb-2">
-                        {lang === 'ar' ? 'المستخدم غير موجود' : 'User Not Found'}
+                        {isLivePass
+                            ? (isAr ? 'تعذر فتح البطاقة' : 'Could not open this pass')
+                            : (isAr ? 'المستخدم غير موجود' : 'User Not Found')}
                     </h1>
-                    <p className="text-slate-500 mb-6">
-                        {lang === 'ar'
-                            ? 'يبدو أن هذا الرابط غير صالح أو أن المستخدم لم يعد موجوداً.'
-                            : 'This link appears to be invalid or the user no longer exists.'}
+                    <p className="text-slate-500 mb-6" data-testid="verify-error">
+                        {error === 'legacy'
+                            ? (isAr ? LEGACY_PASS_MESSAGE.ar : LEGACY_PASS_MESSAGE.en)
+                            : isLivePass && error && error !== 'not_found'
+                                ? error
+                                : (isAr
+                                    ? 'يبدو أن هذا الرابط غير صالح أو أن المستخدم لم يعد موجوداً.'
+                                    : 'This link appears to be invalid or the user no longer exists.')}
                     </p>
                     <Link href="/discover" className="inline-flex items-center gap-2 bg-blue-700 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-800 transition-colors">
                         {lang === 'ar' ? 'العودة للاستكشاف' : 'Back to Discover'}
@@ -240,7 +322,7 @@ export default function VerifyUserPage() {
                     <div className="grid grid-cols-2 gap-4 mb-6">
                         <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
                             <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold block mb-1">
-                                {lang === 'ar' ? 'المستوى' : 'Trust Level'}
+                                {lang === 'ar' ? 'المستوى' : 'Tier'}
                             </span>
                             <div className={`inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-sm font-bold ${tierInfo.badgeBg}`}>
                                 <span>{tierInfo.emoji}</span>
@@ -249,11 +331,11 @@ export default function VerifyUserPage() {
                         </div>
                         <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
                             <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold block mb-1">
-                                {lang === 'ar' ? 'نقاط القَدْر' : 'Gader Points'}
+                                {lang === 'ar' ? 'القَدْر' : 'Gader'}
                             </span>
                             <div className="flex items-center justify-center gap-1.5">
                                 <Zap className="w-5 h-5 text-amber-500" />
-                                <span className="text-2xl font-black text-slate-800">{points.toLocaleString()}</span>
+                                <span className="text-2xl font-black text-slate-800">{Number(points).toLocaleString()}</span>
                             </div>
                         </div>
                     </div>
@@ -275,10 +357,20 @@ export default function VerifyUserPage() {
                         <span className="text-xs text-slate-400 uppercase tracking-wider font-semibold block mb-1">
                             {lang === 'ar' ? 'رقم العضوية' : 'Member ID'}
                         </span>
-                        <span className="font-mono text-sm font-bold text-slate-600">{profile.user_id || profile.id}</span>
+                        <span className="font-mono text-sm font-bold text-slate-600">{profile.member_id || profile.user_id || String(profile.id).slice(0, 8)}</span>
                     </div>
 
-                    {/* ═══ Grant Reward Section ═══ */}
+                    {isLivePass && scanResult && (
+                        <div className={`text-sm font-semibold mb-4 py-2 px-4 rounded-xl ${scanResult.points_awarded > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`} data-testid="scan-outcome">
+                            {scanResult.points_awarded > 0
+                                ? (isAr ? `زيارة مسجّلة — +${scanResult.points_awarded} قدر` : `Visit recorded — +${scanResult.points_awarded} Gader`)
+                                : scanResult.replay
+                                    ? (isAr ? 'الزيارة مسجّلة مسبقاً' : 'Visit already recorded')
+                                    : describeSkippedGader(scanResult.points_skipped_reason, isAr)}
+                        </div>
+                    )}
+
+                    {/* ═══ Grant Recognition Section ═══ */}
                     {grantSuccess ? (
                         // Success state
                         <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 text-center">
@@ -298,7 +390,7 @@ export default function VerifyUserPage() {
                         <div className="border border-slate-200 rounded-xl overflow-hidden">
                             <div className="p-3 bg-slate-100 border-b flex justify-between items-center">
                                 <span className="text-sm font-semibold text-slate-700">
-                                    {lang === 'ar' ? 'اختر كوبون لإرساله' : 'Select Coupon to Send'}
+                                    {lang === 'ar' ? 'اختر كوبون الزيارة' : 'Select walk-in coupon'}
                                 </span>
                                 <button onClick={() => setShowCouponPicker(false)} className="text-slate-400 hover:text-slate-600">
                                     <X className="w-4 h-4" />
@@ -321,13 +413,11 @@ export default function VerifyUserPage() {
                                 </div>
                             ) : merchantCoupons.length === 0 ? (
                                 <div className="p-6 text-center text-slate-500 italic">
-                                    {lang === 'ar' ? 'لا توجد كوبونات نشطة' : 'No active coupons available'}
+                                    {lang === 'ar' ? 'لا توجد حملات زيارة (بطاقة قَدِّر) نشطة' : 'No active walk-in (Gader Card) campaigns'}
                                 </div>
                             ) : (
                                 merchantCoupons.map(coupon => {
-                                    const couponName = coupon.offer_type === 'free_item'
-                                        ? coupon.item_name
-                                        : `${coupon.discount_value}${coupon.offer_type === 'percentage' ? '%' : ' LYD'} Off`;
+                                    const couponName = campaignLabel(coupon);
 
                                     return (
                                         <button
@@ -358,15 +448,15 @@ export default function VerifyUserPage() {
                             )}
                         </div>
                     ) : (
-                        // Default: Grant Reward button
+                        // Default: Grant Recognition button
                         <>
-                            {isMerchant ? (
+                            {isLivePass && scanResult ? (
                                 <button
                                     onClick={() => setShowCouponPicker(true)}
                                     className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3.5 rounded-xl font-bold text-base hover:from-emerald-700 hover:to-teal-700 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
                                 >
                                     <Gift className="w-5 h-5" />
-                                    {lang === 'ar' ? 'منح مكافأة مباشرة' : 'Grant Direct Reward'}
+                                    {isAr ? 'منح تقدير' : 'Grant Recognition'}
                                 </button>
                             ) : (
                                 <button
@@ -374,13 +464,13 @@ export default function VerifyUserPage() {
                                     className="w-full bg-slate-200 text-slate-400 py-3.5 rounded-xl font-bold text-base flex items-center justify-center gap-2 cursor-not-allowed"
                                 >
                                     <Gift className="w-5 h-5" />
-                                    {lang === 'ar' ? 'للأعمال التجارية فقط' : 'Business Owners Only'}
+                                    {isAr ? 'منح تقدير' : 'Grant Recognition'}
                                 </button>
                             )}
                             <p className="text-xs text-slate-400 mt-2">
-                                {isMerchant
-                                    ? (lang === 'ar' ? 'أرسل كوبون مباشر من حملاتك النشطة' : 'Push a direct coupon from your active campaigns')
-                                    : (lang === 'ar' ? 'سجل دخولك كصاحب عمل لمنح مكافآت' : 'Log in as a business owner to grant rewards')}
+                                {isLivePass && scanResult
+                                    ? (isAr ? 'أرسل كوبون زيارة خلال 10 دقائق من المسح' : 'Send a walk-in coupon within 10 minutes of the scan')
+                                    : (isAr ? 'لمنح كوبون، امسح بطاقة قَدِّر الحية للزبون من حساب نشاطك' : 'To grant a coupon, scan the customer\'s live Gader Pass from your business account')}
                             </p>
                         </>
                     )}
