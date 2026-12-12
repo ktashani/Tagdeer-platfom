@@ -62,6 +62,13 @@ The post-deploy check tells you whether `pg_cron` is installed.
 Same steps against the production project: give access (A1), agent runs B1–B3 on
 production, merge `Staging` → `main`. Keep the rollback ready (B5).
 
+### A5b. Make the E2E tests run in GitHub (one-time)
+E2E has not run since at least 8 Dec 2026: first the runner image (fixed in this
+branch), now **empty repository secrets**. GitHub → repo *Settings* → *Secrets and
+variables* → *Actions* → add, using the **staging** project's values:
+`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+Then re-run the failed job on PR #20. Unit and database tests already pass without them.
+
 ### A6. Decisions the next phases need from you
 1. Phone verification for logged-in users (known issue below): OK to fix it so a
    signed-in user verifies their **own** account via WhatsApp OTP?
