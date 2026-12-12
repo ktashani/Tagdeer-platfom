@@ -58,7 +58,8 @@ jobs:
 
   e2e-tests:
     name: Playwright E2E Tests
-    runs-on: ubuntu-latest
+    # ubuntu-latest is 26.04, which Playwright 1.58 cannot install browsers on.
+    runs-on: ubuntu-24.04
     needs: unit-tests
     # Agent branches run unit + database tests only; E2E runs against the real Supabase secrets.
     if: ${{ !startsWith(github.ref, 'refs/heads/claude/') }}
