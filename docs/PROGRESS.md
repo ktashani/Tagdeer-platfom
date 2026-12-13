@@ -17,9 +17,9 @@ fix this file in the same PR.
 | | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
-| App commit | `b1b9fff` (PR #32) | `24d4901` (PR #33) |
-| Last DB migration recorded | `20261215000100_vote_audit_p3a` | `20261215000100_vote_audit_p3a` |
-| Post-deploy check | 31/31 OK + P3a confirm/reverse smoke test (rolled back) (2026-12-13) | 31/31 OK, P3a rehearsed (rolled back) then applied (2026-12-13) |
+| App commit | `53d90ed` (PR #35) | release PR `Staging` → `main` (P3b) |
+| Last DB migration recorded | `20261215000200_vote_audit_p3b` | `20261215000200_vote_audit_p3b` |
+| Post-deploy check | 33/33 OK + P3b auto-confirm → reverse smoke test (rolled back) (2026-12-13) | P3b checks OK, rehearsed (rolled back) then applied; advisor no errors (2026-12-13) |
 | Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2 (same code as staging) |
 | Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly; `run_vote_audit` daily 01:41 | same |
 
@@ -37,7 +37,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
 | P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **Done, live on both** (DB applied 2026-12-13) | PR #23 | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **Done, live** | PR #27, #28 | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
-| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); **P3b done** (auto-confirm + Gader clawback, D-17) | PR #29, P3b PR | `docs/releases/2026-12-15-vote-audit-p3a.md`, `docs/releases/2026-12-15-vote-audit-p3b.md`. Also fixes the Gader Index trigger (weights + flags count). Switch: `platform_config.vote_audit_auto_confirm` | Can run alongside P2 |
+| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); **P3b done, live on both** (DB applied 2026-12-13) | PR #29, #35 | `docs/releases/2026-12-15-vote-audit-p3a.md`, `docs/releases/2026-12-15-vote-audit-p3b.md`. Also fixes the Gader Index trigger (weights + flags count). Switch: `platform_config.vote_audit_auto_confirm` | Can run alongside P2 |
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
@@ -113,6 +113,7 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
   - Shared logic lives in `_confirm_vote_fraud`; earned Gader in `_vote_fraud_gader_earned`. There is no Gader ledger: the amount taken is in `vote_audit_actions.details.gader_taken`.
   - Test gotcha: a support_agent can't be demoted by a profile update (a trigger blocks it); use a separate account.
   - `vote_audit.test.sql` turns auto-confirm off so the manual flow stays deterministic.
+  - PR #35 merged into `Staging`. Applied `20261215000200` to **staging** (33/33 checks; smoke test, rolled back: auto-confirm took 70 Gader and banned the account, reverse restored Gader, status and weights exactly) and **production** after a rolled-back rehearsal (0 cases there; advisor no errors).
 
 - **2026-12-13 (SEO) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Owner asked for SEO before the P3a production release.
