@@ -17,7 +17,7 @@ export default function PrivacyPage() {
                         {isAr ? 'سياسة الخصوصية وحماية البيانات' : 'Privacy Policy & Data Protection'}
                     </h1>
                     <p className="text-gray-500 font-medium">
-                        {isAr ? 'تاريخ السريان: 6 ديسمبر 2026 — الإصدار 1.2' : 'Effective Date: December 6, 2026 — Version 1.2'}
+                        {isAr ? 'تاريخ السريان: 13 ديسمبر 2026 — الإصدار 1.3' : 'Effective Date: December 13, 2026 — Version 1.3'}
                     </p>
                 </div>
 
@@ -153,6 +153,18 @@ export default function PrivacyPage() {
                         {isAr
                             ? 'تستخدم تقدير خصائص عرض الرسومات (Canvas)، ومواصفات الأجهزة، وإعدادات المتصفح لإنشاء بصمة جهاز فريدة. تُستخدم هذه البصمة حصرياً لتحديد عدد التفاعلات المجهولة من نفس الجهاز ومنع إساءة الاستخدام. لا ترتبط هذه البصمة بالهوية الشخصية ولا يمكن استخدامها لتتبع المستخدم عبر مواقع أخرى.'
                             : 'Tagdeer uses canvas rendering characteristics, hardware specifications, and browser configuration to generate a unique device fingerprint. This fingerprint is used exclusively to limit anonymous interactions from the same device and prevent abuse. This fingerprint is not linked to personal identity and cannot be used to track users across other websites.'}
+                    </p>
+                </div>
+
+                {/* 9. Site Analytics */}
+                <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
+                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                        {isAr ? '9. تحليلات الموقع' : '9. Site Analytics'}
+                    </h2>
+                    <p className="text-gray-700 leading-relaxed">
+                        {isAr
+                            ? 'تستخدم تقدير خدمة Google Analytics لفهم عدد الزيارات والصفحات الأكثر استخداماً وتحسين المنصة. تجمع هذه الخدمة بيانات استخدام إجمالية (مثل الصفحات التي تمت زيارتها، نوع الجهاز والمتصفح، والدولة أو المدينة التقريبية) عبر ملفات تعريف الارتباط. لا نرسل إلى Google اسمك أو بريدك الإلكتروني أو رقم هاتفك أو نص تقديرك، وقد عطّلنا إشارات Google الإعلانية. يمكنك منع ذلك عبر إعدادات متصفحك أو إضافة إلغاء الاشتراك من Google Analytics.'
+                            : 'Tagdeer uses Google Analytics to understand traffic and the most used pages, and to improve the platform. It collects aggregate usage data (such as pages visited, device and browser type, and approximate country or city) through cookies. We never send Google your name, email, phone number or the text of your Tagdeer, and Google advertising signals are turned off. You can block this in your browser settings or with the Google Analytics opt-out add-on.'}
                     </p>
                 </div>
 

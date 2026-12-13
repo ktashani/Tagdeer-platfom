@@ -1,5 +1,6 @@
 import '../app/globals.css';
 import { TagdeerProvider } from '../context/TagdeerContext';
+import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import {
     buildOrganizationJsonLd,
     buildSiteNavigationJsonLd,
@@ -135,6 +136,7 @@ export default function RootLayout({ children }) {
                 <TagdeerProvider>
                     {children}
                 </TagdeerProvider>
+                <GoogleAnalytics />
             </body>
         </html>
     );

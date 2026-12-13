@@ -6,6 +6,7 @@ import { usePlatformConfig } from '../../hooks/usePlatformConfig';
 import { translations } from '../../i18n/translations';
 import { calculateTier, getRandomCommunityTitle } from '../helpers/gamification';
 import { isDevBypassEnv, readDevBypassUser } from '../helpers/devBypassSession';
+import { trackEvent, ANALYTICS_EVENTS } from '@/lib/analytics';
 
 const AuthContext = createContext();
 
@@ -52,6 +53,16 @@ export function AuthProvider({ children }) {
 
             if (session?.user) {
                 const su = session.user;
+                // One GA4 'login' per account per browser session (SIGNED_IN can repeat).
+                if (event === 'SIGNED_IN' && typeof window !== 'undefined') {
+                    try {
+                        const key = `tagdeer_ga_login_${su.id}`;
+                        if (!window.sessionStorage.getItem(key)) {
+                            window.sessionStorage.setItem(key, '1');
+                            trackEvent(ANALYTICS_EVENTS.LOGIN, { method: su.app_metadata?.provider || 'email' });
+                        }
+                    } catch { /* storage blocked: skip the event */ }
+                }
                 const displayEmail = su.email && !su.email.endsWith('@phone.tagdeer.app') ? su.email : null;
                 const defaultName = displayEmail ? displayEmail.split('@')[0] : 'Tagdeer User';
                 setUser(prev => {
