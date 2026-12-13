@@ -35,7 +35,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | C1 | Phone verification for signed-in users (link mode) | **Done, live** | PR #20 | |
 | C2 | CI: Vitest, SQL replay + tests, Playwright E2E | **Done** | PR #20, #21 | E2E financial suite needs `TEST_MERCHANT_*` / `TEST_ADMIN_*` secrets |
 | C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
-| P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **In progress** | `claude/amazing-noether-faowgo` | See §3 |
+| P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **In review** — rehearsed on staging + production (rolled back) | `claude/amazing-noether-faowgo` | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs; stamp cards in wallet | Next after P1 | | Most of P2's rules already shipped in P0 |
 | P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | Planned | | Can run alongside P2 |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards + imported codes from Pro |
@@ -51,7 +51,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | P1 data-model split | `claude/amazing-noether-faowgo` | 2026-12-13 | new migration `2026121400xxxx_*`, `supabase/tests/loyalty_p1.test.sql`, coupon RPCs |
+| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | P1 data-model split — PR into `Staging` open; next: apply to staging DB, then production with owner OK | `claude/amazing-noether-faowgo` | 2026-12-13 | `20261214000100_*`, `loyalty_p1.test.sql`, `_issue_coupon_from_campaign`, `enforce_merchant_coupon_tier_rules` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -78,6 +78,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | --- | --- | --- | --- |
 | Q-01 | 2026-12-13 | The Netlify project `tagdeer` fails its preview on every PR into `main` and has no config in the repo. Disconnect it? | Claude Code |
 | Q-02 | 2026-12-13 | Staging has no `handle_new_user` trigger, so e-mail sign-ups get no profile row there (production has it). Align staging? | Claude Code |
+| Q-04 | 2026-12-14 | Approve applying P1 (`20261214000100`) to **production** once it is live on staging? | Claude Code |
 | Q-03 | 2026-12-13 | `AGENTS.md` still says to work on branch `refactor-nextjs-phase2`. Confirm the current rule: branch from `Staging`, PR into `Staging`, release `Staging` → `main`. | Claude Code |
 
 ## 6. Environment facts and gotchas
@@ -92,12 +93,21 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 - **Local DB tests:** `docker run -d --name tgdb -e POSTGRES_PASSWORD=postgres -p 55432:5432 supabase/postgres:17.6.1.063`, then `supabase/tests/replay.sh`. Use a fresh container for each run.
 - **Rehearse on a hosted DB** inside `BEGIN; … RAISE EXCEPTION` so it always rolls back.
 - **CSP:** `connect-src` allows only `https://*.supabase.co`. Local E2E mocks need a `*.supabase.co` dummy URL.
+- **Coupon flow:** issue = `_issue_coupon_from_campaign` only (pool from `submit_vote`, walk-in from `grant_direct_coupon`, apology from `grant_resolution_coupon`); redeem = `redeem_coupon` (`merchant_verify_coupon` delegates). `redemption_events` is filled by a trigger, never by hand.
+- **`submit_vote` doesn't catch errors from the coupon step**: anything that raises inside issuing fails the customer's vote. Keep issuing failure-free (return `success:false`, don't raise).
 - **Glossary (AGENTS.md):** Tagdeer, Gader, Gader Index, Migdar. Never "points", "trust score", "health score", "review" or "5-star" in UI or variable names.
 - **Secrets** never go in chat, commits or this file.
 
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-14 · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Built P1 (`20261214000100`) with 35 SQL tests and a rollback script; rehearsed on staging and production (rolled back).
+  - Found and fixed: imported till codes readable by the public; a suspended or downgraded merchant's big campaign made customers' votes fail.
+  - Learned:
+    - Every coupon is issued by `_issue_coupon_from_campaign` (pool via `submit_vote`) and redeemed by `redeem_coupon`; build on those two points.
+    - Subscription expiry pauses campaigns, but suspension doesn't.
 
 - **2026-12-13 · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Applied P0 + baseline + advisor fixes + cron schedule to **production** in one transaction (22/22 checks, 14-step smoke test rolled back).

@@ -1,4 +1,4 @@
--- Read-only verification AFTER applying 20261212000100 on staging/production:
+-- Read-only verification AFTER applying the loyalty release (P0 + P1) on staging/production:
 --   psql "$DATABASE_URL" -f supabase/tests/staging/postdeploy_check.sql
 -- Every row must be OK.
 
@@ -53,7 +53,24 @@ WITH checks(check_name, ok) AS (
            AND proname IN ('protect_profile_sensitive_columns', 'prevent_admin_role_demotion', '_campaign_channel_limit'))),
     ('advisor: trigger functions not callable over the API',
         NOT has_function_privilege('anon', 'public.enforce_merchant_coupon_tier_rules()', 'EXECUTE')
-        AND NOT has_function_privilege('authenticated', 'public.enforce_merchant_coupon_tier_rules()', 'EXECUTE'))
+        AND NOT has_function_privilege('authenticated', 'public.enforce_merchant_coupon_tier_rules()', 'EXECUTE')),
+    ('P1: programs have channel + mechanic',
+        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='merchant_coupons' AND column_name='channel')
+        AND NOT EXISTS (SELECT 1 FROM public.merchant_coupons WHERE channel IS NULL)),
+    ('P1: no imported codes left in the public column',
+        NOT EXISTS (SELECT 1 FROM public.merchant_coupons WHERE imported_codes IS DISTINCT FROM '[]'::jsonb)),
+    ('P1: code inventory + redemption events locked down',
+        COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.code_inventory')), false)
+        AND COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.redemption_events')), false)
+        AND NOT has_table_privilege('authenticated', 'public.code_inventory', 'INSERT')
+        AND NOT has_table_privilege('authenticated', 'public.redemption_events', 'INSERT')),
+    ('P1: every redeemed coupon has a redemption event',
+        to_regclass('public.redemption_events') IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM public.user_coupons uc WHERE uc.status = 'REDEEMED'
+                        AND NOT EXISTS (SELECT 1 FROM public.redemption_events re WHERE re.entitlement_id = uc.id))),
+    ('P1: read-model views present',
+        to_regclass('public.loyalty_programs') IS NOT NULL AND to_regclass('public.entitlements') IS NOT NULL
+        AND to_regclass('public.visit_events') IS NOT NULL)
 )
 SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
 FROM checks

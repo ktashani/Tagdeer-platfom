@@ -193,7 +193,7 @@ creates: `profiles.user_id` (copy type/default from production), the
 `subscription_tiers.name` unique index and id default. Leave `profiles.role` as is
 on hosted projects. Then remove the matching workarounds from `replay.sh`.
 
-### C4. P1 — data model split
+### C4. P1 — data model split — IN REVIEW (`20261214000100`, see `docs/releases/2026-12-14-loyalty-p1.md`)
 Programs (campaign rules) / codes (issued instruments) / wallet items, so stamp
 cards and imported/Odoo codes fit one model. Keep `merchant_coupons` /
 `user_coupons` working through views or a compatibility layer during migration.
