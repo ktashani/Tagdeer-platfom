@@ -8,6 +8,14 @@ import { useAdminRole } from '@/components/admin/AdminGuard';
 // Who may decide a case (D-03). The database enforces the same rule.
 export const VOTE_AUDIT_DECIDER_ROLES = ['super_admin', 'admin'];
 
+// platform_config key for the D-03 auto-confirm switch (read by run_vote_audit).
+export const AUTO_CONFIRM_KEY = 'vote_audit_auto_confirm';
+
+export function isSwitchOn(value) {
+    if (value === undefined || value === null) return true;
+    return ['true', '1', 'on', 'yes'].includes(String(value).trim().toLowerCase());
+}
+
 export const SIGNAL_LABELS = {
     shared_device: 'Shared device',
     shared_ip: 'Shared network (IP)',
@@ -56,6 +64,8 @@ export default function VoteAuditPage() {
     const [isRunning, setIsRunning] = useState(false);
     const [notes, setNotes] = useState({});
     const latestRequest = useRef(0);
+    const [autoConfirm, setAutoConfirm] = useState(true);
+    const [isSavingSwitch, setIsSavingSwitch] = useState(false);
 
     const toast = useCallback((msg, type) => {
         if (showToast) showToast(msg, type);
@@ -104,6 +114,38 @@ export default function VoteAuditPage() {
         fetchCases();
     }, [fetchCases]);
 
+    useEffect(() => {
+        if (!supabase) return;
+        let cancelled = false;
+        (async () => {
+            const { data } = await supabase
+                .from('platform_config')
+                .select('value')
+                .eq('key', AUTO_CONFIRM_KEY)
+                .maybeSingle();
+            if (!cancelled) setAutoConfirm(isSwitchOn(data?.value));
+        })();
+        return () => { cancelled = true; };
+    }, [supabase]);
+
+    const toggleAutoConfirm = async () => {
+        if (!supabase || !canDecide) return;
+        const next = !autoConfirm;
+        setIsSavingSwitch(true);
+        try {
+            const { error } = await supabase
+                .from('platform_config')
+                .upsert({ key: AUTO_CONFIRM_KEY, value: next }, { onConflict: 'key' });
+            if (error) throw error;
+            setAutoConfirm(next);
+            toast(next ? 'Auto-confirm is on' : 'Auto-confirm is off', 'success');
+        } catch (err) {
+            toast(err.message || 'Could not change auto-confirm', 'error');
+        } finally {
+            setIsSavingSwitch(false);
+        }
+    };
+
     const decide = async (caseRow, fn, confirmText) => {
         if (!supabase) return;
         if (confirmText && typeof window !== 'undefined' && !window.confirm(confirmText)) return;
@@ -130,7 +172,7 @@ export default function VoteAuditPage() {
         try {
             const { data, error } = await supabase.rpc('run_vote_audit', { p_window_days: 30 });
             if (error) throw error;
-            toast(`Audit done: ${data?.cases_opened ?? 0} new cases, ${data?.new_signals ?? 0} new signals`, 'success');
+            toast(`Audit done: ${data?.cases_opened ?? 0} new cases, ${data?.new_signals ?? 0} new signals, ${data?.auto_confirmed ?? 0} confirmed automatically`, 'success');
             await fetchCases();
         } catch (err) {
             toast(err.message || 'Audit failed', 'error');
@@ -148,7 +190,8 @@ export default function VoteAuditPage() {
                     </h1>
                     <p className="text-sm text-slate-400 mt-1">
                         Accounts whose Tagdeer look coordinated. Confirming sets their Tagdeer to weight 0,
-                        voids all their coupons and suspends the account. Reversing restores everything.
+                        voids all their coupons, takes back the Gader they earned from Tagdeer and pool
+                        coupons, and suspends the account. Reversing restores everything.
                     </p>
                 </div>
                 <div className="flex gap-2">
@@ -183,6 +226,22 @@ export default function VoteAuditPage() {
                 ))}
             </div>
 
+            <div className="flex flex-wrap items-center gap-3 mb-4 text-sm">
+                <span className="text-slate-400">
+                    Auto-confirm (3+ signals incl. a shared device or network):{' '}
+                    <strong className={autoConfirm ? 'text-emerald-400' : 'text-slate-300'}>{autoConfirm ? 'On' : 'Off'}</strong>
+                </span>
+                {canDecide && (
+                    <button
+                        onClick={toggleAutoConfirm}
+                        disabled={isSavingSwitch}
+                        className="px-3 py-1 rounded-lg border border-slate-700 hover:bg-slate-800 disabled:opacity-50 text-xs"
+                    >
+                        {autoConfirm ? 'Turn off' : 'Turn on'}
+                    </button>
+                )}
+            </div>
+
             {!canDecide && (
                 <p className="text-xs text-amber-300 mb-4">Only admin and super admin can decide cases. You can view them.</p>
             )}
@@ -206,6 +265,11 @@ export default function VoteAuditPage() {
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-2">
+                                        {c.decided_automatically && (
+                                            <span className="text-xs px-2 py-0.5 rounded border border-sky-500/40 bg-sky-500/10 text-sky-300">
+                                                Automatic
+                                            </span>
+                                        )}
                                         {c.meets_auto_ban_rule && (
                                             <span className="text-xs px-2 py-0.5 rounded border border-rose-500/40 bg-rose-500/10 text-rose-300">
                                                 Meets auto-ban rule
@@ -243,7 +307,7 @@ export default function VoteAuditPage() {
                                             <>
                                                 <button
                                                     disabled={busy}
-                                                    onClick={() => decide(c, 'admin_confirm_vote_fraud', 'Confirm fraud? This zeroes the account\'s Tagdeer, voids all its coupons and suspends it.')}
+                                                    onClick={() => decide(c, 'admin_confirm_vote_fraud', 'Confirm fraud? This zeroes the account\'s Tagdeer, voids all its coupons, takes back its earned Gader and suspends it.')}
                                                     className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-sm flex items-center gap-1"
                                                 >
                                                     <CheckCircle2 className="w-4 h-4" /> Confirm fraud
@@ -260,7 +324,7 @@ export default function VoteAuditPage() {
                                         {c.status === 'confirmed' && (
                                             <button
                                                 disabled={busy}
-                                                onClick={() => decide(c, 'admin_reverse_vote_fraud', 'Reverse this decision? Tagdeer weights, coupons and account status are restored.')}
+                                                onClick={() => decide(c, 'admin_reverse_vote_fraud', 'Reverse this decision? Tagdeer weights, coupons, Gader and account status are restored.')}
                                                 className="px-3 py-1.5 rounded-lg border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 disabled:opacity-50 text-sm flex items-center gap-1"
                                             >
                                                 <Undo2 className="w-4 h-4" /> Reverse

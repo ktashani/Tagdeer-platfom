@@ -90,7 +90,16 @@ WITH checks(check_name, ok) AS (
         AND NOT has_function_privilege('anon', 'public.run_vote_audit(integer)', 'EXECUTE')),
     ('P3a: nightly vote audit scheduled',
         NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron')
-        OR EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'run_vote_audit'))
+        OR EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'run_vote_audit')),
+    ('P3b: auto-confirm and Gader clawback present, helpers not callable by users',
+        to_regprocedure('public._confirm_vote_fraud(uuid,uuid,text,boolean)') IS NOT NULL
+        AND to_regprocedure('public._vote_fraud_gader_earned(uuid)') IS NOT NULL
+        AND NOT has_function_privilege('authenticated', 'public._confirm_vote_fraud(uuid,uuid,text,boolean)', 'EXECUTE')
+        AND NOT has_function_privilege('authenticated', 'public._vote_fraud_gader_earned(uuid)', 'EXECUTE')
+        AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+                      AND table_name = 'vote_audit_cases' AND column_name = 'decided_automatically')),
+    ('P3b: auto-confirm switch present',
+        EXISTS (SELECT 1 FROM public.platform_config WHERE key = 'vote_audit_auto_confirm'))
 )
 SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
 FROM checks

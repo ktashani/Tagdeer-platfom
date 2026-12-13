@@ -106,6 +106,10 @@ SELECT tests_p3.ok((SELECT recommends = 5 FROM public.businesses WHERE id = '000
   'before the audit the fraudulent votes count');
 
 -- ── 3. Detection ────────────────────────────────────────────────────────────
+-- These checks cover the manual review flow, so automatic confirmation (P3b) is switched off
+-- here; supabase/tests/vote_audit_p3b.test.sql covers it.
+INSERT INTO public.platform_config (key, value) VALUES ('vote_audit_auto_confirm', 'false'::jsonb)
+ON CONFLICT (key) DO UPDATE SET value = 'false'::jsonb;
 SELECT tests_p3.as_service();
 SELECT tests_p3.ok((public.run_vote_audit(30) ->> 'cases_opened')::int = 3, 'the audit opens 3 cases (fraudster + 2 sock accounts)');
 SELECT tests_p3.ok((public.run_vote_audit(30) ->> 'new_signals')::int = 0, 'running it again adds no duplicate signals');
