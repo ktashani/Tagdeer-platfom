@@ -17,7 +17,7 @@ fix this file in the same PR.
 | | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
-| App commit | `185ecea` (PR #21) | `0652ad0` (PR #22) |
+| App commit | `1dfbb8c` (PR #23) | `d0460dc` (PR #24) |
 | Last DB migration recorded | `20261214000100_loyalty_p1_program_model` | `20261214000100_loyalty_p1_program_model` |
 | Post-deploy check | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) |
 | Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2 (same code as staging) |
