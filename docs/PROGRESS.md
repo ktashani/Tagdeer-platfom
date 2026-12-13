@@ -37,7 +37,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
 | P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **Done, live on both** (DB applied 2026-12-13) | PR #23 | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **Done, live** | PR #27, #28 | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
-| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); P3b auto-ban next | PR #29 | `docs/releases/2026-12-15-vote-audit-p3a.md`. Also fixes the Gader Index trigger (weights + flags count) | Can run alongside P2 |
+| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); **P3b done** (auto-confirm + Gader clawback, D-17) | PR #29, P3b PR | `docs/releases/2026-12-15-vote-audit-p3a.md`, `docs/releases/2026-12-15-vote-audit-p3b.md`. Also fixes the Gader Index trigger (weights + flags count). Switch: `platform_config.vote_audit_auto_confirm` | Can run alongside P2 |
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
@@ -75,12 +75,12 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-14 | 2026-12-13 | Disconnect the Netlify project `tagdeer`; Vercel is the only host (answer to Q-01). Owner does it in Netlify/GitHub settings; until then its failing checks on PRs are ignored. |
 | D-15 | 2026-12-13 | Staging matches production for sign-up: every new account gets a profile (answer to Q-02; `20261214000200`). |
 | D-16 | 2026-12-13 | Branch rule: one branch per item from `Staging`, PRs into `Staging`, owner-approved release `Staging` → `main`. The `refactor-nextjs-phase2` rule is retired (answer to Q-03). |
+| D-17 | 2026-12-13 | Confirmed fraud also takes back the Gader the account earned from Tagdeer and pool redemptions; reversing gives it back (answer to Q-05). |
 
 ## 5. Open questions for the owner
 
 | # | Raised | Question | Raised by |
 | --- | --- | --- | --- |
-| Q-05 | 2026-12-13 | When fraud is confirmed, should the account also lose the Gader it earned (from Tagdeer and pool redemptions)? D-04 covers coupons and vote weights only, so P3a leaves Gader as is. | Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`) |
 
 ## 6. Environment facts and gotchas
 
@@ -103,6 +103,16 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-13 (P3b) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Owner answered Q-05 (D-17) and said to proceed.
+  - P3b (`20261215000200`):
+    - `run_vote_audit` auto-confirms open cases that meet the D-03 rule; it never auto-confirms staff accounts.
+    - Confirming (by hand or automatically) also takes back Gader earned from Tagdeer, votes on them and pool redemptions; the balance is floored at 0, and Reverse gives back exactly what was taken.
+    - Switch: `platform_config.vote_audit_auto_confirm` (default on), toggled on `/admin/vote-audit`, which also shows an "Automatic" badge.
+  - Shared logic lives in `_confirm_vote_fraud`; earned Gader in `_vote_fraud_gader_earned`. There is no Gader ledger: the amount taken is in `vote_audit_actions.details.gader_taken`.
+  - Test gotcha: a support_agent can't be demoted by a profile update (a trigger blocks it); use a separate account.
+  - `vote_audit.test.sql` turns auto-confirm off so the manual flow stays deterministic.
 
 - **2026-12-13 (SEO) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Owner asked for SEO before the P3a production release.

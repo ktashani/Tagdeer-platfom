@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const mockRpc = vi.fn();
 const mockToast = vi.fn();
+const mockUpsert = vi.fn();
+let mockSwitchValue = true;
 let mockRole = 'admin';
 
 const CASES = [
@@ -18,6 +20,19 @@ const CASES = [
         opened_at: '2026-12-13T10:00:00Z',
         decision_note: null,
         profiles: { full_name: 'Sock Account', status: 'Active' },
+    },
+    {
+        id: 'case-2',
+        profile_id: 'aaaaaaaa-0000-0000-0000-000000000002',
+        status: 'confirmed',
+        risk_score: 90,
+        signal_types: ['shared_device', 'repeat_votes', 'vote_burst'],
+        signal_count: 3,
+        meets_auto_ban_rule: true,
+        decided_automatically: true,
+        opened_at: '2026-12-13T09:00:00Z',
+        decision_note: 'Auto-confirmed',
+        profiles: { full_name: 'Auto Account', status: 'Banned' },
     },
 ];
 
@@ -34,12 +49,22 @@ const casesQuery = (status) => ({
 
 const mockSupabase = {
     rpc: (...args) => mockRpc(...args),
-    from: (table) => ({
-        select: () =>
-            table === 'vote_audit_cases'
-                ? { eq: (_col, status) => casesQuery(status) }
-                : { in: () => Promise.resolve({ data: SIGNALS, error: null }) },
-    }),
+    from: (table) => {
+        if (table === 'platform_config') {
+            return {
+                select: () => ({
+                    eq: () => ({ maybeSingle: () => Promise.resolve({ data: { value: mockSwitchValue }, error: null }) }),
+                }),
+                upsert: (...args) => mockUpsert(...args),
+            };
+        }
+        return {
+            select: () =>
+                table === 'vote_audit_cases'
+                    ? { eq: (_col, status) => casesQuery(status) }
+                    : { in: () => Promise.resolve({ data: SIGNALS, error: null }) },
+        };
+    },
 };
 const mockContext = { showToast: (...args) => mockToast(...args), supabase: mockSupabase };
 
@@ -51,12 +76,14 @@ vi.mock('@/components/admin/AdminGuard', () => ({
     useAdminRole: () => ({ role: mockRole }),
 }));
 
-import VoteAuditPage from './page';
+import VoteAuditPage, { isSwitchOn } from './page';
 
 describe('Admin vote audit page', () => {
     beforeEach(() => {
         mockRpc.mockReset();
         mockToast.mockReset();
+        mockUpsert.mockReset();
+        mockSwitchValue = true;
         mockRole = 'admin';
         vi.spyOn(window, 'confirm').mockReturnValue(true);
     });
@@ -87,7 +114,7 @@ describe('Admin vote audit page', () => {
         mockRpc.mockImplementation((fn) =>
             Promise.resolve(
                 fn === 'run_vote_audit'
-                    ? { data: { cases_opened: 2, new_signals: 5 }, error: null }
+                    ? { data: { cases_opened: 2, new_signals: 5, auto_confirmed: 1 }, error: null }
                     : { data: { success: false, error: 'Only open cases can be dismissed' }, error: null }
             )
         );
@@ -99,7 +126,7 @@ describe('Admin vote audit page', () => {
 
         fireEvent.click(screen.getByRole('button', { name: /Run audit now/i }));
         await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('run_vote_audit', { p_window_days: 30 }));
-        await waitFor(() => expect(mockToast).toHaveBeenCalledWith('Audit done: 2 new cases, 5 new signals', 'success'));
+        await waitFor(() => expect(mockToast).toHaveBeenCalledWith('Audit done: 2 new cases, 5 new signals, 1 confirmed automatically', 'success'));
     });
 
     it('hides decision buttons from support agents and shows an empty state per tab', async () => {
@@ -109,7 +136,35 @@ describe('Admin vote audit page', () => {
         expect(screen.queryByRole('button', { name: /Confirm fraud/i })).not.toBeInTheDocument();
         expect(screen.getByText(/Only admin and super admin can decide cases/)).toBeInTheDocument();
 
+        expect(screen.queryByRole('button', { name: /Turn off/i })).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('tab', { name: 'Dismissed' }));
+        expect(await screen.findByText('No dismissed cases.')).toBeInTheDocument();
+    });
+
+    it('marks automatic decisions and lets a decider turn auto-confirm off', async () => {
+        mockUpsert.mockResolvedValue({ error: null });
+        render(<VoteAuditPage />);
+        await screen.findByText('Sock Account');
+
         fireEvent.click(screen.getByRole('tab', { name: 'Confirmed' }));
-        expect(await screen.findByText('No confirmed cases.')).toBeInTheDocument();
+        expect(await screen.findByText('Auto Account')).toBeInTheDocument();
+        expect(screen.getByText('Automatic')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: /Reverse/i })).toBeInTheDocument();
+
+        fireEvent.click(await screen.findByRole('button', { name: /Turn off/i }));
+        await waitFor(() =>
+            expect(mockUpsert).toHaveBeenCalledWith({ key: 'vote_audit_auto_confirm', value: false }, { onConflict: 'key' })
+        );
+        expect(await screen.findByRole('button', { name: /Turn on/i })).toBeInTheDocument();
+        expect(mockToast).toHaveBeenCalledWith('Auto-confirm is off', 'success');
+    });
+
+    it('reads the auto-confirm switch the way the database does', () => {
+        expect(isSwitchOn(undefined)).toBe(true);
+        expect(isSwitchOn(true)).toBe(true);
+        expect(isSwitchOn('on')).toBe(true);
+        expect(isSwitchOn(false)).toBe(false);
+        expect(isSwitchOn('false')).toBe(false);
     });
 });
