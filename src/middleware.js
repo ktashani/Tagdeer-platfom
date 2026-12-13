@@ -37,6 +37,12 @@ export async function middleware(request) {
         return response
     }
 
+    // Admin and merchant portals are never search results, in any environment.
+    const withNoIndex = (response) => {
+        response.headers.set('X-Robots-Tag', NOINDEX_HEADER_VALUE)
+        return response
+    }
+
     // Optional Zero-Cost Staging Playground Lock:
     // Set STAGING_ACCESS_PASSWORD in Vercel Preview env (optional STAGING_ACCESS_USER, default 'tagdeer')
     // to lock all staging.tagdeer.app & *.vercel.app pages behind browser Basic Auth.
@@ -93,19 +99,19 @@ export async function middleware(request) {
                 if (authCookie?.value) {
                     redirectRes.cookies.delete('admin_auth');
                 }
-                return withNoIndexIfNonProd(redirectRes);
+                return withNoIndex(redirectRes);
             }
 
             if (isAuthenticated && pathname === '/login') {
                 const dashboardUrl = request.nextUrl.clone();
                 dashboardUrl.pathname = '/';
-                return withNoIndexIfNonProd(NextResponse.redirect(dashboardUrl));
+                return withNoIndex(NextResponse.redirect(dashboardUrl));
             }
         }
 
         const newPath = pathname.startsWith('/admin') ? pathname : `/admin${pathname}`
         const newUrl = new URL(newPath, request.url)
-        return withNoIndexIfNonProd(NextResponse.rewrite(newUrl))
+        return withNoIndex(NextResponse.rewrite(newUrl))
     }
 
     // 2. Merchant Subdomain — uses Supabase SSR cookie-based session
@@ -129,23 +135,26 @@ export async function middleware(request) {
             if (!isAuthenticated && !isPublicRoute) {
                 const loginUrl = request.nextUrl.clone();
                 loginUrl.pathname = '/login';
-                return withNoIndexIfNonProd(NextResponse.redirect(loginUrl));
+                return withNoIndex(NextResponse.redirect(loginUrl));
             }
 
             if (isAuthenticated && normalizedPathname === '/login') {
                 const dashboardUrl = request.nextUrl.clone();
                 dashboardUrl.pathname = '/dashboard';
-                return withNoIndexIfNonProd(NextResponse.redirect(dashboardUrl));
+                return withNoIndex(NextResponse.redirect(dashboardUrl));
             }
 
-            return withNoIndexIfNonProd(response)
+            return withNoIndex(response)
         }
 
         const newPath = pathname.startsWith('/merchant') ? pathname : `/merchant${pathname}`
         const newUrl = new URL(newPath, request.url)
-        return withNoIndexIfNonProd(NextResponse.rewrite(newUrl))
+        return withNoIndex(NextResponse.rewrite(newUrl))
     }
 
     // 3. Main App (www or root) → proceeds normally
+    if (/^\/(admin|merchant)(\/|$)/.test(pathname)) {
+        return withNoIndex(NextResponse.next())
+    }
     return withNoIndexIfNonProd(NextResponse.next())
 }

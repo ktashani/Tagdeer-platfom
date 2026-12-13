@@ -21,6 +21,7 @@ RELEASE = [
     "20261213000100_loyalty_p0_security_advisor_fixes.sql",
     "20261213000200_schedule_coupon_jobs.sql",
     "20261214000100_loyalty_p1_program_model.sql",
+    "20261215000100_vote_audit_p3a.sql",
 ]
 
 

@@ -84,16 +84,8 @@ export const metadata = {
         'best beauty salons spas Tripoli Libya',
         'Gader Index Libya',
     ],
-    alternates: {
-        canonical: siteUrl,
-        languages: {
-            'ar-LY': siteUrl,
-            ar: siteUrl,
-            'en-LY': `${siteUrl}/guides?lang=en`,
-            en: `${siteUrl}/guides?lang=en`,
-            'x-default': siteUrl,
-        },
-    },
+    // No site-wide canonical: every indexable page sets its own (a canonical here would be
+    // inherited by pages without one and point Google at the home page instead).
     openGraph: {
         type: 'website',
         locale: 'ar_LY',
