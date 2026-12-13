@@ -18,8 +18,8 @@ fix this file in the same PR.
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
 | App commit | `185ecea` (PR #21) | `0652ad0` (PR #22) |
-| Last DB migration recorded | `20261213000200_schedule_coupon_jobs` | `20261213000200_schedule_coupon_jobs` |
-| Post-deploy check | 22/22 OK (2026-12-13) | 22/22 OK (2026-12-13) |
+| Last DB migration recorded | `20261214000100_loyalty_p1_program_model` | `20261214000100_loyalty_p1_program_model` |
+| Post-deploy check | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) |
 | Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2 (same code as staging) |
 | Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly | same |
 
@@ -35,8 +35,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | C1 | Phone verification for signed-in users (link mode) | **Done, live** | PR #20 | |
 | C2 | CI: Vitest, SQL replay + tests, Playwright E2E | **Done** | PR #20, #21 | E2E financial suite needs `TEST_MERCHANT_*` / `TEST_ADMIN_*` secrets |
 | C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
-| P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **In review** — rehearsed on staging + production (rolled back) | `claude/amazing-noether-faowgo` | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
-| P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs; stamp cards in wallet | Next after P1 | | Most of P2's rules already shipped in P0 |
+| P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **Done, live on both** (DB applied 2026-12-13) | PR #23 | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
+| P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs; stamp cards in wallet | **Next** | | Most of P2's rules already shipped in P0 |
 | P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | Planned | | Can run alongside P2 |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
@@ -51,7 +51,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | P1 data-model split — PR into `Staging` open; next: apply to staging DB, then production with owner OK | `claude/amazing-noether-faowgo` | 2026-12-13 | `20261214000100_*`, `loyalty_p1.test.sql`, `_issue_coupon_from_campaign`, `enforce_merchant_coupon_tier_rules` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -71,6 +70,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-10 | 2026-12-12 | Gift cards, eWallet and merchant-owned points are out of scope; Gader is the only platform currency. |
 | D-11 | 2026-12-12 | OK to fix phone verification for signed-in users, add the baseline migration, and run CI on `Staging` and `claude/**`. |
 | D-12 | 2026-12-13 | Full rollout of P0 to staging and production authorised; proceed with next phases. |
+| D-13 | 2026-12-13 | P1 (`20261214000100`) approved for staging and production (answer to Q-04). |
 
 ## 5. Open questions for the owner
 
@@ -78,7 +78,6 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | --- | --- | --- | --- |
 | Q-01 | 2026-12-13 | The Netlify project `tagdeer` fails its preview on every PR into `main` and has no config in the repo. Disconnect it? | Claude Code |
 | Q-02 | 2026-12-13 | Staging has no `handle_new_user` trigger, so e-mail sign-ups get no profile row there (production has it). Align staging? | Claude Code |
-| Q-04 | 2026-12-14 | Approve applying P1 (`20261214000100`) to **production** once it is live on staging? | Claude Code |
 | Q-03 | 2026-12-13 | `AGENTS.md` still says to work on branch `refactor-nextjs-phase2`. Confirm the current rule: branch from `Staging`, PR into `Staging`, release `Staging` → `main`. | Claude Code |
 
 ## 6. Environment facts and gotchas
@@ -101,6 +100,13 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-13 (later) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Owner approved P1 (D-13). Applied `20261214000100` to **staging** and **production** (one transaction each, version recorded).
+  - Both: post-deploy 26/26 OK; smoke test (rolled back) imported codes → de-duplicated inventory → FIFO issue → redeem → one pool event (15 Gader, attested) and code struck.
+  - Production had no imported codes and no redeemed coupons, so nothing was backfilled there; staging backfilled 1 redemption event.
+  - Security advisor: no ERRORs; nothing new from P1.
+  - CI note: a `Database migrations & SQL tests` job once failed with "port 55432 already in use" on the runner; a re-run is the fix, not a code change.
 
 - **2026-12-14 · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Built P1 (`20261214000100`) with 35 SQL tests and a rollback script; rehearsed on staging and production (rolled back).
