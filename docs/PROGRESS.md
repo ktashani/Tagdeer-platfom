@@ -37,7 +37,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
 | P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **Done, live on both** (DB applied 2026-12-13) | PR #23 | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **Done, live** | PR #27, #28 | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
-| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); P3b auto-ban next | PR #29 | `docs/releases/2026-12-15-vote-audit-p3a.md`. Also fixes the Gader Index trigger (weights + flags count) | Can run alongside P2 |
+| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); **P3b done** (auto-confirm + Gader clawback, D-17) | PR #29, P3b PR | `docs/releases/2026-12-15-vote-audit-p3a.md`, `docs/releases/2026-12-15-vote-audit-p3b.md`. Also fixes the Gader Index trigger (weights + flags count). Switch: `platform_config.vote_audit_auto_confirm` | Can run alongside P2 |
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
@@ -52,7 +52,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | P3b: auto-confirm when D-03 rule holds + Gader clawback (D-17) | `claude/amazing-noether-faowgo` | 2026-12-13 | new migration `2026121500020x_vote_audit_p3b*`, `run_vote_audit`, `admin_confirm/reverse_vote_fraud`, Gader ledger, `/admin/vote-audit` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -104,6 +103,16 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-13 (P3b) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Owner answered Q-05 (D-17) and said to proceed.
+  - P3b (`20261215000200`):
+    - `run_vote_audit` auto-confirms open cases that meet the D-03 rule; it never auto-confirms staff accounts.
+    - Confirming (by hand or automatically) also takes back Gader earned from Tagdeer, votes on them and pool redemptions; the balance is floored at 0, and Reverse gives back exactly what was taken.
+    - Switch: `platform_config.vote_audit_auto_confirm` (default on), toggled on `/admin/vote-audit`, which also shows an "Automatic" badge.
+  - Shared logic lives in `_confirm_vote_fraud`; earned Gader in `_vote_fraud_gader_earned`. There is no Gader ledger: the amount taken is in `vote_audit_actions.details.gader_taken`.
+  - Test gotcha: a support_agent can't be demoted by a profile update (a trigger blocks it); use a separate account.
+  - `vote_audit.test.sql` turns auto-confirm off so the manual flow stays deterministic.
 
 - **2026-12-13 (SEO) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Owner asked for SEO before the P3a production release.
