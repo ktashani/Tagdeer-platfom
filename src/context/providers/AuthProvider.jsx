@@ -5,6 +5,7 @@ import { useSupabase } from '../../hooks/useSupabase';
 import { usePlatformConfig } from '../../hooks/usePlatformConfig';
 import { translations } from '../../i18n/translations';
 import { calculateTier, getRandomCommunityTitle } from '../helpers/gamification';
+import { isDevBypassEnv, readDevBypassUser } from '../helpers/devBypassSession';
 
 const AuthContext = createContext();
 
@@ -67,6 +68,15 @@ export function AuthProvider({ children }) {
                 });
                 setLoading(false);
             } else if (event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') {
+                // Dev / E2E only: keep the mock DEV BYPASS user across page loads.
+                const devUser = event === 'INITIAL_SESSION'
+                    ? readDevBypassUser(typeof window !== 'undefined' ? window.localStorage : null, isDevBypassEnv())
+                    : null;
+                if (devUser) {
+                    setUser(devUser);
+                    setLoading(false);
+                    return;
+                }
                 // SIGNED_OUT or INITIAL_SESSION with no session = not logged in
                 setUser(null);
                 localStorage.removeItem('tagdeer-user');
@@ -182,7 +192,8 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         if (user) {
             localStorage.setItem('tagdeer-user', JSON.stringify(user));
-        } else {
+        } else if (user === null) {
+            // undefined = still loading: keep storage until the session is known.
             localStorage.removeItem('tagdeer-user');
         }
     }, [user]);

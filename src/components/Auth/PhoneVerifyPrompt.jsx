@@ -19,7 +19,7 @@ import { Phone, ShieldCheck, Loader2, Timer, Sparkles } from 'lucide-react';
  * (submitting complaints with shields, redeeming rewards).
  */
 export function PhoneVerifyPrompt({ isOpen, onClose, onVerified }) {
-    const { supabase, lang, isRTL, user } = useTagdeer();
+    const { supabase, lang, isRTL } = useTagdeer();
 
     const [step, setStep] = useState('phone'); // 'phone' | 'otp'
     const [phone, setPhone] = useState('');
@@ -133,24 +133,23 @@ export function PhoneVerifyPrompt({ isOpen, onClose, onVerified }) {
 
         setIsLoading(true);
         try {
-            // Verify OTP via edge function
+            // Verify the code and link the phone to THIS signed-in account (server side).
+            // The database refuses phone_verified changes from the client.
             const { data, error: verifyError } = await supabase.functions.invoke('whatsapp-otp-verify', {
-                body: { phone, otp: token }
+                body: { phone, code: token, mode: 'link' }
             });
 
-            if (verifyError || (data && data.error)) {
-                throw new Error((data && data.error) || (lang === 'ar' ? 'رمز غير صحيح' : 'Invalid code'));
-            }
-
-            // OTP verified! Update the profile with phone + phone_verified = true
-            const { error: updateErr } = await supabase
-                .from('profiles')
-                .update({ phone, phone_verified: true })
-                .eq('id', user.id);
-
-            if (updateErr) {
-                console.error('Profile phone update error:', updateErr);
-                throw new Error(lang === 'ar' ? 'فشل تحديث الملف الشخصي' : 'Failed to update profile');
+            if (verifyError || !data?.success) {
+                let message = data?.error;
+                if (!message && verifyError?.context && typeof verifyError.context.json === 'function') {
+                    try {
+                        const payload = await verifyError.context.json();
+                        message = lang === 'ar' ? (payload?.error_ar || payload?.error) : payload?.error;
+                    } catch {
+                        // fall through to generic message
+                    }
+                }
+                throw new Error(message || (lang === 'ar' ? 'رمز غير صحيح' : 'Invalid code'));
             }
 
             // Success — notify parent

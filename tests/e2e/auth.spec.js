@@ -18,6 +18,35 @@ async function openLoginModal(page) {
     await page.waitForSelector('[role="dialog"]', { timeout: 5000 });
 }
 /**
+ * Helper: answer a Supabase call (edge function or RPC) from the test, CORS
+ * included, so flows that need the server run without a real backend.
+ */
+async function mockSupabase(page, pattern, status, body) {
+    await page.route(pattern, (route) => {
+        const headers = {
+            'access-control-allow-origin': '*',
+            'access-control-allow-headers': '*',
+            'access-control-allow-methods': 'GET, POST, OPTIONS',
+        };
+        if (route.request().method() === 'OPTIONS') {
+            return route.fulfill({ status: 204, headers });
+        }
+        return route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(body) });
+    });
+}
+
+/**
+ * Helper: Tick the Terms / Privacy consent box (required before sending a code
+ * since the sign-up consent change).
+ */
+async function acceptTerms(page) {
+    const consent = page.locator('[role="dialog"] input[type="checkbox"]').first();
+    if (await consent.isVisible().catch(() => false)) {
+        if (!(await consent.isChecked())) await consent.check();
+    }
+}
+
+/**
  * Helper: Complete the Phone OTP flow inside the modal.
  * If expectedOtp is '999999', it uses the fast DEV BYPASS buttons.
  * If expectedOtp is anything else, it types it normally to test failures.
@@ -25,6 +54,7 @@ async function openLoginModal(page) {
 async function completePhoneOtp(page, phone, expectedOtp = '999999') {
     const phoneInput = page.locator('[role="dialog"] input[type="tel"]');
     await phoneInput.fill(phone);
+    await acceptTerms(page);
 
     if (expectedOtp === '999999') {
         // Fast path: Click the DEV BYPASS button on the phone screen
@@ -149,13 +179,18 @@ test.describe('Auth E2E', () => {
 
     // ── Test 2: Invalid OTP Handling ──
     test('Test 2: Invalid OTP → error message, no redirect', async ({ page }) => {
-        await openLoginModal(page);
-        await completePhoneOtp(page, TEST_PHONE);
+        // Real send / verify edge functions, mocked: the code is sent, then rejected.
+        await mockSupabase(page, '**/functions/v1/whatsapp-otp-send', 200, { success: true });
+        await mockSupabase(page, '**/functions/v1/whatsapp-otp-verify', 401, { error: 'Invalid or expired code' });
 
-        const dialog = page.locator('[role="dialog"]');
+        await openLoginModal(page);
+        await completePhoneOtp(page, '+218910000099', '000000');
+
+        // Ignore the Next.js dev error overlay, which is also role="dialog".
+        const dialog = page.locator('[role="dialog"]:not([data-nextjs-dialog])');
         await expect(dialog).toBeVisible({ timeout: 5000 });
 
-        const errorText = page.locator('[role="dialog"]').locator('text=/غير صحيح|invalid|error|خطأ|failed|فشل/i');
+        const errorText = dialog.locator('text=/غير صحيح|invalid|error|خطأ|failed|فشل|منتهي|expired/i');
         await expect(errorText).toBeVisible({ timeout: 5000 });
 
         expect(page.url()).not.toContain('/profile');
@@ -174,6 +209,7 @@ test.describe('Auth E2E', () => {
                 gader: 50,
                 vipTier: 'Bronze Tier',
                 full_name: 'E2E Test User',
+                isDevBypass: true, // mock user: restored in dev only
             }));
         }, LS_KEY);
 
@@ -257,6 +293,13 @@ test.describe('Auth E2E', () => {
 
     // ── Test 6: QR Modal Render ──
     test('Test 6: QR Modal opens with code and backdrop', async ({ page }) => {
+        // The live Gader Pass is issued by the server; mock the RPC for the mock user.
+        await mockSupabase(page, '**/rest/v1/rpc/issue_gader_pass_token', 200, {
+            success: true,
+            token: 'e2e-test-token-0123456789abcdef',
+            short_code: 'E2EK7M',
+            expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+        });
         await loginAndGoToProfile(page);
 
         const gaderPassBtn = page.locator('button').filter({ hasText: /عرض بطاقة قَدِّر|Show My Gader|🛡️/i }).first();
@@ -268,14 +311,12 @@ test.describe('Auth E2E', () => {
 
         await gaderPassBtn.click();
 
-        const backdrop = page.locator('.fixed.inset-0, [role="dialog"]');
+        const backdrop = page.locator('.fixed.inset-0, [role="dialog"]:not([data-nextjs-dialog])');
         await expect(backdrop.first()).toBeVisible({ timeout: 5000 });
 
-        const qrCode = page.locator('svg').filter({ has: page.locator('path') });
-        await expect(qrCode.first()).toBeVisible({ timeout: 5000 });
-
-        const userIdText = page.locator('text=/ID:/i');
-        await expect(userIdText).toBeVisible({ timeout: 3000 });
+        // Live pass: QR + the 6-character code for manual entry.
+        await expect(page.getByTestId('gader-pass-qr')).toBeVisible({ timeout: 5000 });
+        await expect(page.getByTestId('gader-pass-code')).toHaveText('E2EK7M', { timeout: 5000 });
     });
 
 });

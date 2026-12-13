@@ -34,6 +34,14 @@ const TEST_ADMIN_PASSWORD    = process.env.TEST_ADMIN_PASSWORD    || 'TestAdmin1
 const MERCHANT_APP_URL = process.env.MERCHANT_APP_URL || 'https://merchant.staging.tagdeer.app';
 const ADMIN_APP_URL    = process.env.ADMIN_APP_URL    || 'https://admin.staging.tagdeer.app';
 
+// This suite drives the LIVE staging portals with real test accounts and
+// approves real transactions. It runs only when the QA accounts are provided
+// (TEST_MERCHANT_EMAIL / TEST_ADMIN_EMAIL as CI secrets); otherwise every test
+// is reported as skipped with the reason below — never silently passed.
+const LIVE_STAGING_CONFIGURED = Boolean(process.env.TEST_MERCHANT_EMAIL && process.env.TEST_ADMIN_EMAIL);
+test.skip(!LIVE_STAGING_CONFIGURED,
+  'Live-staging financial flow: set TEST_MERCHANT_EMAIL/PASSWORD and TEST_ADMIN_EMAIL/PASSWORD secrets to run it.');
+
 // ── Shared Helpers ───────────────────────────────────────────────────────
 
 /**
