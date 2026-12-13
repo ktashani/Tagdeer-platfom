@@ -37,7 +37,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
 | P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **Done, live on both** (DB applied 2026-12-13) | PR #23 | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **In review** | `claude/amazing-noether-faowgo` | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
-| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | Planned | | Can run alongside P2 |
+| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **In progress** (P3a: detect + review first; P3b: auto-ban later) | | Can run alongside P2 |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
@@ -51,6 +51,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | P3a vote audit: signals, nightly risk score, admin review, confirm/reverse (no auto-ban yet) | `claude/amazing-noether-faowgo` | 2026-12-13 | new migration `2026121500xxxx_vote_audit*`, new tables `vote_audit_*`, admin page `/admin/vote-audit`, `user_coupons` void, vote weights |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
