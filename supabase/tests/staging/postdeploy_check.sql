@@ -68,6 +68,9 @@ WITH checks(check_name, ok) AS (
         to_regclass('public.redemption_events') IS NOT NULL
         AND NOT EXISTS (SELECT 1 FROM public.user_coupons uc WHERE uc.status = 'REDEEMED'
                         AND NOT EXISTS (SELECT 1 FROM public.redemption_events re WHERE re.entitlement_id = uc.id))),
+    ('every sign-up gets a profile (trigger present, no account without one)',
+        EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'auth.users'::regclass AND tgname = 'on_auth_user_created' AND NOT tgisinternal)
+        AND NOT EXISTS (SELECT 1 FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = u.id))),
     ('P1: read-model views present',
         to_regclass('public.loyalty_programs') IS NOT NULL AND to_regclass('public.entitlements') IS NOT NULL
         AND to_regclass('public.visit_events') IS NOT NULL)

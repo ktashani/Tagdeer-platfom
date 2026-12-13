@@ -4,6 +4,9 @@
 --
 -- 1. storage.buckets / storage.objects are created by the storage-api service,
 --    which the bare Postgres test container does not run.
+-- 2. auth.users.phone (and phone_confirmed_at) are added by the auth service's own
+--    migrations on hosted projects; the bare image lacks them, and
+--    handle_new_user() reads NEW.phone.
 -- (profiles.user_id / vip_tier and the subscription_tiers index now come from
 --  20260315000301_baseline_hosted_schema_drift.sql.)
 -- ============================================================================
@@ -36,3 +39,6 @@ RETURNS text[] LANGUAGE sql IMMUTABLE AS $$ SELECT string_to_array(name, '/') $$
 -- Migrations create policies on these tables, which requires ownership.
 ALTER TABLE storage.buckets OWNER TO postgres;
 ALTER TABLE storage.objects OWNER TO postgres;
+
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS phone text DEFAULT NULL;
+ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS phone_confirmed_at timestamptz;
