@@ -558,3 +558,39 @@ export function sanitizeTrackingIds(seo = {}) {
         gtmId: GTM_RE.test(rawGtm) ? rawGtm : null,
     };
 }
+
+/**
+ * Metadata for a plain public page (home, about, pricing, …): its own canonical, so it
+ * never inherits another page's. These pages switch language in the browser, so the
+ * Arabic URL is the only indexed version.
+ */
+export function buildStaticPageMetadata({ path = '/', title, description, ogTitle, ogDescription }) {
+    const siteUrl = getSiteUrl();
+    const url = path === '/' ? siteUrl : `${siteUrl}${path}`;
+    const image = `${siteUrl}/api/og?name=${encodeURIComponent(ogTitle || title)}&region=${encodeURIComponent('ليبيا')}&category=${encodeURIComponent('مؤشر القَدْر')}`;
+    return {
+        title,
+        description,
+        alternates: { canonical: url },
+        openGraph: {
+            type: 'website',
+            locale: 'ar_LY',
+            url,
+            siteName: 'تقدير ليبيا | Tagdeer Libya',
+            title: ogTitle || title,
+            description: ogDescription || description,
+            images: [{ url: image, width: 1200, height: 630, alt: ogTitle || title }],
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title: ogTitle || title,
+            description: ogDescription || description,
+            images: [image],
+        },
+    };
+}
+
+/** Utility and signed-in pages: keep out of the index, still follow their links. */
+export const NOINDEX_METADATA = {
+    robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
+};

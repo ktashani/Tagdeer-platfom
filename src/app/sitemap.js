@@ -1,8 +1,8 @@
-import { createClient } from '@supabase/supabase-js';
 import { getSiteUrl } from '@/lib/seo';
 import { SEO_CATEGORIES, SEO_REGIONS } from '@/lib/seoTaxonomy';
 import { LIBYA_GUIDES } from '@/lib/libyaGuides';
 import { LIBYA_BLOG_POSTS } from '@/lib/libyaBlog';
+import { countHubListings, fetchPublishedListings, isHubIndexable } from '@/lib/seoHubs';
 
 export const revalidate = 3600;
 
@@ -55,35 +55,25 @@ export default async function sitemap() {
         }
     }
 
-    // Programmatic Libyan City & City × Category SEO Hub URLs (AR + EN alternates)
+    // City and City × Category hub URLs (AR + EN). Hubs with no listings are thin
+    // content: they are noindex and left out here.
+    const listings = await fetchPublishedListings();
+    const counts = listings ? countHubListings(listings) : null;
     const hubEntries = [];
+    const pushHub = (path, priority) => {
+        const arUrl = `${siteUrl}${path}`;
+        const enUrl = `${arUrl}?lang=en`;
+        const alternates = bilingualAlternates(arUrl, enUrl);
+        hubEntries.push({ url: arUrl, lastModified: now, changeFrequency: 'daily', priority, alternates });
+        hubEntries.push({ url: enUrl, lastModified: now, changeFrequency: 'daily', priority: priority - 0.05, alternates });
+    };
     for (const region of SEO_REGIONS) {
-        const regAr = `${siteUrl}/discover/${region.slug}`;
-        const regEn = `${regAr}?lang=en`;
-        hubEntries.push({
-            url: regAr,
-            lastModified: now,
-            changeFrequency: 'daily',
-            priority: 0.85,
-            alternates: bilingualAlternates(regAr, regEn),
-        });
-        hubEntries.push({
-            url: regEn,
-            lastModified: now,
-            changeFrequency: 'daily',
-            priority: 0.8,
-            alternates: bilingualAlternates(regAr, regEn),
-        });
+        if (!isHubIndexable(counts, region.slug)) continue;
+        pushHub(`/discover/${region.slug}`, 0.85);
         for (const cat of SEO_CATEGORIES) {
-            const catAr = `${siteUrl}/discover/${region.slug}/${cat.slug}`;
-            const catEn = `${catAr}?lang=en`;
-            hubEntries.push({
-                url: catAr,
-                lastModified: now,
-                changeFrequency: 'daily',
-                priority: 0.8,
-                alternates: bilingualAlternates(catAr, catEn),
-            });
+            if (isHubIndexable(counts, region.slug, cat.slug)) {
+                pushHub(`/discover/${region.slug}/${cat.slug}`, 0.8);
+            }
         }
     }
 
@@ -134,46 +124,20 @@ export default async function sitemap() {
 
     const baseEntries = [...staticEntries, ...blogEntries, ...guideEntries, ...hubEntries];
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-    if (!supabaseUrl || !supabaseAnonKey) {
+    if (!listings) {
         return baseEntries;
     }
 
-    try {
-        const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-            auth: { persistSession: false, autoRefreshToken: false },
-        });
+    const storefrontEntries = listings.flatMap((sf) => {
+        const arUrl = `${siteUrl}/b/${sf.slug}`;
+        const enUrl = `${arUrl}?lang=en`;
+        const alternates = bilingualAlternates(arUrl, enUrl);
+        const lastModified = new Date(sf.updatedAt || now);
+        return [
+            { url: arUrl, lastModified, changeFrequency: 'daily', priority: 0.8, alternates },
+            { url: enUrl, lastModified, changeFrequency: 'daily', priority: 0.75, alternates },
+        ];
+    });
 
-        const { data: storefronts, error } = await supabase
-            .from('storefronts')
-            .select('slug, updated_at, created_at')
-            .eq('status', 'published')
-            .order('updated_at', { ascending: false })
-            .limit(5000);
-
-        if (error || !storefronts) {
-            return baseEntries;
-        }
-
-        const storefrontEntries = storefronts
-            .filter((sf) => sf.slug)
-            .map((sf) => {
-                const arUrl = `${siteUrl}/b/${sf.slug}`;
-                const enUrl = `${arUrl}?lang=en`;
-                return {
-                    url: arUrl,
-                    lastModified: new Date(sf.updated_at || sf.created_at || now),
-                    changeFrequency: 'daily',
-                    priority: 0.8,
-                    alternates: bilingualAlternates(arUrl, enUrl),
-                };
-            });
-
-        return [...baseEntries, ...storefrontEntries];
-    } catch (err) {
-        console.error('[sitemap] failed to fetch published storefronts:', err);
-        return baseEntries;
-    }
+    return [...baseEntries, ...storefrontEntries];
 }

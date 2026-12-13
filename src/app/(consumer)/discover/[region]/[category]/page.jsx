@@ -7,7 +7,8 @@ import {
     resolveCategoryBySlug,
     resolveRegionBySlug,
 } from '@/lib/seoTaxonomy';
-import { getSiteUrl } from '@/lib/seo';
+import { NOINDEX_METADATA, getSiteUrl } from '@/lib/seo';
+import { fetchHubCounts, isHubIndexable } from '@/lib/seoHubs';
 
 export const revalidate = 300;
 
@@ -31,6 +32,9 @@ export async function generateMetadata({ params, searchParams }) {
         return { title: 'غير موجود | تقدير', robots: { index: false } };
     }
 
+    // An empty hub is thin content: keep it reachable but out of the index (and the sitemap).
+    const indexable = isHubIndexable(await fetchHubCounts(), region.slug, category.slug);
+
     const siteUrl = getSiteUrl();
     const baseUrl = `${siteUrl}/discover/${region.slug}/${category.slug}`;
     const isEn = lang === 'en';
@@ -47,6 +51,7 @@ export async function generateMetadata({ params, searchParams }) {
     const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isEn ? `${category.en} ${region.enIn}` : `${category.ar} ${region.arIn}`)}&region=${encodeURIComponent(isEn ? region.en : region.ar)}&category=${encodeURIComponent(isEn ? 'Gader Index' : 'مؤشر القَدْر')}`;
 
     return {
+        ...(indexable ? {} : NOINDEX_METADATA),
         title,
         description,
         keywords: [
