@@ -38,6 +38,8 @@ INSERT INTO auth.users (id, email) VALUES
   ('00000000-0000-0000-0000-0000000001a1', 'p1owner@t.test'),
   ('00000000-0000-0000-0000-0000000001c1', 'p1cust@t.test'),
   ('00000000-0000-0000-0000-0000000001c3', 'p1stranger@t.test');
+-- on_auth_user_created already made default profiles; the fixtures below define their own.
+DELETE FROM public.profiles WHERE id IN (SELECT id FROM auth.users WHERE email LIKE '%@t.test');
 
 INSERT INTO public.profiles (id, full_name, role, phone_verified, gader_points, phone, status) VALUES
   ('00000000-0000-0000-0000-0000000001a1', 'P1 Owner', 'merchant', true, 0, '+218910001001', 'Active'),
