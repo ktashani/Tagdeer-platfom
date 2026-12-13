@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useState, useRef } from 'react';
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,18 +15,31 @@ import Pagination from '@/components/ui/PaginationNav';
 import { SkeletonCardGrid } from '@/components/ui/SkeletonLoaders';
 import LoyaltyCouponsPlaybook from '@/components/merchant/LoyaltyCouponsPlaybook';
 import { clampValidityDays } from '@/lib/gaderPass';
+import { usePathname } from 'next/navigation';
+import CampaignChannelTabs from '@/components/merchant/CampaignChannelTabs';
+import { rulesForFamily, ruleWithinFamily, familyOfRule, summarizeRedemptions, totalRedemptions } from '@/lib/campaignChannels';
 
 export default function CouponCommandCenter() {
-    const { user, businesses, supabase, showToast, lang } = useTagdeer();
+    const { user, supabase, showToast, lang } = useTagdeer();
     const isRTL = lang === 'ar';
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    // Only the first load replaces the page with a skeleton; tab and page changes keep the layout.
+    const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+    // Each fetch gets a number; answers to an older fetch (e.g. after a quick tab switch) are dropped.
+    const latestRequest = useRef(0);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
     const [merchantTier, setMerchantTier] = useState('Free');
     const [activeCampaignCount, setActiveCampaignCount] = useState(0);
-    const [channelCounts, setChannelCounts] = useState({ pool: 0, walkIn: 0 });
+    const [channelCounts, setChannelCounts] = useState({ pool: 0, walkIn: 0, apology: 0 });
+    // P2: campaigns are shown by family — 'grow' (community pool) or 'counter' (walk-in + apology).
+    const [activeTab, setActiveTab] = useState('grow');
+    const [redemptionSummary, setRedemptionSummary] = useState({});
+    const allowedRules = rulesForFamily(activeTab);
+    const pathname = usePathname();
+    const portalBase = pathname?.startsWith('/merchant') ? '/merchant' : '';
     const PAGE_SIZE = 8;
 
     const isFreeTier = String(merchantTier || 'Free').toLowerCase() === 'free';
@@ -55,8 +68,10 @@ export default function CouponCommandCenter() {
 
     const [campaigns, setCampaigns] = useState([]);
 
-    const fetchCampaigns = async (page = currentPage) => {
+    const fetchCampaigns = async (page = currentPage, family = activeTab) => {
         if (!supabase || !myBusiness) return;
+        const requestId = ++latestRequest.current;
+        const isStale = () => requestId !== latestRequest.current;
         setIsLoading(true);
         try {
             const from = (page - 1) * PAGE_SIZE;
@@ -66,10 +81,12 @@ export default function CouponCommandCenter() {
                 .from('merchant_coupons')
                 .select('*', { count: 'exact' })
                 .eq('business_id', myBusiness.id)
+                .in('distribution_rule', rulesForFamily(family))
                 .order('created_at', { ascending: false })
                 .range(from, to);
 
             if (error) throw error;
+            if (isStale()) return;
 
             if (data) {
                 const mapped = data.map(c => ({
@@ -89,6 +106,19 @@ export default function CouponCommandCenter() {
                 }));
                 setCampaigns(mapped);
                 setTotalCount(count || 0);
+
+                // Redemptions come from the append-only log (P1), one row per used coupon.
+                const ids = mapped.map(c => c.id);
+                if (ids.length > 0) {
+                    const { data: events } = await supabase
+                        .from('redemption_events')
+                        .select('program_id, gader_awarded')
+                        .in('program_id', ids);
+                    if (isStale()) return;
+                    setRedemptionSummary(summarizeRedemptions(events));
+                } else {
+                    setRedemptionSummary({});
+                }
             }
 
             // Fetch active campaign count across all pages + merchant subscription tier for live guardrails
@@ -109,18 +139,23 @@ export default function CouponCommandCenter() {
                           .maybeSingle()
                     : Promise.resolve({ data: null }),
             ]);
+            if (isStale()) return;
             const rows = activeRows || [];
             setActiveCampaignCount(rows.length);
             setChannelCounts({
                 pool: rows.filter(r => r.distribution_rule === 'PUBLIC_POOL').length,
                 walkIn: rows.filter(r => r.distribution_rule === 'VIP_SCAN').length,
+                apology: rows.filter(r => r.distribution_rule === 'RESOLUTION_ONLY').length,
             });
             setMerchantTier(subRow?.tier || 'Free');
         } catch (err) {
             console.error("Failed to fetch campaigns:", err);
             showToast("Failed to fetch campaigns", "error");
         } finally {
-            setIsLoading(false);
+            if (!isStale()) {
+                setIsLoading(false);
+                setHasLoadedOnce(true);
+            }
         }
     };
 
@@ -129,8 +164,22 @@ export default function CouponCommandCenter() {
             setIsLoading(false);
             return;
         }
-        fetchCampaigns(currentPage);
-    }, [user, supabase, myBusiness, currentPage]);
+        fetchCampaigns(currentPage, activeTab);
+    }, [user, supabase, myBusiness, currentPage, activeTab]);
+
+    const changeTab = (family) => {
+        if (family === activeTab) return;
+        setActiveTab(family);
+        setCurrentPage(1);
+    };
+
+    // Opening a create/import form starts on a channel that belongs to the current tab.
+    const openForm = (setOpen) => (open) => {
+        if (open) {
+            setNewCoupon(prev => ({ ...prev, distributionRule: ruleWithinFamily(prev.distributionRule, activeTab) }));
+        }
+        setOpen(open);
+    };
 
     const getStatusBadge = (status) => {
         switch (status) {
@@ -184,13 +233,14 @@ export default function CouponCommandCenter() {
         const qty = parseInt(newCoupon.quantity) || (isFreeTier ? 25 : 50);
         const effectiveTier = isFreeTier ? 'ALL' : newCoupon.targetTier;
         const discountVal = parseFloat(newCoupon.value) || null;
+        const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
 
         // Tier Checks via RPC (passes quantity + target_tier + distribution_rule)
         const { data: tierCheck, error: tierError } = await supabase.rpc('enforce_subscription_campaign_limits', {
             p_business_id: myBusiness.id,
             p_quantity: qty,
             p_target_tier: effectiveTier,
-            p_distribution_rule: newCoupon.distributionRule,
+            p_distribution_rule: rule,
         });
 
         if (tierError) {
@@ -215,7 +265,7 @@ export default function CouponCommandCenter() {
             initial_quantity: qty,
             remaining_quantity: qty,
             claimed_count: 0,
-            distribution_rule: newCoupon.distributionRule,
+            distribution_rule: rule,
             validity_days: clampValidityDays(newCoupon.validityDays),
             expiry_date: new Date(newCoupon.expiryDate).toISOString()
         }]).select().single();
@@ -267,13 +317,14 @@ export default function CouponCommandCenter() {
         const qty = parsedCodes.length;
         const effectiveTier = isFreeTier ? 'ALL' : newCoupon.targetTier;
         const discountVal = parseFloat(newCoupon.value) || null;
+        const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
 
         // Tier Checks via RPC
         const { data: tierCheck, error: tierError } = await supabase.rpc('enforce_subscription_campaign_limits', {
             p_business_id: myBusiness.id,
             p_quantity: qty,
             p_target_tier: effectiveTier,
-            p_distribution_rule: newCoupon.distributionRule,
+            p_distribution_rule: rule,
         });
 
         if (tierError || (tierCheck && !tierCheck.success)) {
@@ -292,7 +343,7 @@ export default function CouponCommandCenter() {
             initial_quantity: qty,
             remaining_quantity: qty,
             claimed_count: 0,
-            distribution_rule: newCoupon.distributionRule,
+            distribution_rule: rule,
             validity_days: clampValidityDays(newCoupon.validityDays),
             expiry_date: new Date(newCoupon.expiryDate).toISOString(),
             source: 'merchant_import',
@@ -333,7 +384,8 @@ export default function CouponCommandCenter() {
             title: editingCampaign.title || null,
             target_tier: editingCampaign.targetTier,
             initial_quantity: qty,
-            distribution_rule: editingCampaign.rule,
+            // A campaign can move between channels of its own family only (D-01).
+            distribution_rule: ruleWithinFamily(editingCampaign.rule, familyOfRule(editingCampaign.originalRule || editingCampaign.rule)),
             expiry_date: new Date(editingCampaign.expiry).toISOString()
         };
 
@@ -430,7 +482,7 @@ export default function CouponCommandCenter() {
         }
     };
 
-    if (isLoading || user === undefined) {
+    if ((isLoading && !hasLoadedOnce) || user === undefined) {
         return (
             <div className="min-h-screen bg-slate-50 dark:bg-slate-950 p-4 md:p-8">
                 <div className="max-w-6xl mx-auto space-y-8">
@@ -476,7 +528,7 @@ export default function CouponCommandCenter() {
                         )}
 
                         {/* Import Codes Modal */}
-                        <Dialog open={isImportOpen} onOpenChange={setIsImportOpen}>
+                        <Dialog open={isImportOpen} onOpenChange={openForm(setIsImportOpen)}>
                             <DialogTrigger asChild>
                                 <Button className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-white shadow-sm border border-slate-700">
                                     <FileUp className="w-4 h-4 mr-2" />
@@ -548,10 +600,8 @@ export default function CouponCommandCenter() {
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-2">
                                                     <Label>Distribution Channel</Label>
-                                                    <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={newCoupon.distributionRule} onChange={(e) => setNewCoupon({ ...newCoupon, distributionRule: e.target.value })}>
-                                                        <option value="PUBLIC_POOL">{isRTL ? 'صندوق اكتشاف المجتمع (جذب زوار جدد)' : 'Community Discovery Pool (New Visitors)'}</option>
-                                                        <option value="VIP_SCAN">{isRTL ? 'منح مباشر بمسح بطاقة القَدْر' : 'In-Store Digital Gader Card Grant'}</option>
-                                                        <option value="RESOLUTION_ONLY">{isRTL ? 'كوبون اعتذار خاص (صندوق الحلول)' : 'Private Service Recovery (Inbox Only)'}</option>
+                                                    <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={ruleWithinFamily(newCoupon.distributionRule, activeTab)} onChange={(e) => setNewCoupon({ ...newCoupon, distributionRule: e.target.value })}>
+                                                        {allowedRules.map(rule => <option key={rule} value={rule}>{getRuleName(rule)}</option>)}
                                                     </select>
                                                 </div>
                                                 <div className="space-y-2">
@@ -574,7 +624,7 @@ export default function CouponCommandCenter() {
                         </Dialog>
 
                         {/* Create Coupon Modal */}
-                        <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                        <Dialog open={isCreateOpen} onOpenChange={openForm(setIsCreateOpen)}>
                             <DialogTrigger asChild>
                                 <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 shadow-md">
                                     <Plus className="w-5 h-5 mr-2" />
@@ -703,11 +753,12 @@ export default function CouponCommandCenter() {
                                         <Label className="text-base font-semibold">3. Distribution Channel</Label>
                                         <div className="space-y-3">
 
-                                            <div
+                                            {allowedRules.includes('PUBLIC_POOL') && <div
+                                                data-testid="channel-option-PUBLIC_POOL"
                                                 onClick={() => setNewCoupon({ ...newCoupon, distributionRule: 'PUBLIC_POOL' })}
-                                                className={`flex gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${newCoupon.distributionRule === 'PUBLIC_POOL' ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300'}`}
+                                                className={`flex gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'PUBLIC_POOL' ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-indigo-300'}`}
                                             >
-                                                <div className={`p-2 rounded-full shrink-0 ${newCoupon.distributionRule === 'PUBLIC_POOL' ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                                                <div className={`p-2 rounded-full shrink-0 ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'PUBLIC_POOL' ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
                                                     <Sparkles className="w-6 h-6" />
                                                 </div>
                                                 <div>
@@ -720,13 +771,14 @@ export default function CouponCommandCenter() {
                                                             : 'Distributed neutrally by Tagdeer to verified members (200+ Gader), prioritizing people who have never visited your business — drives fresh foot traffic with zero Gader Index bias.'}
                                                     </p>
                                                 </div>
-                                            </div>
+                                            </div>}
 
-                                            <div
+                                            {allowedRules.includes('VIP_SCAN') && <div
+                                                data-testid="channel-option-VIP_SCAN"
                                                 onClick={() => setNewCoupon({ ...newCoupon, distributionRule: 'VIP_SCAN' })}
-                                                className={`flex gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${newCoupon.distributionRule === 'VIP_SCAN' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}
+                                                className={`flex gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'VIP_SCAN' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}
                                             >
-                                                <div className={`p-2 rounded-full shrink-0 ${newCoupon.distributionRule === 'VIP_SCAN' ? 'bg-blue-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                                                <div className={`p-2 rounded-full shrink-0 ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'VIP_SCAN' ? 'bg-blue-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
                                                     <QrCode className="w-6 h-6" />
                                                 </div>
                                                 <div>
@@ -739,13 +791,14 @@ export default function CouponCommandCenter() {
                                                             : 'Manually award directly to a customer’s wallet when you scan their Digital Gader Card in-store to reward loyal repeat visits.'}
                                                     </p>
                                                 </div>
-                                            </div>
+                                            </div>}
 
-                                            <div
+                                            {allowedRules.includes('RESOLUTION_ONLY') && <div
+                                                data-testid="channel-option-RESOLUTION_ONLY"
                                                 onClick={() => setNewCoupon({ ...newCoupon, distributionRule: 'RESOLUTION_ONLY' })}
-                                                className={`flex gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${newCoupon.distributionRule === 'RESOLUTION_ONLY' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}
+                                                className={`flex gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'RESOLUTION_ONLY' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}
                                             >
-                                                <div className={`p-2 rounded-full shrink-0 ${newCoupon.distributionRule === 'RESOLUTION_ONLY' ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                                                <div className={`p-2 rounded-full shrink-0 ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'RESOLUTION_ONLY' ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
                                                     <MessageCircle className="w-6 h-6" />
                                                 </div>
                                                 <div>
@@ -758,7 +811,7 @@ export default function CouponCommandCenter() {
                                                             : 'Hidden from public pools; attach privately as a goodwill gift when resolving a customer issue in your Resolution Inbox.'}
                                                     </p>
                                                 </div>
-                                            </div>
+                                            </div>}
 
                                         </div>
                                     </div>
@@ -783,12 +836,22 @@ export default function CouponCommandCenter() {
                     activeCampaignCount={activeCampaignCount}
                     poolCount={channelCounts.pool}
                     walkInCount={channelCounts.walkIn}
-                    onCreateClick={() => setIsCreateOpen(true)}
+                    onCreateClick={() => openForm(setIsCreateOpen)(true)}
                     defaultExpanded={campaigns.length === 0}
                 />
 
+                <CampaignChannelTabs
+                    activeTab={activeTab}
+                    onChange={changeTab}
+                    counts={{ grow: channelCounts.pool, counter: channelCounts.walkIn + channelCounts.apology }}
+                    redemptions={totalRedemptions(redemptionSummary)}
+                    lang={lang || 'ar'}
+                    inboxHref={`${portalBase}/inbox`}
+                    dashboardHref={`${portalBase}/dashboard`}
+                />
+
                 {/* Campaign List */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div id="campaign-tabpanel" role="tabpanel" aria-labelledby={`campaign-tab-${activeTab}`} aria-busy={isLoading} className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 transition-opacity ${isLoading ? 'opacity-60' : ''}`}>
                     {campaigns.map((campaign) => (
                         <Card key={campaign.id} className="border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col group relative">
 
@@ -825,6 +888,11 @@ export default function CouponCommandCenter() {
                                         />
                                     </div>
 
+                                    <p className="text-sm text-slate-500 mt-3" data-testid={`redeemed-${campaign.id}`}>
+                                        {isRTL ? 'استُخدم: ' : 'Used in store: '}
+                                        <span className="font-semibold text-slate-700 dark:text-slate-300">{redemptionSummary[campaign.id]?.redeemed || 0}</span>
+                                    </p>
+
                                     <p className="text-xs text-slate-400 mt-4 flex items-center justify-between">
                                         <span>Expires: {campaign.expiry}{campaign.validityDays ? ` • Coupons valid ${campaign.validityDays} days` : ''}</span>
                                         <Badge variant="outline" className="text-[10px] uppercase">{campaign.targetTier}</Badge>
@@ -832,7 +900,7 @@ export default function CouponCommandCenter() {
                                 </div>
 
                                 <div className="grid grid-cols-3 border-t border-slate-100 dark:border-slate-800">
-                                    <button onClick={() => { setEditingCampaign(campaign); setIsEditOpen(true); }} className="flex items-center justify-center py-3 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors border-r border-slate-100 dark:border-slate-800">
+                                    <button onClick={() => { setEditingCampaign({ ...campaign, originalRule: campaign.rule }); setIsEditOpen(true); }} className="flex items-center justify-center py-3 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors border-r border-slate-100 dark:border-slate-800">
                                         <Edit className="w-4 h-4 mr-2" /> Edit
                                     </button>
                                     <button onClick={() => toggleStatus(campaign.id, campaign.status)} disabled={campaign.status === 'exhausted' || campaign.status === 'expired' || campaign.status === 'archived'} className="flex items-center justify-center py-3 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors border-r border-slate-100 dark:border-slate-800 disabled:opacity-50">
@@ -858,14 +926,22 @@ export default function CouponCommandCenter() {
 
                     {/* Empty State Card */}
                     <button
-                        onClick={() => setIsCreateOpen(true)}
+                        onClick={() => openForm(setIsCreateOpen)(true)}
                         className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl flex flex-col items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all min-h-[300px]"
                     >
                         <div className="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4 text-inherit">
                             <Plus className="w-6 h-6" />
                         </div>
-                        <h3 className="font-semibold text-lg text-slate-700 dark:text-slate-300">Create Campaign</h3>
-                        <p className="text-sm mt-2">Add a new offer to your arsenal</p>
+                        <h3 className="font-semibold text-lg text-slate-700 dark:text-slate-300">
+                            {activeTab === 'grow'
+                                ? (isRTL ? 'حملة جديدة لصندوق المجتمع' : 'New community pool campaign')
+                                : (isRTL ? 'عرض جديد للكاونتر أو للاعتذار' : 'New walk-in or apology offer')}
+                        </h3>
+                        <p className="text-sm mt-2">
+                            {activeTab === 'grow'
+                                ? (isRTL ? 'يوزّعه تقدير على أعضاء لم يزوروك بعد' : 'Tagdeer gives it to members who have not visited you yet')
+                                : (isRTL ? 'تمنحه أنت عند مسح البطاقة أو عند حل شكوى' : 'You grant it at the counter or when resolving a complaint')}
+                        </p>
                     </button>
 
                 </div>
@@ -962,10 +1038,10 @@ export default function CouponCommandCenter() {
 
                             <div className="space-y-2">
                                 <Label>{isRTL ? 'قناة التوزيع' : 'Distribution Channel'}</Label>
-                                <select className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={editingCampaign.rule} onChange={(e) => setEditingCampaign({ ...editingCampaign, rule: e.target.value })}>
-                                    <option value="PUBLIC_POOL">{isRTL ? 'صندوق اكتشاف المجتمع (جذب زوار جدد)' : 'Community Discovery Pool (New Visitors)'}</option>
-                                    <option value="VIP_SCAN">{isRTL ? 'منح مباشر بمسح بطاقة القَدْر' : 'In-Store Digital Gader Card Grant'}</option>
-                                    <option value="RESOLUTION_ONLY">{isRTL ? 'كوبون اعتذار خاص (صندوق الحلول)' : 'Private Service Recovery (Inbox Only)'}</option>
+                                <select data-testid="edit-channel" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={editingCampaign.rule} onChange={(e) => setEditingCampaign({ ...editingCampaign, rule: e.target.value })}>
+                                    {rulesForFamily(familyOfRule(editingCampaign.originalRule || editingCampaign.rule)).map(rule => (
+                                        <option key={rule} value={rule}>{getRuleName(rule)}</option>
+                                    ))}
                                 </select>
                             </div>
 
