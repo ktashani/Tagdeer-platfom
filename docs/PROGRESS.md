@@ -17,8 +17,8 @@ fix this file in the same PR.
 | | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
-| App commit | `185ecea` (PR #21) | `0652ad0` (PR #22) |
-| Last DB migration recorded | `20261214000100_loyalty_p1_program_model` | `20261214000100_loyalty_p1_program_model` |
+| App commit | `1dfbb8c` (PR #23) | `d0460dc` (PR #24) |
+| Last DB migration recorded | `20261214000200_align_new_user_trigger` | `20261214000200_align_new_user_trigger` |
 | Post-deploy check | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) |
 | Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2 (same code as staging) |
 | Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly | same |
@@ -71,14 +71,14 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-11 | 2026-12-12 | OK to fix phone verification for signed-in users, add the baseline migration, and run CI on `Staging` and `claude/**`. |
 | D-12 | 2026-12-13 | Full rollout of P0 to staging and production authorised; proceed with next phases. |
 | D-13 | 2026-12-13 | P1 (`20261214000100`) approved for staging and production (answer to Q-04). |
+| D-14 | 2026-12-13 | Disconnect the Netlify project `tagdeer`; Vercel is the only host (answer to Q-01). Owner does it in Netlify/GitHub settings; until then its failing checks on PRs are ignored. |
+| D-15 | 2026-12-13 | Staging matches production for sign-up: every new account gets a profile (answer to Q-02; `20261214000200`). |
+| D-16 | 2026-12-13 | Branch rule: one branch per item from `Staging`, PRs into `Staging`, owner-approved release `Staging` → `main`. The `refactor-nextjs-phase2` rule is retired (answer to Q-03). |
 
 ## 5. Open questions for the owner
 
 | # | Raised | Question | Raised by |
 | --- | --- | --- | --- |
-| Q-01 | 2026-12-13 | The Netlify project `tagdeer` fails its preview on every PR into `main` and has no config in the repo. Disconnect it? | Claude Code |
-| Q-02 | 2026-12-13 | Staging has no `handle_new_user` trigger, so e-mail sign-ups get no profile row there (production has it). Align staging? | Claude Code |
-| Q-03 | 2026-12-13 | `AGENTS.md` still says to work on branch `refactor-nextjs-phase2`. Confirm the current rule: branch from `Staging`, PR into `Staging`, release `Staging` → `main`. | Claude Code |
 
 ## 6. Environment facts and gotchas
 
@@ -88,6 +88,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 - **Hosted drift (not in migrations):**
   - Production has `guard_role_change` (only `super_admin` changes roles), and `businesses.region` / `category` are NOT NULL.
   - Staging has `chk_phone_verified_requires_phone`.
+  - `on_auth_user_created` → `handle_new_user()` is on both since `20261214000200` (staging lacked it before).
   - Production `subscription_tiers.id` is text; staging's is uuid.
 - **Local DB tests:** `docker run -d --name tgdb -e POSTGRES_PASSWORD=postgres -p 55432:5432 supabase/postgres:17.6.1.063`, then `supabase/tests/replay.sh`. Use a fresh container for each run.
 - **Rehearse on a hosted DB** inside `BEGIN; … RAISE EXCEPTION` so it always rolls back.
@@ -100,6 +101,13 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-13 (evening) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Owner answered Q-01..Q-03 (D-14..D-16).
+  - `20261214000200_align_new_user_trigger`: adds the sign-up trigger where missing and repairs accounts without a profile. Applied to staging (9 accounts repaired) and production (no-op, version recorded). Test: `supabase/tests/new_user_trigger.test.sql`.
+  - Local harness: `drift_fixups.sql` adds `auth.users.phone` (the bare image lacks it); P0/P1 fixtures now delete the trigger-made profiles before inserting their own.
+  - `AGENTS.md`: retired the `refactor-nextjs-phase2` rule; noted the Next.js migration is complete.
+  - Netlify can't be disconnected from an agent session (no access); left to the owner.
 
 - **2026-12-13 (later) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Owner approved P1 (D-13). Applied `20261214000100` to **staging** and **production** (one transaction each, version recorded).
