@@ -46,3 +46,13 @@ It includes a "Grant Recognition" button for the business owner to award coupons
 NEVER finalize a component without ensuring all imports are present.
 
 Before claiming a feature is complete, you must write a basic Unit/Component test (using Vitest/Jest and React Testing Library) to verify that the component mounts without crashing and that core state interactions (like clicking save) behave as expected.
+Multi-agent collaboration (read this before any work)
+Several agents and people work on this repo. `docs/PROGRESS.md` is the shared board: live state, roadmap, who is working on what, owner decisions, open questions and a session log.
+
+1. Start: read `docs/PROGRESS.md` §1–§4. Build on the decisions in §4; don't reopen them. If your task conflicts with one, ask the owner and log it in §5.
+2. Claim: add one row to §3 (who, item, branch, touch points) and push it before writing code. Don't start work that overlaps another live claim on the same tables or files.
+3. Branch: one branch per item, created from `Staging`; PRs go into `Staging`; only the owner-approved release PR moves `Staging` → `main`. (The older `refactor-nextjs-phase2` rule above is pending confirmation, see PROGRESS §5 Q-03.)
+4. Database: never edit an applied migration; add a new idempotent one with its SQL test in `supabase/tests/<name>.test.sql`, and run `supabase/tests/replay.sh` locally. Rehearse on a hosted database only inside a transaction that rolls back. Applying to production needs the owner's go-ahead.
+5. Finish: in the same PR, update PROGRESS §1 (if you deployed), §2 (status), §3 (remove your claim) and §7 (one session-log entry). Release-worthy changes also get a note in `docs/releases/`.
+6. Hand-off: if you stop mid-way, leave your §3 row with a one-line "stopped at …" so the next agent can continue.
+7. Never put secrets, personal data or customer identities in the repo, the board or commit messages.

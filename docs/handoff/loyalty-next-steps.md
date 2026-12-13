@@ -22,7 +22,7 @@ Known differences between the two databases (not loyalty bugs):
 - Staging has no `handle_new_user` trigger on `auth.users`; e-mail sign-ups there get no profile row until OAuth/WhatsApp creates one. Production has it.
 - Production has `guard_role_change` (only `super_admin` may change roles) and `businesses.region`/`category` are NOT NULL.
 
-Next phase: P1 (C4 pool vs merchant data-model split), then C5–C7 (vote audit, Odoo 17 connector, fraud voiding).
+P1 (C4) is live. Next: P2 rest (merchant portal tabs), then C5–C7 (vote audit, Odoo 17 connector, fraud voiding).
 
 ---
 
@@ -193,7 +193,7 @@ creates: `profiles.user_id` (copy type/default from production), the
 `subscription_tiers.name` unique index and id default. Leave `profiles.role` as is
 on hosted projects. Then remove the matching workarounds from `replay.sh`.
 
-### C4. P1 — data model split
+### C4. P1 — data model split — DONE, live on staging + production (`20261214000100`, see `docs/releases/2026-12-14-loyalty-p1.md`)
 Programs (campaign rules) / codes (issued instruments) / wallet items, so stamp
 cards and imported/Odoo codes fit one model. Keep `merchant_coupons` /
 `user_coupons` working through views or a compatibility layer during migration.
