@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { getDeviceFingerprint } from '@/lib/fingerprint';
 import { containsBadWords } from '@/lib/contentFilter';
+import { trackEvent, ANALYTICS_EVENTS } from '@/lib/analytics';
 
 /**
  * useVoteSubmission — Shared vote submission logic.
@@ -173,6 +174,11 @@ export function useVoteSubmission({
             }
 
             // ── Success — extract data from RPC response ────────
+            trackEvent(ANALYTICS_EVENTS.TAGDEER_GIVEN, {
+                tagdeer_type: type,
+                signed_in: !!user?.id,
+                flagged: isFlagged,
+            });
             const weight = result.weight;
             const logId = result.log_id;
             const createdAt = result.created_at;
@@ -239,6 +245,7 @@ export function useVoteSubmission({
                 
                 // Phase 4: Coupon Award Event
                 if (result.coupon_awarded) {
+                    trackEvent(ANALYTICS_EVENTS.COUPON_RECEIVED, { channel: 'pool' });
                     window.dispatchEvent(new CustomEvent('trust-ledger-coupon', { detail: result.coupon_awarded }));
                 }
             }

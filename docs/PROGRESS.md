@@ -39,6 +39,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **Done, live** | PR #27, #28 | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
 | P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); **P3b done, live on both** (DB applied 2026-12-13) | PR #29, #35 | `docs/releases/2026-12-15-vote-audit-p3a.md`, `docs/releases/2026-12-15-vote-audit-p3b.md`. Also fixes the Gader Index trigger (weights + flags count). Switch: `platform_config.vote_audit_auto_confirm` | Can run alongside P2 |
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
+| A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done**, waits for the owner's Measurement ID in Vercel | A1 PR | `docs/releases/2026-12-13-ga4-analytics.md` (owner steps inside) |
+| W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | Planned (proposed) | | Android/desktop fully; iPhone only from iOS 16.4 once added to the Home Screen. Needs VAPID keys (edge-function secret) |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
@@ -52,7 +54,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | A1: GA4 site analytics + key events | `claude/amazing-noether-faowgo` | 2026-12-13 | `src/app/layout.jsx`, new `src/lib/analytics.js` + `src/components/analytics/`, `next.config.js` CSP, vote/login call sites, privacy page |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -104,6 +105,17 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-13 (GA4) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Owner asked for GA4 tracking and whether a PWA with push notifications is possible.
+  - A1:
+    - GA4 site-wide via `GoogleAnalytics` in the root layout, gated by `NEXT_PUBLIC_GA_MEASUREMENT_ID`;
+    - public site only (no staging, previews or portals);
+    - events through `trackEvent` in `src/lib/analytics.js`, which drops personal parameters and sends only to Tagdeer's property;
+    - CSP widened for GA4 hits; privacy policy section 9 (v1.3).
+  - Use `trackEvent` for any new event; never send ids, names, phones or Tagdeer text.
+  - Browser check: the tag loads on a public host and not on `admin.*`. CSP `upgrade-insecure-requests` blocks a plain-http local test (use `bypassCSP`).
+  - W1 (PWA + Web Push) added to the roadmap as a proposal.
 
 - **2026-12-13 (P3b) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Owner answered Q-05 (D-17) and said to proceed.
