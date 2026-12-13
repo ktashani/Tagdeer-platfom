@@ -52,6 +52,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | P3b: auto-confirm when D-03 rule holds + Gader clawback (D-17) | `claude/amazing-noether-faowgo` | 2026-12-13 | new migration `2026121500020x_vote_audit_p3b*`, `run_vote_audit`, `admin_confirm/reverse_vote_fraud`, Gader ledger, `/admin/vote-audit` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -75,12 +76,12 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-14 | 2026-12-13 | Disconnect the Netlify project `tagdeer`; Vercel is the only host (answer to Q-01). Owner does it in Netlify/GitHub settings; until then its failing checks on PRs are ignored. |
 | D-15 | 2026-12-13 | Staging matches production for sign-up: every new account gets a profile (answer to Q-02; `20261214000200`). |
 | D-16 | 2026-12-13 | Branch rule: one branch per item from `Staging`, PRs into `Staging`, owner-approved release `Staging` → `main`. The `refactor-nextjs-phase2` rule is retired (answer to Q-03). |
+| D-17 | 2026-12-13 | Confirmed fraud also takes back the Gader the account earned from Tagdeer and pool redemptions; reversing gives it back (answer to Q-05). |
 
 ## 5. Open questions for the owner
 
 | # | Raised | Question | Raised by |
 | --- | --- | --- | --- |
-| Q-05 | 2026-12-13 | When fraud is confirmed, should the account also lose the Gader it earned (from Tagdeer and pool redemptions)? D-04 covers coupons and vote weights only, so P3a leaves Gader as is. | Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`) |
 
 ## 6. Environment facts and gotchas
 
