@@ -4,8 +4,8 @@
 --
 -- 1. storage.buckets / storage.objects are created by the storage-api service,
 --    which the bare Postgres test container does not run.
--- 2. profiles.vip_tier and a unique index on subscription_tiers.name exist on staging/production but no migration creates it
---    (it was added outside the migration history).
+-- (profiles.user_id / vip_tier and the subscription_tiers index now come from
+--  20260315000301_baseline_hosted_schema_drift.sql.)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS storage.buckets (

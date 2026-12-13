@@ -4,20 +4,25 @@ For the project owner and the coding agent that continues this work.
 Last state: branch `claude/amazing-noether-faowgo` (contains everything on `Staging` and `main`).
 Release notes: `docs/releases/2026-12-12-loyalty-p0.md`.
 
-## Where things stand
+## Where things stand (2026-12-13)
 
 | Step | Status |
 | --- | --- |
-| P0 migration, frontend, tests, rollback script | Done, pushed |
-| Verified on a local replay of all migrations (tests, build, benchmark, rollback) | Done |
-| Applied to **staging** database | **Not done** — needs your access |
-| Frontend on staging (Vercel) | **Not done** — needs PR merge |
-| Smoke test on staging | Not done |
-| Production | Not done |
+| P0 migration, frontend, tests, rollback script | Done, merged into `Staging` (PR #20) |
+| **Staging** database | P0 applied by the owner; agent verified 17/17 OK through the Supabase connector |
+| Staging edge functions | `whatsapp-otp-verify` (link mode) and `coupon-expiry-cron` deployed 2026-12-12 |
+| **Production** database | Not applied. Pre-flight OK; full release rehearsed inside a rolled-back transaction: 17/17 OK, nothing kept |
+| Production edge functions | Still the old `whatsapp-otp-verify` (2026-12-10) — deploy together with the database release |
+| C2 CI, C1 phone fix | Done |
+| C3 baseline migration + security-advisor fixes | Done (`20260315000301`, `20261213000100`), tested locally and rehearsed on both projects |
+| E2E (Playwright) | Auth suite fixed: 6/6 pass locally against `next dev`. Live-staging financial suite runs only when its QA-account secrets are set |
 
-Why it stopped: the cloud session that built this had no Supabase credentials and
-no network access to `supabase.co`, and opening/merging pull requests needs your
-approval.
+Production release, in order (owner approves each):
+1. Paste `supabase/tests/staging/one_paste_apply.sql` into the **production** SQL editor (baseline + P0 + advisor fixes, one transaction; all rows OK).
+   Run it on **staging** too — it adds the two new migrations there.
+2. Deploy `whatsapp-otp-verify` and `coupon-expiry-cron` to production.
+3. Merge `Staging` → `main` (fast-forward; Vercel deploys production).
+4. Make sure `coupon-expiry-cron` is called hourly (neither project has `pg_cron`), see A4.
 
 ---
 
@@ -95,7 +100,7 @@ Paste this section to your agent. It is written to be followed literally.
 - Ask the owner before anything irreversible on a hosted database.
 
 ### B0. No CLI or database URL? One paste in the dashboard
-`supabase/tests/staging/one_paste_apply.sql` = pre-flight + migration + verification.
+`supabase/tests/staging/one_paste_apply.sql` = pre-flight + every release migration + verification. Regenerate it with `python3 supabase/tests/staging/build_one_paste.py` after changing a release migration.
 Supabase dashboard → project → *SQL Editor* → paste the whole file → *Run*.
 - Pre-flight problem → stops with `PRE-FLIGHT FAILED (nothing was changed): …`.
 - Success → a table where every row is `OK` (one `INFO` row about reminders).
@@ -182,7 +187,7 @@ email/Google users from walk-in and apology coupons.
 - Add a job with service container `supabase/postgres:17.6.1.063` that runs
   `supabase/tests/replay.sh`.
 
-### C3. Baseline migration for schema drift (needs A6.2)
+### C3. Baseline migration for schema drift — DONE (`20260315000301`)
 Add `IF NOT EXISTS` definitions for what hosted projects have but no migration
 creates: `profiles.user_id` (copy type/default from production), the
 `subscription_tiers.name` unique index and id default. Leave `profiles.role` as is

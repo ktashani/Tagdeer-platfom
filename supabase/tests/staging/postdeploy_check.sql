@@ -42,7 +42,18 @@ WITH checks(check_name, ok) AS (
     ('profile guard blocks phone_verified',
         (SELECT prosrc LIKE '%phone_verified%' FROM pg_proc WHERE proname = 'protect_profile_sensitive_columns')),
     ('no campaign without validity_days',
-        NOT EXISTS (SELECT 1 FROM public.merchant_coupons WHERE validity_days IS NULL))
+        NOT EXISTS (SELECT 1 FROM public.merchant_coupons WHERE validity_days IS NULL)),
+    ('baseline: member numbers unique',
+        to_regclass('public.profiles_user_id_key') IS NOT NULL),
+    ('baseline: subscription_tiers.name unique',
+        to_regclass('public.subscription_tiers_name_key') IS NOT NULL),
+    ('advisor: search_path pinned on guard functions',
+        (SELECT bool_and(COALESCE(proconfig @> ARRAY['search_path=public'], false)) FROM pg_proc
+         WHERE pronamespace = 'public'::regnamespace
+           AND proname IN ('protect_profile_sensitive_columns', 'prevent_admin_role_demotion', '_campaign_channel_limit'))),
+    ('advisor: trigger functions not callable over the API',
+        NOT has_function_privilege('anon', 'public.enforce_merchant_coupon_tier_rules()', 'EXECUTE')
+        AND NOT has_function_privilege('authenticated', 'public.enforce_merchant_coupon_tier_rules()', 'EXECUTE'))
 )
 SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
 FROM checks

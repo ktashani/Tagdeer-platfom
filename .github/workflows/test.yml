@@ -80,19 +80,21 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium
 
-      # `next build` / `next start` must run with NODE_ENV=production; the workflow-level
-      # NODE_ENV=development makes prerendering fail ("reading 'useState'" on /auth/callback).
-      - name: Build Next.js
+      # The auth E2E tests use the development-only WhatsApp "DEV BYPASS" login,
+      # which a production build compiles out, so they run against `next dev`.
+      # (The production build is checked by the Vercel deployment on every push.)
+      - name: Start dev server & run tests
         env:
-          NODE_ENV: production
-        run: npm run build
-
-      - name: Start server & run tests
-        env:
-          NODE_ENV: production
+          NODE_ENV: development
+          TEST_MERCHANT_EMAIL: ${{ secrets.TEST_MERCHANT_EMAIL }}
+          TEST_MERCHANT_PASSWORD: ${{ secrets.TEST_MERCHANT_PASSWORD }}
+          TEST_ADMIN_EMAIL: ${{ secrets.TEST_ADMIN_EMAIL }}
+          TEST_ADMIN_PASSWORD: ${{ secrets.TEST_ADMIN_PASSWORD }}
         run: |
-          npm run start &
-          npx wait-on http://localhost:3000 --timeout 30000
+          npm run dev &
+          npx wait-on http://localhost:3000 --timeout 120000
+          # Compile the routes the tests open before the 30 s test timeout starts.
+          for path in / /profile; do curl -s -o /dev/null --max-time 120 "http://localhost:3000$path"; done
           npx playwright test
 
       - name: Upload test artifacts
