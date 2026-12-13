@@ -21,14 +21,14 @@ supabase/tests/replay.sh            # replays every migration, then runs *.test.
 
 ## Known drift between hosted projects and the migration history
 
-The hosted projects contain objects no migration creates. `replay.sh` patches
-these so the history replays; production is unaffected:
+The hosted projects contained objects no migration created. The baseline migration now adds them; `replay.sh` only patches
+the stray lines below and the storage stubs in `drift_fixups.sql`:
 
 | Object | On hosted projects | From migrations alone |
 | --- | --- | --- |
-| `profiles.vip_tier` | exists | missing (added by `20261212000100`) |
+| `profiles.vip_tier` | exists | added by baseline `20260315000301` |
 | `profiles.phone_verified` | exists | missing (added by `20261212000100`) |
-| `profiles.user_id` (member number) | exists | missing |
-| `profiles.role` | text | `user_role` enum |
-| unique index on `subscription_tiers.name`, id default | exist | missing |
+| `profiles.user_id` (member number) | exists | added by baseline `20260315000301` |
+| `profiles.role` | `user_role` enum | `user_role` enum (no drift) |
+| unique index on `subscription_tiers.name`, id default | exist (`id` is uuid on staging, text on production) | added by baseline `20260315000301` |
 | `20260521234000_coupon_engine_security_fixes.sql` lines 7–8 | — | stray uncommented notes (syntax error) |

@@ -23,12 +23,6 @@ apply() {
     # Lines 7-8 of this file are uncommented notes; staging received it by hand.
     20260521234000_coupon_engine_security_fixes.sql)
       sed -E '7,8s/^/-- /' "$src" > "$TMP/$f"; src="$TMP/$f" ;;
-    # Hosted projects have a unique index on subscription_tiers.name and an id default; no migration adds them.
-    20260325000800_w5b_scale_subscription_lifecycle.sql)
-      "${PSQL[@]}" -c "CREATE UNIQUE INDEX IF NOT EXISTS subscription_tiers_name_key ON public.subscription_tiers(name); ALTER TABLE public.subscription_tiers ALTER COLUMN id SET DEFAULT lower(gen_random_uuid()::text)" >/dev/null ;;
-    # profiles.vip_tier exists on hosted projects but no migration adds it.
-    20260520000100_qa_audit_fixes.sql)
-      "${PSQL[@]}" -c "ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS vip_tier text DEFAULT 'Bronze'" >/dev/null ;;
   esac
   "${PSQL[@]}" -f "$src" > "$TMP/out.log" 2>&1
 }

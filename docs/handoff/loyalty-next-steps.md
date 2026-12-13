@@ -4,20 +4,25 @@ For the project owner and the coding agent that continues this work.
 Last state: branch `claude/amazing-noether-faowgo` (contains everything on `Staging` and `main`).
 Release notes: `docs/releases/2026-12-12-loyalty-p0.md`.
 
-## Where things stand
+## Where things stand (2026-12-13)
 
 | Step | Status |
 | --- | --- |
-| P0 migration, frontend, tests, rollback script | Done, pushed |
-| Verified on a local replay of all migrations (tests, build, benchmark, rollback) | Done |
-| Applied to **staging** database | **Not done** — needs your access |
-| Frontend on staging (Vercel) | **Not done** — needs PR merge |
-| Smoke test on staging | Not done |
-| Production | Not done |
+| P0 migration, frontend, tests, rollback script | Done, merged into `Staging` (PR #20) |
+| **Staging** database | All four migrations applied and recorded (`20260315000301`, `20261212000100`, `20261213000100`, `20261213000200`). Post-deploy 22/22 OK; 14-step business smoke test (rolled back) all correct |
+| Staging edge functions | `whatsapp-otp-verify` v12 (link mode), `coupon-expiry-cron` v3 |
+| **Production** database | Applied 2026-12-13 in one transaction, same four versions recorded. Post-deploy 22/22 OK; same 14-step smoke test (rolled back) all correct; no test data left |
+| Production edge functions | `whatsapp-otp-verify` v5 (link mode, same code as staging), `coupon-expiry-cron` v2 (identical hash to staging) |
+| Coupon jobs | pg_cron on both projects: `expire_coupons_batch` at :07, `notify_expiring_coupons` at :17 every hour |
+| C2 CI, C1 phone fix, C3 baseline + advisor fixes | Done |
+| E2E (Playwright) | Auth suite 6/6. Live-staging financial suite runs only when its QA-account secrets are set |
+| App code | `Staging` → `main` merge releases the new frontend (Vercel) |
 
-Why it stopped: the cloud session that built this had no Supabase credentials and
-no network access to `supabase.co`, and opening/merging pull requests needs your
-approval.
+Known differences between the two databases (not loyalty bugs):
+- Staging has no `handle_new_user` trigger on `auth.users`; e-mail sign-ups there get no profile row until OAuth/WhatsApp creates one. Production has it.
+- Production has `guard_role_change` (only `super_admin` may change roles) and `businesses.region`/`category` are NOT NULL.
+
+Next phase: P1 (C4 pool vs merchant data-model split), then C5–C7 (vote audit, Odoo 17 connector, fraud voiding).
 
 ---
 
@@ -95,7 +100,7 @@ Paste this section to your agent. It is written to be followed literally.
 - Ask the owner before anything irreversible on a hosted database.
 
 ### B0. No CLI or database URL? One paste in the dashboard
-`supabase/tests/staging/one_paste_apply.sql` = pre-flight + migration + verification.
+`supabase/tests/staging/one_paste_apply.sql` = pre-flight + every release migration + verification. Regenerate it with `python3 supabase/tests/staging/build_one_paste.py` after changing a release migration.
 Supabase dashboard → project → *SQL Editor* → paste the whole file → *Run*.
 - Pre-flight problem → stops with `PRE-FLIGHT FAILED (nothing was changed): …`.
 - Success → a table where every row is `OK` (one `INFO` row about reminders).
@@ -182,7 +187,7 @@ email/Google users from walk-in and apology coupons.
 - Add a job with service container `supabase/postgres:17.6.1.063` that runs
   `supabase/tests/replay.sh`.
 
-### C3. Baseline migration for schema drift (needs A6.2)
+### C3. Baseline migration for schema drift — DONE (`20260315000301`)
 Add `IF NOT EXISTS` definitions for what hosted projects have but no migration
 creates: `profiles.user_id` (copy type/default from production), the
 `subscription_tiers.name` unique index and id default. Leave `profiles.role` as is
