@@ -9,20 +9,20 @@ Release notes: `docs/releases/2026-12-12-loyalty-p0.md`.
 | Step | Status |
 | --- | --- |
 | P0 migration, frontend, tests, rollback script | Done, merged into `Staging` (PR #20) |
-| **Staging** database | P0 applied by the owner; agent verified 17/17 OK through the Supabase connector |
-| Staging edge functions | `whatsapp-otp-verify` (link mode) and `coupon-expiry-cron` deployed 2026-12-12 |
-| **Production** database | Not applied. Pre-flight OK; full release rehearsed inside a rolled-back transaction: 17/17 OK, nothing kept |
-| Production edge functions | Still the old `whatsapp-otp-verify` (2026-12-10) — deploy together with the database release |
-| C2 CI, C1 phone fix | Done |
-| C3 baseline migration + security-advisor fixes | Done (`20260315000301`, `20261213000100`), tested locally and rehearsed on both projects |
-| E2E (Playwright) | Auth suite fixed: 6/6 pass locally against `next dev`. Live-staging financial suite runs only when its QA-account secrets are set |
+| **Staging** database | All four migrations applied and recorded (`20260315000301`, `20261212000100`, `20261213000100`, `20261213000200`). Post-deploy 22/22 OK; 14-step business smoke test (rolled back) all correct |
+| Staging edge functions | `whatsapp-otp-verify` v12 (link mode), `coupon-expiry-cron` v3 |
+| **Production** database | Applied 2026-12-13 in one transaction, same four versions recorded. Post-deploy 22/22 OK; same 14-step smoke test (rolled back) all correct; no test data left |
+| Production edge functions | `whatsapp-otp-verify` v5 (link mode, same code as staging), `coupon-expiry-cron` v2 (identical hash to staging) |
+| Coupon jobs | pg_cron on both projects: `expire_coupons_batch` at :07, `notify_expiring_coupons` at :17 every hour |
+| C2 CI, C1 phone fix, C3 baseline + advisor fixes | Done |
+| E2E (Playwright) | Auth suite 6/6. Live-staging financial suite runs only when its QA-account secrets are set |
+| App code | `Staging` → `main` merge releases the new frontend (Vercel) |
 
-Production release, in order (owner approves each):
-1. Paste `supabase/tests/staging/one_paste_apply.sql` into the **production** SQL editor (baseline + P0 + advisor fixes, one transaction; all rows OK).
-   Run it on **staging** too — it adds the two new migrations there.
-2. Deploy `whatsapp-otp-verify` and `coupon-expiry-cron` to production.
-3. Merge `Staging` → `main` (fast-forward; Vercel deploys production).
-4. Coupon expiry + reminders: `20261213000200` enables pg_cron and schedules both hourly (A4 no longer needed).
+Known differences between the two databases (not loyalty bugs):
+- Staging has no `handle_new_user` trigger on `auth.users`; e-mail sign-ups there get no profile row until OAuth/WhatsApp creates one. Production has it.
+- Production has `guard_role_change` (only `super_admin` may change roles) and `businesses.region`/`category` are NOT NULL.
+
+Next phase: P1 (C4 pool vs merchant data-model split), then C5–C7 (vote audit, Odoo 17 connector, fraud voiding).
 
 ---
 
