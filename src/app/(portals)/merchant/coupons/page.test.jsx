@@ -35,11 +35,21 @@ vi.mock('@/context/providers/ActiveBusinessProvider', () => ({
     useActiveBusiness: () => stableBusiness,
 }));
 
+vi.mock('next/navigation', () => ({
+    usePathname: () => '/merchant/coupons',
+}));
+
 vi.mock('@/components/merchant/LoyaltyCouponsPlaybook', () => ({
     default: ({ poolCount, walkInCount }) => <div data-testid="playbook">{`pool:${poolCount} walk:${walkInCount}`}</div>,
 }));
 
 import CouponCommandCenter from './page';
+
+// merchant_coupons honours `.in('distribution_rule', [...])`, like the database does.
+const byChannel = (rows) => (calls) => {
+    const filter = calls.find(c => c[0] === 'in' && c[1] === 'distribution_rule');
+    return filter ? rows.filter(r => filter[2].includes(r.distribution_rule)) : rows;
+};
 
 describe('Coupon command center', () => {
     beforeEach(() => {
@@ -52,16 +62,80 @@ describe('Coupon command center', () => {
             campaignRow({ id: 'c2', distribution_rule: 'PUBLIC_POOL', title: 'Pool' }),
             campaignRow({ id: 'c3', distribution_rule: 'RESOLUTION_ONLY', title: 'Sorry' }),
         ];
-        queryMock = createQueryMock({ merchant_coupons: rows, subscriptions: { tier: 'Pro' } });
+        queryMock = createQueryMock({ merchant_coupons: byChannel(rows), subscriptions: { tier: 'Pro' } });
         render(<CouponCommandCenter />);
 
         await waitFor(() => expect(screen.getByTestId('playbook')).toHaveTextContent('pool:1 walk:1'));
         expect(screen.getAllByText(/Coupons valid 14 days/).length).toBeGreaterThan(0);
     });
 
-    it('archives (not deletes) a campaign that already issued coupons', async () => {
-        queryMock = createQueryMock({ merchant_coupons: [campaignRow({ claimed_count: 3 })], subscriptions: null });
+    it('opens on the Grow tab with pool campaigns only, and switches to Counter & disputes', async () => {
+        const rows = [
+            campaignRow({ id: 'c1', distribution_rule: 'VIP_SCAN', title: 'Walk-in coffee' }),
+            campaignRow({ id: 'c2', distribution_rule: 'PUBLIC_POOL', title: 'Pool promo' }),
+            campaignRow({ id: 'c3', distribution_rule: 'RESOLUTION_ONLY', title: 'Sorry gift' }),
+        ];
+        queryMock = createQueryMock({
+            merchant_coupons: byChannel(rows),
+            subscriptions: { tier: 'Pro' },
+            redemption_events: [{ program_id: 'c2', gader_awarded: 15 }, { program_id: 'c2', gader_awarded: 15 }],
+        });
         render(<CouponCommandCenter />);
+
+        await waitFor(() => screen.getByText('Pool promo'));
+        expect(screen.queryByText('Walk-in coffee')).not.toBeInTheDocument();
+        expect(screen.getByRole('tab', { name: /Grow/ })).toHaveAttribute('aria-selected', 'true');
+        expect(queryMock.calls('merchant_coupons')).toContainEqual(['in', 'distribution_rule', ['PUBLIC_POOL']]);
+        await waitFor(() => expect(screen.getByTestId('tab-count-counter')).toHaveTextContent('2'));
+        expect(screen.getByTestId('tab-count-grow')).toHaveTextContent('1');
+        await waitFor(() => expect(screen.getByTestId('redeemed-c2')).toHaveTextContent('2'));
+        expect(screen.getByTestId('grow-summary')).toHaveTextContent('30 Gader');
+
+        fireEvent.click(screen.getByRole('tab', { name: /Counter & disputes/ }));
+        await waitFor(() => screen.getByText('Walk-in coffee'));
+        expect(screen.getByText('Sorry gift')).toBeInTheDocument();
+        expect(screen.queryByText('Pool promo')).not.toBeInTheDocument();
+        expect(queryMock.calls('merchant_coupons')).toContainEqual(['in', 'distribution_rule', ['VIP_SCAN', 'RESOLUTION_ONLY']]);
+        expect(screen.getByText(/Resolution inbox/).closest('a')).toHaveAttribute('href', '/merchant/inbox');
+    });
+
+    it('offers only the current tab\'s channels when creating, and saves within that family', async () => {
+        const rpc = vi.fn().mockResolvedValue({ data: { success: true }, error: null });
+        stableCtx.supabase.rpc = rpc;
+        queryMock = createQueryMock({ merchant_coupons: byChannel([]), subscriptions: { tier: 'Pro' } });
+        render(<CouponCommandCenter />);
+
+        await waitFor(() => screen.getByRole('tab', { name: /Counter & disputes/ }));
+        fireEvent.click(screen.getByRole('tab', { name: /Counter & disputes/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Create Campaign/ }));
+
+        await waitFor(() => screen.getByTestId('channel-option-VIP_SCAN'));
+        expect(screen.getByTestId('channel-option-RESOLUTION_ONLY')).toBeInTheDocument();
+        expect(screen.queryByTestId('channel-option-PUBLIC_POOL')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('Launch Campaign'));
+        await waitFor(() => expect(rpc).toHaveBeenCalledWith('enforce_subscription_campaign_limits', expect.objectContaining({ p_distribution_rule: 'VIP_SCAN' })));
+        await waitFor(() => {
+            const insert = queryMock.calls('merchant_coupons').find(c => c[0] === 'insert');
+            expect(insert?.[1]?.[0]?.distribution_rule).toBe('VIP_SCAN');
+        });
+    });
+
+    it('lets an edited campaign change channel only within its family', async () => {
+        queryMock = createQueryMock({ merchant_coupons: byChannel([campaignRow({ id: 'c1', distribution_rule: 'VIP_SCAN' })]), subscriptions: null });
+        render(<CouponCommandCenter />);
+
+        fireEvent.click(await screen.findByRole('tab', { name: /Counter & disputes/ }));
+        fireEvent.click(await screen.findByText('Edit'));
+        const select = await screen.findByTestId('edit-channel');
+        const values = [...select.querySelectorAll('option')].map(o => o.value);
+        expect(values).toEqual(['VIP_SCAN', 'RESOLUTION_ONLY']);
+    });
+
+    it('archives (not deletes) a campaign that already issued coupons', async () => {
+        queryMock = createQueryMock({ merchant_coupons: byChannel([campaignRow({ claimed_count: 3 })]), subscriptions: null });
+        render(<CouponCommandCenter />);
+        fireEvent.click(await screen.findByRole('tab', { name: /Counter & disputes/ }));
 
         await waitFor(() => screen.getByText('Archive'));
         expect(screen.queryByText('Del')).not.toBeInTheDocument();
@@ -72,7 +146,7 @@ describe('Coupon command center', () => {
     });
 
     it('still allows deleting a campaign that never issued a coupon', async () => {
-        queryMock = createQueryMock({ merchant_coupons: [campaignRow({ claimed_count: 0 })], subscriptions: null });
+        queryMock = createQueryMock({ merchant_coupons: byChannel([campaignRow({ claimed_count: 0, distribution_rule: 'PUBLIC_POOL' })]), subscriptions: null });
         render(<CouponCommandCenter />);
 
         await waitFor(() => screen.getByText('Del'));

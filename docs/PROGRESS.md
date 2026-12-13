@@ -36,9 +36,9 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | C2 | CI: Vitest, SQL replay + tests, Playwright E2E | **Done** | PR #20, #21 | E2E financial suite needs `TEST_MERCHANT_*` / `TEST_ADMIN_*` secrets |
 | C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
 | P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **Done, live on both** (DB applied 2026-12-13) | PR #23 | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
-| P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs; stamp cards in wallet | **Next** | | Most of P2's rules already shipped in P0 |
+| P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **In review** | `claude/amazing-noether-faowgo` | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
 | P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | Planned | | Can run alongside P2 |
-| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards + imported codes from Pro |
+| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
@@ -101,6 +101,11 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-13 (night) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Released PR #25 → `main` as PR #26 (Vercel production green).
+  - P2 rest: merchant coupons page split into **Grow** (pool) and **Counter & disputes** (walk-in + apology) tabs; each tab lists, creates and edits only its own channels; cards show uses from `redemption_events`. New `src/lib/campaignChannels.js`, `CampaignChannelTabs`. No DB change.
+  - Stamp cards moved from P2 to P4: there is no stamp mechanic yet (`mechanic` only allows `coupon`).
 
 - **2026-12-13 (evening) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Owner answered Q-01..Q-03 (D-14..D-16).
