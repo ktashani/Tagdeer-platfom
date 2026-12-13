@@ -19,6 +19,7 @@ RELEASE = [
     "20260315000301_baseline_hosted_schema_drift.sql",
     "20261212000100_loyalty_p0_scan_integrity_and_channels.sql",
     "20261213000100_loyalty_p0_security_advisor_fixes.sql",
+    "20261213000200_schedule_coupon_jobs.sql",
 ]
 
 
@@ -99,7 +100,7 @@ SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
 FROM checks
 UNION ALL
 SELECT 'reminders: ' || CASE WHEN EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron')
-        THEN 'pg_cron schedules them hourly' ELSE 'pg_cron not installed - use coupon-expiry-cron edge function' END,
+        THEN 'pg_cron: ' || (SELECT count(*) FROM pg_catalog.pg_extension WHERE extname = 'pg_cron')::text || ' - check cron.job for expire_coupons_batch / notify_expiring_coupons' ELSE 'pg_cron not installed - use coupon-expiry-cron edge function' END,
        'INFO'
 ORDER BY 2, 1;
 """)

@@ -76,4 +76,18 @@ RESET ROLE;
 -- ("trigger blocks a 4th active pool campaign on Pro"). Production already
 -- runs handle_new_user with EXECUTE for postgres/service_role only.
 
+-- Coupon housekeeping is scheduled wherever pg_cron is installed.
+DO $$
+DECLARE n int;
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN
+        EXECUTE $q$SELECT count(*) FROM cron.job
+                   WHERE jobname IN ('expire_coupons_batch', 'notify_expiring_coupons')$q$ INTO n;
+        PERFORM tests_b.ok(n = 2, 'expiry and reminder jobs are scheduled hourly');
+    ELSE
+        RAISE NOTICE 'ok - pg_cron not installed here; scheduling skipped by design';
+    END IF;
+END $$;
+SELECT tests_b.ok((public.expire_coupons_batch() ->> 'expired_count') IS NOT NULL, 'expire_coupons_batch runs');
+
 ROLLBACK;

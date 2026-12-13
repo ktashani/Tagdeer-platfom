@@ -22,7 +22,7 @@ Production release, in order (owner approves each):
    Run it on **staging** too — it adds the two new migrations there.
 2. Deploy `whatsapp-otp-verify` and `coupon-expiry-cron` to production.
 3. Merge `Staging` → `main` (fast-forward; Vercel deploys production).
-4. Make sure `coupon-expiry-cron` is called hourly (neither project has `pg_cron`), see A4.
+4. Coupon expiry + reminders: `20261213000200` enables pg_cron and schedules both hourly (A4 no longer needed).
 
 ---
 
