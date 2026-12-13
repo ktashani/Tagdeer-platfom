@@ -51,6 +51,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | SEO: per-page canonicals/metadata, server-rendered home links, no thin hub pages | `claude/amazing-noether-faowgo` | 2026-12-13 | `src/app/layout.jsx`, `src/app/sitemap.js`, `src/app/(consumer)/**/layout.jsx` + home `page.jsx`, `src/lib/seo*.js`, `DirectorySeoHub` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
