@@ -17,11 +17,11 @@ fix this file in the same PR.
 | | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
-| App commit | `f0d0262` (PR #27) | `590a3c5` (PR #28) |
-| Last DB migration recorded | `20261214000200_align_new_user_trigger` | `20261214000200_align_new_user_trigger` |
-| Post-deploy check | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) |
+| App commit | `c7f43ea` (PR #29) | `590a3c5` (PR #28) |
+| Last DB migration recorded | `20261215000100_vote_audit_p3a` | `20261214000200_align_new_user_trigger` |
+| Post-deploy check | 31/31 OK + P3a confirm/reverse smoke test (rolled back) (2026-12-13) | 26/26 OK + P1 smoke test (rolled back) (2026-12-13) |
 | Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2 (same code as staging) |
-| Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly | same |
+| Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly; `run_vote_audit` daily 01:41 | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly |
 
 Update this table whenever you deploy anything. Never deploy to production without the owner's go-ahead in the conversation.
 
@@ -37,7 +37,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
 | P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **Done, live on both** (DB applied 2026-12-13) | PR #23 | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **Done, live** | PR #27, #28 | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
-| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a in review** (detect + review); P3b auto-ban next | `claude/amazing-noether-faowgo` | `docs/releases/2026-12-15-vote-audit-p3a.md`. Also fixes the Gader Index trigger (weights + flags count) | Can run alongside P2 |
+| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on staging** (production waits for owner go-ahead); P3b auto-ban next | PR #29 | `docs/releases/2026-12-15-vote-audit-p3a.md`. Also fixes the Gader Index trigger (weights + flags count) | Can run alongside P2 |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
@@ -111,7 +111,10 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
     - suspended accounts can't vote.
   - Gader Index fix: one score trigger (`refresh_business_gader_index`); weights and flags now count; the 1.2× redeemed bonus is gone.
   - Staging rehearsal (rolled back): 7 of 13 businesses change score, mostly stale rows; 0 cases on staging data.
-  - Not applied to any hosted DB yet. Production apply needs the owner's go-ahead.
+  - PR #29 merged into `Staging`.
+  - Applied `20261215000100` to **staging**: 31/31 checks; audit run gave 0 cases; confirm → reverse smoke test (rolled back) restored weights, score and status exactly.
+  - Production apply and the `Staging` → `main` release wait for the owner's go-ahead.
+  - Flaky test: `LoginModal.test.jsx` (Email OTP consent) failed once in CI and passed on re-run.
   - Raised Q-05 (Gader clawback).
 
 - **2026-12-13 (night) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
