@@ -73,7 +73,24 @@ WITH checks(check_name, ok) AS (
         AND NOT EXISTS (SELECT 1 FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.id = u.id))),
     ('P1: read-model views present',
         to_regclass('public.loyalty_programs') IS NOT NULL AND to_regclass('public.entitlements') IS NOT NULL
-        AND to_regclass('public.visit_events') IS NOT NULL)
+        AND to_regclass('public.visit_events') IS NOT NULL),
+    ('P3a: one Gader Index trigger on logs (weighted, flagged and weight-0 excluded)',
+        (SELECT count(*) FROM pg_trigger WHERE tgrelid = 'public.logs'::regclass
+           AND tgname IN ('trg_update_business_score', 'trg_recalculate_scores')) = 1
+        AND to_regprocedure('public.refresh_business_gader_index(uuid)') IS NOT NULL),
+    ('P3a: suspended accounts cannot give a Tagdeer',
+        EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.logs'::regclass
+                  AND tgname = 'trg_block_votes_from_banned_accounts' AND NOT tgisinternal)),
+    ('P3a: vote audit tables locked down',
+        COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.vote_audit_cases')), false)
+        AND COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.vote_audit_signals')), false)
+        AND COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.vote_audit_actions')), false)
+        AND NOT has_table_privilege('authenticated', 'public.vote_audit_cases', 'UPDATE')
+        AND NOT has_table_privilege('authenticated', 'public.vote_audit_actions', 'INSERT')
+        AND NOT has_function_privilege('anon', 'public.run_vote_audit(integer)', 'EXECUTE')),
+    ('P3a: nightly vote audit scheduled',
+        NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron')
+        OR EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'run_vote_audit'))
 )
 SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
 FROM checks
