@@ -1,0 +1,123 @@
+# Tagdeer — shared progress board
+
+The one place every agent and person working on Tagdeer reads first and updates last.
+If something here disagrees with the code or the databases, the code and databases win:
+fix this file in the same PR.
+
+**How to use it** (full protocol in `AGENTS.md` → *Multi-agent collaboration*):
+1. Read §1–§4 before you start.
+2. Claim your item in §3 (one line) and push that change before you write code.
+3. When you finish: move the item in §2, clear your claim, add a line to §7.
+4. Owner decisions go to §4 only when the owner made them. Questions go to §5.
+
+---
+
+## 1. Live state
+
+| | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
+| --- | --- | --- |
+| App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
+| App commit | `185ecea` (PR #21) | `0652ad0` (PR #22) |
+| Last DB migration recorded | `20261213000200_schedule_coupon_jobs` | `20261213000200_schedule_coupon_jobs` |
+| Post-deploy check | 22/22 OK (2026-12-13) | 22/22 OK (2026-12-13) |
+| Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2 (same code as staging) |
+| Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly | same |
+
+Update this table whenever you deploy anything. Never deploy to production without the owner's go-ahead in the conversation.
+
+## 2. Roadmap and status
+
+Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/handoff/loyalty-next-steps.md` Part C.
+
+| ID | Item | Status | Branch / PR | Notes |
+| --- | --- | --- | --- | --- |
+| P0 | Trust the scan: signed Gader Pass, staff-only scan, channel checks, grant window, apology rules, no Gader on direct, validity 3–90, reminders, archive not delete | **Done, live on both** | PR #20, #21, #22 | `docs/releases/2026-12-12-loyalty-p0.md` |
+| C1 | Phone verification for signed-in users (link mode) | **Done, live** | PR #20 | |
+| C2 | CI: Vitest, SQL replay + tests, Playwright E2E | **Done** | PR #20, #21 | E2E financial suite needs `TEST_MERCHANT_*` / `TEST_ADMIN_*` secrets |
+| C3 | Baseline migration for hosted drift + advisor fixes | **Done, live** | PR #21 | |
+| P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **In progress** | `claude/amazing-noether-faowgo` | See §3 |
+| P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs; stamp cards in wallet | Next after P1 | | Most of P2's rules already shipped in P0 |
+| P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | Planned | | Can run alongside P2 |
+| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards + imported codes from Pro |
+| P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
+| P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
+| P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
+
+Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
+
+## 3. Active work (claims)
+
+One row per agent/person currently working. Remove your row when you finish or stop.
+
+| Who (agent / session) | Item | Branch | Started | Expected touch points |
+| --- | --- | --- | --- | --- |
+| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | P1 data-model split | `claude/amazing-noether-faowgo` | 2026-12-13 | new migration `2026121400xxxx_*`, `supabase/tests/loyalty_p1.test.sql`, coupon RPCs |
+
+Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
+
+## 4. Decisions log (owner decisions only)
+
+| # | Date | Decision |
+| --- | --- | --- |
+| D-01 | 2026-12-12 | Two coupon families. **Pool** = acquisition (Tagdeer picks recipients). **Merchant-direct** only for **walk-in scan** and **dispute apology**. No "my customers" audience. |
+| D-02 | 2026-12-12 | A vote never earns a coupon from the business it was about. Coupon-then-vote is not blocked; it is audited (P3). |
+| D-03 | 2026-12-12 | Vote audit is automated; super_admin and admin review and can reverse. Auto-ban only when ≥3 independent signals agree, one of them a shared device or IP. |
+| D-04 | 2026-12-12 | Confirmed fraud voids **all** the account's coupons, active and redeemed; votes go to weight 0 (rows kept). |
+| D-05 | 2026-12-12 | Validity belongs to each coupon / stamp card, set per program: 3–90 days, default 14. The wallet is only a container. |
+| D-06 | 2026-12-12 | Only **pool** redemptions pay Gader. Walk-in and apology redemptions pay none. |
+| D-07 | 2026-12-12 | Apology: exactly one per complaint, verified complainer only. |
+| D-08 | 2026-12-12 | Plans: Free 1 pool (≤25 coupons, all tiers) + 1 walk-in; Pro 3 + 3, tier targeting, stamp cards, imported codes; Enterprise unlimited + Odoo. Apology never counted. |
+| D-09 | 2026-12-12 | Odoo minimum version 17 (`loyalty` module). Odoo only ever sees anonymous codes. |
+| D-10 | 2026-12-12 | Gift cards, eWallet and merchant-owned points are out of scope; Gader is the only platform currency. |
+| D-11 | 2026-12-12 | OK to fix phone verification for signed-in users, add the baseline migration, and run CI on `Staging` and `claude/**`. |
+| D-12 | 2026-12-13 | Full rollout of P0 to staging and production authorised; proceed with next phases. |
+
+## 5. Open questions for the owner
+
+| # | Raised | Question | Raised by |
+| --- | --- | --- | --- |
+| Q-01 | 2026-12-13 | The Netlify project `tagdeer` fails its preview on every PR into `main` and has no config in the repo. Disconnect it? | Claude Code |
+| Q-02 | 2026-12-13 | Staging has no `handle_new_user` trigger, so e-mail sign-ups get no profile row there (production has it). Align staging? | Claude Code |
+| Q-03 | 2026-12-13 | `AGENTS.md` still says to work on branch `refactor-nextjs-phase2`. Confirm the current rule: branch from `Staging`, PR into `Staging`, release `Staging` → `main`. | Claude Code |
+
+## 6. Environment facts and gotchas
+
+- **Supabase projects:** staging `ipjvgbxkouadovjqwncx` ("Local Trust Ledger"), production `fhxbildxtfmbcwggvxtk` ("tagdeer.app_production").
+- **Migration history is incomplete on hosted projects.** Don't use `supabase db push`. Apply new migrations as one transaction (see `supabase/tests/staging/build_one_paste.py`) and record the version in `supabase_migrations.schema_migrations`.
+- **Never edit an applied migration.** Add a new idempotent one.
+- **Hosted drift (not in migrations):**
+  - Production has `guard_role_change` (only `super_admin` changes roles), and `businesses.region` / `category` are NOT NULL.
+  - Staging has `chk_phone_verified_requires_phone`.
+  - Production `subscription_tiers.id` is text; staging's is uuid.
+- **Local DB tests:** `docker run -d --name tgdb -e POSTGRES_PASSWORD=postgres -p 55432:5432 supabase/postgres:17.6.1.063`, then `supabase/tests/replay.sh`. Use a fresh container for each run.
+- **Rehearse on a hosted DB** inside `BEGIN; … RAISE EXCEPTION` so it always rolls back.
+- **CSP:** `connect-src` allows only `https://*.supabase.co`. Local E2E mocks need a `*.supabase.co` dummy URL.
+- **Glossary (AGENTS.md):** Tagdeer, Gader, Gader Index, Migdar. Never "points", "trust score", "health score", "review" or "5-star" in UI or variable names.
+- **Secrets** never go in chat, commits or this file.
+
+## 7. Session log (newest first)
+
+Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-13 · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Applied P0 + baseline + advisor fixes + cron schedule to **production** in one transaction (22/22 checks, 14-step smoke test rolled back).
+  - Deployed the production edge functions.
+  - Merged PR #21 (→ `Staging`) and PR #22 (→ `main`); Vercel production is green.
+  - Created this board and the collaboration protocol. Started P1.
+- **2026-12-12 · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Built the loyalty design.
+  - Shipped P0 (PR #20), C1 and C2.
+  - Applied P0 to staging.
+
+## 8. Where things are
+
+| What | Where |
+| --- | --- |
+| Agent rules and glossary | `AGENTS.md` |
+| Loyalty handoff, runbooks, troubleshooting | `docs/handoff/loyalty-next-steps.md` |
+| Release notes | `docs/releases/` |
+| Migrations / rollbacks | `supabase/migrations/`, `supabase/rollback/` |
+| SQL tests, replay, post-deploy checks | `supabase/tests/` (README there) |
+| Edge functions | `supabase/functions/` |
+| E2E | `tests/e2e/` · CI in `.github/workflows/test.yml` |
+| Older planning docs (historical, may be stale) | root `*.md`: `tagdeer_execution_plan.md`, `PLATFORM_AUDIT.md`, `PHASE_2/3_INSTRUCTIONS.md`, … |
