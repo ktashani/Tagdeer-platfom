@@ -52,6 +52,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | A1: GA4 site analytics + key events | `claude/amazing-noether-faowgo` | 2026-12-13 | `src/app/layout.jsx`, new `src/lib/analytics.js` + `src/components/analytics/`, `next.config.js` CSP, vote/login call sites, privacy page |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
