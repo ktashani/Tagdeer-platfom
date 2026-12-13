@@ -2,7 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { notFound } from 'next/navigation';
 import DirectorySeoHub from '@/components/consumer/DirectorySeoHub';
 import { SEO_REGIONS, resolveRegionBySlug } from '@/lib/seoTaxonomy';
-import { getSiteUrl } from '@/lib/seo';
+import { NOINDEX_METADATA, getSiteUrl } from '@/lib/seo';
+import { fetchHubCounts, isHubIndexable } from '@/lib/seoHubs';
 
 export const revalidate = 300;
 
@@ -19,6 +20,8 @@ export async function generateMetadata({ params, searchParams }) {
         return { title: 'غير موجود | تقدير', robots: { index: false } };
     }
 
+    const indexable = isHubIndexable(await fetchHubCounts(), region.slug);
+
     const siteUrl = getSiteUrl();
     const baseUrl = `${siteUrl}/discover/${region.slug}`;
     const isEn = lang === 'en';
@@ -33,6 +36,7 @@ export async function generateMetadata({ params, searchParams }) {
     const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isEn ? `Top Businesses ${region.enIn}` : `دليل الأنشطة ${region.arIn}`)}&region=${encodeURIComponent(isEn ? region.en : region.ar)}&category=${encodeURIComponent(isEn ? 'Gader Index' : 'مؤشر القَدْر')}`;
 
     return {
+        ...(indexable ? {} : NOINDEX_METADATA),
         title,
         description,
         keywords: [

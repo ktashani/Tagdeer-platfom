@@ -38,6 +38,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P1 | Split the model: programs / code inventory / entitlements / redemption events, old tables keep working | **Done, live on both** (DB applied 2026-12-13) | PR #23 | `docs/releases/2026-12-14-loyalty-p1.md`; also closes the public read of imported codes and the downgrade vote failure |
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **Done, live** | PR #27, #28 | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
 | P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on staging** (production waits for owner go-ahead); P3b auto-ban next | PR #29 | `docs/releases/2026-12-15-vote-audit-p3a.md`. Also fixes the Gader Index trigger (weights + flags count) | Can run alongside P2 |
+| S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **In review** | `claude/amazing-noether-faowgo` | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
@@ -51,7 +52,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude Code — session `01RF1Wwqq5mhTPN1WsxoUvaz` | SEO: per-page canonicals/metadata, server-rendered home links, no thin hub pages | `claude/amazing-noether-faowgo` | 2026-12-13 | `src/app/layout.jsx`, `src/app/sitemap.js`, `src/app/(consumer)/**/layout.jsx` + home `page.jsx`, `src/lib/seo*.js`, `DirectorySeoHub` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -103,6 +103,17 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-13 (SEO) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
+  - Owner asked for SEO before the P3a production release.
+  - Found:
+    - a site-wide canonical pointing every page without metadata at the home page;
+    - a client-only home page;
+    - empty City × Category hubs in the sitemap;
+    - no noindex on the portals in production.
+  - Fixed all four (S1). Production has 185 businesses, all with published storefronts.
+  - Hub counts live in `src/lib/seoHubs.js`; use it for any new listing page.
+  - The home page is now a server `page.jsx` wrapping `HomeClient.jsx`.
 
 - **2026-12-13 (late night) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Released P2 (PR #28 → `main`, Vercel production green).
