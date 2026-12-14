@@ -17,7 +17,7 @@ fix this file in the same PR.
 | | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
-| App commit | `53d90ed` (PR #35) | release PR `Staging` → `main` (P3b) |
+| App commit | `cc84d0a` (PR #38) | release PR #39 `Staging` → `main` (A1 GA4), Vercel production ready 2026-12-14 |
 | Last DB migration recorded | `20261215000200_vote_audit_p3b` | `20261215000200_vote_audit_p3b` |
 | Post-deploy check | 33/33 OK + P3b auto-confirm → reverse smoke test (rolled back) (2026-12-13) | P3b checks OK, rehearsed (rolled back) then applied; advisor no errors (2026-12-13) |
 | Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2 (same code as staging) |
@@ -39,8 +39,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P2 rest | Merchant portal "Grow" (pool) vs "Counter & disputes" (direct) tabs | **Done, live** | PR #27, #28 | `docs/releases/2026-12-13-merchant-portal-tabs.md`. No DB change. Stamp cards moved to P4 (they need the stamp mechanic first). |
 | P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); **P3b done, live on both** (DB applied 2026-12-13) | PR #29, #35 | `docs/releases/2026-12-15-vote-audit-p3a.md`, `docs/releases/2026-12-15-vote-audit-p3b.md`. Also fixes the Gader Index trigger (weights + flags count). Switch: `platform_config.vote_audit_auto_confirm` | Can run alongside P2 |
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
-| A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done**, waits for the owner's Measurement ID in Vercel | A1 PR | `docs/releases/2026-12-13-ga4-analytics.md` (owner steps inside) |
-| W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **In review** | `feat/w1-pwa-web-push` | `docs/releases/2026-12-14-pwa-web-push.md`. Steps 1–7 built & tested; waits for owner go-ahead on Staging VAPID keys, DB migration, Vault secrets, and `push-dispatch` deploy |
+| A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
+| W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **In review** | PR #42 (`feat/w1-pwa-web-push`) | `docs/releases/2026-12-14-pwa-web-push.md`. Steps 1–7 built & tested; rolling out to Staging for live QA |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
@@ -107,13 +107,20 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
 - **2026-12-14 (W1 PWA & Web Push) · Antigravity (`5694cc32`):**
-  - Reviewed and implemented Steps 1–7 of the W1 installable PWA + Web Push plan on `feat/w1-pwa-web-push` (from `Staging` `cc84d0a`).
+  - Reviewed and implemented Steps 1–7 of the W1 installable PWA + Web Push plan on `feat/w1-pwa-web-push` (PR #42 into `Staging`).
   - Manifests & icons: updated `public/site.webmanifest`, added `public/merchant.webmanifest`, generated 14 PNG assets in `public/icons/` (separate `any` and `maskable` icons for public and distinct BIZ-badged merchant app, monochrome `badge-96.png`, and narrow/wide screenshots; kept root SEO/favicon icons intact). Refactored `(consumer)/layout.jsx` and `merchant/layout.jsx` to Server Components exporting `metadata.manifest` + `appleWebApp`; set `manifest: null` on `admin/layout.jsx`.
   - Middleware & headers: excluded `/sw.js`, `/offline.html`, `/*.webmanifest`, `/icons/*`, `/apple-touch-icon.png`, and root `.png/.svg/.ico` in `src/middleware.js` (`matcher` + early guard); added manifest and `/sw.js` headers (strict `default-src 'self'` CSP, `no-store`) in `next.config.js`.
   - Service worker & offline: added `public/sw.js`, `public/offline.html`, `/api/push/resubscribe` route, `ServiceWorkerRegister`, and `setAppBadge` sync in `useNotifications.js`.
   - Database & Edge Function: added `supabase/migrations/20261216000100_w1_web_push.sql`, rollback script, `supabase/tests/w1_web_push.test.sql`, updated `postdeploy_check.sql`, and built `supabase/functions/push-dispatch/` (`@negrel/webpush@0.5.0` with raw base64url → P-256 JWK conversion, 404/410 + 5-failure cleanup). Confirmed `vote_milestone` is sent to `businesses.claimed_by` in SQL, so routed it to **Merchant → `/dashboard`**.
   - UI & opt-in: added `InstallPrompt`, `PushToggle` (Profile & Merchant Settings, with per-type mutes), `FirstCouponPushCard` (`CouponAwardModal` & `WalletTab`), sign-out subscription cleanup in `AuthProvider`, and bilingual `src/i18n/translations.js` keys.
-  - Verification: Vitest 64/64 files (326/326 tests), `next build` green, Playwright `tests/e2e/pwa.spec.js` 3/3 passed against production server. Release note at `docs/releases/2026-12-14-pwa-web-push.md`. Staging keys, migration apply, Vault secrets, `push-dispatch` deploy, and Deployment Protection exception wait for owner go-ahead.
+  - Verification: Vitest 64/64 files (326/326 tests), `next build` green, Playwright `tests/e2e/pwa.spec.js` 3/3 passed, GitHub Actions CI green (including `replay.sh` + `w1_web_push.test.sql`). Release note at `docs/releases/2026-12-14-pwa-web-push.md`.
+
+- **2026-12-14 (GA4 live) · Claude (Tagdeer channel):**
+  - Owner created the GA4 property under his own Google account: measurement ID `G-Y9TXLXJ237`, time zone Libya, currency USD (GA4 offers no LYD).
+  - `NEXT_PUBLIC_GA_MEASUREMENT_ID` set in Vercel (Production and Preview; previews are not tracked by the code).
+  - GA4 linked to the Search Console domain property `tagdeer.app`.
+  - Released `Staging` → `main` as PR #39 on the owner's go-ahead; Vercel production ready; GA4 showed its first active user within minutes.
+  - Still open: mark `tagdeer_given`, `coupon_received` and `login` as key events in GA4 once each has been received (GA4 only lets you star an event it has seen).
 
 - **2026-12-13 (GA4) · Claude Code (`01RF1Wwqq5mhTPN1WsxoUvaz`):**
   - Owner asked for GA4 tracking and whether a PWA with push notifications is possible.
