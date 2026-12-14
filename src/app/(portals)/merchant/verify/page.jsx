@@ -14,6 +14,8 @@ export default function MerchantVerifyPage() {
     const [verifying, setVerifying] = useState(false);
     const [result, setResult] = useState(null);
     const [error, setError] = useState(null);
+    // P4: Buy X get Y coupons need the cashier to confirm the basket first.
+    const [basketPrompt, setBasketPrompt] = useState(null);
     const [recentVerifications, setRecentVerifications] = useState([]);
     const inputRef = useRef(null);
 
@@ -72,6 +74,7 @@ export default function MerchantVerifyPage() {
 
     const handleVerify = async () => {
         if (!couponData || !supabase) return;
+        const basketConfirmed = Boolean(basketPrompt);
         setVerifying(true);
         setError(null);
 
@@ -79,11 +82,17 @@ export default function MerchantVerifyPage() {
             const { data, error: rpcErr } = await supabase.rpc('redeem_coupon', {
                 p_serial_code: couponData.serial_code,
                 p_merchant_id: couponData.business_id,
+                ...(basketConfirmed ? { p_basket_confirmed: true } : {}),
             });
             if (rpcErr) throw rpcErr;
+            if (data?.error_code === 'basket_confirmation_required') {
+                setBasketPrompt(data.error || data.message);
+                return;
+            }
             if (!data?.success) {
                 throw new Error(data?.error || data?.message || 'فشل في التحقق');
             }
+            setBasketPrompt(null);
 
             setResult(data);
             setCouponData(null);
@@ -199,6 +208,12 @@ export default function MerchantVerifyPage() {
                             ⚠️ تم استخدام هذا الكوبون مسبقاً في {new Date(couponData.merchant_verified_at || couponData.redeemed_at).toLocaleString('ar-LY')}
                         </div>
                     ) : couponData.status === 'ACTIVE' ? (
+                        <>
+                        {basketPrompt && (
+                            <div className="text-amber-300 text-sm bg-amber-500/10 border border-amber-500/20 rounded-lg p-3" data-testid="basket-check">
+                                🧺 تأكد من السلة أولاً. {basketPrompt}
+                            </div>
+                        )}
                         <button
                             type="button"
                             onClick={handleVerify}
@@ -207,8 +222,9 @@ export default function MerchantVerifyPage() {
                         >
                             {verifying ? (
                                 <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />
-                            ) : '✓'} تأكيد التحقق واستخدام الكوبون
+                            ) : '✓'} {basketPrompt ? 'تم التأكد من السلة، استخدم الكوبون' : 'تأكيد التحقق واستخدام الكوبون'}
                         </button>
+                        </>
                     ) : (
                         <div className="text-slate-400 text-sm text-center p-3 bg-slate-700/30 rounded-lg">
                             هذا الكوبون {couponData.status === 'REDEEMED' ? 'مستخدم بالفعل' : 'منتهي الصلاحية'}
