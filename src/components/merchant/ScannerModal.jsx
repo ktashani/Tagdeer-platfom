@@ -158,7 +158,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
             if (error) throw error;
             if (!data.success) throw new Error(data.error);
 
-            toast.success(`🎟️ Coupon "${couponName}" pushed to ${data.user_name}'s wallet!`);
+            toast.success(`🎟️ Coupon "${couponName}" sent to ${data.user_name}'s coupons!`);
             onClose();
         } catch (err) {
             toast.error(err.message || "Failed to allocate coupon");
@@ -343,7 +343,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                                         </div>
                                                         <p className="mt-1 text-[11px] text-slate-500">
                                                             {card.status === 'completed'
-                                                                ? 'Card full: the reward is in their wallet.'
+                                                                ? 'Card full: the reward is in their coupons.'
                                                                 : card.stamped_this_visit ? '+1 stamp for this visit.' : 'Already stamped today.'}
                                                         </p>
                                                     </div>

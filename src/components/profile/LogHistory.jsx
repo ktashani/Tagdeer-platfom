@@ -177,8 +177,8 @@ export function LogHistory({
                         </h3>
                         <p className="text-slate-500 font-medium max-w-sm mb-8 leading-relaxed">
                             {lang === 'ar'
-                                ? 'قم بزيارة شركائنا المفضلين، ابدأ في جمع النقاط، وستظهر تقييماتك ونشاطاتك هنا لاحقاً.'
-                                : 'Visit our favorite partners, start collecting points, and your reviews and activities will appear here later.'}
+                                ? 'قم بزيارة شركائنا المفضلين، ابدأ في كسب قَدْرك، وسيظهر تقديرك ونشاطك هنا لاحقاً.'
+                                : 'Visit our favorite partners, start earning Gader, and your Tagdeer and activity will appear here later.'}
                         </p>
                         <Button
                             className="bg-slate-900 hover:bg-slate-800 text-white rounded-full px-8 py-6 text-base font-semibold shadow-sm transition-all hover:shadow-md"
