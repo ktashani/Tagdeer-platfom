@@ -108,6 +108,12 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-14 (W1 follow-up: Install the app button) · Claude (Tagdeer channel thread, PWA task):**
+  - Owner chose "Install button first". Branch `claude/w1-install-button`, PR into `Staging` (not merged, not released).
+  - The browser's install prompt is now captured once in `src/lib/installPrompt.js` and shared by the W1 banner and the new `InstallAppButton` (public header, desktop and phone; merchant top bar). iPhone/iPad get `IosInstallGuide`, a 3-step Share → Add to Home Screen sheet; the banner's iOS card gained "Show me how". Hidden in standalone mode and after install.
+  - Checked: push keys were already set on both environments, and a production push reached a real iPhone at 21:02 UTC. `merchant.tagdeer.app/merchant.webmanifest` serves the manifest (no longer the login page), so no fix was needed.
+  - New strings in `translations.js` (`pwa_install_short`, `pwa_ios_guide_how`, `pwa_ios_step_*`, `pwa_ios_guide_note`, `pwa_ios_guide_close`).
+
 - **2026-12-14 (W1 live on Staging & Production) · Antigravity (`5694cc32`):**
   - On owner's go-ahead: merged W1 PR #42 into `Staging`, generated separate Staging & Production VAPID key pairs and `PUSH_DISPATCH_SECRET`s, configured `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel Preview & Production, rehearsed (rolled back) then applied `20261216000100_w1_web_push.sql` + Vault secrets (`project_url`, `push_dispatch_secret`) + `pg_net` on both Staging (`ipjvgbxkouadovjqwncx`) and Production (`fhxbildxtfmbcwggvxtk`), and deployed `push-dispatch` (`--no-verify-jwt`) to both.
   - Verified Staging (`35/35 OK`, 0 advisor ERRORs, `push-dispatch` `401`/`404`, live manifests & `/sw.js`) and Production (`3/3` W1 checks OK, 0 advisor ERRORs, `push-dispatch` `401`/`404`).

@@ -5,6 +5,7 @@ import { BadgeCheck, Menu, X, BookOpen } from 'lucide-react';
 import { useTagdeer } from '../../context/TagdeerContext';
 import { useDocumentDirection } from '../../hooks/useDocumentDirection';
 import { BottomTabBar } from './BottomTabBar';
+import InstallAppButton from '../pwa/InstallAppButton';
 
 const SSR_BILINGUAL_PREFIXES = ['/guides', '/blog', '/b/', '/discover'];
 
@@ -96,6 +97,8 @@ export function Navigation({
               })}
             </ul>
 
+            <InstallAppButton app="public" variant="light" size="regular" />
+
             <button
               type="button"
               onClick={handleToggleLang}
@@ -128,6 +131,7 @@ export function Navigation({
           </div>
 
           <div className="md:hidden flex items-center gap-2">
+            <InstallAppButton app="public" variant="light" size="compact" labelClassName="sr-only min-[380px]:not-sr-only" />
             <button
               type="button"
               onClick={handleToggleLang}
