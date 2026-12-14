@@ -132,7 +132,7 @@ export default function NotificationsPage() {
                         }`}
                     >
                         {tab.label}
-                        <span className="text-[10px] bg-slate-200 px-1.5 py-0.5 rounded-full">{tab.count}</span>
+                        <span className="text-xs bg-slate-200 px-1.5 py-0.5 rounded-full">{tab.count}</span>
                     </button>
                 ))}
             </div>
@@ -173,7 +173,7 @@ export default function NotificationsPage() {
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center gap-2 mb-0.5">
                                             <span className="font-bold text-sm text-slate-800 truncate">{n.title}</span>
-                                            <span className="text-[10px] text-slate-400 shrink-0">{formatTime(n.created_at)}</span>
+                                            <span className="text-xs text-slate-400 shrink-0">{formatTime(n.created_at)}</span>
                                         </div>
                                         <p className="text-sm text-slate-500 leading-relaxed">{n.message}</p>
                                     </div>

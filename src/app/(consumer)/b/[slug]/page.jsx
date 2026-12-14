@@ -297,7 +297,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                         href={bannerPhotoCredit.sourceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="absolute bottom-3 end-3 z-20 max-w-[55%] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white/90 text-[11px] font-medium backdrop-blur-sm transition-colors"
+                        className="absolute bottom-3 end-3 z-20 max-w-[55%] inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white/90 text-xs font-medium backdrop-blur-sm transition-colors"
                     >
                         <Camera className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
                         <span className="truncate">

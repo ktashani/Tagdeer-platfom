@@ -95,7 +95,7 @@ export default function BlogIndexClient({ initialLang = null }) {
                                 {isRTL ? 'دليل مميز للزوار' : 'Featured Guide'}
                             </span>
                             {featuredPost.photoCredit && (
-                                <span className="absolute bottom-3 end-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/60 text-white/90 text-[11px] font-semibold backdrop-blur-sm">
+                                <span className="absolute bottom-3 end-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-black/60 text-white/90 text-xs font-semibold backdrop-blur-sm">
                                     <Camera className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
                                     <span>
                                         {isRTL ? `تصوير: ${featuredPost.photoCredit.author}` : `Photo: ${featuredPost.photoCredit.author}`}
@@ -191,12 +191,12 @@ export default function BlogIndexClient({ initialLang = null }) {
                                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-transparent" />
-                                    <span className="absolute bottom-3 start-3 max-w-[44%] truncate inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 text-[11px] font-extrabold shadow-sm backdrop-blur-sm">
+                                    <span className="absolute bottom-3 start-3 max-w-[44%] truncate inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/95 text-slate-900 text-xs font-extrabold shadow-sm backdrop-blur-sm">
                                         <MapPin className="w-3 h-3 text-emerald-600 shrink-0" aria-hidden="true" />
                                         <span className="truncate">{isRTL ? post.cityTagAr : post.cityTagEn}</span>
                                     </span>
                                     {post.photoCredit && (
-                                        <span className="absolute bottom-3 end-3 max-w-[48%] inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 text-white/95 text-[10px] font-medium backdrop-blur-sm">
+                                        <span className="absolute bottom-3 end-3 max-w-[48%] inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/65 text-white/95 text-xs font-medium backdrop-blur-sm">
                                             <Camera className="w-2.5 h-2.5 text-amber-300 shrink-0" aria-hidden="true" />
                                             <span className="truncate">{post.photoCredit.author}</span>
                                         </span>

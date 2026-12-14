@@ -135,10 +135,10 @@ export default function StorefrontLiveScore({
                 {totalVotes === 0 ? (
                     <div className="w-full rounded-full h-4 overflow-hidden flex shadow-inner border border-slate-200 dark:border-slate-700 mb-4">
                         <div className="bg-slate-300 dark:bg-slate-600 h-4 w-1/2 flex items-center justify-end">
-                            <span className="text-[10px] font-bold text-slate-500/70 pr-1.5">⚖️</span>
+                            <span className="text-xs font-bold text-slate-500/70 pr-1.5">⚖️</span>
                         </div>
                         <div className="bg-slate-300 dark:bg-slate-600 h-4 w-1/2 border-l border-slate-400/30 dark:border-slate-500/30 flex items-center justify-start">
-                            <span className="text-[10px] font-bold text-slate-500/70 pl-1.5">⚖️</span>
+                            <span className="text-xs font-bold text-slate-500/70 pl-1.5">⚖️</span>
                         </div>
                     </div>
                 ) : (
@@ -147,13 +147,13 @@ export default function StorefrontLiveScore({
                             className="bg-gradient-to-r from-green-400 to-green-500 h-4 transition-all duration-1000 ease-out flex items-center justify-end"
                             style={{ width: `${greenWidth}%` }}
                         >
-                            {greenWidth >= 20 && <span className="text-[10px] font-bold text-white/90 pr-1.5">👍</span>}
+                            {greenWidth >= 20 && <span className="text-xs font-bold text-white/90 pr-1.5">👍</span>}
                         </div>
                         <div
                             className="bg-gradient-to-r from-red-400 to-red-500 h-4 transition-all duration-1000 ease-out flex items-center justify-start"
                             style={{ width: `${redWidth}%` }}
                         >
-                            {redWidth >= 20 && <span className="text-[10px] font-bold text-white/90 pl-1.5">👎</span>}
+                            {redWidth >= 20 && <span className="text-xs font-bold text-white/90 pl-1.5">👎</span>}
                         </div>
                     </div>
                 )}

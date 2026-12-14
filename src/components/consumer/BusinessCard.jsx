@@ -8,6 +8,7 @@ import { Phone, Globe, Instagram, Facebook, MessageCircle, Navigation, Share2, B
 import LogItem from './LogItem';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
+import { ux } from '@/i18n/uxStrings';
 
 function BusinessCard({
     business,
@@ -117,8 +118,8 @@ function BusinessCard({
                             )}
                         </h3>
                         {business.external_url && (
-                            <a href={business.external_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 bg-blue-50 p-1.5 rounded-full shrink-0">
-                                <Facebook className="h-5 w-5" />
+                            <a href={business.external_url} target="_blank" rel="noopener noreferrer" aria-label={`Facebook: ${business.name}`} className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] text-blue-600 hover:text-blue-800 bg-blue-50 rounded-full shrink-0">
+                                <Facebook className="h-5 w-5" aria-hidden="true" />
                             </a>
                         )}
                     </div>
@@ -176,13 +177,14 @@ function BusinessCard({
 
                     {/* A3: Contact icons row */}
                     {contactLinks.length > 0 && (
-                        <div className="flex items-center gap-1.5 mt-2">
+                        <div className="flex flex-wrap items-center gap-1 mt-2">
                             {contactLinks.map(({ icon: Icon, href, label, color }) => (
                                 <a key={label} href={href} target="_blank" rel="noopener noreferrer"
-                                    className={`p-1.5 rounded-full bg-slate-50 hover:bg-slate-100 ${color} transition-colors`}
+                                    className={`inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full bg-slate-50 hover:bg-slate-100 ${color} transition-colors`}
                                     title={label}
+                                    aria-label={`${label}: ${business.name}`}
                                 >
-                                    <Icon className="w-3.5 h-3.5" />
+                                    <Icon className="w-4 h-4" aria-hidden="true" />
                                 </a>
                             ))}
                         </div>
@@ -194,7 +196,7 @@ function BusinessCard({
                         type="button"
                         aria-label={lang === 'ar' ? `مشاركة ${business.name}` : `Share ${business.name}`}
                         onClick={() => shareToFacebook(business.name, `Tagdeer Gader Index: ${safeIndex}%`)}
-                        className="min-h-[40px] min-w-[40px] flex items-center justify-center bg-slate-50 rounded-full hover:bg-slate-100 text-slate-500 transition-colors"
+                        className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-50 rounded-full hover:bg-slate-100 text-slate-500 transition-colors"
                     >
                         <Share2 className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
                     </button>
@@ -207,58 +209,53 @@ function BusinessCard({
                 </div>
             </div>
 
-            <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100 mt-2 hover:border-blue-200 transition-colors cursor-help">
+            {totalVotes === 0 ? (
+            <div className="mb-4 mt-2 flex items-start gap-3 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/60 p-4">
+                <div className="p-1.5 rounded-md bg-emerald-100 text-emerald-700 shrink-0">
+                    <ThumbsUp className="w-4 h-4" aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                    <p className="flex flex-wrap items-center gap-2 font-bold text-slate-800">
+                        <span>{ux(lang, 'first_rating_title')}</span>
+                        <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-xs font-bold text-white">{ux(lang, 'new_badge')}</span>
+                    </p>
+                    <p className="mt-1 text-sm text-slate-600">{ux(lang, 'first_rating_body')}</p>
+                </div>
+            </div>
+            ) : (
+            <div className="mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100 mt-2">
                 <div className="flex justify-between items-end mb-3">
                     <div className="flex items-center gap-2">
-                        <div className={`p-1.5 rounded-md ${totalVotes === 0 ? 'bg-slate-100 text-slate-400' : safeIndex >= 50 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
-                            <Zap className="w-4 h-4" />
+                        <div className={`p-1.5 rounded-md ${safeIndex >= 50 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-600'}`}>
+                            <Zap className="w-4 h-4" aria-hidden="true" />
                         </div>
                         <div className="flex flex-col">
                             <span className="text-slate-700 font-bold text-lg leading-tight">{t('gader_index')}</span>
                             <span className="text-xs text-slate-500 font-medium uppercase tracking-wider">{t('migdar')}</span>
                         </div>
                     </div>
-                    {/* Score label: neutral for zero votes, dual split otherwise */}
-                    {totalVotes === 0 ? (
-                        <span className="text-sm font-medium text-slate-400 italic">
-                            {lang === 'ar' ? 'لا توجد تجارب بعد' : 'No experiences yet'}
-                        </span>
-                    ) : (
-                        <div className="flex items-center gap-1.5 text-sm font-bold">
-                            <span className="text-green-600">{safeIndex}%</span>
-                            <span className="text-slate-300">/</span>
-                            <span className="text-red-500">{100 - safeIndex}%</span>
-                        </div>
-                    )}
+                    <div className="flex items-center gap-1.5 text-sm font-bold">
+                        <span className="text-green-700">{safeIndex}%</span>
+                        <span className="text-slate-400" aria-hidden="true">/</span>
+                        <span className="text-red-600">{100 - safeIndex}%</span>
+                    </div>
                 </div>
 
                 {/* Tug-of-War Progress Bar */}
-                {totalVotes === 0 ? (
-                    /* Neutral 50/50 bar for zero votes */
-                    <div className="w-full rounded-full h-4 overflow-hidden flex shadow-inner border border-slate-200 mb-3">
-                        <div className="bg-slate-300 h-4 w-1/2 flex items-center justify-end">
-                            <span className="text-[10px] font-bold text-slate-500/70 pr-1.5">⚖️</span>
-                        </div>
-                        <div className="bg-slate-300 h-4 w-1/2 border-l border-slate-400/30 flex items-center justify-start">
-                            <span className="text-[10px] font-bold text-slate-500/70 pl-1.5">⚖️</span>
-                        </div>
-                    </div>
-                ) : (
-                    <div className="w-full rounded-full h-4 overflow-hidden flex shadow-inner border border-slate-200 mb-3">
+                    <div className="w-full rounded-full h-4 overflow-hidden flex shadow-inner border border-slate-200 mb-3" aria-hidden="true">
                         <div
                             className="bg-gradient-to-r from-green-400 to-green-500 h-4 transition-all duration-1000 ease-out flex items-center justify-end"
                             style={{ width: `${Math.max(safeIndex, 8)}%` }}
                         >
-                            {safeIndex >= 20 && <span className="text-[10px] font-bold text-white/90 pr-1.5">👍</span>}
+                            {safeIndex >= 20 && <span className="text-xs leading-none text-white/90 pe-1.5">👍</span>}
                         </div>
                         <div
                             className="bg-gradient-to-r from-red-400 to-red-500 h-4 transition-all duration-1000 ease-out flex items-center justify-start"
                             style={{ width: `${Math.max(100 - safeIndex, 8)}%` }}
                         >
-                            {(100 - safeIndex) >= 20 && <span className="text-[10px] font-bold text-white/90 pl-1.5">👎</span>}
+                            {(100 - safeIndex) >= 20 && <span className="text-xs leading-none text-white/90 ps-1.5">👎</span>}
                         </div>
                     </div>
-                )}
 
                 <div className="flex flex-wrap justify-between gap-2 text-xs font-bold px-1">
                     <div className="flex items-center gap-1.5 text-green-700 bg-green-50 px-2 py-0.5 rounded">
@@ -271,6 +268,7 @@ function BusinessCard({
                     </div>
                 </div>
             </div>
+            )}
 
             {hasStorefront && (
                 <a href={`/b/${business.storefront.slug}`} className="mb-4 w-full min-h-[44px] bg-slate-50 hover:bg-blue-50 text-blue-600 border border-slate-200 hover:border-blue-200 py-2.5 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors text-sm">
@@ -354,6 +352,7 @@ function BusinessCard({
 
                     <div className="flex gap-2 mt-3">
                         <button
+                            type="button"
                             onClick={async () => {
                                 setInlineSubmitting(true);
                                 setVoteReason(inlineReason);
@@ -364,7 +363,7 @@ function BusinessCard({
                                 setInlineSubmitting(false);
                             }}
                             disabled={inlineSubmitting || ((!user?.id || !user?.tos_accepted_at) && !inlineConsent)}
-                            className={`flex-1 py-2.5 rounded-lg font-bold text-sm text-white transition-colors ${inlineVoteType === 'recommend' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
+                            className={`flex-1 min-h-[44px] py-2.5 rounded-lg font-bold text-sm text-white transition-colors ${inlineVoteType === 'recommend' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
                                 } ${(inlineSubmitting || ((!user?.id || !user?.tos_accepted_at) && !inlineConsent)) ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
                             {inlineSubmitting
@@ -372,8 +371,9 @@ function BusinessCard({
                                 : (lang === 'ar' ? 'إرسال' : 'Submit')}
                         </button>
                         <button
+                            type="button"
                             onClick={() => { setInlineReason(''); setInlineConsent(false); toggleInlineVote(business.id, inlineVoteType); }}
-                            className="px-4 py-2.5 rounded-lg font-bold text-sm text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors"
+                            className="min-h-[44px] px-4 py-2.5 rounded-lg font-bold text-sm text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors"
                         >
                             {lang === 'ar' ? 'إلغاء' : 'Cancel'}
                         </button>
@@ -381,18 +381,24 @@ function BusinessCard({
                 </div>
             )}
 
+            {(business.logs?.length ?? 0) > 0 && (
             <div className="mt-auto border-t border-slate-100 pt-4">
-                <button onClick={() => toggleLogs(business.id)} className="w-full flex justify-between items-center font-semibold text-slate-700 mb-3 hover:text-blue-600">
+                <button
+                    type="button"
+                    onClick={() => toggleLogs(business.id)}
+                    aria-expanded={Boolean(expandedLogs[business.id])}
+                    className="w-full min-h-[44px] flex justify-between items-center font-semibold text-slate-700 mb-3 hover:text-blue-600"
+                >
                     <div className="flex items-center gap-2">
-                        <MessageSquare className="h-4 w-4" />
+                        <MessageSquare className="h-4 w-4" aria-hidden="true" />
                         {t('logs')}
                         <span className="bg-slate-100 text-slate-500 text-xs px-2 py-0.5 rounded-full">{business.logs.length}</span>
                     </div>
-                    {expandedLogs[business.id] ? <ChevronUp className="h-5 w-5" /> : <ChevronDown className="h-5 w-5" />}
+                    {expandedLogs[business.id] ? <ChevronUp className="h-5 w-5" aria-hidden="true" /> : <ChevronDown className="h-5 w-5" aria-hidden="true" />}
                 </button>
 
                 {expandedLogs[business.id] && (
-                    <div className="space-y-3 max-h-60 overflow-y-auto pr-2">
+                    <div className="space-y-3 max-h-60 overflow-y-auto pe-2">
                         {[...business.logs].sort((a, b) => {
                             const aScore = (a.helpful_votes || 0) - (a.unhelpful_votes || 0);
                             const bScore = (b.helpful_votes || 0) - (b.unhelpful_votes || 0);
@@ -403,6 +409,7 @@ function BusinessCard({
                     </div>
                 )}
             </div>
+            )}
 
             {/* Phase 5: The Veiled Gader FOMO Trigger */}
             {!business.isClaimed && business.shadow_score > business.display_score && (

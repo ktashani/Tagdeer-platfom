@@ -23,7 +23,7 @@ export default function ProductDetailModal({ isOpen, onClose, product, theme, is
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className={`sm:max-w-md bg-white dark:bg-slate-900 border-none p-0 overflow-hidden max-h-[90vh] overflow-y-auto ${isRTL ? 'text-right' : 'text-left'}`}>
+            <DialogContent dir={isRTL ? 'rtl' : 'ltr'} className={`sm:max-w-md bg-white dark:bg-slate-900 border-none p-0 overflow-hidden max-h-[90vh] overflow-y-auto ${isRTL ? 'text-right' : 'text-left'}`}>
                 <div className="relative w-full h-64 bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
                     {product.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -34,7 +34,7 @@ export default function ProductDetailModal({ isOpen, onClose, product, theme, is
                 </div>
                 <div className="p-6">
                     <DialogHeader>
-                        <div className={`flex justify-between items-start ${isRTL ? 'flex-row-reverse' : ''}`}>
+                        <div className={`flex justify-between items-start`}>
                             <div>
                                 <DialogTitle className={`text-2xl font-bold ${isRTL ? 'text-right' : 'text-left'}`}>{product.name}</DialogTitle>
                                 {product.category && (
@@ -52,7 +52,7 @@ export default function ProductDetailModal({ isOpen, onClose, product, theme, is
                         {product.description || t.noDesc}
                     </DialogDescription>
 
-                    <div className={`mt-6 flex gap-4 pt-6 border-t border-slate-100 dark:border-slate-800 ${isRTL ? 'flex-row-reverse' : ''}`}>
+                    <div className={`mt-6 flex gap-4 pt-6 border-t border-slate-100 dark:border-slate-800`}>
                         <div className="flex items-center gap-1.5 text-emerald-600 bg-emerald-50 dark:bg-emerald-900/30 px-3 py-1.5 rounded-lg text-sm font-bold">
                             <ThumbsUp className="w-4 h-4" /> {product.likes || 0}
                         </div>

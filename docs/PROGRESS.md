@@ -45,7 +45,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
-| U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **In progress** | `claude/ux-quick-wins` | Owner chose "quick wins first" (2026-12-14). Proposal: owner's Claude Doc *UI/UX redesign proposal* |
+| U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **In review** | `claude/ux-quick-wins` | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Proposal: owner's Claude Doc *UI/UX redesign proposal* |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -55,7 +55,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude (Tagdeer channel thread) | U1 (UX quick wins) | `claude/ux-quick-wins` | 2026-12-14 | New `src/components/Navigation/BottomTabBar.jsx`, `Navigation.jsx`, `Toast.jsx`, `globals.css`, `BusinessCard.jsx`, home/discover/business page components, breadcrumbs, `AdminTopNav.jsx`, merchant `TopNav.jsx` and login page, small-text and icon-button classes. No DB change. Not touching W1's or P4's files (consumer/root layouts, `AuthProvider`, `translations.js`, `WalletTab`, `CouponAwardModal`, middleware). |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -107,6 +106,12 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-14 (U1 UX quick wins) · Claude (Tagdeer channel thread):**
+  - Owner chose "quick wins first" from the UI/UX redesign proposal.
+  - Mobile bottom tab bar, first-rating prompts instead of zero scores, `<html dir>` follows the language, Arabic merchant sign-in, focus outlines, reduced motion, 12px text floor, labelled icon buttons, accessible toasts. Details in `docs/releases/2026-12-14-ux-quick-wins.md`.
+  - New strings live in `src/i18n/uxStrings.js` (not `translations.js`, which W1 edits). Move them after W1 merges.
+  - After W1 merges: its install banner (`fixed bottom-4`) overlaps the tab bar on phones; lift it above the bar. Other deferred items are listed in the release note.
 
 - **2026-12-14 (GA4 live) · Claude (Tagdeer channel):**
   - Owner created the GA4 property under his own Google account: measurement ID `G-Y9TXLXJ237`, time zone Libya, currency USD (GA4 offers no LYD).

@@ -117,16 +117,16 @@ export default function PricingPage() {
                             : 'Join the Tagdeer Merchant Platform. Engage customers, block fake reviews, and boost sales with tools built for your success.'}
                     </p>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
-                        <Link href="/merchant/login" className="w-full sm:w-auto">
-                            <Button size="lg" className="h-14 px-8 text-base sm:text-lg font-bold bg-white text-blue-900 hover:bg-slate-100 shadow-xl rounded-full w-full sm:w-auto">
+                        <Button asChild size="lg" className="h-14 px-8 text-base sm:text-lg font-bold bg-white text-blue-900 hover:bg-slate-100 shadow-xl rounded-full w-full sm:w-auto">
+                            <Link href="/merchant/login">
                                 {lang === 'ar' ? 'سجل كشريك الآن' : 'Sign up as a Merchant'}
-                            </Button>
-                        </Link>
-                        <Link href="#pricing" className="w-full sm:w-auto">
-                            <Button size="lg" className="h-14 px-8 text-base sm:text-lg font-bold bg-white/10 border-2 border-white/40 text-white hover:bg-white/20 backdrop-blur-sm rounded-full w-full sm:w-auto">
+                            </Link>
+                        </Button>
+                        <Button asChild size="lg" className="h-14 px-8 text-base sm:text-lg font-bold bg-white/10 border-2 border-white/40 text-white hover:bg-white/20 backdrop-blur-sm rounded-full w-full sm:w-auto">
+                            <Link href="#pricing">
                                 {lang === 'ar' ? 'عرض الباقات' : 'View Pricing Plans'}
-                            </Button>
-                        </Link>
+                            </Link>
+                        </Button>
                     </div>
                 </div>
             </section>
@@ -247,18 +247,18 @@ export default function PricingPage() {
                                     ))}
                                 </ul>
 
-                                <Link href="/merchant/login">
-                                    <Button className={`w-full py-6 text-lg rounded-xl font-bold transition-colors shadow-lg border-0 ${isPopular
+                                <Button asChild className={`w-full py-6 text-lg rounded-xl font-bold transition-colors shadow-lg border-0 ${isPopular
                                         ? 'bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white shadow-indigo-500/30'
                                         : isFree
                                             ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20'
                                             : 'bg-slate-100 hover:bg-slate-200 text-slate-900 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700'
                                         }`}>
+                                    <Link href="/merchant/login">
                                         {lang === 'ar'
                                             ? (isFree ? 'سجل مجاناً' : 'ابدأ الآن')
                                             : (isFree ? 'Get Started Free' : `Go ${tier.name}`)}
-                                    </Button>
-                                </Link>
+                                    </Link>
+                                </Button>
                             </div>
                         );
                     })}
@@ -374,11 +374,11 @@ export default function PricingPage() {
                     <p className="text-slate-600 dark:text-slate-400 mb-6">
                         {lang === 'ar' ? 'أنشئ حسابك الشريك الآن، وأثبت ملكية نشاطك لتبدأ في بضع دقائق.' : 'Create your merchant account now, verify your business ownership, and get started in minutes.'}
                     </p>
-                    <Link href="/merchant/login">
-                        <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-10">
+                    <Button asChild size="lg" className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-10">
+                        <Link href="/merchant/login">
                             {lang === 'ar' ? 'ابدأ كشريك بحساب مجاني' : 'Sign up for a Tagdeer Account'} <ArrowRight className={`${isRTL ? 'rotate-180 me-2' : 'ms-2'} w-4 h-4`} />
-                        </Button>
-                    </Link>
+                        </Link>
+                    </Button>
                 </div>
             </section>
 

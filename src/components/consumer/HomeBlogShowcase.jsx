@@ -120,7 +120,7 @@ export default function HomeBlogShowcase({ lang = 'ar', isRTL = true }) {
                                     href={featured.photoCredit.sourceUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="pointer-events-auto inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white transition-colors"
+                                    className="pointer-events-auto inline-flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white transition-colors"
                                 >
                                     <Camera className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
                                     <span>
@@ -155,7 +155,7 @@ export default function HomeBlogShowcase({ lang = 'ar', isRTL = true }) {
                                 />
                             </Link>
                             <div className="min-w-0 flex-1 space-y-1.5">
-                                <div className="flex items-center gap-2 text-[11px] font-bold">
+                                <div className="flex items-center gap-2 text-xs font-bold">
                                     <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md truncate">
                                         {isRTL ? post.badgeAr : post.badgeEn}
                                     </span>
@@ -198,7 +198,7 @@ export default function HomeBlogShowcase({ lang = 'ar', isRTL = true }) {
                                     />
                                 </div>
                                 <div className="min-w-0">
-                                    <span className="text-[11px] font-bold text-emerald-700 block truncate">
+                                    <span className="text-xs font-bold text-emerald-700 block truncate">
                                         {isRTL ? `${post.badgeAr} • ${post.cityTagAr}` : `${post.badgeEn} • ${post.cityTagEn}`}
                                     </span>
                                     <p className="font-extrabold text-slate-900 text-sm leading-snug line-clamp-2 group-hover:text-emerald-700 transition-colors">

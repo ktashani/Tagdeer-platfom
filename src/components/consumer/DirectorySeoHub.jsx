@@ -283,7 +283,7 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                                                     {score != null ? (
                                                         <div className="shrink-0 text-center px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200">
                                                             <div className="text-lg font-black text-emerald-700 leading-none">{score}%</div>
-                                                            <div className="text-[10px] font-bold text-emerald-600 mt-0.5">
+                                                            <div className="text-xs font-bold text-emerald-600 mt-0.5">
                                                                 {isRTL ? 'مؤشر القَدْر' : 'Gader Index'}
                                                             </div>
                                                         </div>

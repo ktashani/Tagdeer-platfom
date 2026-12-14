@@ -141,7 +141,7 @@ export default function TopNav() {
                 <div className="font-bold text-lg tracking-tight hidden sm:flex items-center gap-2 text-white">
                     Tagdeer <span className="font-normal text-slate-400">Merchant</span>
                     {subTier !== 'Free' && (
-                        <Badge variant="outline" className={`ml-1 text-[10px] h-5 ${subTier === 'Enterprise' ? 'border-purple-500 text-purple-400 bg-purple-500/10' : 'border-blue-500 text-blue-400 bg-blue-500/10'}`}>
+                        <Badge variant="outline" className={`ms-1 text-xs h-5 ${subTier === 'Enterprise' ? 'border-purple-500 text-purple-400 bg-purple-500/10' : 'border-blue-500 text-blue-400 bg-blue-500/10'}`}>
                             {subTier}
                         </Badge>
                     )}
@@ -182,7 +182,7 @@ export default function TopNav() {
                             <Icon className={`w-5 h-5 ${isActive ? 'text-indigo-400' : 'text-slate-400'}`} />
                             {isActive && <span className="text-sm hidden sm:block">{item.label}</span>}
                             {item.badge && (
-                                <Badge variant="destructive" className="h-4 w-4 rounded-full p-0 flex items-center justify-center text-[9px] -ml-1">
+                                <Badge variant="destructive" className="h-5 min-w-[1.25rem] rounded-full px-1 py-0 flex items-center justify-center text-xs -ms-1">
                                     {item.badge}
                                 </Badge>
                             )}
@@ -209,15 +209,15 @@ export default function TopNav() {
                                 <>
                                     <span className="text-sm font-bold text-white mb-1">{activeStore?.name || 'Select Business'}</span>
                                     {claimStatuses[activeStore?.id] === 'pending' ? (
-                                        <span className="text-[11px] text-amber-400 flex items-center gap-1.5 font-medium">
+                                        <span className="text-xs text-amber-400 flex items-center gap-1.5 font-medium">
                                             Pending <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse hidden sm:block"></span>
                                         </span>
                                     ) : claimStatuses[activeStore?.id] === 'missing_docs' ? (
-                                        <span className="text-[11px] text-red-400 flex items-center gap-1.5 font-medium">
+                                        <span className="text-xs text-red-400 flex items-center gap-1.5 font-medium">
                                             Action Required <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse hidden sm:block"></span>
                                         </span>
                                     ) : (
-                                        <span className="text-[11px] text-emerald-400 flex items-center gap-1.5 font-medium">
+                                        <span className="text-xs text-emerald-400 flex items-center gap-1.5 font-medium">
                                             Open <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse hidden sm:block"></span>
                                         </span>
                                     )}
@@ -225,14 +225,14 @@ export default function TopNav() {
                             ) : pendingClaim ? (
                                 <>
                                     <span className="text-sm font-bold text-white mb-1">{pendingClaim.name}</span>
-                                    <span className="text-[11px] text-amber-400 flex items-center gap-1.5 font-medium">
+                                    <span className="text-xs text-amber-400 flex items-center gap-1.5 font-medium">
                                         {pendingClaim.status === 'missing_docs' ? 'Action Required' : 'Approval Pending'}
                                     </span>
                                 </>
                             ) : (
                                 <>
                                     <span className="text-sm font-bold text-slate-400 mb-1">No Business</span>
-                                    <span className="text-[11px] text-slate-500 font-medium">Claim your business</span>
+                                    <span className="text-xs text-slate-500 font-medium">Claim your business</span>
                                 </>
                             )}
                         </div>

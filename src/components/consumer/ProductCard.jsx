@@ -80,7 +80,7 @@ function ProductCard({ item: itemProp, product, theme, lang = 'en', onClick }) {
                             className="absolute bottom-2 left-2 px-3 py-1.5 rounded-xl text-white text-sm font-black shadow-md backdrop-blur-sm"
                             style={{ backgroundColor: `${theme?.primaryColor || '#10b981'}dd` }}
                         >
-                            {item.price} <span className="text-[10px] font-medium opacity-80">{isAr ? 'د.ل' : 'LYD'}</span>
+                            {item.price} <span className="text-xs font-medium opacity-80">{isAr ? 'د.ل' : 'LYD'}</span>
                         </div>
                     )}
                 </div>
@@ -92,7 +92,7 @@ function ProductCard({ item: itemProp, product, theme, lang = 'en', onClick }) {
                             className="absolute bottom-2 left-2 px-3 py-1.5 rounded-xl text-white text-sm font-black shadow-md"
                             style={{ backgroundColor: theme?.primaryColor || '#10b981' }}
                         >
-                            {item.price} <span className="text-[10px] font-medium">{isAr ? 'د.ل' : 'LYD'}</span>
+                            {item.price} <span className="text-xs font-medium">{isAr ? 'د.ل' : 'LYD'}</span>
                         </div>
                     )}
                 </div>

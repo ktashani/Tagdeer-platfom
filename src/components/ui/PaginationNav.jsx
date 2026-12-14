@@ -27,15 +27,16 @@ export default function Pagination({ currentPage, totalItems, pageSize = 10, onP
 
             <div className="flex items-center gap-1">
                 <button
+                    type="button"
                     onClick={() => onPageChange(currentPage - 1)}
                     disabled={currentPage <= 1}
-                    className={`p-2 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${isDark
+                    className={`inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${isDark
                             ? 'hover:bg-slate-700 text-slate-300'
                             : 'hover:bg-slate-100 text-slate-600'
                         }`}
                     aria-label="Previous page"
                 >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-4 h-4 rtl-flip" aria-hidden="true" />
                 </button>
 
                 {/* Page numbers */}
@@ -64,9 +65,11 @@ export default function Pagination({ currentPage, totalItems, pageSize = 10, onP
                         }
                         return (
                             <button
+                                type="button"
                                 key={p}
                                 onClick={() => onPageChange(p)}
-                                className={`min-w-[32px] h-8 rounded-lg text-sm font-medium transition-colors ${p === currentPage
+                                aria-current={p === currentPage ? 'page' : undefined}
+                                className={`min-w-[40px] h-10 rounded-lg text-sm font-medium transition-colors ${p === currentPage
                                         ? isDark
                                             ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
                                             : 'bg-blue-50 text-blue-600 border border-blue-200'
@@ -82,15 +85,16 @@ export default function Pagination({ currentPage, totalItems, pageSize = 10, onP
                 }
 
                 <button
+                    type="button"
                     onClick={() => onPageChange(currentPage + 1)}
                     disabled={currentPage >= totalPages}
-                    className={`p-2 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${isDark
+                    className={`inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${isDark
                             ? 'hover:bg-slate-700 text-slate-300'
                             : 'hover:bg-slate-100 text-slate-600'
                         }`}
                     aria-label="Next page"
                 >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-4 h-4 rtl-flip" aria-hidden="true" />
                 </button>
             </div>
         </div>
