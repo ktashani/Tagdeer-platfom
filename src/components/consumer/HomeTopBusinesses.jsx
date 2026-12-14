@@ -52,7 +52,7 @@ export default function HomeTopBusinesses({ businesses = [], lang = 'ar', isRTL 
                     </div>
                 </div>
             ) : (
-                <ul className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
+                <ul className="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:overflow-visible">
                     {businesses.map((b) => (
                         <li key={b.slug} className="snap-start shrink-0 w-[72%] sm:w-auto">
                             <Link

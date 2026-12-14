@@ -70,7 +70,7 @@ export function Hero({
 
         {categoryShortcuts.length > 0 && (
           <nav aria-label={ar ? 'تصفح حسب القسم' : 'Browse by category'} className="mt-5 sm:mt-7">
-            <ul className="flex gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center sm:overflow-visible">
+            <ul className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center sm:overflow-visible">
               {categoryShortcuts.map((c) => (
                 <li key={c.slug} className="shrink-0">
                   <Link
