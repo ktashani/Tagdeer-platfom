@@ -117,6 +117,16 @@ export function useNotifications({ unreadOnly = false, limit = 20 } = {}) {
     };
   }, [limit]);
 
+  // Sync unread count to the installed PWA app icon badge (iOS 16.4+, desktop Chromium/Safari)
+  useEffect(() => {
+    if (typeof navigator === 'undefined') return;
+    if (unreadCount > 0 && typeof navigator.setAppBadge === 'function') {
+      navigator.setAppBadge(unreadCount).catch(() => {});
+    } else if (unreadCount === 0 && typeof navigator.clearAppBadge === 'function') {
+      navigator.clearAppBadge().catch(() => {});
+    }
+  }, [unreadCount]);
+
   return {
     notifications,
     unreadCount,

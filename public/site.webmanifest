@@ -1,38 +1,84 @@
 {
+  "id": "/",
   "name": "تقدير ليبيا | Tagdeer Libya",
   "short_name": "تقدير ليبيا",
   "description": "أعطيهم تقديرك، واكسب قدرك — سجل الثقة الليبي الموثّق لتقييم الأنشطة التجارية وأدلة السياحة في ليبيا عبر مؤشر القَدْر.",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#059669",
   "lang": "ar-LY",
   "dir": "rtl",
   "icons": [
     {
-      "src": "/favicon-48x48.png",
-      "sizes": "48x48",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-96x96.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icon-192x192.png",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "/icon-512x512.png",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "محفظتي | Wallet",
+      "short_name": "المحفظة",
+      "description": "عرض كوبوناتك ومكافآت القَدْر",
+      "url": "/wallet?source=pwa-shortcut",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "اكتشف | Discover",
+      "short_name": "اكتشف",
+      "description": "تصفح الأنشطة التجارية ومؤشر القَدْر في ليبيا",
+      "url": "/discover?source=pwa-shortcut",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/icons/screenshot-public-narrow.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "تقدير ليبيا — أعطيهم تقديرك، واكسب قدرك"
+    },
+    {
+      "src": "/icons/screenshot-public-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "تقدير ليبيا — سجل الثقة الليبي الموثّق"
     }
   ]
 }
