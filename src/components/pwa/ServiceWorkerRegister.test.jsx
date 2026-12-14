@@ -38,9 +38,14 @@ describe('ServiceWorkerRegister', () => {
         });
     });
 
-    it('skips service worker registration when app is admin', async () => {
+    it('registers /sw.js for admin PWA installability while skipping push subscription sync listener', async () => {
         render(<ServiceWorkerRegister app="admin" />);
-        await new Promise((r) => setTimeout(r, 30));
-        expect(registerMock).not.toHaveBeenCalled();
+        await waitFor(() => {
+            expect(registerMock).toHaveBeenCalledWith('/sw.js', {
+                scope: '/',
+                updateViaCache: 'none',
+            });
+        });
+        expect(addEventListenerMock).not.toHaveBeenCalled();
     });
 });

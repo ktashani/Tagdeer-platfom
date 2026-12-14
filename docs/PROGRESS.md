@@ -42,6 +42,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **Done, live on both** (2026-12-14) | PR #42, #41 | `docs/releases/2026-12-14-pwa-web-push.md`. DB migration (`20261216000100`), `pg_net`, Vault secrets, VAPID keys, and `push-dispatch` live on Staging and Production |
 | W1b | Push UX fixes (RTL `<Switch />`, nav & profile links to `/notifications`), one-time Push Opt-In Gader milestone (+25 Gader, multi-phone safe, auto clawback), and Admin Targeted Broadcast panel (`/admin/notifications`) | **Done, live on both** (2026-12-15) | PR #49 | `docs/releases/2026-12-15-push-gader-and-admin-broadcasts.md`. DB migration `20261218000100` + `push-dispatch` v2 live on Staging and Production |
+| W2 | Merchant & Admin Mobile PWA experience: Admin `/admin.webmanifest` + icons + install CTA, `AdminBottomNav` & `MerchantBottomNav`, mobile store switcher, live Merchant bell notifications, and responsive Admin review/directory/financials/settings views | **In review** | `feat/w2-merchant-admin-mobile-pwa` | `docs/releases/2026-12-15-merchant-admin-mobile-pwa.md`. Frontend & static PWA assets only (no DB migration) |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
@@ -56,7 +57,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Antigravity (`5694cc32`) | W2 (Admin PWA + mobile-friendly Admin & Merchant navigation, tab switching, and responsive review/config views) | `feat/w2-merchant-admin-mobile-pwa` | 2026-12-15 | `public/admin.webmanifest`, `public/icons/admin-*`, `src/app/(portals)/admin/layout.jsx`, `src/components/admin/AdminTopNav.jsx`, `src/components/admin/AdminBottomNav.jsx`, `src/app/(portals)/admin/{page,requests,businesses,users,financials,settings,disputes}/*`, `src/app/(portals)/merchant/MerchantShell.jsx`, `src/components/merchant/{TopNav,MerchantBottomNav}.jsx`, `src/components/pwa/{InstallPrompt,InstallAppButton}.jsx`, `src/i18n/translations.js` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -108,6 +108,11 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (W2 Merchant & Admin Mobile PWA) · Antigravity (`5694cc32`):**
+  - Built Admin PWA installability (`public/admin.webmanifest`, 5 distinct dark-slate/emerald `ADMIN` PNG icons in `public/icons/admin-*.png`, `AdminLayout` metadata + `AdminShell` mounting `ServiceWorkerRegister`, `InstallPrompt`, and `AdminBottomNav`, plus `InstallAppButton` in `AdminTopNav`). Enabled `/sw.js` registration on `admin.*` in `ServiceWorkerRegister.jsx` while keeping push subscription sync restricted to `public`/`merchant`.
+  - Built mobile bottom tab bars (`AdminBottomNav.jsx`, `MerchantBottomNav.jsx`) with categorized "All Admin Views" / "Merchant Tools" bottom sheets, live operational counts, mobile Store Switcher and live `useNotifications` Bell in `merchant/TopNav.jsx`, and mobile-friendly layouts across `/admin`, `/admin/requests`, `/admin/businesses`, `/admin/users`, `/admin/financials`, and `/admin/settings`.
+  - Added unit tests (`AdminBottomNav.test.jsx`, `MerchantBottomNav.test.jsx`) and extended `tests/e2e/pwa.spec.js` for `/admin.webmanifest`. Release note at `docs/releases/2026-12-15-merchant-admin-mobile-pwa.md`. Branch `feat/w2-merchant-admin-mobile-pwa`.
 
 - **2026-12-15 (BottomTabBar Wallet badge cleanup) · Antigravity (`5694cc32`):**
   - Removed the floating Gader balance badge from the mobile `BottomTabBar` Wallet icon (`src/components/Navigation/BottomTabBar.jsx`) on owner feedback: multi-digit Gader balances wrapped vertically over the 24px icon and looked like unread counts; Gader balance remains inside `/wallet` and `/profile`. Branch `fix/bottom-tabbar-wallet-badge`.

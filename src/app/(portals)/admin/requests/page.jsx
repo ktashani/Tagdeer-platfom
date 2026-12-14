@@ -1,8 +1,7 @@
-'use client';
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CheckCircle2, XCircle, FileImage, Search, Filter } from 'lucide-react'
+import { CheckCircle2, XCircle, FileImage, Search, ArrowLeft } from 'lucide-react'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { SkeletonList } from '@/components/ui/SkeletonLoaders'
 
@@ -11,6 +10,7 @@ export default function RequestsPage() {
     const [requests, setRequests] = useState([])
     const [selectedRequest, setSelectedRequest] = useState(null)
     const [searchQuery, setSearchQuery] = useState('')
+    const [mobileStatusTab, setMobileStatusTab] = useState('pending')
     const [isLoading, setIsLoading] = useState(true)
 
     useEffect(() => {
@@ -113,31 +113,78 @@ export default function RequestsPage() {
         )
     }
 
+    const mobileActiveList =
+        mobileStatusTab === 'missing_docs'
+            ? missingDocs
+            : mobileStatusTab === 'approved'
+                ? approved
+                : pending
+
     return (
-        <div className="animate-in fade-in duration-500 h-[calc(100vh-8rem)] flex flex-col">
+        <div className="animate-in fade-in duration-500 min-h-[calc(100vh-8rem)] md:h-[calc(100vh-8rem)] flex flex-col">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 shrink-0">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 md:mb-8 shrink-0">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">Business Requests</h1>
-                    <p className="text-slate-400 mt-1">Verify and onboard new merchants to the Tagdeer platform.</p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">Business Requests</h1>
+                    <p className="text-slate-400 text-sm md:text-base mt-1">Verify and onboard new merchants to the Tagdeer platform.</p>
                 </div>
-                <div className="flex items-center gap-3">
-                    <div className="relative">
+                <div className="flex items-center gap-3 w-full md:w-auto">
+                    <div className="relative w-full md:w-64">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                         <input
                             type="text"
                             placeholder="Search requests..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="bg-slate-900 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors w-64"
+                            className="bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors w-full"
                         />
                     </div>
                 </div>
             </div>
 
-            <div className="flex gap-6 flex-1 min-h-0 overflow-hidden">
-                {/* Kanban Board */}
-                <div className={`flex gap-6 overflow-x-auto pb-4 transition-all duration-300 ${selectedRequest ? 'w-1/2' : 'w-full'}`}>
+            {/* Mobile Status Tabs */}
+            <div className="md:hidden grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800 mb-4 shrink-0">
+                {[
+                    { id: 'pending', label: 'Pending', count: pending.length, activeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
+                    { id: 'missing_docs', label: 'Missing', count: missingDocs.length, activeClass: 'bg-red-500/20 text-red-300 border-red-500/30' },
+                    { id: 'approved', label: 'Approved', count: approved.length, activeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+                ].map((tab) => (
+                    <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setMobileStatusTab(tab.id)}
+                        className={`py-2 px-2 rounded-lg text-xs font-bold border transition-colors flex items-center justify-center gap-1.5 ${
+                            mobileStatusTab === tab.id
+                                ? tab.activeClass
+                                : 'border-transparent text-slate-400 hover:text-slate-200'
+                        }`}
+                    >
+                        <span>{tab.label}</span>
+                        <span className="bg-slate-900/80 px-1.5 py-0.5 rounded-full text-[11px]">{tab.count}</span>
+                    </button>
+                ))}
+            </div>
+
+            {/* Mobile Single-Column List */}
+            <div className="md:hidden space-y-3 pb-4">
+                {mobileActiveList.map((req) => (
+                    <RequestCard
+                        key={req.id}
+                        req={req}
+                        onClick={() => setSelectedRequest(req)}
+                        isSelected={selectedRequest?.id === req.id}
+                    />
+                ))}
+                {mobileActiveList.length === 0 && (
+                    <div className="text-center text-slate-500 text-sm py-10 bg-slate-800/20 border border-slate-800 rounded-2xl">
+                        No requests in this queue.
+                    </div>
+                )}
+            </div>
+
+            <div className="flex gap-6 flex-1 min-h-0 md:overflow-hidden">
+                {/* Desktop Kanban Board */}
+                <div className={`hidden md:flex gap-6 overflow-x-auto pb-4 transition-all duration-300 ${selectedRequest ? 'md:w-1/2' : 'w-full'}`}>
 
                     {/* Pending Column */}
                     <div className="flex-1 min-w-[320px] bg-slate-800/20 border border-slate-700/50 rounded-2xl flex flex-col">
@@ -190,12 +237,26 @@ export default function RequestsPage() {
                     </div>
                 </div>
 
-                {/* Verification Tool Sidebar */}
+                {/* Verification Tool Sidebar (Full-screen sheet on mobile, split pane on md+) */}
                 {selectedRequest && (
-                    <div className="w-1/2 bg-slate-800/50 border border-slate-700 rounded-2xl flex flex-col overflow-hidden animate-in slide-in-from-right-8 duration-300">
-                        <div className="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-800/80 shrink-0">
-                            <h3 className="font-semibold text-white">Verification Tool</h3>
-                            <button onClick={() => setSelectedRequest(null)} className="text-slate-400 hover:text-white transition-colors">
+                    <div className="fixed inset-0 z-[60] md:static md:z-auto w-full md:w-1/2 bg-slate-900 md:bg-slate-800/50 md:border border-slate-700 md:rounded-2xl flex flex-col overflow-hidden animate-in slide-in-from-right-8 duration-300">
+                        <div className="p-4 border-b border-slate-700 flex justify-between items-center bg-slate-950 md:bg-slate-800/80 shrink-0">
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setSelectedRequest(null)}
+                                    className="md:hidden inline-flex items-center gap-1 text-slate-300 hover:text-white px-2 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold"
+                                >
+                                    <ArrowLeft className="w-4 h-4" /> Back
+                                </button>
+                                <h3 className="font-semibold text-white">Verification Tool</h3>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedRequest(null)}
+                                aria-label="Close verification tool"
+                                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] text-slate-400 hover:text-white transition-colors"
+                            >
                                 <XCircle className="w-5 h-5" />
                             </button>
                         </div>
@@ -259,17 +320,17 @@ export default function RequestsPage() {
 
                         {/* Verdict Actions */}
                         {selectedRequest.status !== 'approved' && (
-                            <div className="p-6 border-t border-slate-700 bg-slate-800/80 shrink-0">
-                                <div className="flex gap-4">
+                            <div className="p-4 md:p-6 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-slate-700 bg-slate-950 md:bg-slate-800/80 shrink-0">
+                                <div className="flex flex-col sm:flex-row gap-3">
                                     <button
                                         onClick={() => updateStatus(selectedRequest.id, 'approved')}
-                                        className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold py-3 flex items-center justify-center gap-2 rounded-lg transition-colors"
+                                        className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold py-3 flex items-center justify-center gap-2 rounded-xl transition-colors"
                                     >
                                         <CheckCircle2 className="w-5 h-5" /> Approve & Verify
                                     </button>
                                     <button
                                         onClick={() => updateStatus(selectedRequest.id, 'missing_docs')}
-                                        className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 flex items-center justify-center gap-2 rounded-lg transition-colors border border-slate-600"
+                                        className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 flex items-center justify-center gap-2 rounded-xl transition-colors border border-slate-600"
                                     >
                                         <XCircle className="w-5 h-5" /> Request Docs
                                     </button>
