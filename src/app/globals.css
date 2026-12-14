@@ -158,6 +158,11 @@
   body:has([data-bottom-tabbar]) {
     padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
+
+  /* The install banner (W1) sits above the tab bar instead of covering it. */
+  body:has([data-bottom-tabbar]) [data-install-prompt] {
+    bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Reduced motion (U1, WCAG 2.3.3): people who ask their device for less motion

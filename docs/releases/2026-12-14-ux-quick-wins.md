@@ -56,9 +56,14 @@ merge cleanly. Pick these up after both land:
 - Moving `src/i18n/uxStrings.js` into `translations.js`.
 - Error toasts still clear after 4s inside `AuthProvider.showToast`.
 - Wallet empty states (`WalletTab`).
-- W1's install banner is `fixed bottom-4` and will sit over the tab bar on phones;
-  it needs `bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-4` once W1 merges.
 - Small text on admin pages.
+
+## Follow-up: install banner above the tab bar
+
+After W1 merged, its install banner (`fixed bottom-4`) covered the tab bar on phones.
+`InstallPrompt` now carries `data-install-prompt`, and `globals.css` lifts it to
+`calc(5rem + safe area)` below 768px, only on pages that show the tab bar. The merchant
+portal and desktop keep the original position.
 
 ## Checks
 
