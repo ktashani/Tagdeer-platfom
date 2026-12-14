@@ -1,22 +1,30 @@
-import AdminTopNav from '@/components/admin/AdminTopNav'
-import AdminGuard from '@/components/admin/AdminGuard'
+import AdminShell from './AdminShell';
 
 export const metadata = {
-    title: 'Tagdeer Admin Portal',
-    description: 'Administration portal for Tagdeer platform',
-    manifest: null,
+    applicationName: 'Tagdeer Admin',
+    title: {
+        default: 'Tagdeer Admin Portal',
+        template: '%s — Tagdeer Admin',
+    },
+    description: 'Mobile-friendly administration portal for the Tagdeer platform',
+    manifest: '/admin.webmanifest',
     robots: { index: false, follow: false },
-}
+    appleWebApp: {
+        capable: true,
+        title: 'Tagdeer Admin',
+        statusBarStyle: 'black-translucent',
+    },
+    icons: {
+        icon: [
+            { url: '/icons/admin-icon-192.png', sizes: '192x192', type: 'image/png' },
+            { url: '/icons/admin-icon-512.png', sizes: '512x512', type: 'image/png' },
+        ],
+        apple: [
+            { url: '/icons/admin-apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+        ],
+    },
+};
 
 export default function AdminLayout({ children }) {
-    return (
-        <div dir="ltr" className="min-h-screen bg-slate-900 text-slate-100 font-sans text-left">
-            <AdminGuard>
-                <AdminTopNav />
-                <main className="p-4 md:p-8 max-w-7xl mx-auto">
-                    {children}
-                </main>
-            </AdminGuard>
-        </div>
-    )
+    return <AdminShell>{children}</AdminShell>;
 }
