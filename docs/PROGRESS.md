@@ -42,8 +42,10 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **Done, live on both** (2026-12-14) | PR #42, #41 | `docs/releases/2026-12-14-pwa-web-push.md`. DB migration (`20261216000100`), `pg_net`, Vault secrets, VAPID keys, and `push-dispatch` live on Staging and Production |
 | W1b | Push UX fixes (RTL `<Switch />`, nav & profile links to `/notifications`), one-time Push Opt-In Gader milestone (+25 Gader, multi-phone safe, auto clawback), and Admin Targeted Broadcast panel (`/admin/notifications`) | **Done, live on both** (2026-12-15) | PR #49 | `docs/releases/2026-12-15-push-gader-and-admin-broadcasts.md`. DB migration `20261218000100` + `push-dispatch` v2 live on Staging and Production |
-| W2 | Merchant & Admin Mobile PWA experience: Admin `/admin.webmanifest` + icons + install CTA, `AdminBottomNav` & `MerchantBottomNav`, mobile store switcher, live Merchant bell notifications, and responsive Admin review/directory/financials/settings views | **In review** | `feat/w2-merchant-admin-mobile-pwa` | `docs/releases/2026-12-15-merchant-admin-mobile-pwa.md`. Frontend & static PWA assets only (no DB migration) |
+| W2 | Merchant & Admin Mobile PWA experience: Admin `/admin.webmanifest` + icons + install CTA, `AdminBottomNav` & `MerchantBottomNav`, mobile store switcher, live Merchant bell notifications, and responsive Admin review/directory/financials/settings views | **Done, on Staging** (2026-12-15) | PR #58 | `docs/releases/2026-12-15-merchant-admin-mobile-pwa.md`. Frontend & static PWA assets only (no DB migration) |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
+| G1 | Gader ledger (append-only, asset GADER), earning caps per 24 h / 7 days, stop switch, audited admin adjustments, opening balances | **Done, on Staging** (2026-12-15) | PR #54 | `docs/releases/2026-12-15-gader-ledger.md`. Migration `20261219000100` applied to the Staging database 2026-12-15; not on Production |
+| G2 | Terms section 12 "Gader and Coupons" (AR/EN, v1.3), Wallet renamed My coupons / كوبوناتي, last "نقاط" strings fixed, glossary guard test | **Done, on Staging** (2026-12-15) | PR #55 | `docs/releases/2026-12-15-terms-and-naming.md`. No database change |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
@@ -81,6 +83,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-15 | 2026-12-13 | Staging matches production for sign-up: every new account gets a profile (answer to Q-02; `20261214000200`). |
 | D-16 | 2026-12-13 | Branch rule: one branch per item from `Staging`, PRs into `Staging`, owner-approved release `Staging` → `main`. The `refactor-nextjs-phase2` rule is retired (answer to Q-03). |
 | D-17 | 2026-12-13 | Confirmed fraud also takes back the Gader the account earned from Tagdeer and pool redemptions; reversing gives it back (answer to Q-05). |
+| D-18 | 2026-12-14 | Gader stays non-cash and non-transferable: never bought, sold, exchanged for money or moved between accounts. Build now: Gader ledger with caps (G1) and terms + naming (G2). |
 
 ## 5. Open questions for the owner
 
@@ -112,7 +115,20 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
 - **2026-12-15 (W2 Merchant & Admin Mobile PWA) · Antigravity (`5694cc32`):**
   - Built Admin PWA installability (`public/admin.webmanifest`, 5 distinct dark-slate/emerald `ADMIN` PNG icons in `public/icons/admin-*.png`, `AdminLayout` metadata + `AdminShell` mounting `ServiceWorkerRegister`, `InstallPrompt`, and `AdminBottomNav`, plus `InstallAppButton` in `AdminTopNav`). Enabled `/sw.js` registration on `admin.*` in `ServiceWorkerRegister.jsx` while keeping push subscription sync restricted to `public`/`merchant`.
   - Built mobile bottom tab bars (`AdminBottomNav.jsx`, `MerchantBottomNav.jsx`) with categorized "All Admin Views" / "Merchant Tools" bottom sheets, live operational counts, mobile Store Switcher and live `useNotifications` Bell in `merchant/TopNav.jsx`, and mobile-friendly layouts across `/admin`, `/admin/requests`, `/admin/businesses`, `/admin/users`, `/admin/financials`, and `/admin/settings`.
-  - Added unit tests (`AdminBottomNav.test.jsx`, `MerchantBottomNav.test.jsx`) and extended `tests/e2e/pwa.spec.js` for `/admin.webmanifest`. Release note at `docs/releases/2026-12-15-merchant-admin-mobile-pwa.md`. Branch `feat/w2-merchant-admin-mobile-pwa`.
+  - Added unit tests (`AdminBottomNav.test.jsx`, `MerchantBottomNav.test.jsx`) and extended `tests/e2e/pwa.spec.js` for `/admin.webmanifest`. Release note at `docs/releases/2026-12-15-merchant-admin-mobile-pwa.md`. PR #58 into `Staging`.
+
+- **2026-12-15 (G2 terms and naming) · Claude (business logic assessment thread):**
+  - Second "now" item from the business logic proposal assessment (G1 is the Gader ledger on its own branch).
+  - Terms page gains section 12 "Gader and Coupons" / "القَدْر والكوبونات": 7 clauses, Arabic prevails, Gader non-cash and non-transferable, coupons are merchants' offers, 24 months inactivity. Version 1.3, effective 15 Dec 2026.
+  - Wallet is now "My coupons" / "كوبوناتي" in every UI string, the tab bar and the PWA manifest. Route `/wallet` and component names unchanged; merchant billing and crypto wallet labels untouched.
+  - Fixed the remaining "نقاط" / "points" strings for Gader. Added `src/lib/glossaryGuard.test.js` so they don't come back.
+  - Vitest 72 files / 371 tests pass.
+
+- **2026-12-15 (G1 Gader ledger) · Claude (business logic assessment thread):**
+  - Owner settled D-18 and chose to build the "now" items from the business logic proposal assessment: G1 (this) and G2 (terms + naming, separate branch).
+  - Added `20261219000100_g1_gader_ledger.sql` (+ rollback, `g1_gader_ledger.test.sql` 23 checks, post-deploy checks) and the "Gader earning" panel on `/admin/vote-audit` (`GaderEarningControls`, Vitest).
+  - One trigger on `profiles` records every Gader change and reads the reason from the calling function, so the ten existing writers are unchanged. Caps and the stop switch never raise.
+  - Replayed all migrations + every SQL test locally (all pass). Not applied to Staging or Production: waits for the owner's yes.
 
 - **2026-12-15 (BottomTabBar Wallet badge cleanup) · Antigravity (`5694cc32`):**
   - Removed the floating Gader balance badge from the mobile `BottomTabBar` Wallet icon (`src/components/Navigation/BottomTabBar.jsx`) on owner feedback: multi-digit Gader balances wrapped vertically over the 24px icon and looked like unread counts; Gader balance remains inside `/wallet` and `/profile`. Branch `fix/bottom-tabbar-wallet-badge`.

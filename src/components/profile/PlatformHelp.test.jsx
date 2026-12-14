@@ -36,7 +36,7 @@ describe('PlatformHelp Component', () => {
         expect(screen.getByText('Merchant Guide')).toBeDefined();
 
         // Consumer specific cards should be visible
-        expect(screen.getByText('Gader Wallet')).toBeDefined();
+        expect(screen.getByText('Your Gader and coupons')).toBeDefined();
         expect(screen.getByText('QR Code Scanning')).toBeDefined();
         expect(screen.getByText('Fair Use & Platform Integrity')).toBeDefined();
         expect(screen.getByText('Evaluation (Tagdeer) Rules')).toBeDefined();
@@ -58,7 +58,7 @@ describe('PlatformHelp Component', () => {
         expect(screen.getByText('Trust Shield & The Resolution Inbox')).toBeDefined();
 
         // Consumer specific elements should NOT be visible
-        expect(screen.queryByText('Gader Wallet')).toBeNull();
+        expect(screen.queryByText('Your Gader and coupons')).toBeNull();
         expect(screen.queryByText('Fair Use & Platform Integrity')).toBeNull();
     });
 
@@ -66,7 +66,7 @@ describe('PlatformHelp Component', () => {
         render(<PlatformHelp defaultTab="consumer" />);
 
         // Verify we are on consumer tab
-        expect(screen.getByText('Gader Wallet')).toBeDefined();
+        expect(screen.getByText('Your Gader and coupons')).toBeDefined();
         expect(screen.queryByText('Gader Index')).toBeNull();
 
         // Click Merchant Guide tab
@@ -75,7 +75,7 @@ describe('PlatformHelp Component', () => {
         fireEvent.click(merchantTabButton);
 
         // Verify we switched to merchant tab
-        expect(screen.queryByText('Gader Wallet')).toBeNull();
+        expect(screen.queryByText('Your Gader and coupons')).toBeNull();
         expect(screen.getByText('Gader Index')).toBeDefined();
 
         // Click Consumer Guide tab back
@@ -84,7 +84,7 @@ describe('PlatformHelp Component', () => {
         fireEvent.click(consumerTabButton);
 
         // Verify we switched back to consumer tab
-        expect(screen.getByText('Gader Wallet')).toBeDefined();
+        expect(screen.getByText('Your Gader and coupons')).toBeDefined();
         expect(screen.queryByText('Gader Index')).toBeNull();
     });
 
@@ -101,7 +101,7 @@ describe('PlatformHelp Component', () => {
         expect(screen.getByText('دليل التاجر')).toBeDefined();
 
         // Consumer details in Arabic
-        expect(screen.getByText('محفظة قَدْر (Gader Wallet)')).toBeDefined();
+        expect(screen.getByText('قَدْرك وكوبوناتك')).toBeDefined();
         expect(screen.getByText('مسح الكود (QR Scanning)')).toBeDefined();
         expect(screen.getByText('إرشادات الاستخدام العادل وأمان المنصة')).toBeDefined();
         
@@ -140,7 +140,7 @@ describe('PlatformHelp Component', () => {
         expect(screen.queryByText('Merchant Guide')).toBeNull();
 
         // Consumer specific cards should be visible
-        expect(screen.getByText('Gader Wallet')).toBeDefined();
+        expect(screen.getByText('Your Gader and coupons')).toBeDefined();
         expect(screen.getByText('Fair Use & Platform Integrity')).toBeDefined();
 
         // Merchant specific elements should NOT be visible
@@ -164,7 +164,7 @@ describe('PlatformHelp Component', () => {
         expect(screen.getByText('Trust Shield & The Resolution Inbox')).toBeDefined();
 
         // Consumer specific elements should NOT be visible
-        expect(screen.queryByText('Gader Wallet')).toBeNull();
+        expect(screen.queryByText('Your Gader and coupons')).toBeNull();
         expect(screen.queryByText('Fair Use & Platform Integrity')).toBeNull();
     });
 });

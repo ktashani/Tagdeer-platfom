@@ -137,7 +137,7 @@ export default function RedeemCouponQrPage() {
                         </div>
                         <div className="flex gap-2">
                             <Link href="/wallet" className="flex-1">
-                                <Button variant="outline" className="w-full">{isAr ? 'محفظتي' : 'My Wallet'}</Button>
+                                <Button variant="outline" className="w-full">{isAr ? 'كوبوناتي' : 'My coupons'}</Button>
                             </Link>
                             <Link href="/merchant/verify" className="flex-1">
                                 <Button className="w-full bg-slate-900 text-white">{isAr ? 'التحقق اليدوي' : 'Merchant Verify'}</Button>

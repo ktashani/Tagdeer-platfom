@@ -15,6 +15,7 @@ import {
     Gavel,
     AlertTriangle,
     MessageSquareWarning,
+    Ticket,
 } from 'lucide-react';
 
 export default function TermsPage() {
@@ -110,6 +111,32 @@ export default function TermsPage() {
             contentAr: 'تخضع هذه الشروط وتُفسَّر وفقاً للقوانين النافذة في دولة ليبيا. حرصاً على المعالجة السريعة والعادلة لأي اعتراض، يلتزم أي طرف متضرر — قبل اتخاذ أي إجراء قانوني ضد المنصة — بإرسال إخطار خطي واضح يحدد الرابط والمحتوى محل الاعتراض إلى البريد القانوني legal@tagdeer.app ومنح المنصة مهلة 7 أيام عمل لفحص الطلب وتنفيذ الإزالة المستحقة. كما يحق لأصحاب الأنشطة التجارية الموثقين طلب إزالة أو مراجعة قائمة نشاطهم مع إثبات الملكية عبر support@tagdeer.app.',
             contentEn: 'These Terms are governed by and construed in accordance with the applicable laws of Libya. To enable prompt and fair resolution of any dispute, any aggrieved party agrees — prior to initiating legal proceedings against the platform — to deliver written notice identifying the specific URL and contested content to legal@tagdeer.app and afford Tagdeer a 7-business-day cure window to review and remove any unlawful content. Verified business owners may also request listing review or removal with proof of ownership via support@tagdeer.app.',
         },
+        {
+            icon: Ticket,
+            color: 'emerald',
+            titleAr: '12. القَدْر والكوبونات',
+            titleEn: '12. Gader and Coupons',
+            contentAr: 'تسري البنود التالية على القَدْر والكوبونات في منصة تقدير. وعند أي اختلاف بين النص العربي والإنجليزي لهذا البند، يُعتمد النص العربي.',
+            contentEn: 'The following clauses apply to Gader and coupons on Tagdeer. If the Arabic and English texts of this section differ, the Arabic text prevails.',
+            clausesAr: [
+                { title: 'ما هو القَدْر.', text: 'القَدْر مؤشر تقدير تمنحه منصة تقدير مقابل المساهمة فيها. وهو ليس نقودًا ولا نقودًا إلكترونية ولا وديعة ولا أداة دفع ولا مالًا مملوكًا، وليست له قيمة نقدية، ولا يجوز شراؤه أو بيعه أو استبداله بنقود أو بأي عملة أو نقله إلى شخص آخر أو توريثه.' },
+                { title: 'ترخيص لا ملكية.', text: 'القَدْر ترخيص شخصي قابل للإلغاء تمنحه منصة تقدير وتديره. ويحق للمنصة تصحيح القَدْر الممنوح خطأً أو عن طريق الاحتيال أو إساءة الاستخدام أو بالمخالفة لهذه الشروط، أو تخفيضه أو إلغاؤه، كما يحق لها تعديل طريقة كسب القَدْر وما يتيحه بعد إشعار داخل التطبيق.' },
+                { title: 'وظيفة القَدْر.', text: 'يحدد القَدْر مكانتك في المنصة (برونزي، فضي، ذهبي، VIP) ووزن تقديرك وأهليتك للعروض. ولا يُنفق القَدْر ولا يُخصم منه شيء للحصول على أي عرض.' },
+                { title: 'الكوبونات عروض من التجار.', text: 'كل كوبون عرض يقدمه النشاط التجاري المذكور فيه ويتحمل تكلفته. تتولى منصة تقدير إيصال العرض فقط، وليست بائعًا لأي سلعة أو خدمة. ويتم أي شراء بينك وبين النشاط التجاري مباشرة، وتدفع له مباشرة أي مبلغ لا يغطيه الكوبون.' },
+                { title: 'قواعد الكوبونات.', text: 'الكوبون شخصي ويُستخدم مرة واحدة، وصالح لدى النشاط التجاري المذكور فيه فقط وحتى التاريخ الظاهر عليه، وليست له قيمة نقدية. ولا يُردّ عنه باقٍ، ولا يجوز بيعه أو نقله أو جمعه مع عرض آخر ما لم ينص العرض على ذلك. ويُلغى كل كوبون يُحصل عليه بالاحتيال أو بالمخالفة لهذه الشروط.' },
+                { title: 'توفر العروض.', text: 'تتوقف العروض على التجار وقد تنتهي بنفاد الكمية. وتُوجَّه الاستفسارات عن السلع والخدمات إلى النشاط التجاري، ويمكن لمنصة تقدير المساعدة عبر قناة النزاعات دون أن تكون مسؤولة عن سلع التاجر.' },
+                { title: 'إغلاق الحساب.', text: 'عند إغلاق الحساب، أو عدم نشاطه مدة 24 شهرًا بعد الإشعار، ينتهي ما فيه من قَدْر وكوبونات غير مستخدمة دون أي تعويض.' },
+            ],
+            clausesEn: [
+                { title: 'What Gader is.', text: 'Gader is a recognition score that Tagdeer awards for contributions to the platform. It is not money, electronic money, a deposit, a payment instrument or property. It has no cash value and cannot be bought, sold, exchanged for cash or any currency, transferred to another person or inherited.' },
+                { title: 'Licence, not ownership.', text: 'Gader is a personal, revocable licence that Tagdeer grants and manages. Tagdeer may correct, reduce or remove Gader awarded by error, through fraud or abuse, or in breach of these Terms, and may change how Gader is earned and what it unlocks, with notice in the app.' },
+                { title: 'What Gader does.', text: 'Gader sets your standing on Tagdeer (Bronze, Silver, Gold, VIP), the weight of your Tagdeer, and your eligibility for offers. Gader is not spent and is never deducted to obtain an offer.' },
+                { title: "Coupons are merchants' offers.", text: 'Each coupon is an offer made and paid for by the business named on it. Tagdeer delivers the offer and is not the seller of any goods or services. Any purchase is between you and the business, and you pay the business directly for any amount the coupon does not cover.' },
+                { title: 'Coupon rules.', text: 'A coupon is personal and single-use, valid only at the named business and until the date shown, and has no cash value. No change is given, and it cannot be sold, transferred or combined unless the offer says so. Coupons obtained through fraud or breach of these Terms are void.' },
+                { title: 'Availability.', text: "Offers depend on merchants and may end when stock runs out. Questions about goods or services go to the business; Tagdeer can help through its dispute channel but is not responsible for the merchant's goods." },
+                { title: 'Closing an account.', text: 'When an account is closed, or inactive for 24 months after notice, its Gader and unused coupons end without compensation.' },
+            ],
+        },
     ];
 
     const colorMap = {
@@ -136,7 +163,7 @@ export default function TermsPage() {
                         {isAr ? 'شروط الاستخدام وسياسة منع التشهير وإساءة الاستخدام' : 'Terms of Service & Anti-Defamation Policy'}
                     </h1>
                     <p className="text-gray-500 font-medium">
-                        {isAr ? 'تاريخ السريان: 6 ديسمبر 2026 — الإصدار 1.2' : 'Effective Date: December 6, 2026 — Version 1.2'}
+                        {isAr ? 'تاريخ السريان: 15 ديسمبر 2026 — الإصدار 1.3' : 'Effective Date: December 15, 2026 — Version 1.3'}
                     </p>
                 </div>
 
@@ -166,6 +193,16 @@ export default function TermsPage() {
                             <p className="text-gray-700 leading-relaxed">
                                 {isAr ? section.contentAr : section.contentEn}
                             </p>
+                            {(isAr ? section.clausesAr : section.clausesEn) && (
+                                <ol className="mt-4 space-y-3 list-decimal ps-6 text-gray-700 leading-relaxed">
+                                    {(isAr ? section.clausesAr : section.clausesEn).map((clause, j) => (
+                                        <li key={j}>
+                                            <strong className="font-semibold text-slate-900">{clause.title}</strong>{' '}
+                                            {clause.text}
+                                        </li>
+                                    ))}
+                                </ol>
+                            )}
                         </div>
                     );
                 })}

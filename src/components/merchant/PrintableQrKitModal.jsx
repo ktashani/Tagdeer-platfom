@@ -72,7 +72,7 @@ export default function PrintableQrKitModal({ isOpen, onClose, business }) {
         const dir = isAr ? 'rtl' : 'ltr';
         const title = isAr ? 'أعطيهم تقديرك، واكسب قَدْرك' : 'Give Your Tagdeer, Earn Your Gader';
         const subtitle = isAr
-            ? 'امسح الكود لتقييم تجربتك معنا والحصول على نقاط قَدْر وكوبونات مكافأة'
+            ? 'امسح الكود وشاركنا تقديرك لتجربتك معنا وتكسب قَدْرك وكوبونات مكافأة'
             : 'Scan the QR code to share your verified Tagdeer and unlock Gader rewards';
         const footer = isAr ? 'مدعوم بواسطة منصة تقدير • tagdeer.app' : 'Powered by Tagdeer Libya • tagdeer.app';
 
@@ -179,7 +179,7 @@ export default function PrintableQrKitModal({ isOpen, onClose, business }) {
                             </p>
                             <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
                                 {isAr
-                                    ? 'امسح الكود وشاركنا تقديرك لتكسب نقاط قَدْر وكوبونات مكافأة'
+                                    ? 'امسح الكود وشاركنا تقديرك لتكسب قَدْرك وكوبونات مكافأة'
                                     : 'Scan to leave your verified Tagdeer and earn Gader rewards'}
                             </p>
                         </div>
