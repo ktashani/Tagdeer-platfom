@@ -109,6 +109,9 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (BottomTabBar Wallet badge cleanup) · Antigravity (`5694cc32`):**
+  - Removed the floating Gader balance badge from the mobile `BottomTabBar` Wallet icon (`src/components/Navigation/BottomTabBar.jsx`) on owner feedback: multi-digit Gader balances wrapped vertically over the 24px icon and looked like unread counts; Gader balance remains inside `/wallet` and `/profile`. Branch `fix/bottom-tabbar-wallet-badge`.
+
 - **2026-12-14 (W1 follow-up: Install the app button) · Claude (Tagdeer channel thread, PWA task):**
   - Owner chose "Install button first". Branch `claude/w1-install-button`, PR into `Staging` (not merged, not released).
   - The browser's install prompt is now captured once in `src/lib/installPrompt.js` and shared by the W1 banner and the new `InstallAppButton` (public header, desktop and phone; merchant top bar). iPhone/iPad get `IosInstallGuide`, a 3-step Share → Add to Home Screen sheet; the banner's iOS card gained "Show me how". Hidden in standalone mode and after install.
