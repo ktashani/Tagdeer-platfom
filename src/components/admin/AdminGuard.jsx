@@ -10,7 +10,14 @@ export function useAdminRole() {
     return useContext(AdminAuthContext)
 }
 
-const RESTRICTED_ROUTES = ['/financials', '/admin/financials', '/settings', '/admin/settings']
+const RESTRICTED_ROUTES = [
+    '/financials',
+    '/admin/financials',
+    '/settings',
+    '/admin/settings',
+    '/notifications',
+    '/admin/notifications',
+]
 const ELEVATED_ADMIN_ROLES = ['super_admin', 'admin']
 
 export function isRouteAllowedForRole(pathname, role) {

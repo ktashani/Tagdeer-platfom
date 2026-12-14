@@ -118,12 +118,37 @@ export function buildNotificationTag(
     return `${safeType}:${String(itemId)}`;
 }
 
+function sanitizeRelativeUrl(rawUrl: unknown): string | null {
+    if (typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.length > 300) {
+        return null;
+    }
+    return trimmed;
+}
+
 export function resolvePushRoute(notification: NotificationRow): ResolvedPushRoute {
     const type = (notification.type || '').trim();
     const route = ROUTES[type] || FALLBACK_ROUTE;
+    const urls: Partial<Record<PushApp, string>> = { ...route.urls };
+    let apps: PushApp[] = [...route.apps];
+
+    if (type === 'system_announcement') {
+        const targetApp = notification.metadata?.target_app;
+        if (targetApp === 'public' || targetApp === 'merchant') {
+            apps = [targetApp];
+        }
+        const customUrl = sanitizeRelativeUrl(notification.metadata?.url);
+        if (customUrl) {
+            for (const app of apps) {
+                urls[app] = customUrl;
+            }
+        }
+    }
+
     return {
-        apps: [...route.apps],
-        urls: { ...route.urls },
+        apps,
+        urls,
         ttl: route.ttl,
         tag: buildNotificationTag(type || 'alert', notification.metadata, notification.id),
     };

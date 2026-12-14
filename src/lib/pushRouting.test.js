@@ -71,6 +71,40 @@ describe('pushRouting notification type-to-app table', () => {
         expect(route.tag).toBe('system_announcement:n-6');
     });
 
+    it('honors safe relative metadata.url and optional target_app on system_announcement', () => {
+        const route = resolvePushRoute({
+            id: 'n-6b',
+            type: 'system_announcement',
+            metadata: { url: '/wallet', target_app: 'public' },
+        });
+        expect(route.apps).toEqual(['public']);
+        expect(route.urls.public).toBe('/wallet');
+
+        const merchantOnly = resolvePushRoute({
+            id: 'n-6c',
+            type: 'system_announcement',
+            metadata: { url: '/campaigns', target_app: 'merchant' },
+        });
+        expect(merchantOnly.apps).toEqual(['merchant']);
+        expect(merchantOnly.urls.merchant).toBe('/campaigns');
+
+        // Reject external / protocol-relative URLs and unknown target_app
+        const unsafe = resolvePushRoute({
+            id: 'n-6d',
+            type: 'system_announcement',
+            metadata: { url: 'https://evil.example/phish', target_app: 'admin' },
+        });
+        expect(unsafe.apps).toEqual(['public', 'merchant']);
+        expect(unsafe.urls).toEqual({ public: '/notifications', merchant: '/dashboard' });
+
+        const protoRel = resolvePushRoute({
+            id: 'n-6e',
+            type: 'system_announcement',
+            metadata: { url: '//evil.example/phish' },
+        });
+        expect(protoRel.urls).toEqual({ public: '/notifications', merchant: '/dashboard' });
+    });
+
     it('falls back unknown notification types to public /notifications', () => {
         const route = resolvePushRoute({ id: 'n-7', type: 'future_unmapped_type' });
         expect(route.apps).toEqual(['public']);

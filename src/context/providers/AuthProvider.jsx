@@ -168,6 +168,7 @@ export function AuthProvider({ children }) {
                             current_streak: profile.current_streak || 0,
                             longest_streak: profile.longest_streak || 0,
                             milestones_completed: profile.milestones_completed || {},
+                            push_gader_awarded_amount: profile.push_gader_awarded_amount || 0,
                             // Profile extras
                             avatarUrl: profile.avatar_url || prev.avatarUrl,
                             city: profile.city,

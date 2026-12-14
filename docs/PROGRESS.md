@@ -17,10 +17,10 @@ fix this file in the same PR.
 | | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
-| App commit | `b4127d5` + PR #45 (W1 + U1) | release PR #41 `Staging` → `main` (`8c5a70b`, W1 + U1 + A1 sync), 2026-12-14 |
-| Last DB migration recorded | `20261216000100_w1_web_push` (+ `20261217000100` P4) | `20261216000100_w1_web_push` (+ `20261217000100` P4) |
-| Post-deploy check | 35/35 OK + W1 push readiness READY + `push-dispatch` 401/404 smoke test + 0 advisor ERRORs (2026-12-14) | W1 checks 3/3 OK (pg_net + Vault + RLS/trigger), rehearsed (rolled back) then applied; `push-dispatch` 401/404 smoke test; 0 advisor ERRORs (2026-12-14) |
-| Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3, `push-dispatch` v1 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2, `push-dispatch` v1 |
+| App commit | `Staging` + PR #47, #48, #49 (W1b + U1 wording + PushToggle fix) | `Staging` → `main` release PR (W1b + PR #47 + PR #48), 2026-12-15 |
+| Last DB migration recorded | `20261218000100_w1b_push_gader_and_admin_broadcasts` | `20261218000100_w1b_push_gader_and_admin_broadcasts` |
+| Post-deploy check | 37/37 OK + W1 push readiness READY + 0 advisor ERRORs (2026-12-15) | 37/37 OK (rehearsed rolled-back then applied, 1 profile backfilled) + 0 advisor ERRORs (2026-12-15) |
+| Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3, `push-dispatch` v2 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2, `push-dispatch` v2 |
 | Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly; `run_vote_audit` daily 01:41 | same |
 
 Update this table whenever you deploy anything. Never deploy to production without the owner's go-ahead in the conversation.
@@ -41,6 +41,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **Done, live on both** (2026-12-14) | PR #42, #41 | `docs/releases/2026-12-14-pwa-web-push.md`. DB migration (`20261216000100`), `pg_net`, Vault secrets, VAPID keys, and `push-dispatch` live on Staging and Production |
+| W1b | Push UX fixes (RTL `<Switch />`, nav & profile links to `/notifications`), one-time Push Opt-In Gader milestone (+25 Gader, multi-phone safe, auto clawback), and Admin Targeted Broadcast panel (`/admin/notifications`) | **Done, live on both** (2026-12-15) | PR #49 | `docs/releases/2026-12-15-push-gader-and-admin-broadcasts.md`. DB migration `20261218000100` + `push-dispatch` v2 live on Staging and Production |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
@@ -106,6 +107,13 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (W1b Push UX, Gader Milestone & Admin Broadcasts) · Antigravity (`5694cc32`):**
+  - Built W1b on `feat/w1b-push-ux-gader-admin` (PR #49 into `Staging`, riding with PR #47 `PushToggle` PostgREST `.catch()` fix and PR #48 U1 wording fix).
+  - Fixed RTL `<Switch />` thumb overflow (`dir="ltr"` + `h-6 w-11` / `size-5` emerald pill), added live unread-badge Notification Bell in desktop/mobile `Navigation` and "View Notifications" button on `/profile`, and polished `/notifications` (cold-launch back fallback, `system_announcement` + `coupon_expiring` icons, RTL unread dot, `clearAppBadge()`).
+  - Added migration `20261218000100_w1b_push_gader_and_admin_broadcasts.sql` (+ rollback + `supabase/tests/w1b_push_gader_and_broadcasts.test.sql` + `postdeploy_check.sql` checks): configurable `+25 Gader` (`platform_config.push_optin_gader_bonus`) awarded once per account across multiple phones and automatically clawed back when all subscriptions are removed/expired or `push_preferences.enabled = false`, plus `public.admin_broadcasts` audit table (`service_role` only).
+  - Built Admin Broadcast & User Classification panel at `/admin/notifications` with `/api/admin/notifications{,/preview,/send}` (`super_admin` / `admin` only) supporting classification by role, push-only, installed app, city, gender, age, Gader tier/range, phone verification, merchant category/region/plan, or single user test mode. Updated `push-dispatch/routing.ts` and `pushRouting.js` for safe relative `metadata.url` and `metadata.target_app`.
+  - On owner's go-ahead: rehearsed (rolled back) then applied `20261218000100` to both Staging (`37/37 OK`, 0 advisor ERRORs) and Production (`37/37 OK`, 1 existing subscribed profile backfilled with +25 Gader, 0 advisor ERRORs), redeployed `push-dispatch` v2 (`--no-verify-jwt`) on both, and promoted `Staging` → `main`. Release note at `docs/releases/2026-12-15-push-gader-and-admin-broadcasts.md`.
 
 - **2026-12-14 (U1 wording fix) · Claude:** home hero chip `hero_tag_earn` now reads "اكسب قَدْرك 🎁" / "Earn Gader 🎁" instead of "points" (glossary rule). Branch `claude/ux-gader-wording`. Other "نقاط" strings remain (profile, merchant QR kit, PlatformHelp, translations `gader_points`, `vote_mock_toast`, `anon_limit_desc`, `faq_a5`, seo.js); not changed here.
 - **2026-12-14 (W1 live on Staging & Production) · Antigravity (`5694cc32`):**

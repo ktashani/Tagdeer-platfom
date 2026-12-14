@@ -17,13 +17,18 @@ vi.mock('@/lib/pushClient', () => ({
 
 const mockUpsert = vi.fn().mockResolvedValue({ error: null });
 const mockMaybeSingle = vi.fn().mockResolvedValue({ data: { muted_types: [] }, error: null });
+const mockProfileMaybeSingle = vi.fn().mockResolvedValue({
+    data: { gader_points: 125, vip_tier: 'Bronze', push_gader_awarded_amount: 25 },
+    error: null,
+});
 const mockShowToast = vi.fn();
+const mockSetUser = vi.fn();
 
 const mockSupabase = {
-    from: vi.fn(() => ({
+    from: vi.fn((table) => ({
         select: () => ({
             eq: () => ({
-                maybeSingle: mockMaybeSingle,
+                maybeSingle: table === 'profiles' ? mockProfileMaybeSingle : mockMaybeSingle,
             }),
         }),
         upsert: mockUpsert,
@@ -32,10 +37,11 @@ const mockSupabase = {
 
 vi.mock('@/context/TagdeerContext', () => ({
     useTagdeer: () => ({
-        user: { id: 'profile-1' },
+        user: { id: 'profile-1', gader: 100, push_gader_awarded_amount: 0 },
+        setUser: mockSetUser,
         supabase: mockSupabase,
         t: (key) => translations.en[key] || key,
-        isRTL: false,
+        isRTL: true,
         showToast: mockShowToast,
     }),
 }));
@@ -50,7 +56,7 @@ describe('PushToggle states and interactions', () => {
         mockUpsert.mockResolvedValue({ error: null });
     });
 
-    it('renders the off state and subscribes on tap', async () => {
+    it('renders the off state with RTL-safe dir=ltr switch, shows +25 Gader badge, and refreshes Gader on subscribe', async () => {
         mockDetectPushState.mockResolvedValue({ state: 'off', subscription: null });
         mockSubscribeCurrentDevice.mockResolvedValue({ ok: true });
 
@@ -58,9 +64,13 @@ describe('PushToggle states and interactions', () => {
 
         const container = await screen.findByTestId('push-state-off');
         expect(container).toBeInTheDocument();
+        expect(container).toHaveAttribute('dir', 'rtl');
+        expect(container).toHaveTextContent(translations.en.push_gader_earn_badge);
 
         const switchBtn = screen.getByRole('switch', { name: translations.en.push_toggle_label });
         expect(switchBtn).toHaveAttribute('data-state', 'unchecked');
+        // Switch enforces dir="ltr" so thumb translation never overflows in Arabic RTL layouts
+        expect(switchBtn).toHaveAttribute('dir', 'ltr');
 
         fireEvent.click(switchBtn);
 
@@ -69,7 +79,9 @@ describe('PushToggle states and interactions', () => {
                 expect.objectContaining({ app: 'public', profileId: 'profile-1' })
             );
             expect(screen.getByTestId('push-state-on')).toBeInTheDocument();
+            expect(mockSetUser).toHaveBeenCalled();
         });
+        expect(screen.getByTestId('push-state-on')).toHaveTextContent(translations.en.push_gader_earned_badge);
         expect(mockShowToast).toHaveBeenCalledWith(translations.en.push_enabled_toast);
     });
 

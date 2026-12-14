@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Trophy, Star, Flame, Phone, User, Lock, CheckCircle2 } from 'lucide-react';
+import { Trophy, Star, Flame, Phone, User, Lock, CheckCircle2, Bell } from 'lucide-react';
 
 /**
  * MilestoneChecklist — shows the user's milestone progress toward
@@ -15,6 +15,14 @@ const MILESTONES = [
         labelEn: 'Verify Phone Number',
         labelAr: 'توثيق رقم الهاتف',
         check: (user) => !!user?.phone_verified
+    },
+    {
+        key: 'push_notifications',
+        icon: Bell,
+        bonus: 25,
+        labelEn: 'Turn on Device Notifications (once per account, active while on)',
+        labelAr: 'تفعيل إشعارات الجهاز (مرة واحدة للحساب — تبقى طالما الإشعارات مفعّلة)',
+        check: (user) => (user?.push_gader_awarded_amount || 0) > 0
     },
     {
         key: 'profile_complete',

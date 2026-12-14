@@ -1,10 +1,45 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { BadgeCheck, Menu, X, BookOpen } from 'lucide-react';
+import { BadgeCheck, Menu, X, BookOpen, Bell } from 'lucide-react';
 import { useTagdeer } from '../../context/TagdeerContext';
 import { useDocumentDirection } from '../../hooks/useDocumentDirection';
+import { useNotifications } from '../../hooks/useNotifications';
 import { BottomTabBar } from './BottomTabBar';
+
+function NotificationBellLink({ lang, isActive, mobile = false, onClick }) {
+  const { unreadCount } = useNotifications({ limit: 20 });
+  const label = lang === 'ar' ? 'الإشعارات' : 'Notifications';
+
+  return (
+    <Link
+      href="/notifications"
+      onClick={onClick}
+      aria-label={unreadCount > 0 ? `${label} (${unreadCount})` : label}
+      aria-current={isActive ? 'page' : undefined}
+      className={
+        mobile
+          ? `relative min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center transition-colors ${
+              isActive
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'text-slate-700 hover:text-emerald-700 hover:bg-slate-100'
+            }`
+          : `relative p-2.5 rounded-xl inline-flex items-center justify-center transition-colors ${
+              isActive
+                ? 'bg-emerald-50 text-emerald-700'
+                : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-100'
+            }`
+      }
+    >
+      <Bell className="w-5 h-5" aria-hidden="true" />
+      {unreadCount > 0 && (
+        <span className="absolute -top-0.5 -end-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center leading-none shadow-sm">
+          {unreadCount > 99 ? '99+' : unreadCount}
+        </span>
+      )}
+    </Link>
+  );
+}
 
 const SSR_BILINGUAL_PREFIXES = ['/guides', '/blog', '/b/', '/discover'];
 
@@ -107,7 +142,11 @@ export function Navigation({
 
             <div className={`px-4 ${isRTL ? 'border-r' : 'border-l'} border-slate-200`}>
               {user ? (
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
+                  <NotificationBellLink
+                    lang={lang}
+                    isActive={isItemActive('notifications')}
+                  />
                   <Link
                     href="/profile"
                     className="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg font-bold transition-colors shadow-sm tracking-wide inline-block"
@@ -127,7 +166,15 @@ export function Navigation({
             </div>
           </div>
 
-          <div className="md:hidden flex items-center gap-2">
+          <div className="md:hidden flex items-center gap-1.5">
+            {user && (
+              <NotificationBellLink
+                lang={lang}
+                isActive={isItemActive('notifications')}
+                mobile={true}
+                onClick={() => setIsMobileMenuOpen(false)}
+              />
+            )}
             <button
               type="button"
               onClick={handleToggleLang}
@@ -179,6 +226,14 @@ export function Navigation({
           </ul>
           {user ? (
             <div className="flex flex-col gap-2 mt-4">
+              <Link
+                href="/notifications"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center justify-center gap-2 w-full bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-3 rounded-md font-bold transition-colors"
+              >
+                <Bell className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                <span>{lang === 'ar' ? 'الإشعارات' : 'Notifications'}</span>
+              </Link>
               <Link
                 href="/profile"
                 onClick={() => setIsMobileMenuOpen(false)}

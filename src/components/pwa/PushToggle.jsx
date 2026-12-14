@@ -22,11 +22,39 @@ export default function PushToggle({
     showTypeMutes = true,
     onSubscribed,
 }) {
-    const { user, supabase, t, isRTL, showToast } = useTagdeer();
+    const { user, setUser, supabase, t, isRTL, showToast } = useTagdeer();
     const [status, setStatus] = useState('loading'); // loading | off | on | blocked | needs_install | unsupported
     const [busy, setBusy] = useState(false);
     const [mutedTypes, setMutedTypes] = useState([]);
     const [savingMute, setSavingMute] = useState(null);
+
+    const syncProfileGader = useCallback(async () => {
+        if (!supabase || !user?.id || typeof setUser !== 'function') return null;
+        try {
+            const chain = supabase
+                .from('profiles')
+                ?.select?.('gader_points, vip_tier, push_gader_awarded_amount')
+                ?.eq?.('id', user.id);
+            if (!chain || typeof chain.maybeSingle !== 'function') return null;
+            const { data } = await chain.maybeSingle();
+            if (data) {
+                setUser((prev) =>
+                    prev
+                        ? {
+                              ...prev,
+                              gader: data.gader_points ?? prev.gader,
+                              vipTier: data.vip_tier ?? prev.vipTier,
+                              push_gader_awarded_amount: data.push_gader_awarded_amount ?? 0,
+                          }
+                        : prev
+                );
+                return data;
+            }
+        } catch {
+            // Non-fatal UI sync
+        }
+        return null;
+    }, [supabase, user?.id, setUser]);
 
     const refreshState = useCallback(async () => {
         const result = await detectPushState();
@@ -72,6 +100,7 @@ export default function PushToggle({
                 });
                 if (res.ok) {
                     setStatus('on');
+                    await syncProfileGader();
                     if (showToast) showToast(t('push_enabled_toast'));
                     if (typeof onSubscribed === 'function') onSubscribed();
                 } else if (res.reason === 'blocked') {
@@ -87,6 +116,7 @@ export default function PushToggle({
                 const res = await unsubscribeCurrentDevice({ supabase });
                 if (res.ok) {
                     setStatus('off');
+                    await syncProfileGader();
                     if (showToast) showToast(t('push_disabled_toast'));
                 } else if (showToast) {
                     showToast(t('push_error_toast'), 'error');
@@ -251,12 +281,32 @@ export default function PushToggle({
                         )}
                     </div>
                     <div className="min-w-0">
-                        <p className="text-sm font-bold text-slate-900 dark:text-white">
-                            {t('push_toggle_label')}
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <p className="text-sm font-bold text-slate-900 dark:text-white">
+                                {t('push_toggle_label')}
+                            </p>
+                            {app === 'public' && (
+                                <span
+                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                                        (user?.push_gader_awarded_amount || 0) > 0 || isEnabled
+                                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                                            : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
+                                    }`}
+                                >
+                                    {(user?.push_gader_awarded_amount || 0) > 0 || isEnabled
+                                        ? t('push_gader_earned_badge')
+                                        : t('push_gader_earn_badge')}
+                                </span>
+                            )}
+                        </div>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                             {isEnabled ? t('push_status_on') : t('push_status_off')}
                         </p>
+                        {app === 'public' && (
+                            <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
+                                {t('push_gader_note')}
+                            </p>
+                        )}
                     </div>
                 </div>
                 <Switch
