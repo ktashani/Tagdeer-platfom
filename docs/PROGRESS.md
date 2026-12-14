@@ -17,10 +17,10 @@ fix this file in the same PR.
 | | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
-| App commit | `cc84d0a` (PR #38) | release PR #39 `Staging` → `main` (A1 GA4), Vercel production ready 2026-12-14 |
-| Last DB migration recorded | `20261215000200_vote_audit_p3b` | `20261215000200_vote_audit_p3b` |
-| Post-deploy check | 33/33 OK + P3b auto-confirm → reverse smoke test (rolled back) (2026-12-13) | P3b checks OK, rehearsed (rolled back) then applied; advisor no errors (2026-12-13) |
-| Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2 (same code as staging) |
+| App commit | `b4127d5` + PR #45 (W1 + U1) | release PR #41 `Staging` → `main` (`8c5a70b`, W1 + U1 + A1 sync), 2026-12-14 |
+| Last DB migration recorded | `20261216000100_w1_web_push` (+ `20261217000100` P4) | `20261216000100_w1_web_push` (+ `20261217000100` P4) |
+| Post-deploy check | 35/35 OK + W1 push readiness READY + `push-dispatch` 401/404 smoke test + 0 advisor ERRORs (2026-12-14) | W1 checks 3/3 OK (pg_net + Vault + RLS/trigger), rehearsed (rolled back) then applied; `push-dispatch` 401/404 smoke test; 0 advisor ERRORs (2026-12-14) |
+| Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3, `push-dispatch` v1 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2, `push-dispatch` v1 |
 | Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly; `run_vote_audit` daily 01:41 | same |
 
 Update this table whenever you deploy anything. Never deploy to production without the owner's go-ahead in the conversation.
@@ -40,12 +40,12 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); **P3b done, live on both** (DB applied 2026-12-13) | PR #29, #35 | `docs/releases/2026-12-15-vote-audit-p3a.md`, `docs/releases/2026-12-15-vote-audit-p3b.md`. Also fixes the Gader Index trigger (weights + flags count). Switch: `platform_config.vote_audit_auto_confirm` | Can run alongside P2 |
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
-| W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **In review** | PR #42 (`feat/w1-pwa-web-push`) | `docs/releases/2026-12-14-pwa-web-push.md`. Steps 1–7 built & tested; rolling out to Staging for live QA |
+| W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **Done, live on both** (2026-12-14) | PR #42, #41 | `docs/releases/2026-12-14-pwa-web-push.md`. DB migration (`20261216000100`), `pg_net`, Vault secrets, VAPID keys, and `push-dispatch` live on Staging and Production |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
-| U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **On Staging** | PR #43 (`claude/ux-quick-wins`); banner fix `claude/ux-banner-above-tabbar` | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Proposal: owner's Claude Doc *UI/UX redesign proposal* |
+| U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -106,6 +106,11 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-14 (W1 live on Staging & Production) · Antigravity (`5694cc32`):**
+  - On owner's go-ahead: merged W1 PR #42 into `Staging`, generated separate Staging & Production VAPID key pairs and `PUSH_DISPATCH_SECRET`s, configured `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel Preview & Production, rehearsed (rolled back) then applied `20261216000100_w1_web_push.sql` + Vault secrets (`project_url`, `push_dispatch_secret`) + `pg_net` on both Staging (`ipjvgbxkouadovjqwncx`) and Production (`fhxbildxtfmbcwggvxtk`), and deployed `push-dispatch` (`--no-verify-jwt`) to both.
+  - Verified Staging (`35/35 OK`, 0 advisor ERRORs, `push-dispatch` `401`/`404`, live manifests & `/sw.js`) and Production (`3/3` W1 checks OK, 0 advisor ERRORs, `push-dispatch` `401`/`404`).
+  - Released `Staging` → `main` via PR #41 (`8c5a70b`, includes W1 + U1 + PR #45 tab-bar banner lift) with all CI green. Still open: live device push smoke test on owner's phone (Chrome/Android + iPhone Home Screen) to confirm `@negrel/webpush` real delivery end-to-end.
 
 - **2026-12-14 (U1 UX quick wins) · Claude (Tagdeer channel thread):**
   - Owner chose "quick wins first" from the UI/UX redesign proposal.
