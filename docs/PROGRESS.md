@@ -45,6 +45,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
+| U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **In progress** | `claude/ux-quick-wins` | Owner chose "quick wins first" (2026-12-14). Proposal: owner's Claude Doc *UI/UX redesign proposal* |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -54,6 +55,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude (Tagdeer channel thread) | U1 (UX quick wins) | `claude/ux-quick-wins` | 2026-12-14 | New `src/components/Navigation/BottomTabBar.jsx`, `Navigation.jsx`, `Toast.jsx`, `globals.css`, `BusinessCard.jsx`, home/discover/business page components, breadcrumbs, `AdminTopNav.jsx`, merchant `TopNav.jsx` and login page, small-text and icon-button classes. No DB change. Not touching W1's or P4's files (consumer/root layouts, `AuthProvider`, `translations.js`, `WalletTab`, `CouponAwardModal`, middleware). |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
