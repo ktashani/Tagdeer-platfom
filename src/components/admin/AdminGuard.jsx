@@ -3,6 +3,8 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { Loader2 } from 'lucide-react'
+import { setAnalyticsOptOut } from '@/lib/analytics'
+import { getCookieDomain } from '@/lib/cookieDomain'
 
 const AdminAuthContext = createContext({ role: null })
 
@@ -68,6 +70,8 @@ export default function AdminGuard({ children }) {
                         if (data.authenticated) {
                             const role = data.user?.role || null
                             setAdminRole(role)
+                            // Team browsers stay out of Google Analytics on the public site too.
+                            setAnalyticsOptOut(true, { domain: getCookieDomain() })
 
                             if (!isRouteAllowedForRole(pathname, role)) {
                                 const isSub = typeof window !== 'undefined' && window.location.hostname.startsWith('admin.')

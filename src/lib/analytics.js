@@ -5,6 +5,9 @@
 // - Off unless NEXT_PUBLIC_GA_MEASUREMENT_ID is a GA4 id (G-XXXX).
 // - Off on staging / preview hosts and on the admin and merchant portals.
 // - Never send personal data (names, emails, phones, profile ids, free text).
+// - Off for the team's own browsers: automated browsers (navigator.webdriver),
+//   browsers opted out with ?no_analytics=1, and browsers that signed in to the
+//   admin portal. The opt-out is a cookie shared across *.tagdeer.app.
 
 const GA_ID_PATTERN = /^G-[A-Z0-9]{4,20}$/;
 
@@ -22,6 +25,49 @@ export function isTrackedLocation({ hostname = '', pathname = '/' } = {}) {
     if (host.startsWith('staging.') || host.startsWith('admin.') || host.startsWith('merchant.')) return false;
     if (PORTAL_PATH.test(pathname || '/')) return false;
     return true;
+}
+
+export const NO_ANALYTICS_COOKIE = 'tagdeer_no_analytics';
+const NO_ANALYTICS_PARAM = 'no_analytics';
+const ONE_YEAR_SECONDS = 60 * 60 * 24 * 365;
+
+function hasOptOutCookie(cookie = '') {
+    return String(cookie || '')
+        .split(';')
+        .some((part) => part.trim() === `${NO_ANALYTICS_COOKIE}=1`);
+}
+
+/**
+ * True when this browser belongs to the team or to an automated test run,
+ * so its visits stay out of GA.
+ */
+export function isExcludedBrowser({ cookie = '', webdriver = false } = {}) {
+    if (webdriver === true) return true;
+    return hasOptOutCookie(cookie);
+}
+
+/** Sets or clears the shared opt-out cookie. `domain` may be undefined (exact host). */
+export function setAnalyticsOptOut(optOut, { domain } = {}) {
+    if (typeof document === 'undefined') return;
+    const domainPart = domain ? `; domain=${domain}` : '';
+    const value = optOut ? '1' : '0';
+    const maxAge = optOut ? ONE_YEAR_SECONDS : 0;
+    document.cookie = `${NO_ANALYTICS_COOKIE}=${value}; path=/; max-age=${maxAge}; samesite=lax${domainPart}`;
+}
+
+/**
+ * Reads ?no_analytics=1 (opt out) or ?no_analytics=0 (opt back in) from a URL query.
+ * Returns true, false, or null when the parameter is absent.
+ */
+export function readOptOutParam(search = '') {
+    try {
+        const value = new URLSearchParams(search || '').get(NO_ANALYTICS_PARAM);
+        if (value === '1') return true;
+        if (value === '0') return false;
+    } catch {
+        // ignore malformed queries
+    }
+    return null;
 }
 
 // Only short, non-personal values go to GA.

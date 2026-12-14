@@ -1,5 +1,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { getMeasurementId, isTrackedLocation, sanitizeParams, trackEvent } from './analytics';
+import {
+    getMeasurementId,
+    isExcludedBrowser,
+    isTrackedLocation,
+    readOptOutParam,
+    sanitizeParams,
+    setAnalyticsOptOut,
+    trackEvent,
+} from './analytics';
 
 describe('analytics helpers', () => {
     afterEach(() => {
@@ -60,5 +68,27 @@ describe('analytics helpers', () => {
         window.gtag = vi.fn();
         expect(trackEvent('login', { method: 'email' })).toBe(false);
         expect(window.gtag).not.toHaveBeenCalled();
+    });
+
+    it('leaves out team and automated browsers', () => {
+        expect(isExcludedBrowser({ cookie: '', webdriver: false })).toBe(false);
+        expect(isExcludedBrowser({ cookie: '', webdriver: true })).toBe(true);
+        expect(isExcludedBrowser({ cookie: 'a=b; tagdeer_no_analytics=1' })).toBe(true);
+        expect(isExcludedBrowser({ cookie: 'tagdeer_no_analytics=0' })).toBe(false);
+        expect(isExcludedBrowser({ cookie: 'xtagdeer_no_analytics=1' })).toBe(false);
+    });
+
+    it('reads the no_analytics switch from the URL', () => {
+        expect(readOptOutParam('?no_analytics=1')).toBe(true);
+        expect(readOptOutParam('?a=b&no_analytics=0')).toBe(false);
+        expect(readOptOutParam('?no_analytics=yes')).toBeNull();
+        expect(readOptOutParam('')).toBeNull();
+    });
+
+    it('sets and clears the opt-out cookie', () => {
+        setAnalyticsOptOut(true);
+        expect(isExcludedBrowser({ cookie: document.cookie })).toBe(true);
+        setAnalyticsOptOut(false);
+        expect(isExcludedBrowser({ cookie: document.cookie })).toBe(false);
     });
 });
