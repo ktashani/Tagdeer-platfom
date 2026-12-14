@@ -1,9 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { Download, Share, X, Smartphone } from 'lucide-react';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { isStandaloneMode, isIosBrowserNeedsInstall } from '@/lib/pushClient';
+import IosInstallGuide from './IosInstallGuide';
+import {
+    subscribeInstall,
+    getInstallSnapshot,
+    getServerInstallSnapshot,
+    promptInstall,
+} from '@/lib/installPrompt';
 
 const DISMISS_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 
@@ -34,11 +41,18 @@ function isDismissedRecently(key) {
  */
 export default function InstallPrompt({ app = 'public', forceEligible = false }) {
     const { t, isRTL } = useTagdeer();
-    const [deferredPrompt, setDeferredPrompt] = useState(null);
+    // The browser's install prompt is shared with the header InstallAppButton.
+    const { deferredPrompt, installed } = useSyncExternalStore(
+        subscribeInstall,
+        getInstallSnapshot,
+        getServerInstallSnapshot
+    );
     const [isIosGuide, setIsIosGuide] = useState(false);
     const [isEligible, setIsEligible] = useState(forceEligible);
     const [dismissed, setDismissed] = useState(true);
     const [installing, setInstalling] = useState(false);
+    const [guideOpen, setGuideOpen] = useState(false);
+    const closeGuide = useCallback(() => setGuideOpen(false), []);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -71,29 +85,15 @@ export default function InstallPrompt({ app = 'public', forceEligible = false })
             setIsIosGuide(true);
         }
 
-        const handleBeforeInstallPrompt = (event) => {
-            event.preventDefault();
-            setDeferredPrompt(event);
-        };
-
-        const handleAppInstalled = () => {
-            setDeferredPrompt(null);
-            setDismissed(true);
-        };
-
         const handleMeaningfulAction = () => {
             setIsEligible(true);
         };
 
-        window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-        window.addEventListener('appinstalled', handleAppInstalled);
         window.addEventListener('trust-ledger-vote', handleMeaningfulAction);
         window.addEventListener('trust-ledger-coupon', handleMeaningfulAction);
         window.addEventListener('tagdeer-pwa-prompt-eligible', handleMeaningfulAction);
 
         return () => {
-            window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-            window.removeEventListener('appinstalled', handleAppInstalled);
             window.removeEventListener('trust-ledger-vote', handleMeaningfulAction);
             window.removeEventListener('trust-ledger-coupon', handleMeaningfulAction);
             window.removeEventListener('tagdeer-pwa-prompt-eligible', handleMeaningfulAction);
@@ -113,22 +113,18 @@ export default function InstallPrompt({ app = 'public', forceEligible = false })
         if (!deferredPrompt || installing) return;
         setInstalling(true);
         try {
-            await deferredPrompt.prompt();
-            const choice = await deferredPrompt.userChoice;
-            if (choice?.outcome === 'accepted') {
+            const outcome = await promptInstall();
+            if (outcome === 'accepted') {
                 setDismissed(true);
-            } else {
+            } else if (outcome === 'dismissed') {
                 handleDismiss();
             }
-            setDeferredPrompt(null);
-        } catch {
-            // Ignore cancelled prompts
         } finally {
             setInstalling(false);
         }
     };
 
-    const canShow = !dismissed && isEligible && (Boolean(deferredPrompt) || isIosGuide);
+    const canShow = !dismissed && !installed && isEligible && (Boolean(deferredPrompt) || isIosGuide);
     if (!canShow) return null;
 
     const title = isIosGuide
@@ -144,6 +140,8 @@ export default function InstallPrompt({ app = 'public', forceEligible = false })
             : t('pwa_install_desc_public');
 
     return (
+        <>
+        <IosInstallGuide open={guideOpen} onClose={closeGuide} />
         <div
             role="region"
             data-install-prompt=""
@@ -173,6 +171,16 @@ export default function InstallPrompt({ app = 'public', forceEligible = false })
                         {description}
                     </p>
                     <div className="flex items-center gap-2 mt-3">
+                        {isIosGuide && (
+                            <button
+                                type="button"
+                                onClick={() => setGuideOpen(true)}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors"
+                            >
+                                <Share className="w-3.5 h-3.5" />
+                                {t('pwa_ios_guide_how')}
+                            </button>
+                        )}
                         {!isIosGuide && deferredPrompt && (
                             <button
                                 type="button"
@@ -195,5 +203,6 @@ export default function InstallPrompt({ app = 'public', forceEligible = false })
                 </div>
             </div>
         </div>
+        </>
     );
 }

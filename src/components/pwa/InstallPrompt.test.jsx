@@ -19,11 +19,13 @@ vi.mock('@/context/TagdeerContext', () => ({
 }));
 
 import InstallPrompt from './InstallPrompt';
+import { __resetInstallStoreForTests } from '@/lib/installPrompt';
 
 describe('InstallPrompt', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         window.localStorage.clear();
+        __resetInstallStoreForTests();
         mockIsStandaloneMode.mockReturnValue(false);
         mockIsIosBrowserNeedsInstall.mockReturnValue(false);
     });
@@ -72,5 +74,10 @@ describe('InstallPrompt', () => {
 
         expect(await screen.findByText(translations.en.pwa_ios_guide_title)).toBeInTheDocument();
         expect(screen.getByText(translations.en.pwa_ios_guide_steps)).toBeInTheDocument();
+
+        // "Show me how" opens the step-by-step sheet
+        fireEvent.click(screen.getByRole('button', { name: translations.en.pwa_ios_guide_how }));
+        expect(screen.getByRole('dialog', { name: translations.en.pwa_ios_guide_title })).toBeInTheDocument();
+        expect(screen.getByText(translations.en.pwa_ios_step_add)).toBeInTheDocument();
     });
 });
