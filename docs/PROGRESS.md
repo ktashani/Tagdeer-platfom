@@ -41,7 +41,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | Planned (proposed) | | Android/desktop fully; iPhone only from iOS 16.4 once added to the Home Screen. Needs VAPID keys (edge-function secret) |
-| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
+| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **In progress** | `claude/p4-loyalty-mechanics` | Stamp cards (incl. wallet view) + imported codes from Pro |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
@@ -54,6 +54,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude (Tagdeer channel thread) | P4 (promotions, buy X get Y, stamp cards, tier perks) | `claude/p4-loyalty-mechanics` | 2026-12-14 | `merchant_coupons` (mechanic, rules), `user_coupons` (source), new `stamp_cards`/`stamp_ledger`, `_issue_coupon_from_campaign`, `scan_gader_pass`, `grant_direct_coupon`, `redeem_coupon`, `submit_vote` (pool pick only), new migration `20261217000100_loyalty_p4_mechanics.sql`, merchant coupons page, `ScannerModal`, `WalletTab`, `src/lib/loyaltyMechanics.js`, tests. Not touching W1's files. |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
