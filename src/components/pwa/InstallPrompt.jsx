@@ -146,6 +146,7 @@ export default function InstallPrompt({ app = 'public', forceEligible = false })
     return (
         <div
             role="region"
+            data-install-prompt=""
             aria-label={title}
             dir={isRTL ? 'rtl' : 'ltr'}
             className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:end-4 z-[90] max-w-md bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 rounded-2xl shadow-xl p-4 animate-in fade-in slide-in-from-bottom-4"

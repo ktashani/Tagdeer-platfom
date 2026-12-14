@@ -52,6 +52,8 @@ describe('InstallPrompt', () => {
         });
 
         expect(await screen.findByText(translations.en.pwa_install_title_merchant)).toBeInTheDocument();
+        // Marked so the stylesheet can lift it above the mobile tab bar (U1)
+        expect(screen.getByRole('region', { name: translations.en.pwa_install_title_merchant })).toHaveAttribute('data-install-prompt');
 
         const dismissBtn = screen.getByRole('button', { name: translations.en.pwa_install_dismiss });
         fireEvent.click(dismissBtn);
