@@ -111,7 +111,7 @@ export default function ProgramMechanicPicker({
                         <Label htmlFor="card-validity">{isRTL ? 'مدة البطاقة (أيام)' : 'Card lasts (days)'}</Label>
                         <Input id="card-validity" type="number" min={14} max={365} value={rules.card_validity_days ?? ''} onChange={(e) => setRule('card_validity_days', e.target.value)} />
                     </div>
-                    <p className="text-xs text-slate-500 col-span-2">{isRTL ? 'كل مسح لبطاقة القَدْر يضيف ختماً واحداً في اليوم. المكافأة هي العرض أعلاه، وتصل إلى المحفظة عند اكتمال البطاقة.' : 'Each Gader Pass scan adds one stamp a day. The reward is the offer above, sent to the wallet when the card is full. Quantity is the number of rewards.'}</p>
+                    <p className="text-xs text-slate-500 col-span-2">{isRTL ? 'كل مسح لبطاقة القَدْر يضيف ختماً واحداً في اليوم. المكافأة هي العرض أعلاه، وتصل إلى كوبونات الزبون عند اكتمال البطاقة.' : 'Each Gader Pass scan adds one stamp a day. The reward is the offer above, sent to the customer’s coupons when the card is full. Quantity is the number of rewards.'}</p>
                 </div>
             )}
 

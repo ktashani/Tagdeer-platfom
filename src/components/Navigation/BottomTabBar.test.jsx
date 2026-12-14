@@ -54,7 +54,7 @@ describe('BottomTabBar (U1)', () => {
     it('shows the Gader balance on the wallet tab when signed in', () => {
         mockContext = { user: { id: 'u1', gader: 120 }, lang: 'en', setShowLoginModal };
         render(<BottomTabBar />);
-        expect(screen.getByRole('link', { name: 'Wallet, your balance is 120 Gader' })).toHaveAttribute('href', '/wallet');
+        expect(screen.getByRole('link', { name: 'My coupons, you have 120 Gader' })).toHaveAttribute('href', '/wallet');
         expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/profile');
         expect(screen.getByText('120')).toBeInTheDocument();
     });

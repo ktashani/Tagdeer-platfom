@@ -147,7 +147,7 @@ export const translations = {
 
     // Phase 3 & 4 Profile Additions
     gader: "Gader",
-    gader_points: "Gader Points",
+    gader_points: "Gader",
     personal_details: "Personal Details",
     "full_name": "Full Name",
     "date_of_birth": "Date of Birth",
@@ -159,8 +159,8 @@ export const translations = {
     "email_address": "Email Address",
     "verify": "Verify",
     "verified": "Verified ✅",
-    "points_to_next_tier": "Only {points} more Gader Points to reach {tier} Tier!",
-    "vote_mock_toast": "Thanks! You voted '{voteType}'. This will affect the author's Gader points.",
+    "points_to_next_tier": "Only {points} more Gader to reach {tier} Tier!",
+    "vote_mock_toast": "Thanks! You voted '{voteType}'. This will affect the author's Gader.",
     "merchant_onboarding": "Merchant Onboarding",
     "onboarding_details": "Details",
     "onboarding_shields": "Shields",
@@ -199,7 +199,7 @@ export const translations = {
 
     // W1: Installable PWA & Web Push Notifications
     "pwa_install_title_public": "Install Tagdeer Libya",
-    "pwa_install_desc_public": "Add Tagdeer to your home screen for instant access to your Digital Gader Card, wallet, and alerts.",
+    "pwa_install_desc_public": "Add Tagdeer to your home screen for instant access to your Digital Gader Card, coupons, and alerts.",
     "pwa_install_title_merchant": "Install Tagdeer Business",
     "pwa_install_desc_merchant": "Add Tagdeer Business to your home screen for instant coupon redemption and Gader Index alerts.",
     "pwa_install_cta": "Install App",
@@ -275,7 +275,7 @@ export const translations = {
     faq_q4: "كيف يمكنني حماية عملي من الحسابات الوهمية؟ 🛡️",
     faq_a4: "نحن ندعمك! قريباً، ستتمكن من 'المطالبة' بنشاطك وتفعيل الدرع المميز. هذا سيجبر أي شخص يترك شكوى على رفع صورة فاتورة الشراء أولاً!",
     faq_q5: "ما معنى 'تقدير' و 'قَدْر' في المنصة؟ 🌟",
-    faq_a5: "في ثقافتنا الليبية، 'القَدْر' هو مقياس القيمة والاحترام. في منصتنا، أنت تعطي 'تقديرك' (تقييمك) للخدمة التي تلقيتها، وفي المقابل تكسب 'قَدْرك' (مكافآت ونقاط ولاء حقيقية)!",
+    faq_a5: "في ثقافتنا الليبية، 'القَدْر' هو مقياس القيمة والاحترام. في منصتنا، أنت تعطي 'تقديرك' (تقييمك) للخدمة التي تلقيتها، وفي المقابل تكسب 'قَدْرك' (مكانة ومزايا وكوبونات من شركائنا)!",
     prereg_modal_title: "التسجيل المسبق لنشاطك التجاري",
     prereg_modal_desc: "انضم إلى برنامج المبادرين. طالب بنشاطك التجاري لتحمي سمعتك وتثبت 'قَدْر' عملك في السوق.",
     prereg_name: "الاسم الكامل",
@@ -302,7 +302,7 @@ export const translations = {
     submit_vote: "ضيف تقديرك",
     cancel: "إلغاء",
     anon_limit_title: "تم الوصول للحد المسموح",
-    anon_limit_desc: "لقد وصلت إلى الحد الأقصى وهو 3 تصويتات مجهولة أسبوعياً. لحماية الشركات، نطلب منك تأكيد رقم هاتفك للمتابعة وكسب النقاط.",
+    anon_limit_desc: "لقد وصلت إلى الحد الأقصى وهو 3 تصويتات مجهولة أسبوعياً. لحماية الشركات، نطلب منك تأكيد رقم هاتفك للمتابعة وكسب قَدْرك.",
     verify_account: "تأكيد الحساب (مجاني دائماً)",
     maybe_later: "ربما لاحقاً",
     shielded_warning: "هذا النشاط محمي بدرع التقدير. يجب عليك تأكيد حسابك ورفع صورة الفاتورة لتقديم شكوى.",
@@ -385,7 +385,7 @@ export const translations = {
 
     // Phase 3 & 4 Profile Additions
     "gader": "قَدْر",
-    "gader_points": "نقاط قدر",
+    "gader_points": "قَدْر",
     "personal_details": "البيانات الشخصية",
     "full_name": "الاسم الكامل",
     "date_of_birth": "تاريخ الميلاد",
@@ -397,8 +397,8 @@ export const translations = {
     "email_address": "البريد الإلكتروني",
     "verify": "تأكيد",
     "verified": "مُوثّق ✅",
-    "points_to_next_tier": "متبقي {points} نقطة قدر للوصول إلى فئة {tier}!",
-    "vote_mock_toast": "شكراً! لقد قمت بالتصويت بـ '{voteType}'. هذا سيؤثر على نقاط قَدْر المؤلف.",
+    "points_to_next_tier": "متبقي {points} قَدْر للوصول إلى فئة {tier}!",
+    "vote_mock_toast": "شكراً! لقد قمت بالتصويت بـ '{voteType}'. هذا سيؤثر على قَدْر المؤلف.",
     "merchant_onboarding": "التسجيل المسبق للتاجر",
     "onboarding_details": "التفاصيل",
     "onboarding_shields": "الدروع",
@@ -437,7 +437,7 @@ export const translations = {
 
     // W1: Installable PWA & Web Push Notifications
     "pwa_install_title_public": "ثبّت تطبيق تقدير ليبيا",
-    "pwa_install_desc_public": "أضف تقدير إلى شاشتك الرئيسية للوصول السريع لمحفظة الكوبونات، بطاقة القَدْر الرقمية، والتنبيهات الفورية.",
+    "pwa_install_desc_public": "أضف تقدير إلى شاشتك الرئيسية للوصول السريع إلى كوبوناتك، بطاقة القَدْر الرقمية، والتنبيهات الفورية.",
     "pwa_install_title_merchant": "ثبّت تطبيق تقدير للأعمال",
     "pwa_install_desc_merchant": "أضف تقدير للأعمال إلى شاشتك الرئيسية لاستلام تنبيهات استرداد الكوبونات ومؤشر القَدْر فوراً.",
     "pwa_install_cta": "تثبيت التطبيق",
@@ -445,7 +445,7 @@ export const translations = {
     "pwa_ios_guide_title": "أضف تقدير إلى الشاشة الرئيسية",
     "pwa_ios_guide_steps": "اضغط زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية».",
     "push_section_title": "إشعارات الجهاز",
-    "push_section_desc_public": "استلم تنبيهاً فورياً عند ربح كوبون جديد، وقبل انتهاء صلاحية كوبوناتك في المحفظة.",
+    "push_section_desc_public": "استلم تنبيهاً فورياً عند ربح كوبون جديد، وقبل انتهاء صلاحية كوبوناتك.",
     "push_section_desc_merchant": "استلم تنبيهات فورية على هذا الجهاز عند استخدام كوبون، تحديث طلبات التوثيق، أو وصول نشاطك لرقم تقدير جديد.",
     "push_toggle_label": "تفعيل الإشعارات على هذا الجهاز",
     "push_status_on": "الإشعارات مفعّلة على هذا الجهاز.",
