@@ -41,7 +41,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | Planned (proposed) | | Android/desktop fully; iPhone only from iOS 16.4 once added to the Home Screen. Needs VAPID keys (edge-function secret) |
-| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **In progress** | `claude/p4-loyalty-mechanics` | Stamp cards (incl. wallet view) + imported codes from Pro |
+| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **In review** | `claude/p4-loyalty-mechanics` | `docs/releases/2026-12-14-loyalty-p4.md`. Not applied to any hosted DB yet; waits for owner's go-ahead |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
@@ -54,7 +54,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude (Tagdeer channel thread) | P4 (promotions, buy X get Y, stamp cards, tier perks) | `claude/p4-loyalty-mechanics` | 2026-12-14 | `merchant_coupons` (mechanic, rules), `user_coupons` (source), new `stamp_cards`/`stamp_ledger`, `_issue_coupon_from_campaign`, `scan_gader_pass`, `grant_direct_coupon`, `redeem_coupon`, `submit_vote` (pool pick only), new migration `20261217000100_loyalty_p4_mechanics.sql`, merchant coupons page, `ScannerModal`, `WalletTab`, `src/lib/loyaltyMechanics.js`, tests. Not touching W1's files. |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -106,6 +105,14 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-14 (P4) · Claude (Tagdeer channel thread):**
+  - Owner asked to start P4. Built on `claude/p4-loyalty-mechanics`; PR into Staging for review. Not applied to any hosted DB.
+  - Migration `20261217000100_loyalty_p4_mechanics.sql`: five mechanics, `stamp_cards`/`stamp_ledger`, `apply_walk_in_offer`, `get_my_stamp_cards`, `expire_stamp_cards` (pg_cron hourly). Rollback in `supabase/rollback/`.
+  - UI: program type step on the coupons page (`ProgramMechanicPicker`), scanner stamps + counter offers + basket check, basket check on verify and `/redeem/[serial]`, stamp cards in the wallet (`StampCardsSection`). Shared rules in `src/lib/loyaltyMechanics.js`.
+  - Product defaults chosen are listed in the release note; the owner may change any of them.
+  - Gotchas: `redeem_coupon` now has one 3-arg signature (`p_basket_confirmed` default false); `enforce_subscription_campaign_limits` has 5 args (old 4-arg named calls still work). Stamps use the Africa/Tripoli day. A second scan in the same transaction hits the `business_interactions` unique key, so tests insert the second visit directly.
+  - `src/i18n/translations.js` not touched (W1); new strings are inline.
 
 - **2026-12-14 (GA4 live) · Claude (Tagdeer channel):**
   - Owner created the GA4 property under his own Google account: measurement ID `G-Y9TXLXJ237`, time zone Libya, currency USD (GA4 offers no LYD).
