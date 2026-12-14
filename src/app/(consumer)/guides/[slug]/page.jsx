@@ -377,7 +377,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                                         href={place.photoCredit.sourceUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white/90 text-[11px] font-medium backdrop-blur-sm transition-colors"
+                                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/75 hover:bg-slate-950/90 text-white/90 text-xs font-medium backdrop-blur-sm transition-colors"
                                                     >
                                                         <Camera className="w-3 h-3 text-amber-300 shrink-0" aria-hidden="true" />
                                                         <span className="truncate">
@@ -491,7 +491,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                                             {place.gaderScore}%
                                                         </span>
                                                     ) : (
-                                                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                                                        <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
                                                             {isRTL ? 'كن أول من يقيّمه!' : 'Be first to rank!'}
                                                         </span>
                                                     )}
@@ -510,7 +510,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                                                 style={{ width: `${Math.max(100 - (place.gaderScore ?? 50), 8)}%` }}
                                                             />
                                                         </div>
-                                                        <div className="flex items-center justify-between text-[11px] font-bold">
+                                                        <div className="flex items-center justify-between text-xs font-bold">
                                                             <span className="text-emerald-700 inline-flex items-center gap-1">
                                                                 <ThumbsUp className="w-3 h-3" aria-hidden="true" />
                                                                 {place.recommends} {isRTL ? 'أنصح به' : 'Rec'}

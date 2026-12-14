@@ -208,4 +208,35 @@ describe('BusinessCard — context-aware location UX', () => {
         fireEvent.click(consentBox);
         expect(submitBtn).not.toBeDisabled();
     });
+
+    it('shows a first-Tagdeer prompt instead of empty score bars when a business has no Tagdeer yet (U1)', () => {
+        mockUseTagdeer.mockReturnValue({
+            voteReason: '', setVoteReason: vi.fn(), user: null, supabase: null, anonInteractions: 0,
+            setAnonInteractions: vi.fn(), setUser: vi.fn(), showToast: vi.fn(), setShowLimitModal: vi.fn(), setBusinesses: vi.fn(),
+        });
+        const toggleInlineVote = vi.fn();
+        render(
+            <BusinessCard
+                business={sampleBusiness}
+                t={mockT}
+                lang="ar"
+                isRTL={true}
+                shareToFacebook={vi.fn()}
+                expandedLogs={{}}
+                toggleLogs={vi.fn()}
+                inlineVoteType={null}
+                toggleInlineVote={toggleInlineVote}
+                activeRegionFilter="All"
+            />
+        );
+
+        expect(screen.getByText('كن أول من يقدّر هذا النشاط')).toBeInTheDocument();
+        expect(screen.getByText('جديد')).toBeInTheDocument();
+        expect(screen.queryByText('مؤشر القَدْر')).not.toBeInTheDocument();
+        // No empty "community experiences (0)" toggle either
+        expect(screen.queryByText('تجارب المجتمع')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: 'أنصح به' }));
+        expect(toggleInlineVote).toHaveBeenCalledWith('biz-1', 'recommend');
+    });
 });

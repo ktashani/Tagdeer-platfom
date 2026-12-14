@@ -120,7 +120,7 @@ export function GaderPassModal({ user, lang, onClose }) {
                     {/* Short code for manual entry */}
                     {pass?.short_code && (
                         <div className="mt-4 text-center">
-                            <div className="text-[11px] text-gray-400 mb-1">{isAr ? 'رمز الإدخال اليدوي' : 'Manual entry code'}</div>
+                            <div className="text-xs text-gray-400 mb-1">{isAr ? 'رمز الإدخال اليدوي' : 'Manual entry code'}</div>
                             <div className="font-mono text-2xl font-bold tracking-[0.35em] text-slate-800 bg-gray-50 px-4 py-1.5 rounded-md" data-testid="gader-pass-code">
                                 {pass.short_code}
                             </div>

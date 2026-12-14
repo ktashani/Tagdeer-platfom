@@ -185,7 +185,7 @@ export default function NotificationBanner({ variant = 'banner' }) {
           />
         </svg>
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[10px] font-bold rounded-full animate-in zoom-in duration-200">
+          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-xs font-bold rounded-full animate-in zoom-in duration-200">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
