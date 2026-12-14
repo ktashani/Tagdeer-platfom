@@ -3,7 +3,6 @@ import {
     getMeasurementId,
     isExcludedBrowser,
     isTrackedLocation,
-    readOptOutParam,
     sanitizeParams,
     setAnalyticsOptOut,
     trackEvent,
@@ -70,22 +69,14 @@ describe('analytics helpers', () => {
         expect(window.gtag).not.toHaveBeenCalled();
     });
 
-    it('leaves out team and automated browsers', () => {
-        expect(isExcludedBrowser({ cookie: '', webdriver: false })).toBe(false);
-        expect(isExcludedBrowser({ cookie: '', webdriver: true })).toBe(true);
+    it('leaves out admin browsers only', () => {
+        expect(isExcludedBrowser({ cookie: '' })).toBe(false);
         expect(isExcludedBrowser({ cookie: 'a=b; tagdeer_no_analytics=1' })).toBe(true);
         expect(isExcludedBrowser({ cookie: 'tagdeer_no_analytics=0' })).toBe(false);
         expect(isExcludedBrowser({ cookie: 'xtagdeer_no_analytics=1' })).toBe(false);
     });
 
-    it('reads the no_analytics switch from the URL', () => {
-        expect(readOptOutParam('?no_analytics=1')).toBe(true);
-        expect(readOptOutParam('?a=b&no_analytics=0')).toBe(false);
-        expect(readOptOutParam('?no_analytics=yes')).toBeNull();
-        expect(readOptOutParam('')).toBeNull();
-    });
-
-    it('sets and clears the opt-out cookie', () => {
+    it('sets and clears the admin cookie', () => {
         setAnalyticsOptOut(true);
         expect(isExcludedBrowser({ cookie: document.cookie })).toBe(true);
         setAnalyticsOptOut(false);

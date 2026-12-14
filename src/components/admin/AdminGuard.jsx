@@ -70,7 +70,7 @@ export default function AdminGuard({ children }) {
                         if (data.authenticated) {
                             const role = data.user?.role || null
                             setAdminRole(role)
-                            // Team browsers stay out of Google Analytics on the public site too.
+                            // Admin browsers stay out of Google Analytics on the public site too.
                             setAnalyticsOptOut(true, { domain: getCookieDomain() })
 
                             if (!isRouteAllowedForRole(pathname, role)) {
