@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Gift, X, CheckCircle, Copy } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import confetti from 'canvas-confetti';
+import FirstCouponPushCard from '@/components/pwa/FirstCouponPushCard';
 
 export function CouponAwardModal({ isOpen, onClose, data, t, isRTL, showToast }) {
     useEffect(() => {
@@ -91,6 +92,8 @@ export function CouponAwardModal({ isOpen, onClose, data, t, isRTL, showToast })
                             ? `هذه القسيمة متوفرة الآن في محفظتك. يمكنك استخدامها عند زيارتك لـ ${data.business}.`
                             : `This coupon is now available in your wallet. Show it on your next visit to ${data.business}.`}
                     </p>
+
+                    <FirstCouponPushCard className="mt-5" />
 
                     <button
                         onClick={onClose}

@@ -7,6 +7,7 @@ import { translations } from '../../i18n/translations';
 import { calculateTier, getRandomCommunityTitle } from '../helpers/gamification';
 import { isDevBypassEnv, readDevBypassUser } from '../helpers/devBypassSession';
 import { trackEvent, ANALYTICS_EVENTS } from '@/lib/analytics';
+import { cleanupDevicePushOnLogout } from '@/lib/pushClient';
 
 const AuthContext = createContext();
 
@@ -533,6 +534,7 @@ export function AuthProvider({ children }) {
 
     const logout = async () => {
         if (supabase) {
+            await cleanupDevicePushOnLogout(supabase);
             await supabase.auth.signOut().catch(() => { });
         }
         setUser(null);
