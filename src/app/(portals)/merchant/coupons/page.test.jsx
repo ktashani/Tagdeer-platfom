@@ -121,6 +121,40 @@ describe('Coupon command center', () => {
         });
     });
 
+    it('creates a walk-in stamp card on Pro and shows mechanic details on its card', async () => {
+        const rpc = vi.fn().mockResolvedValue({ data: { success: true }, error: null });
+        stableCtx.supabase.rpc = rpc;
+        const rows = [campaignRow({ id: 's1', title: 'Coffee card', mechanic: 'stamp_card', rules: { stamps_required: 8, card_validity_days: 60 } })];
+        queryMock = createQueryMock({ merchant_coupons: byChannel(rows), subscriptions: { tier: 'Pro' } });
+        render(<CouponCommandCenter />);
+
+        fireEvent.click(await screen.findByRole('tab', { name: /Counter & disputes/ }));
+        await waitFor(() => expect(screen.getByTestId('mechanic-s1')).toHaveTextContent('8 stamps, card lasts 60 days'));
+
+        fireEvent.click(screen.getByRole('button', { name: /Create Campaign/ }));
+        fireEvent.click(await screen.findByTestId('mechanic-option-stamp_card'));
+        fireEvent.change(screen.getByLabelText('Stamps to fill the card'), { target: { value: '6' } });
+        fireEvent.click(screen.getByText('Launch Campaign'));
+
+        await waitFor(() => expect(rpc).toHaveBeenCalledWith('enforce_subscription_campaign_limits', expect.objectContaining({ p_mechanic: 'stamp_card', p_distribution_rule: 'VIP_SCAN' })));
+        await waitFor(() => {
+            const insert = queryMock.calls('merchant_coupons').find(c => c[0] === 'insert');
+            expect(insert?.[1]?.[0]).toMatchObject({ mechanic: 'stamp_card', rules: { stamps_required: 6, card_validity_days: 90 } });
+        });
+    });
+
+    it('locks Pro mechanics on the Free plan and keeps pool programs to pool mechanics', async () => {
+        queryMock = createQueryMock({ merchant_coupons: byChannel([]), subscriptions: null });
+        render(<CouponCommandCenter />);
+
+        fireEvent.click(await screen.findByRole('button', { name: /Create Campaign/ }));
+        await screen.findByTestId('mechanic-option-coupon');
+        expect(screen.getByTestId('mechanic-option-promotion')).toBeDisabled();
+        expect(screen.getByTestId('mechanic-option-buy_x_get_y')).toBeDisabled();
+        expect(screen.queryByTestId('mechanic-option-stamp_card')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('mechanic-option-tier_perk')).not.toBeInTheDocument();
+    });
+
     it('lets an edited campaign change channel only within its family', async () => {
         queryMock = createQueryMock({ merchant_coupons: byChannel([campaignRow({ id: 'c1', distribution_rule: 'VIP_SCAN' })]), subscriptions: null });
         render(<CouponCommandCenter />);
