@@ -56,7 +56,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude (Tagdeer channel thread, PWA task) | W1 follow-up: "Install the app" button + iPhone guide (owner chose "Install button first", 2026-12-14) | `claude/w1-install-button` | 2026-12-14 | `src/lib/installPrompt.js`, `src/hooks/useInstallApp.js`, `src/components/pwa/*Install*`, `Navigation.jsx`, merchant `TopNav.jsx`, `translations.js` (pwa_ keys) |
+| Antigravity (`5694cc32`) | W2 (Admin PWA + mobile-friendly Admin & Merchant navigation, tab switching, and responsive review/config views) | `feat/w2-merchant-admin-mobile-pwa` | 2026-12-15 | `public/admin.webmanifest`, `public/icons/admin-*`, `src/app/(portals)/admin/layout.jsx`, `src/components/admin/AdminTopNav.jsx`, `src/components/admin/AdminBottomNav.jsx`, `src/app/(portals)/admin/{page,requests,businesses,users,financials,settings,disputes}/*`, `src/app/(portals)/merchant/MerchantShell.jsx`, `src/components/merchant/{TopNav,MerchantBottomNav}.jsx`, `src/components/pwa/{InstallPrompt,InstallAppButton}.jsx`, `src/i18n/translations.js` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
