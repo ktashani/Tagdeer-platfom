@@ -50,11 +50,14 @@ export default function AdminTopNav() {
                 <div className="flex items-center gap-4 md:gap-8">
                     {/* Hamburger Menu Button (Mobile) */}
                     <button
+                        type="button"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="md:hidden p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                        className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
                         aria-label="Toggle menu"
+                        aria-expanded={isMobileMenuOpen}
+                        aria-controls="admin-mobile-menu"
                     >
-                        {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+                        {isMobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
                     </button>
 
                     <Link href={getPath('/admin')} className="font-bold text-lg md:text-xl tracking-tight text-emerald-400">
@@ -70,6 +73,7 @@ export default function AdminTopNav() {
                                 <Link
                                     key={item.name}
                                     href={targetPath}
+                                    aria-current={isActive ? 'page' : undefined}
                                     className={`px-3 lg:px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${isActive
                                         ? 'bg-emerald-500/10 text-emerald-400 shadow-sm'
                                         : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
@@ -105,17 +109,19 @@ export default function AdminTopNav() {
                     />
 
                     {/* Slide-in Menu */}
-                    <div className="md:hidden fixed top-0 left-0 w-72 h-full bg-slate-950 border-r border-slate-800 z-50 animate-in slide-in-from-left duration-200 flex flex-col">
+                    <div id="admin-mobile-menu" role="dialog" aria-modal="true" aria-label="Admin menu" className="md:hidden fixed top-0 start-0 w-72 h-full bg-slate-950 border-e border-slate-800 z-50 animate-in slide-in-from-left duration-200 flex flex-col">
                         {/* Menu Header */}
                         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
                             <span className="font-bold text-lg text-emerald-400">
                                 Tagdeer <span className="text-white">Admin</span>
                             </span>
                             <button
+                                type="button"
                                 onClick={() => setIsMobileMenuOpen(false)}
-                                className="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400"
+                                aria-label="Close menu"
+                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg hover:bg-slate-800 text-slate-400"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-5 h-5" aria-hidden="true" />
                             </button>
                         </div>
 
@@ -131,12 +137,13 @@ export default function AdminTopNav() {
                                             key={item.name}
                                             href={targetPath}
                                             onClick={() => setIsMobileMenuOpen(false)}
+                                            aria-current={isActive ? 'page' : undefined}
                                             className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${isActive
                                                 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                                                 : 'text-slate-400 hover:text-white hover:bg-slate-800/80 border border-transparent'
                                                 }`}
                                         >
-                                            <Icon className={`w-5 h-5 ${isActive ? 'text-emerald-400' : 'text-slate-500'}`} />
+                                            <Icon className={`w-5 h-5 ${isActive ? 'text-emerald-400' : 'text-slate-500'}`} aria-hidden="true" />
                                             {item.name}
                                         </Link>
                                     )

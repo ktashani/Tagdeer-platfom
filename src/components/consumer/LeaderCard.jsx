@@ -58,7 +58,7 @@ function LeaderCard({ business, type, lang, isRTL }) {
                     style={{ width: `${Math.max(100 - recommendPct, 5)}%` }} />
             </div>
 
-            <div className="flex justify-between text-[10px] font-bold mb-3">
+            <div className="flex justify-between text-xs font-bold mb-3">
                 <span className="text-green-600">👍 {business.recommends || 0}</span>
                 <span className="text-red-500">{business.complains || 0} 👎</span>
             </div>

@@ -10,6 +10,7 @@ import { Search, MapPin, X } from 'lucide-react';
 import { Skeleton, BusinessCardSkeleton, BusinessCardSkeletonGrid } from '@/components/ui/SkeletonLoaders';
 import BusinessCard from '@/components/consumer/BusinessCard';
 import LogItem from '@/components/consumer/LogItem';
+import { ux } from '@/i18n/uxStrings';
 
 function DiscoverContent() {
     const {
@@ -61,6 +62,16 @@ function DiscoverContent() {
     const PAGE_SIZE = 12;
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
     const loadMoreRef = useRef(null);
+
+    // U1: the bottom bar's "Give Tagdeer" opens /discover?rate=1 — focus the
+    // search so people can find the place they visited straight away.
+    const searchInputRef = useRef(null);
+    const isRateMode = searchParams.get('rate') === '1';
+    useEffect(() => {
+        if (isRateMode && searchInputRef.current) {
+            searchInputRef.current.focus({ preventScroll: false });
+        }
+    }, [isRateMode]);
 
     // Pre-populate search from URL ?q= param (e.g. from Hero search)
     useEffect(() => {
@@ -184,7 +195,9 @@ function DiscoverContent() {
                     <div className="flex-1 min-w-0 relative">
                         <Search className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 transform -translate-y-1/2 text-slate-400 h-5 w-5`} aria-hidden="true" />
                         <input
+                            ref={searchInputRef}
                             type="search"
+                            aria-describedby={isRateMode ? 'discover-rate-hint' : undefined}
                             aria-label={lang === 'ar' ? 'ابحث باسم النشاط أو الحي أو الشارع' : 'Search by business name, neighborhood, or street'}
                             placeholder={lang === 'ar'
                                 ? 'ابحث باسم النشاط أو الحي أو الشارع (مثل: بيتزا، حي الأندلس، بن عاشور)...'
@@ -201,7 +214,7 @@ function DiscoverContent() {
                             value={selectedRegion}
                             onChange={(e) => handleRegionChange(e.target.value)}
                         >
-                            {displayRegions.map(r => <option key={r} value={r}>{t(r)}</option>)}
+                            {displayRegions.map(r => <option key={r} value={r}>{r === 'All' ? ux(lang, 'all_cities') : t(r)}</option>)}
                         </select>
                         <select
                             aria-label={lang === 'ar' ? 'تصفية حسب القطاع' : 'Filter by category'}
@@ -209,10 +222,16 @@ function DiscoverContent() {
                             value={selectedCategory}
                             onChange={(e) => setSelectedCategory(e.target.value)}
                         >
-                            {displayCategories.map(c => <option key={c} value={c}>{t(c)}</option>)}
+                            {displayCategories.map(c => <option key={c} value={c}>{c === 'All' ? ux(lang, 'all_categories') : t(c)}</option>)}
                         </select>
                     </div>
                 </div>
+
+                {isRateMode && (
+                    <p id="discover-rate-hint" className="text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
+                        {ux(lang, 'rate_hint')}
+                    </p>
+                )}
 
                 {/* Context-aware neighborhood/street chips — shown when a specific city is selected */}
                 {selectedRegion !== 'All' && neighborhoodChips.length > 0 && (
@@ -246,7 +265,7 @@ function DiscoverContent() {
                                     }`}
                                 >
                                     <span>{chip.label}</span>
-                                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                                    <span className={`text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
                                         {chip.count}
                                     </span>
                                 </button>
@@ -272,7 +291,7 @@ function DiscoverContent() {
                 ) : visibleBusinesses.length === 0 ? (
                     <div className="col-span-full py-20 flex flex-col items-center justify-center text-center bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-700">
                         <div className="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mb-5">
-                            <Search className="w-8 h-8 text-slate-400" />
+                            <Search className="w-8 h-8 text-slate-400" aria-hidden="true" />
                         </div>
                         <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-2">
                             {lang === 'ar' ? 'لا يوجد نتائج' : 'No results found'}
@@ -282,7 +301,8 @@ function DiscoverContent() {
                                 ? 'لم نتمكن من العثور على أي نشاط تجاري مطابق لبحثك. جرب البحث بكلمات مختلفة أو تغيير الفلتر.' 
                                 : 'We couldn\'t find any businesses matching your search. Try adjusting your filters or search terms.'}
                         </p>
-                        <button 
+                        <button
+                            type="button"
                             onClick={() => { setSearchQuery(''); setDebouncedSearch(''); setSelectedRegion('All'); setSelectedNeighborhood(''); setSelectedCategory('All'); }}
                             className="bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium px-6 py-2 rounded-xl transition-colors"
                         >

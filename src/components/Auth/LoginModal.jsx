@@ -530,7 +530,7 @@ export function LoginModal() {
                                         onClick={(e) => handleSendOtp(e, true)}
                                         className="w-full flex items-center justify-center gap-2 bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-colors rounded-xl px-3 py-2.5"
                                     >
-                                        <span className="text-[11px] text-purple-600 font-mono font-bold tracking-wide">
+                                        <span className="text-xs text-purple-600 font-mono font-bold tracking-wide">
                                             🔧 DEV BYPASS: SKIP WHATSAPP API
                                         </span>
                                     </button>
@@ -634,7 +634,7 @@ export function LoginModal() {
                                             setOtpDigits(['9', '9', '9', '9', '9', '9']);
                                             setTimeout(() => handleVerifyOtp({ preventDefault: () => { } }, '999999'), 50);
                                         }}
-                                        className="text-[11px] text-purple-600 font-mono font-bold hover:underline"
+                                        className="text-xs text-purple-600 font-mono font-bold hover:underline"
                                     >
                                         🔧 DEV BYPASS: AUTO-FILL & SKIP
                                     </button>
@@ -696,7 +696,7 @@ export function LoginModal() {
                 </div>
 
                 {/* ToS + Privacy footer */}
-                <p className="text-[10px] text-slate-400 text-center mt-4 leading-relaxed">
+                <p className="text-xs text-slate-400 text-center mt-4 leading-relaxed">
                     {lang === 'ar'
                         ? <>بتسجيل الدخول، فإنك توافق على <a href="/terms" target="_blank" className="text-blue-500 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" className="text-blue-500 hover:underline font-semibold">سياسة الخصوصية</a>.</>
                         : <>By logging in, you agree to our <a href="/terms" target="_blank" className="text-blue-500 hover:underline font-semibold">Terms of Service</a> and <a href="/privacy" target="_blank" className="text-blue-500 hover:underline font-semibold">Privacy Policy</a>.</>

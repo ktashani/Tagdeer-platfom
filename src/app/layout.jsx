@@ -26,6 +26,11 @@ export const metadata = {
     metadataBase: new URL(siteUrl),
     applicationName: 'تقدير ليبيا | Tagdeer Libya',
     manifest: '/site.webmanifest',
+    appleWebApp: {
+        capable: true,
+        title: 'تقدير ليبيا',
+        statusBarStyle: 'default',
+    },
     icons: {
         icon: [
             { url: '/favicon.ico', sizes: 'any' },

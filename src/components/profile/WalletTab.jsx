@@ -11,6 +11,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { getBarrierProgress } from '@/lib/couponEngine';
 import { PlatformHelp } from './PlatformHelp';
 import StampCardsSection from './StampCardsSection';
+import FirstCouponPushCard from '@/components/pwa/FirstCouponPushCard';
 
 export function WalletTab() {
     const { user, supabase, loading, lang, t, isRTL } = useTagdeer();
@@ -397,6 +398,8 @@ export function WalletTab() {
                 </div>
 
                 <StampCardsSection supabase={supabase} userId={user?.id} lang={lang} />
+
+                {activeCoupons.length > 0 && <FirstCouponPushCard className="mb-6" />}
 
                 {isLoadingCoupons ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

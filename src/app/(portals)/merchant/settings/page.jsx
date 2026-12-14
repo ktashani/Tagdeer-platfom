@@ -13,7 +13,8 @@ import { ShieldAlert, ShieldCheck, Mail, Phone, Lock, UserPlus, Users, Store, Cr
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Globe } from 'lucide-react';
+import { Globe, Bell } from 'lucide-react';
+import PushToggle from '@/components/pwa/PushToggle';
 
 export default function MerchantSettings() {
     const { user, businesses, supabase, showToast, setUser, tierPricing = [], lang = 'en' } = useTagdeer();
@@ -985,6 +986,24 @@ export default function MerchantSettings() {
                                         {isSavingProfile ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                                         Save Identity Changes
                                     </Button>
+                                </CardContent>
+                            </Card>
+
+                            {/* Device Notifications (W1) */}
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="flex items-center gap-2">
+                                        <Bell className="w-5 h-5 text-emerald-600" />
+                                        {lang === 'ar' ? 'إشعارات الجهاز' : 'Device Notifications'}
+                                    </CardTitle>
+                                    <CardDescription>
+                                        {lang === 'ar'
+                                            ? 'استلم تنبيهات فورية على هذا الجهاز عند استخدام كوبون أو تحديث حالة نشاطك التجاري.'
+                                            : 'Get instant alerts on this device when coupons are redeemed, claims update, or your Gader Index hits a milestone.'}
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <PushToggle app="merchant" showTypeMutes={true} />
                                 </CardContent>
                             </Card>
 

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { BadgeCheck, Menu, X, BookOpen } from 'lucide-react';
 import { useTagdeer } from '../../context/TagdeerContext';
+import { useDocumentDirection } from '../../hooks/useDocumentDirection';
+import { BottomTabBar } from './BottomTabBar';
 
 const SSR_BILINGUAL_PREFIXES = ['/guides', '/blog', '/b/', '/discover'];
 
@@ -21,6 +23,7 @@ export function Navigation({
   const pathname = usePathname();
   const router = useRouter();
   const langSuffix = lang === 'en' ? '?lang=en' : '';
+  useDocumentDirection(lang);
 
   const handleToggleLang = () => {
     const nextLang = lang === 'en' ? 'ar' : 'en';
@@ -52,6 +55,7 @@ export function Navigation({
   };
 
   return (
+    <>
     <header className="bg-white shadow-md sticky top-0 z-50">
       <nav aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary Navigation'} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 sm:h-20">
@@ -63,7 +67,7 @@ export function Navigation({
             <BadgeCheck className="h-8 w-8 sm:h-10 sm:w-10 text-green-600 shrink-0" aria-hidden="true" />
             <div>
               <span className="font-bold text-xl sm:text-2xl text-blue-800 tracking-tight block leading-none">Tagdeer</span>
-              <span className="block text-[11px] sm:text-xs text-slate-500 uppercase tracking-wider font-semibold mt-0.5">تـقــديـــر • Libya</span>
+              <span className="block text-xs text-slate-500 uppercase tracking-wider font-semibold mt-0.5">تـقــديـــر • Libya</span>
             </div>
           </Link>
 
@@ -195,5 +199,7 @@ export function Navigation({
         </div>
       )}
     </header>
+    <BottomTabBar />
+    </>
   );
 }

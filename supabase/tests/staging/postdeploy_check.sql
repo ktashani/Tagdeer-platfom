@@ -99,7 +99,24 @@ WITH checks(check_name, ok) AS (
         AND EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
                       AND table_name = 'vote_audit_cases' AND column_name = 'decided_automatically')),
     ('P3b: auto-confirm switch present',
-        EXISTS (SELECT 1 FROM public.platform_config WHERE key = 'vote_audit_auto_confirm'))
+        EXISTS (SELECT 1 FROM public.platform_config WHERE key = 'vote_audit_auto_confirm')),
+    ('W1: push tables present with RLS enabled and anon locked out',
+        COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.push_subscriptions')), false)
+        AND COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.push_preferences')), false)
+        AND NOT has_table_privilege('anon', 'public.push_subscriptions', 'SELECT')
+        AND NOT has_table_privilege('anon', 'public.push_preferences', 'SELECT')),
+    ('W1: notifications.pushed_at + trigger + locked-down functions',
+        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+                      AND table_name = 'notifications' AND column_name = 'pushed_at')
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.notifications'::regclass
+                      AND tgname = 'notifications_push' AND NOT tgisinternal)
+        AND has_function_privilege('authenticated', 'public.save_push_subscription(text,text,text,text,text)', 'EXECUTE')
+        AND NOT has_function_privilege('anon', 'public.save_push_subscription(text,text,text,text,text)', 'EXECUTE')
+        AND NOT has_function_privilege('authenticated', 'public._push_on_notification()', 'EXECUTE')
+        AND NOT has_function_privilege('anon', 'public._push_on_notification()', 'EXECUTE')
+        AND (SELECT bool_and(COALESCE(proconfig @> ARRAY['search_path=public'], false)) FROM pg_proc
+             WHERE pronamespace = 'public'::regnamespace
+               AND proname IN ('save_push_subscription', '_push_on_notification')))
 )
 SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
 FROM checks
@@ -107,4 +124,14 @@ ORDER BY ok, check_name;
 
 SELECT 'pg_cron reminder job' AS item,
        CASE WHEN NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron') THEN 'pg_cron not installed: deploy coupon-expiry-cron edge function and schedule it'
-            ELSE 'pg_cron installed: check cron.job for notify_expiring_coupons' END AS status;
+            ELSE 'pg_cron installed: check cron.job for notify_expiring_coupons' END AS status
+UNION ALL
+SELECT 'W1 push dispatch readiness' AS item,
+       CASE
+           WHEN NOT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_net') THEN 'pg_net not enabled yet (push trigger no-ops)'
+           WHEN to_regclass('vault.decrypted_secrets') IS NULL THEN 'vault not installed (push trigger no-ops)'
+           WHEN NOT EXISTS (SELECT 1 FROM vault.decrypted_secrets WHERE name = 'project_url')
+                OR NOT EXISTS (SELECT 1 FROM vault.decrypted_secrets WHERE name = 'push_dispatch_secret')
+                THEN 'pg_net enabled; Vault secrets project_url / push_dispatch_secret not set yet'
+           ELSE 'READY: pg_net + Vault secrets set (verify push-dispatch edge function deployed)'
+       END AS status;

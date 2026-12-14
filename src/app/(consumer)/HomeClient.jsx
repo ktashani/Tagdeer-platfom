@@ -29,9 +29,13 @@ export default function HomePage() {
         setOpenFaqIndex(openFaqIndex === index ? null : index);
     };
 
+    // U1: only feature a business once it has real activity. A "top business"
+    // with 0 Tagdeer reads as an empty site; below the minimum the section
+    // shows the "explore the directory" card instead.
+    const MIN_FEATURED_TAGDEER = 3;
     const topBusiness = [...businesses]
-        .filter(b => !b.isShielded)
-        .sort((a, b) => (b.recommends + b.complains) - (a.recommends + a.complains))[0];
+        .filter(b => !b.isShielded && ((b.recommends || 0) + (b.complains || 0)) >= MIN_FEATURED_TAGDEER)
+        .sort((a, b) => ((b.recommends || 0) + (b.complains || 0)) - ((a.recommends || 0) + (a.complains || 0)))[0];
 
     // B: 72-hour leader banners
     const WINDOW = 72 * 3600000;
@@ -152,7 +156,7 @@ export default function HomePage() {
                         </div>
                     ) : topBusiness ? (
                         <div className="bg-gradient-to-br from-white to-blue-50 p-6 sm:p-8 rounded-3xl border border-blue-100 shadow-sm relative overflow-hidden">
-                            <div className={`absolute -top-10 ${isRTL ? '-left-10' : '-right-10'} text-blue-100 opacity-50 pointer-events-none`}><ThumbsUp className="h-40 w-40" /></div>
+                            <div className="absolute -top-10 -end-10 text-blue-100 opacity-50 pointer-events-none" aria-hidden="true"><ThumbsUp className="h-40 w-40" /></div>
                             <div className="relative z-10">
                                 <h3 className="text-xl font-bold text-blue-800 mb-1">{t('top_biz_title')}</h3>
                                 <p className="text-sm text-slate-500 mb-6">{t('top_biz_subtitle')}</p>
@@ -178,7 +182,7 @@ export default function HomePage() {
                                             </span>
                                         </div>
                                         <div className="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-lg text-sm sm:text-lg shrink-0">
-                                            {topBusiness.recommends + topBusiness.complains} {lang === 'ar' ? 'تقدير' : 'Tagdeer'}
+                                            {(topBusiness.recommends || 0) + (topBusiness.complains || 0)} {lang === 'ar' ? 'تقدير' : 'Tagdeer'}
                                         </div>
                                     </div>
                                     <div className="flex gap-3">
@@ -218,7 +222,7 @@ export default function HomePage() {
                     )}
 
                     <div className="bg-gradient-to-br from-slate-900 to-blue-900 p-6 sm:p-8 rounded-3xl border border-slate-800 shadow-lg relative overflow-hidden text-white">
-                        <div className={`absolute -bottom-10 ${isRTL ? '-left-10' : '-right-10'} text-white/5 pointer-events-none`}><ShieldAlert className="h-48 w-48" /></div>
+                        <div className="absolute -bottom-10 -end-10 text-white/5 pointer-events-none" aria-hidden="true"><ShieldAlert className="h-48 w-48" /></div>
                         <div className="relative z-10">
                             <div className="w-12 h-12 bg-green-500/20 rounded-xl flex items-center justify-center mb-4 border border-green-500/30">
                                 <BadgeCheck className="h-6 w-6 text-green-400" />
