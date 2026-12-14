@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { logoutAdmin } from '@/actions/adminAuth'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { useAdminRole, isRouteAllowedForRole } from '@/components/admin/AdminGuard'
-import { Menu, X, LayoutDashboard, ClipboardList, Building2, Users, AlertTriangle, DollarSign, Megaphone, BarChart3, Settings, LogOut, ShieldAlert } from 'lucide-react'
+import { Menu, X, LayoutDashboard, ClipboardList, Building2, Users, AlertTriangle, DollarSign, Megaphone, BarChart3, Settings, LogOut, ShieldAlert, Send } from 'lucide-react'
 
 const NAV_ITEMS = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -17,6 +17,7 @@ const NAV_ITEMS = [
     { name: 'Vote audit', href: '/admin/vote-audit', icon: ShieldAlert },
     { name: 'Financials', href: '/admin/financials', icon: DollarSign },
     { name: 'Campaigns', href: '/admin/campaigns', icon: Megaphone },
+    { name: 'Broadcasts', href: '/admin/notifications', icon: Send },
     { name: 'Reports', href: '/admin/reports', icon: BarChart3 },
     { name: 'Settings', href: '/admin/settings', icon: Settings },
 ]

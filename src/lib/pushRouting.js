@@ -128,14 +128,40 @@ export function buildNotificationTag(type, metadata, notificationId) {
     return `${safeType}:${String(itemId)}`;
 }
 
+export function sanitizeRelativeUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return null;
+    const trimmed = rawUrl.trim();
+    if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.length > 300) {
+        return null;
+    }
+    return trimmed;
+}
+
 export function resolvePushRoute(notification) {
     const type = typeof notification?.type === 'string' ? notification.type.trim() : '';
     const route = NOTIFICATION_PUSH_ROUTES[type] || FALLBACK_ROUTE;
     const tag = buildNotificationTag(type || 'alert', notification?.metadata, notification?.id);
+    const urls = { ...route.urls };
+    let apps = [...route.apps];
+
+    // Allow admin-sent system_announcement broadcasts to open a specific safe internal route
+    // and optionally restrict push delivery to a single app ('public' or 'merchant').
+    if (type === 'system_announcement') {
+        const targetApp = notification?.metadata?.target_app;
+        if (targetApp === 'public' || targetApp === 'merchant') {
+            apps = [targetApp];
+        }
+        const customUrl = sanitizeRelativeUrl(notification?.metadata?.url);
+        if (customUrl) {
+            for (const app of apps) {
+                urls[app] = customUrl;
+            }
+        }
+    }
 
     return {
-        apps: [...route.apps],
-        urls: { ...route.urls },
+        apps,
+        urls,
         ttl: route.ttl,
         tag,
     };

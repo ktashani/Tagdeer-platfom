@@ -15,7 +15,7 @@ export const translations = {
     hero_search_placeholder: "Search for a business to evaluate...",
     hero_search_btn: "Find Now",
     hero_tag_add: "Quick Add Business",
-    hero_tag_earn: "Earn Loyalty Points 🎁",
+    hero_tag_earn: "Earn Gader 🎁",
     hero_tag_trust: "100% Verified Truth",
     find_biz: "Find a Business",
     add_new_biz: "Add New Business",
@@ -232,7 +232,11 @@ export const translations = {
     "first_coupon_push_title": "Want to know before your coupons expire?",
     "first_coupon_push_desc": "Turn on device alerts so we remind you 3 days and 1 day before a reward expires.",
     "first_coupon_push_cta": "Turn on reminders",
-    "first_coupon_push_dismiss": "Maybe later"
+    "first_coupon_push_dismiss": "Maybe later",
+    "push_view_inbox": "View Notifications",
+    "push_gader_earn_badge": "+25 Gader while active (once per account)",
+    "push_gader_earned_badge": "+25 Gader active",
+    "push_gader_note": "Earned once per account across all devices. Turning off notifications on all devices removes this Gader bonus."
   },
   ar: {
     home: "الرئيسية",
@@ -250,7 +254,7 @@ export const translations = {
     hero_search_placeholder: "ابحث عن نشاط لتقديم تقديرك...",
     hero_search_btn: "ابحث الآن",
     hero_tag_add: "إضافة نشاط سريع",
-    hero_tag_earn: "اكسب نقاط قَدْر 🎁",
+    hero_tag_earn: "اكسب قَدْرك 🎁",
     hero_tag_trust: "حقائق موثوقة 100%",
     find_biz: "ابحث عن نشاط",
     add_new_biz: "إضافة نشاط جديد",
@@ -466,6 +470,10 @@ export const translations = {
     "first_coupon_push_title": "تبي ننبّهك قبل ما تنتهي كوبوناتك؟",
     "first_coupon_push_desc": "فعّل إشعارات الجهاز لنذكّرك قبل 3 أيام وقبل يوم واحد من انتهاء صلاحية مكافأتك.",
     "first_coupon_push_cta": "تفعيل التنبيهات",
-    "first_coupon_push_dismiss": "ربما لاحقاً"
+    "first_coupon_push_dismiss": "ربما لاحقاً",
+    "push_view_inbox": "عرض الإشعارات",
+    "push_gader_earn_badge": "+25 قَدْر طالما الإشعارات مفعّلة (مرة واحدة للحساب)",
+    "push_gader_earned_badge": "+25 قَدْر مفعّلة",
+    "push_gader_note": "تُمنح مرة واحدة لكل حساب مهما تعددت الأجهزة، وتُسحب تلقائياً عند إيقاف الإشعارات على جميع أجهزتك."
   }
 };
