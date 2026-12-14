@@ -10,6 +10,7 @@ import { CheckCircle2, Gift, XCircle, Scan, Keyboard } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { parseScanInput, describeSkippedGader, campaignLabel, LEGACY_PASS_MESSAGE } from '@/lib/gaderPass';
 import { useTagdeer } from '@/context/TagdeerContext';
+import { isCounterMechanic, mechanicLabel, describeRules, stampProgress } from '@/lib/loyaltyMechanics';
 import { toast } from 'sonner';
 
 export default function ScannerModal({ isOpen, onClose, businessId }) {
@@ -24,6 +25,8 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
     const [showCoupons, setShowCoupons] = useState(false);
     const [scanResult, setScanResult] = useState(null);
     const [customer, setCustomer] = useState(null);
+    // P4: a Buy X get Y redemption or counter offer waiting for the cashier to confirm the basket.
+    const [basketCheck, setBasketCheck] = useState(null);
 
     useEffect(() => {
         let scanner = null;
@@ -55,12 +58,18 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         }
     }, [isOpen, scanStatus, scanMode]);
 
-    const redeemSerial = async (serial) => {
+    const redeemSerial = async (serial, basketConfirmed = false) => {
         const { data, error } = await supabase.rpc('redeem_coupon', {
             p_serial_code: serial,
-            p_merchant_id: businessId
+            p_merchant_id: businessId,
+            ...(basketConfirmed ? { p_basket_confirmed: true } : {}),
         });
         if (error) throw error;
+        if (data?.error_code === 'basket_confirmation_required') {
+            setBasketCheck({ kind: 'redeem', serial, message: data.error || data.message });
+            setScanStatus('basket');
+            return;
+        }
         if (!data?.success) throw new Error(data?.error || data?.message || 'Redemption failed');
 
         const offerLabel = data.coupon_details?.item_name || data.coupon_details?.title || 'Discount Applied';
@@ -132,6 +141,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setErrorMessage('');
         setOtpCode('');
         setShowCoupons(false);
+        setBasketCheck(null);
     };
 
     const handleAllocateCoupon = async (coupon) => {
@@ -155,6 +165,46 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         }
     };
 
+    // P4: promotions, Buy X get Y and tier perks are applied at the counter for this visit.
+    const handleApplyCounterOffer = async (program, basketConfirmed = false) => {
+        if (program.mechanic === 'buy_x_get_y' && !basketConfirmed) {
+            setBasketCheck({
+                kind: 'offer',
+                program,
+                message: `Confirm the basket first: the customer buys ${program.rules?.buy_quantity} × ${program.rules?.buy_item}.`,
+            });
+            return;
+        }
+        try {
+            const { data, error } = await supabase.rpc('apply_walk_in_offer', {
+                p_program_id: program.id,
+                p_customer_id: scannedUserId,
+                ...(basketConfirmed ? { p_basket_confirmed: true } : {}),
+            });
+            if (error) throw error;
+            if (!data?.success) throw new Error(data?.error || 'Could not apply the offer');
+            setBasketCheck(null);
+            toast.success(`Applied: ${campaignLabel(program)}`);
+            onClose();
+        } catch (err) {
+            toast.error(err.message || 'Could not apply the offer');
+        }
+    };
+
+    const confirmBasket = async () => {
+        const pending = basketCheck;
+        if (!pending) return;
+        if (pending.kind === 'offer') return handleApplyCounterOffer(pending.program, true);
+        setBasketCheck(null);
+        setScanStatus('processing');
+        try {
+            await redeemSerial(pending.serial, true);
+        } catch (err) {
+            setErrorMessage(err.message || 'Failed to redeem the coupon.');
+            setScanStatus('error');
+        }
+    };
+
     const [realCoupons, setRealCoupons] = useState([]);
     const [isLoadingCoupons, setIsLoadingCoupons] = useState(false);
 
@@ -171,7 +221,8 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                     .gt('remaining_quantity', 0);
 
                 if (!error && data) {
-                    setRealCoupons(data);
+                    // Stamp cards fill up by themselves on each scan, so they are not offered here.
+                    setRealCoupons(data.filter(c => (c.mechanic || 'coupon') !== 'stamp_card'));
                 }
                 setIsLoadingCoupons(false);
             };
@@ -277,6 +328,29 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                     {scanResult.must_receive_coupon && (
                                         <p className="text-indigo-600 text-xs">Your plan expects a walk-in coupon for this visit.</p>
                                     )}
+                                    {Array.isArray(scanResult.stamps) && scanResult.stamps.length > 0 && (
+                                        <div className="mt-3 space-y-2 text-left" data-testid="scan-stamps">
+                                            {scanResult.stamps.map(card => {
+                                                const progress = stampProgress(card);
+                                                return (
+                                                    <div key={card.card_id} className="rounded-lg border p-2">
+                                                        <div className="flex justify-between text-xs font-medium text-slate-700">
+                                                            <span>{card.title || 'Stamp card'}</span>
+                                                            <span>{progress.count} / {progress.required}</span>
+                                                        </div>
+                                                        <div className="mt-1 h-2 w-full rounded-full bg-slate-200 overflow-hidden" role="progressbar" aria-valuenow={progress.count} aria-valuemin={0} aria-valuemax={progress.required} aria-label={`${card.title || 'Stamp card'} Migdar`}>
+                                                            <div className="h-full rounded-full bg-amber-500" style={{ width: `${progress.percent}%` }} />
+                                                        </div>
+                                                        <p className="mt-1 text-[11px] text-slate-500">
+                                                            {card.status === 'completed'
+                                                                ? 'Card full: the reward is in their wallet.'
+                                                                : card.stamped_this_visit ? '+1 stamp for this visit.' : 'Already stamped today.'}
+                                                        </p>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
                                 </div>
                             ) : (
                                 <p className="text-slate-500 mb-6 font-medium">Coupon redeemed.</p>
@@ -292,7 +366,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                             className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white h-11"
                                         >
                                             <Gift className="w-4 h-4 mr-2" />
-                                            Give walk-in coupon
+                                            Give walk-in offer
                                         </Button>
                                         )}
 
@@ -305,6 +379,15 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                         <div className="p-3 bg-slate-100 border-b text-sm font-semibold text-slate-700">
                                             Select walk-in campaign
                                         </div>
+                                        {basketCheck?.kind === 'offer' && (
+                                            <div className="p-3 border-b bg-amber-50 text-sm space-y-2" data-testid="basket-check">
+                                                <p className="text-amber-800">{basketCheck.message}</p>
+                                                <div className="flex gap-2">
+                                                    <Button size="sm" onClick={confirmBasket}>Basket confirmed, apply</Button>
+                                                    <Button size="sm" variant="outline" onClick={() => setBasketCheck(null)}>Cancel</Button>
+                                                </div>
+                                            </div>
+                                        )}
                                         {isLoadingCoupons ? (
                                             <div className="p-6 text-center text-slate-500">Loading active coupons...</div>
                                         ) : realCoupons.length === 0 ? (
@@ -315,14 +398,22 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                                 return (
                                                     <button
                                                         key={coupon.id}
-                                                        onClick={() => handleAllocateCoupon(coupon)}
+                                                        data-testid={`walk-in-${coupon.id}`}
+                                                        onClick={() => (isCounterMechanic(coupon.mechanic) ? handleApplyCounterOffer(coupon) : handleAllocateCoupon(coupon))}
                                                         className="w-full flex items-center justify-between p-4 border-b last:border-0 hover:bg-indigo-50 transition-colors group"
                                                     >
                                                         <div className="flex items-center gap-3">
                                                             <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                                                                 <Gift className="w-4 h-4" />
                                                             </div>
-                                                            <span className="font-semibold text-slate-800">{couponName}</span>
+                                                            <span className="text-left">
+                                                                <span className="block font-semibold text-slate-800">{couponName}</span>
+                                                                {isCounterMechanic(coupon.mechanic) && (
+                                                                    <span className="block text-xs text-slate-500">
+                                                                        {mechanicLabel(coupon.mechanic)} · {describeRules(coupon.mechanic, coupon.rules || {}, coupon.target_tier)}
+                                                                    </span>
+                                                                )}
+                                                            </span>
                                                         </div>
                                                         <Badge variant="secondary" className="bg-indigo-50 text-indigo-700 pointer-events-none">
                                                             {coupon.remaining_quantity} left
@@ -333,6 +424,17 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                         )}
                                     </div>
                                 )}
+                            </div>
+                        </div>
+                    )}
+
+                    {scanStatus === 'basket' && basketCheck?.kind === 'redeem' && (
+                        <div className="flex flex-col items-center text-center" data-testid="basket-check">
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2">Check the basket</h3>
+                            <p className="text-slate-600 mb-6 max-w-[280px]">{basketCheck.message}</p>
+                            <div className="w-full space-y-2">
+                                <Button className="w-full" onClick={confirmBasket}>Basket confirmed, redeem</Button>
+                                <Button variant="outline" className="w-full" onClick={handleReset}>Cancel</Button>
                             </div>
                         </div>
                     )}
