@@ -92,6 +92,10 @@ export default function PushToggle({
                     showToast(t('push_error_toast'), 'error');
                 }
             }
+        } catch (err) {
+            console.error('[PushToggle] toggle failed:', err);
+            await refreshState();
+            if (showToast) showToast(t('push_error_toast'), 'error');
         } finally {
             setBusy(false);
         }
