@@ -46,6 +46,15 @@ export function isPushSupported() {
     );
 }
 
+async function getServiceWorkerRegistration() {
+    if (!('serviceWorker' in navigator)) return null;
+    return (
+        (await navigator.serviceWorker.getRegistration('/')) ||
+        (await navigator.serviceWorker.getRegistration()) ||
+        null
+    );
+}
+
 /**
  * Resolves the UI state for the PushToggle component:
  *  - 'needs_install': iPhone/iPad browser tab (must Add to Home Screen first)
@@ -66,7 +75,7 @@ export async function detectPushState() {
     }
 
     try {
-        const reg = await navigator.serviceWorker.getRegistration('/');
+        const reg = await getServiceWorkerRegistration();
         const sub = reg?.pushManager ? await reg.pushManager.getSubscription() : null;
         if (sub && window.Notification.permission === 'granted') {
             return { state: 'on', subscription: sub };
@@ -102,7 +111,7 @@ export async function subscribeCurrentDevice({ supabase, app = 'public', profile
         return { ok: false, reason: 'dismissed' };
     }
 
-    let registration = await navigator.serviceWorker.getRegistration('/');
+    let registration = await getServiceWorkerRegistration();
     if (!registration) {
         registration = await navigator.serviceWorker.register('/sw.js', {
             scope: '/',
@@ -143,13 +152,18 @@ export async function subscribeCurrentDevice({ supabase, app = 'public', profile
         }
 
         if (profileId) {
-            await supabase
-                .from('push_preferences')
-                .upsert(
-                    { profile_id: profileId, enabled: true, updated_at: new Date().toISOString() },
-                    { onConflict: 'profile_id' }
-                )
-                .catch(() => {});
+            // Note: Supabase PostgREST builders are custom thenables without `.catch()`,
+            // so wrap `await` in try/catch instead of chaining `.catch()`.
+            try {
+                await supabase
+                    .from('push_preferences')
+                    .upsert(
+                        { profile_id: profileId, enabled: true, updated_at: new Date().toISOString() },
+                        { onConflict: 'profile_id' }
+                    );
+            } catch {
+                // Non-fatal: absent row defaults to enabled=true
+            }
         }
     }
 
@@ -165,15 +179,19 @@ export async function unsubscribeCurrentDevice({ supabase }) {
     }
 
     try {
-        const reg = await navigator.serviceWorker.getRegistration('/');
+        const reg = await getServiceWorkerRegistration();
         const sub = reg?.pushManager ? await reg.pushManager.getSubscription() : null;
         if (!sub) return { ok: true };
 
         if (supabase && sub.endpoint) {
-            await supabase
-                .from('push_subscriptions')
-                .delete()
-                .eq('endpoint', sub.endpoint);
+            try {
+                await supabase
+                    .from('push_subscriptions')
+                    .delete()
+                    .eq('endpoint', sub.endpoint);
+            } catch {
+                // Continue with browser unsubscribe even if DB cleanup fails
+            }
         }
 
         await sub.unsubscribe().catch(() => {});
