@@ -41,6 +41,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **Done, live on both** (2026-12-14) | PR #42, #41 | `docs/releases/2026-12-14-pwa-web-push.md`. DB migration (`20261216000100`), `pg_net`, Vault secrets, VAPID keys, and `push-dispatch` live on Staging and Production |
+| W1b | Push UX fixes (RTL `<Switch />`, nav & profile links to `/notifications`), one-time Push Opt-In Gader milestone (+25 Gader, multi-phone safe, auto clawback), and Admin Targeted Broadcast panel (`/admin/notifications`) | **In review** | `feat/w1b-push-ux-gader-admin` | `docs/releases/2026-12-15-push-gader-and-admin-broadcasts.md`. DB migration `20261218000100` + redeploy `push-dispatch` |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
@@ -55,7 +56,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Antigravity (`5694cc32`) | W1b (RTL Switch, Notifications nav, Push Gader milestone + clawback, Admin targeted broadcasts) | `feat/w1b-push-ux-gader-admin` | 2026-12-15 | `src/components/ui/switch.tsx`, `src/components/Navigation/Navigation.jsx`, `src/app/notifications/page.jsx`, `src/app/(consumer)/profile/page.jsx`, `src/components/profile/MilestoneChecklist.jsx`, `src/components/pwa/PushToggle.jsx`, `src/app/(portals)/admin/notifications/*`, `src/app/api/admin/notifications/*`, `supabase/migrations/20261218000100_w1b_push_gader_and_admin_broadcasts.sql`, `supabase/functions/push-dispatch/routing.ts` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -107,6 +107,13 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (W1b Push UX, Gader Milestone & Admin Broadcasts) · Antigravity (`5694cc32`):**
+  - Built W1b on `feat/w1b-push-ux-gader-admin` (also includes PR #47 `PushToggle` PostgREST `.catch()` hotfix already on `Staging`).
+  - Fixed RTL `<Switch />` thumb overflow (`dir="ltr"` + `h-6 w-11` / `size-5` emerald pill), added live unread-badge Notification Bell in desktop/mobile `Navigation` and "View Notifications" button on `/profile`, and polished `/notifications` (cold-launch back fallback, `system_announcement` + `coupon_expiring` icons, RTL unread dot, `clearAppBadge()`).
+  - Added migration `20261218000100_w1b_push_gader_and_admin_broadcasts.sql` (+ rollback + `supabase/tests/w1b_push_gader_and_broadcasts.test.sql` + `postdeploy_check.sql` checks): configurable `+25 Gader` (`platform_config.push_optin_gader_bonus`) awarded once per account across multiple phones and automatically clawed back when all subscriptions are removed/expired or `push_preferences.enabled = false`, plus `public.admin_broadcasts` audit table (`service_role` only).
+  - Built Admin Broadcast & User Classification panel at `/admin/notifications` with `/api/admin/notifications{,/preview,/send}` (`super_admin` / `admin` only) supporting classification by role, push-only, installed app, city, gender, age, Gader tier/range, phone verification, merchant category/region/plan, or single user test mode. Updated `push-dispatch/routing.ts` and `pushRouting.js` for safe relative `metadata.url` and `metadata.target_app`.
+  - Release note at `docs/releases/2026-12-15-push-gader-and-admin-broadcasts.md`. Waiting on owner go-ahead to merge, apply `20261218000100` + redeploy `push-dispatch` on Staging/Production, and promote `Staging` → `main`.
 
 - **2026-12-14 (W1 live on Staging & Production) · Antigravity (`5694cc32`):**
   - On owner's go-ahead: merged W1 PR #42 into `Staging`, generated separate Staging & Production VAPID key pairs and `PUSH_DISPATCH_SECRET`s, configured `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel Preview & Production, rehearsed (rolled back) then applied `20261216000100_w1_web_push.sql` + Vault secrets (`project_url`, `push_dispatch_secret`) + `pg_net` on both Staging (`ipjvgbxkouadovjqwncx`) and Production (`fhxbildxtfmbcwggvxtk`), and deployed `push-dispatch` (`--no-verify-jwt`) to both.

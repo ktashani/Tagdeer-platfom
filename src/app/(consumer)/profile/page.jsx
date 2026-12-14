@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { useRouter } from 'next/navigation';
@@ -730,10 +731,19 @@ export default function ProfilePage() {
             </div>
 
             {/* ═══ Device Notifications Section (W1) ═══ */}
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8 p-6 sm:p-10">
-                <div className="flex items-center gap-2 mb-2">
-                    <Bell className="w-6 h-6 text-emerald-600" />
-                    <h2 className="text-2xl font-bold text-slate-800">{t('push_section_title')}</h2>
+            <div id="device-notifications" className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8 p-6 sm:p-10 scroll-mt-24">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+                    <div className="flex items-center gap-2">
+                        <Bell className="w-6 h-6 text-emerald-600" />
+                        <h2 className="text-2xl font-bold text-slate-800">{t('push_section_title')}</h2>
+                    </div>
+                    <Link
+                        href="/notifications"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3.5 py-2 rounded-xl transition-colors"
+                    >
+                        <Bell className="w-4 h-4" />
+                        {t('push_view_inbox')}
+                    </Link>
                 </div>
                 <p className="text-sm text-slate-500 mb-6">{t('push_section_desc_public')}</p>
                 <PushToggle app="public" showTypeMutes={true} />

@@ -19,7 +19,11 @@ WITH checks(check_name, ok) AS (
         AND NOT has_function_privilege('authenticated', 'public._issue_coupon_from_campaign(uuid,uuid,text,text,uuid,integer,numeric)', 'EXECUTE')
         AND NOT has_function_privilege('authenticated', 'public.notify_expiring_coupons()', 'EXECUTE')),
     ('campaign limits not callable anonymously',
-        NOT has_function_privilege('anon', 'public.enforce_subscription_campaign_limits(uuid,integer,text,text)', 'EXECUTE')),
+        CASE
+            WHEN to_regprocedure('public.enforce_subscription_campaign_limits(uuid,integer,text,text,text)') IS NOT NULL
+                THEN NOT has_function_privilege('anon', 'public.enforce_subscription_campaign_limits(uuid,integer,text,text,text)', 'EXECUTE')
+            ELSE NOT has_function_privilege('anon', 'public.enforce_subscription_campaign_limits(uuid,integer,text,text)', 'EXECUTE')
+        END),
     ('award_scan_points has a single overload',
         (SELECT count(*) FROM pg_proc WHERE proname = 'award_scan_points' AND pronamespace = 'public'::regnamespace) = 1),
     ('self-insert policy on business_interactions removed',
@@ -116,7 +120,22 @@ WITH checks(check_name, ok) AS (
         AND NOT has_function_privilege('anon', 'public._push_on_notification()', 'EXECUTE')
         AND (SELECT bool_and(COALESCE(proconfig @> ARRAY['search_path=public'], false)) FROM pg_proc
              WHERE pronamespace = 'public'::regnamespace
-               AND proname IN ('save_push_subscription', '_push_on_notification')))
+               AND proname IN ('save_push_subscription', '_push_on_notification'))),
+    ('W1b: push opt-in Gader column, config, guard, and triggers present',
+        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public'
+                      AND table_name = 'profiles' AND column_name = 'push_gader_awarded_amount')
+        AND EXISTS (SELECT 1 FROM public.platform_config WHERE key = 'push_optin_gader_bonus')
+        AND (SELECT prosrc LIKE '%push_gader_awarded_amount%' FROM pg_proc WHERE proname = 'protect_profile_sensitive_columns')
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.push_subscriptions'::regclass
+                      AND tgname = 'trg_push_sub_gader_sync' AND NOT tgisinternal)
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.push_preferences'::regclass
+                      AND tgname = 'trg_push_pref_gader_sync' AND NOT tgisinternal)
+        AND NOT has_function_privilege('authenticated', 'public._reconcile_push_gader(uuid)', 'EXECUTE')
+        AND NOT has_function_privilege('anon', 'public._reconcile_push_gader(uuid)', 'EXECUTE')),
+    ('W1b: admin_broadcasts table + RLS on + anon/authenticated locked out',
+        COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.admin_broadcasts')), false)
+        AND NOT has_table_privilege('anon', 'public.admin_broadcasts', 'SELECT')
+        AND NOT has_table_privilege('authenticated', 'public.admin_broadcasts', 'SELECT'))
 )
 SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
 FROM checks

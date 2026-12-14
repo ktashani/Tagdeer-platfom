@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
-import { Bell, CheckCheck, Filter, Loader2, ArrowLeft, Trash2, AlertTriangle, Gift, CreditCard, ShieldCheck, Store } from 'lucide-react';
+import Link from 'next/link';
+import { Bell, CheckCheck, Filter, Loader2, ArrowLeft, Trash2, AlertTriangle, Gift, CreditCard, ShieldCheck, Store, Megaphone, Settings } from 'lucide-react';
 
 const TYPE_CONFIG = {
     claim_approved: { icon: Store, color: 'bg-emerald-100 text-emerald-600', label: 'Claim' },
@@ -15,8 +16,10 @@ const TYPE_CONFIG = {
     subscription_expiring: { icon: AlertTriangle, color: 'bg-amber-100 text-amber-600', label: 'Subscription' },
     subscription_expired: { icon: AlertTriangle, color: 'bg-red-100 text-red-600', label: 'Subscription' },
     coupon_granted: { icon: Gift, color: 'bg-emerald-100 text-emerald-600', label: 'Reward' },
+    coupon_expiring: { icon: Bell, color: 'bg-amber-100 text-amber-600', label: 'Reminder' },
     coupon_redeemed: { icon: Gift, color: 'bg-blue-100 text-blue-600', label: 'Coupon' },
     vote_milestone: { icon: Bell, color: 'bg-amber-100 text-amber-600', label: 'Milestone' },
+    system_announcement: { icon: Megaphone, color: 'bg-emerald-100 text-emerald-700', label: 'Announcement' },
     verification: { icon: ShieldCheck, color: 'bg-blue-100 text-blue-600', label: 'Verification' },
 };
 
@@ -61,10 +64,21 @@ export default function NotificationsPage() {
         setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n));
     };
 
+    const handleBack = () => {
+        if (typeof window !== 'undefined' && window.history.length > 1) {
+            router.back();
+        } else {
+            router.push('/profile');
+        }
+    };
+
     const markAllRead = async () => {
         if (!user?.id) return;
         await supabase.from('notifications').update({ is_read: true }).eq('profile_id', user.id).eq('is_read', false);
         setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+        if (typeof navigator !== 'undefined' && typeof navigator.clearAppBadge === 'function') {
+            navigator.clearAppBadge().catch(() => {});
+        }
     };
 
     const deleteNotification = async (id) => {
@@ -96,25 +110,39 @@ export default function NotificationsPage() {
             {/* Header */}
             <div className="flex items-center justify-between mb-6">
                 <div className="flex items-center gap-3">
-                    <button onClick={() => router.back()} className="p-2 hover:bg-slate-100 rounded-xl transition-colors">
+                    <button
+                        type="button"
+                        onClick={handleBack}
+                        aria-label={lang === 'ar' ? 'رجوع' : 'Back'}
+                        className="p-2 hover:bg-slate-100 rounded-xl transition-colors"
+                    >
                         <ArrowLeft className={`w-5 h-5 text-slate-600 ${isRTL ? 'rotate-180' : ''}`} />
                     </button>
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                            <Bell className="w-6 h-6" />
+                            <Bell className="w-6 h-6 text-emerald-600" />
                             {lang === 'ar' ? 'الإشعارات' : 'Notifications'}
                             {unreadCount > 0 && (
-                                <span className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full font-bold">{unreadCount}</span>
+                                <span className="text-xs bg-emerald-600 text-white px-2 py-0.5 rounded-full font-bold">{unreadCount}</span>
                             )}
                         </h1>
                     </div>
                 </div>
-                {unreadCount > 0 && (
-                    <button onClick={markAllRead} className="flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg">
-                        <CheckCheck className="w-3.5 h-3.5" />
-                        {lang === 'ar' ? 'قراءة الكل' : 'Mark all read'}
-                    </button>
-                )}
+                <div className="flex items-center gap-2">
+                    <Link
+                        href="/profile#device-notifications"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 px-3 py-1.5 rounded-lg transition-colors"
+                    >
+                        <Settings className="w-3.5 h-3.5" />
+                        {lang === 'ar' ? 'إعدادات التنبيهات' : 'Settings'}
+                    </Link>
+                    {unreadCount > 0 && (
+                        <button type="button" onClick={markAllRead} className="flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg">
+                            <CheckCheck className="w-3.5 h-3.5" />
+                            {lang === 'ar' ? 'قراءة الكل' : 'Mark all read'}
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* Filter tabs */}
@@ -164,7 +192,7 @@ export default function NotificationsPage() {
                                 }`}
                             >
                                 {!n.is_read && (
-                                    <div className="absolute top-4 right-4 w-2.5 h-2.5 bg-blue-600 rounded-full" />
+                                    <div className="absolute top-4 end-4 w-2.5 h-2.5 bg-emerald-600 rounded-full" />
                                 )}
                                 <div className="flex items-start gap-3">
                                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${config.color}`}>
