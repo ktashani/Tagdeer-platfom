@@ -86,8 +86,8 @@ describe('ScannerModal', () => {
         fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
         fireEvent.click(screen.getByText('Verify Code'));
 
-        await waitFor(() => screen.getByText('Give walk-in coupon'));
-        fireEvent.click(screen.getByText('Give walk-in coupon'));
+        await waitFor(() => screen.getByText('Give walk-in offer'));
+        fireEvent.click(screen.getByText('Give walk-in offer'));
         await waitFor(() => screen.getByText('10% Off'));
 
         expect(queryMock.calls('merchant_coupons')).toContainEqual(['eq', 'distribution_rule', 'VIP_SCAN']);
@@ -103,7 +103,7 @@ describe('ScannerModal', () => {
         openManual();
         fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
         fireEvent.click(screen.getByText('Verify Code'));
-        await waitFor(() => expect(screen.getByText('Give walk-in coupon').closest('button')).toBeDisabled());
+        await waitFor(() => expect(screen.getByText('Give walk-in offer').closest('button')).toBeDisabled());
     });
 
     it('redeems TAG- coupon serials', async () => {
@@ -113,7 +113,62 @@ describe('ScannerModal', () => {
         fireEvent.click(screen.getByText('Verify Code'));
         await waitFor(() => expect(screen.getByText('Coupon redeemed.')).toBeInTheDocument());
         expect(mockRpc).toHaveBeenCalledWith('redeem_coupon', { p_serial_code: 'TAG-CAF-123456', p_merchant_id: 'biz-1' });
-        expect(screen.queryByText('Give walk-in coupon')).not.toBeInTheDocument();
+        expect(screen.queryByText('Give walk-in offer')).not.toBeInTheDocument();
+    });
+
+    it('shows stamp card progress from the scan as Migdar bars', async () => {
+        mockRpc.mockResolvedValue({ data: { success: true, points_awarded: 5, customer, stamps: [
+            { card_id: 'card-1', title: 'Coffee card', stamps_count: 3, stamps_required: 8, status: 'active', stamped_this_visit: true },
+        ] }, error: null });
+        openManual();
+        fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
+        fireEvent.click(screen.getByText('Verify Code'));
+
+        await waitFor(() => expect(screen.getByTestId('scan-stamps')).toHaveTextContent('3 / 8'));
+        expect(screen.getByRole('progressbar', { name: /Coffee card/ })).toHaveAttribute('aria-valuenow', '3');
+        expect(screen.getByText('+1 stamp for this visit.')).toBeInTheDocument();
+    });
+
+    it('applies a Buy X get Y counter offer only after the basket is confirmed, and hides stamp cards', async () => {
+        queryMock = createQueryMock({
+            merchant_coupons: [
+                { id: 'bxgy', title: 'Coffee deal', mechanic: 'buy_x_get_y', rules: { buy_quantity: 2, buy_item: 'coffee', get_quantity: 1 }, offer_type: 'free_item', item_name: 'Coffee', remaining_quantity: 9, distribution_rule: 'VIP_SCAN' },
+                { id: 'stamps', title: 'Coffee card', mechanic: 'stamp_card', rules: { stamps_required: 8, card_validity_days: 60 }, offer_type: 'free_item', item_name: 'Coffee', remaining_quantity: 9, distribution_rule: 'VIP_SCAN' },
+            ],
+        });
+        mockRpc.mockImplementation((fn) => {
+            if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer }, error: null });
+            if (fn === 'apply_walk_in_offer') return Promise.resolve({ data: { success: true, mechanic: 'buy_x_get_y' }, error: null });
+            return Promise.resolve({ data: null, error: null });
+        });
+        openManual();
+        fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
+        fireEvent.click(screen.getByText('Verify Code'));
+        fireEvent.click(await screen.findByText('Give walk-in offer'));
+
+        fireEvent.click(await screen.findByTestId('walk-in-bxgy'));
+        expect(screen.queryByTestId('walk-in-stamps')).not.toBeInTheDocument();
+        expect(screen.getByTestId('basket-check')).toHaveTextContent('buys 2 × coffee');
+        expect(mockRpc).not.toHaveBeenCalledWith('apply_walk_in_offer', expect.anything());
+
+        fireEvent.click(screen.getByText('Basket confirmed, apply'));
+        await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('apply_walk_in_offer', {
+            p_program_id: 'bxgy', p_customer_id: 'cust-1', p_basket_confirmed: true,
+        }));
+    });
+
+    it('asks for basket confirmation before redeeming a Buy X get Y coupon', async () => {
+        mockRpc
+            .mockResolvedValueOnce({ data: { success: false, error_code: 'basket_confirmation_required', error: 'Confirm the basket first: the customer buys 2 × coffee.' }, error: null })
+            .mockResolvedValueOnce({ data: { success: true, coupon_details: { title: 'Coffee deal' } }, error: null });
+        openManual();
+        fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'TAG-CAF-123456' } });
+        fireEvent.click(screen.getByText('Verify Code'));
+
+        await waitFor(() => expect(screen.getByTestId('basket-check')).toHaveTextContent('buys 2 × coffee'));
+        fireEvent.click(screen.getByText('Basket confirmed, redeem'));
+        await waitFor(() => expect(screen.getByText('Coupon redeemed.')).toBeInTheDocument());
+        expect(mockRpc).toHaveBeenLastCalledWith('redeem_coupon', { p_serial_code: 'TAG-CAF-123456', p_merchant_id: 'biz-1', p_basket_confirmed: true });
     });
 
     it('refuses the old unsigned pass format', async () => {

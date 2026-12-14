@@ -4,6 +4,8 @@ import AdminGuard from '@/components/admin/AdminGuard'
 export const metadata = {
     title: 'Tagdeer Admin Portal',
     description: 'Administration portal for Tagdeer platform',
+    manifest: null,
+    robots: { index: false, follow: false },
 }
 
 export default function AdminLayout({ children }) {

@@ -80,4 +80,33 @@ describe('MerchantVerifyPage — serial lookup & redemption', () => {
             expect(screen.getByText(/تم استخدام الكوبون بنجاح/)).toBeInTheDocument();
         });
     });
+
+    it('asks the cashier to confirm the basket for a Buy X get Y coupon, then redeems', async () => {
+        const base = mockRpc.getMockImplementation();
+        let redeemCalls = 0;
+        mockRpc.mockImplementation((fnName, args) => {
+            if (fnName === 'redeem_coupon') {
+                redeemCalls += 1;
+                if (redeemCalls === 1) {
+                    return Promise.resolve({ data: { success: false, error_code: 'basket_confirmation_required', error: 'Confirm the basket first: the customer buys 2 × coffee.' }, error: null });
+                }
+            }
+            return base(fnName, args);
+        });
+        render(<MerchantVerifyPage />);
+
+        fireEvent.change(screen.getByPlaceholderText('TAG-XXX-YYYYYY'), { target: { value: 'TAG-CAF-123456' } });
+        fireEvent.click(screen.getByRole('button', { name: /بحث/ }));
+        fireEvent.click(await screen.findByRole('button', { name: /تأكيد التحقق واستخدام الكوبون/ }));
+
+        await waitFor(() => expect(screen.getByTestId('basket-check')).toHaveTextContent('buys 2 × coffee'));
+        fireEvent.click(screen.getByRole('button', { name: /تم التأكد من السلة/ }));
+
+        await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('redeem_coupon', {
+            p_serial_code: 'TAG-CAF-123456',
+            p_merchant_id: 'biz-1',
+            p_basket_confirmed: true,
+        }));
+        await waitFor(() => expect(screen.getByText(/تم استخدام الكوبون بنجاح/)).toBeInTheDocument());
+    });
 });

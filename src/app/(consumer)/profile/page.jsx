@@ -5,7 +5,8 @@ import { useTagdeer } from '@/context/TagdeerContext';
 import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Mail, User, ShieldCheck, Phone, AlertTriangle, Target, Lock } from 'lucide-react';
+import { Mail, User, ShieldCheck, Phone, AlertTriangle, Target, Lock, Bell } from 'lucide-react';
+import PushToggle from '@/components/pwa/PushToggle';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Toast } from '@/components/Toast';
@@ -726,6 +727,16 @@ export default function ProfilePage() {
                     )}
 
                 </div>
+            </div>
+
+            {/* ═══ Device Notifications Section (W1) ═══ */}
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8 p-6 sm:p-10">
+                <div className="flex items-center gap-2 mb-2">
+                    <Bell className="w-6 h-6 text-emerald-600" />
+                    <h2 className="text-2xl font-bold text-slate-800">{t('push_section_title')}</h2>
+                </div>
+                <p className="text-sm text-slate-500 mb-6">{t('push_section_desc_public')}</p>
+                <PushToggle app="public" showTypeMutes={true} />
             </div>
 
             {/* ═══ Activity History & Coupons Tabs ═══ */}

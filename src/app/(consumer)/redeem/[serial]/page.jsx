@@ -18,6 +18,8 @@ export default function RedeemCouponQrPage() {
     const [lookupError, setLookupError] = useState(null);
     const [redeeming, setRedeeming] = useState(false);
     const [redeemSuccess, setRedeemSuccess] = useState(null);
+    // P4: Buy X get Y coupons need the cashier to confirm the basket first.
+    const [basketPrompt, setBasketPrompt] = useState(null);
 
     useEffect(() => {
         const inspectCoupon = async () => {
@@ -49,14 +51,20 @@ export default function RedeemCouponQrPage() {
 
     const handleRedeem = async () => {
         if (!coupon || !supabase) return;
+        const basketConfirmed = Boolean(basketPrompt);
         setRedeeming(true);
         setLookupError(null);
         try {
             const { data, error } = await supabase.rpc('redeem_coupon', {
                 p_serial_code: coupon.serial_code,
                 p_merchant_id: coupon.business_id,
+                ...(basketConfirmed ? { p_basket_confirmed: true } : {}),
             });
             if (error) throw error;
+            if (data?.error_code === 'basket_confirmation_required') {
+                setBasketPrompt(data.error || data.message);
+                return;
+            }
             if (!data?.success) {
                 throw new Error(data?.error || data?.message || 'Redemption failed');
             }
@@ -152,6 +160,11 @@ export default function RedeemCouponQrPage() {
                             )}
                         </div>
 
+                        {coupon.status === 'ACTIVE' && basketPrompt && (
+                            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm" data-testid="basket-check">
+                                {isAr ? 'تأكد من السلة أولاً. ' : 'Check the basket first. '}{basketPrompt}
+                            </div>
+                        )}
                         {coupon.status === 'ACTIVE' ? (
                             <Button
                                 type="button"
@@ -162,7 +175,9 @@ export default function RedeemCouponQrPage() {
                                 {redeeming ? (
                                     <><Loader2 className="w-5 h-5 animate-spin mr-2" /> {isAr ? 'جارٍ التفعيل...' : 'Redeeming...'}</>
                                 ) : (
-                                    isAr ? '✓ تأكيد استخدام وخصم الكوبون' : '✓ Confirm & Redeem Coupon'
+                                    basketPrompt
+                                        ? (isAr ? '✓ تم التأكد من السلة، استخدم الكوبون' : '✓ Basket confirmed, redeem')
+                                        : (isAr ? '✓ تأكيد استخدام وخصم الكوبون' : '✓ Confirm & Redeem Coupon')
                                 )}
                             </Button>
                         ) : (

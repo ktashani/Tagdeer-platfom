@@ -343,16 +343,16 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                                                             {pName}
                                                                         </Link>
                                                                         {p.gaderScore != null ? (
-                                                                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-black">
+                                                                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-black">
                                                                                 {p.gaderScore}%
                                                                             </span>
                                                                         ) : (
-                                                                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                                                                            <span className="shrink-0 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">
                                                                                 {isRTL ? 'قيّمه' : 'Rate'}
                                                                             </span>
                                                                         )}
                                                                     </div>
-                                                                    <p className="text-[11px] font-semibold text-emerald-700 inline-flex items-center gap-1 mt-1">
+                                                                    <p className="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1 mt-1">
                                                                         <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
                                                                         <span>{p.locationLabel}</span>
                                                                     </p>
@@ -365,7 +365,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                                                 <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
                                                                     <Link
                                                                         href={`/b/${p.slug}${langSuffix}#storefront-vote-section`}
-                                                                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] text-center transition-colors"
+                                                                        className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs text-center transition-colors"
                                                                     >
                                                                         {isRTL ? 'أعطِ تقديرك' : 'Give Tagdeer'}
                                                                     </Link>
@@ -373,7 +373,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                                                         href={p.mapsUrl}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
-                                                                        className="py-1.5 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] inline-flex items-center gap-1 transition-colors"
+                                                                        className="py-1.5 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs inline-flex items-center gap-1 transition-colors"
                                                                     >
                                                                         <NavigationIcon className="w-3 h-3" aria-hidden="true" />
                                                                         <span>{isRTL ? 'خريطة' : 'Maps'}</span>
@@ -436,12 +436,12 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                                 {place.gaderScore != null ? (
                                                     <div className="shrink-0 text-center px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200">
                                                         <div className="text-base font-black text-emerald-700 leading-none">{place.gaderScore}%</div>
-                                                        <div className="text-[10px] font-bold text-emerald-600 mt-0.5">
+                                                        <div className="text-xs font-bold text-emerald-600 mt-0.5">
                                                             {isRTL ? 'القَدْر' : 'Gader'}
                                                         </div>
                                                     </div>
                                                 ) : (
-                                                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                                    <span className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                                                         <Zap className="w-3 h-3" aria-hidden="true" />
                                                         {isRTL ? 'قيّمه أولاً' : 'Rate first'}
                                                     </span>
@@ -577,7 +577,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                             href={`/guides/${g.slug}${langSuffix}`}
                                             className="block rounded-2xl border border-slate-200 hover:border-emerald-400 p-4 transition-all hover:bg-emerald-50/40"
                                         >
-                                            <span className="text-[11px] font-bold text-emerald-700">
+                                            <span className="text-xs font-bold text-emerald-700">
                                                 {isRTL ? g.badgeAr : g.badgeEn}
                                             </span>
                                             <p className="text-sm font-extrabold text-slate-900 mt-1 leading-snug">
@@ -623,7 +623,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                     </div>
                                     <div className="p-5 flex-1 flex flex-col justify-between gap-3">
                                         <div>
-                                            <span className="text-[11px] font-bold text-emerald-700">
+                                            <span className="text-xs font-bold text-emerald-700">
                                                 {isRTL ? rp.badgeAr : rp.badgeEn}
                                             </span>
                                             <h3 className="font-extrabold text-slate-900 text-base mt-1.5 leading-snug group-hover:text-emerald-700 transition-colors line-clamp-2">

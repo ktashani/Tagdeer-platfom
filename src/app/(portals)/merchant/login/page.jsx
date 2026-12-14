@@ -28,6 +28,9 @@ export default function MerchantLogin() {
         loginWithEmail, verifyEmailOtp, loginWithPassword,
         setMerchantPassword, acceptTos, user, loading, logout, supabase, setUser, lang = 'en'
     } = useTagdeer();
+    const isAr = lang === 'ar';
+    // U1: one helper so every visible string has an Arabic and an English form.
+    const L = (ar, en) => (isAr ? ar : en);
 
     const renderConsentCheckbox = (id) => (
         <label
@@ -117,7 +120,7 @@ export default function MerchantLogin() {
             return;
         }
         if (!email.includes('@')) {
-            toast.error("Please enter a valid email address");
+            toast.error(L('يرجى إدخال بريد إلكتروني صحيح', 'Please enter a valid email address'));
             return;
         }
 
@@ -147,9 +150,9 @@ export default function MerchantLogin() {
                     }
                     await loginWithEmail(email, 'merchant', trialCampaign, { tosAccepted: termsAccepted });
                     setStep('otp');
-                    toast.info("We sent a verification code to your email. Check your inbox.");
+                    toast.info(L('أرسلنا رمز تحقق إلى بريدك الإلكتروني. تفقد صندوق الوارد.', 'We sent a verification code to your email. Check your inbox.'));
                 } catch (otpErr) {
-                    toast.error("Could not send verification code. Please try again.");
+                    toast.error(L('تعذر إرسال رمز التحقق. حاول مرة أخرى.', 'Could not send verification code. Please try again.'));
                 }
             }
         } catch (err) {
@@ -170,7 +173,7 @@ export default function MerchantLogin() {
             return;
         }
         if (!password) {
-            toast.error("Please enter your password");
+            toast.error(L('يرجى إدخال كلمة المرور', 'Please enter your password'));
             return;
         }
 
@@ -203,7 +206,7 @@ export default function MerchantLogin() {
             }
             await loginWithEmail(email, 'merchant', trialCampaign, { tosAccepted: termsAccepted });
             setStep('otp');
-            toast.info("Verification code sent to your email.");
+            toast.info(L('أرسلنا رمز التحقق إلى بريدك الإلكتروني.', 'Verification code sent to your email.'));
         } catch (err) {
             // Error handled by context toast
         } finally {
@@ -226,6 +229,18 @@ export default function MerchantLogin() {
         }
     };
 
+    // U1: accept a pasted code (WCAG 3.3.8: don't force people to retype it digit by digit).
+    const handleOtpPaste = (e) => {
+        const digits = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+        if (!digits) return;
+        e.preventDefault();
+        const next = ['', '', '', '', '', ''].map((_, i) => digits[i] || '');
+        setOtp(next);
+        const focusIndex = Math.min(digits.length, 5);
+        const target = document.getElementById(`otp-${focusIndex}`);
+        if (target) target.focus();
+    };
+
     const handleOtpKeyDown = (index, e) => {
         if (e.key === 'Backspace' && otp[index] === '' && index > 0) {
             const prevInput = document.getElementById(`otp-${index - 1}`);
@@ -244,7 +259,7 @@ export default function MerchantLogin() {
         }
         const code = otp.join('');
         if (code.length < 6) {
-            toast.error("Please enter the full 6-digit code");
+            toast.error(L('يرجى إدخال الرمز كاملاً (6 أرقام)', 'Please enter the full 6-digit code'));
             return;
         }
 
@@ -307,7 +322,7 @@ export default function MerchantLogin() {
             <div className="min-h-screen flex items-center justify-center bg-[#F8F9FB]">
                 <div className="text-center">
                     <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-3" />
-                    <p className="text-slate-500 text-sm">Redirecting to dashboard...</p>
+                    <p className="text-slate-500 text-sm">{L('جارٍ الانتقال إلى لوحة التحكم...', 'Redirecting to dashboard...')}</p>
                 </div>
             </div>
         );
@@ -360,15 +375,17 @@ export default function MerchantLogin() {
         }
     };
 
-    const { title, description, titleAr, descriptionAr } = getStepContent();
+    const stepContent = getStepContent();
+    const title = isAr ? stepContent.titleAr : stepContent.title;
+    const description = isAr ? stepContent.descriptionAr : stepContent.description;
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-[#F8F9FB] p-4">
             <div className="w-full max-w-md">
                 <div className="text-center mb-8">
                     <div className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-semibold mb-6 shadow-lg">
-                        <Lock className="w-4 h-4" />
-                        Merchant Portal
+                        <Lock className="w-4 h-4" aria-hidden="true" />
+                        {L('بوابة التجار', 'Merchant Portal')}
                     </div>
                     <h1 className="text-3xl font-bold text-slate-900 mb-2">{title}</h1>
                     <p className="text-slate-500">{description}</p>
@@ -381,15 +398,18 @@ export default function MerchantLogin() {
                         {step === 'email' && (
                             <form onSubmit={handleEmailSubmit} className="space-y-6">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-slate-700">Email Address</label>
+                                    <label htmlFor="merchant-login-email" className="text-sm font-semibold text-slate-700">{L('البريد الإلكتروني', 'Email Address')}</label>
                                     <div className="relative">
-                                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                        <Mail className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" aria-hidden="true" />
                                         <Input
+                                            id="merchant-login-email"
                                             type="email"
+                                            autoComplete="email"
+                                            dir="ltr"
                                             value={email}
                                             onChange={(e) => setEmail(e.target.value)}
                                             placeholder="your@email.com"
-                                            className="pl-11 h-12 text-base border-slate-200"
+                                            className="ps-11 h-12 text-base border-slate-200 text-start"
                                             autoFocus
                                         />
                                     </div>
@@ -403,14 +423,14 @@ export default function MerchantLogin() {
                                     {isCheckingPassword ? (
                                         <Loader2 className="w-5 h-5 animate-spin" />
                                     ) : (
-                                        <>Continue <ArrowRight className="ml-2 w-4 h-4" /></>
+                                        <>{L('متابعة', 'Continue')} <ArrowRight className="ms-2 w-4 h-4 rtl-flip" aria-hidden="true" /></>
                                     )}
                                 </Button>
 
                                 {/* ── Divider ── */}
                                 <div className="flex items-center gap-3">
                                     <div className="flex-1 h-px bg-slate-200"></div>
-                                    <span className="text-xs text-slate-400 uppercase font-medium">or</span>
+                                    <span className="text-xs text-slate-500 uppercase font-medium">{L('أو', 'or')}</span>
                                     <div className="flex-1 h-px bg-slate-200"></div>
                                 </div>
 
@@ -440,12 +460,12 @@ export default function MerchantLogin() {
                                             });
                                             if (oauthErr) {
                                                 console.error('Facebook OAuth error:', oauthErr);
-                                                toast.error(oauthErr.message || 'Facebook login failed');
+                                                toast.error(L('تعذر تسجيل الدخول عبر فيسبوك', 'Facebook login failed'));
                                                 setFbLoading(false);
                                             }
                                         } catch (err) {
                                             console.error('Facebook login exception:', err);
-                                            toast.error('Connection error');
+                                            toast.error(L('خطأ في الاتصال', 'Connection error'));
                                             setFbLoading(false);
                                         }
                                     }}
@@ -457,7 +477,7 @@ export default function MerchantLogin() {
                                     ) : (
                                         <Facebook className="h-5 w-5" />
                                     )}
-                                    Continue with Facebook
+                                    {L('المتابعة عبر فيسبوك', 'Continue with Facebook')}
                                 </button>
                             </form>
                         )}
@@ -475,28 +495,32 @@ export default function MerchantLogin() {
                                             onClick={() => { setStep('email'); setPassword(''); }}
                                             className="text-xs text-blue-600 hover:text-blue-700 font-semibold"
                                         >
-                                            Change
+                                            {L('تغيير', 'Change')}
                                         </button>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-semibold text-slate-700">Password</label>
+                                        <label htmlFor="merchant-login-password" className="text-sm font-semibold text-slate-700">{L('كلمة المرور', 'Password')}</label>
                                         <div className="relative">
-                                            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                                            <KeyRound className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" aria-hidden="true" />
                                             <Input
+                                                id="merchant-login-password"
+                                                autoComplete="current-password"
                                                 type={showPassword ? 'text' : 'password'}
                                                 value={password}
                                                 onChange={(e) => setPassword(e.target.value)}
-                                                placeholder="Enter your password"
-                                                className="pl-11 pr-11 h-12 text-base border-slate-200"
+                                                placeholder={L('أدخل كلمة المرور', 'Enter your password')}
+                                                className="ps-11 pe-12 h-12 text-base border-slate-200"
                                                 autoFocus
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() => setShowPassword(!showPassword)}
-                                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                                aria-label={showPassword ? L('إخفاء كلمة المرور', 'Hide password') : L('إظهار كلمة المرور', 'Show password')}
+                                                aria-pressed={showPassword}
+                                                className="absolute end-1 top-1/2 -translate-y-1/2 inline-flex items-center justify-center min-h-[44px] min-w-[44px] text-slate-400 hover:text-slate-600"
                                             >
-                                                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                                {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                                             </button>
                                         </div>
                                     </div>
@@ -510,7 +534,7 @@ export default function MerchantLogin() {
                                         {isLoading ? (
                                             <Loader2 className="w-5 h-5 animate-spin" />
                                         ) : (
-                                            <>Sign In <ArrowRight className="ml-2 w-4 h-4" /></>
+                                            <>{L('تسجيل الدخول', 'Sign In')} <ArrowRight className="ms-2 w-4 h-4 rtl-flip" aria-hidden="true" /></>
                                         )}
                                     </Button>
                                 </form>
@@ -518,12 +542,13 @@ export default function MerchantLogin() {
                                 {/* Divider */}
                                 <div className="flex items-center gap-3">
                                     <div className="flex-1 h-px bg-slate-200"></div>
-                                    <span className="text-xs text-slate-400 uppercase font-medium">or</span>
+                                    <span className="text-xs text-slate-500 uppercase font-medium">{L('أو', 'or')}</span>
                                     <div className="flex-1 h-px bg-slate-200"></div>
                                 </div>
 
                                 {/* Send verification code button — replaces "Forgot password?" */}
                                 <button
+                                    type="button"
                                     onClick={handleSendCode}
                                     disabled={isLoading}
                                     className="w-full h-12 border-2 border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-700 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2"
@@ -532,16 +557,16 @@ export default function MerchantLogin() {
                                         <Loader2 className="w-4 h-4 animate-spin" />
                                     ) : (
                                         <>
-                                            <Mail className="w-4 h-4" />
-                                            Send verification code to my email
+                                            <Mail className="w-4 h-4" aria-hidden="true" />
+                                            {L('أرسل رمز تحقق إلى بريدي', 'Send verification code to my email')}
                                         </>
                                     )}
                                 </button>
 
                                 {!hasExistingPassword && (
-                                    <div className="flex items-start gap-2 text-xs text-slate-400 bg-slate-50 rounded-lg p-3">
-                                        <Info className="w-4 h-4 shrink-0 mt-0.5" />
-                                        <span>If you haven't set a password yet, use the verification code option above. After verifying, you'll be prompted to set a password.</span>
+                                    <div className="flex items-start gap-2 text-xs text-slate-600 bg-slate-50 rounded-lg p-3">
+                                        <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                                        <span>{L('إن لم تكن قد أنشأت كلمة مرور بعد، استخدم خيار رمز التحقق أعلاه. بعد التحقق سنطلب منك إنشاء كلمة مرور.', "If you haven't set a password yet, use the verification code option above. After verifying, you'll be prompted to set a password.")}</span>
                                     </div>
                                 )}
                             </div>
@@ -557,8 +582,8 @@ export default function MerchantLogin() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-sm font-semibold text-slate-700 text-center block">
-                                        Enter the 6-digit code from your email
+                                    <label htmlFor="otp-0" className="text-sm font-semibold text-slate-700 text-center block">
+                                        {L('أدخل الرمز المكوّن من 6 أرقام من بريدك', 'Enter the 6-digit code from your email')}
                                     </label>
                                     <div className="flex gap-2 justify-center" dir="ltr">
                                         {otp.map((digit, index) => (
@@ -567,8 +592,11 @@ export default function MerchantLogin() {
                                                 id={`otp-${index}`}
                                                 type="text"
                                                 inputMode="numeric"
+                                                autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                                                aria-label={L(`الرقم ${index + 1} من 6`, `Digit ${index + 1} of 6`)}
                                                 maxLength={1}
                                                 value={digit}
+                                                onPaste={handleOtpPaste}
                                                 onChange={(e) => handleOtpChange(index, e.target.value.replace(/\D/g, ''))}
                                                 onKeyDown={(e) => handleOtpKeyDown(index, e)}
                                                 className="w-12 h-14 text-center text-xl font-bold border-slate-200"
@@ -588,7 +616,7 @@ export default function MerchantLogin() {
                                     {isLoading ? (
                                         <Loader2 className="w-5 h-5 animate-spin" />
                                     ) : (
-                                        <>Verify & Continue <ArrowRight className="ml-2 w-4 h-4" /></>
+                                        <>{L('تحقق وتابع', 'Verify & Continue')} <ArrowRight className="ms-2 w-4 h-4 rtl-flip" aria-hidden="true" /></>
                                     )}
                                 </Button>
 
@@ -599,15 +627,15 @@ export default function MerchantLogin() {
                                         disabled={isLoading}
                                         className="text-sm text-blue-600 hover:text-blue-700 font-semibold"
                                     >
-                                        Resend code
+                                        {L('إعادة إرسال الرمز', 'Resend code')}
                                     </button>
-                                    <span className="text-slate-300 mx-2">|</span>
+                                    <span className="text-slate-300 mx-2" aria-hidden="true">|</span>
                                     <button
                                         type="button"
                                         onClick={() => { setStep('password'); setOtp(['', '', '', '', '', '']); }}
                                         className="text-sm text-slate-500 hover:text-slate-700 font-medium"
                                     >
-                                        Back to password
+                                        {L('العودة إلى كلمة المرور', 'Back to password')}
                                     </button>
                                 </div>
                             </form>
@@ -623,7 +651,7 @@ export default function MerchantLogin() {
                             ? '🎁 ميزة مجانية فور توثيق نشاطك: حملة ولاء (حتى 25 كوبوناً)'
                             : '🎁 Free After Claiming: 25-Coupon Starter Loyalty Campaign'}
                     </p>
-                    <p className="text-[11px] text-emerald-800/90 leading-relaxed">
+                    <p className="text-xs text-emerald-800/90 leading-relaxed">
                         {lang === 'ar'
                             ? 'أضف كوبونات ولاء في صندوق اكتشاف المجتمع لجذب زوار جدد ومبيعات حقيقية لفرعك — توزيع محايد تماماً يحافظ على مصداقية مؤشر القَدْر.'
                             : 'Contribute loyalty coupons to Tagdeer’s neutral Community Discovery Pool to attract brand-new verified visitors and boost in-store sales with zero ad spend.'}
@@ -632,7 +660,7 @@ export default function MerchantLogin() {
 
                 {/* Footer info */}
                 <div className="text-center mt-6 space-y-3">
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                         {lang === 'ar' 
                             ? <>بتسجيل الدخول، فإنك توافق على <a href="/terms" target="_blank" className="text-blue-600 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" className="text-blue-600 hover:underline font-semibold">سياسة الخصوصية</a>.</>
                             : <>By signing in, you agree to Tagdeer's <a href="/terms" target="_blank" className="text-blue-600 hover:underline font-semibold">Terms of Service</a> and <a href="/privacy" target="_blank" className="text-blue-600 hover:underline font-semibold">Privacy Policy</a>.</>
@@ -640,9 +668,9 @@ export default function MerchantLogin() {
                     </p>
                     {step === 'email' && (
                         <p className="text-sm text-slate-500">
-                            Not a merchant?{' '}
+                            {L('لست تاجراً؟', 'Not a merchant?')}{' '}
                             <a href="/" className="text-blue-600 hover:text-blue-700 font-semibold">
-                                Go to Consumer Platform
+                                {L('انتقل إلى منصة المستخدمين', 'Go to Consumer Platform')}
                             </a>
                         </p>
                     )}

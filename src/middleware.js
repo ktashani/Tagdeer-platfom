@@ -10,20 +10,44 @@ import {
 export const config = {
     matcher: [
         /*
-         * Match all request paths except for the ones starting with:
+         * Match all request paths except for the ones starting with or matching:
          * - api (API routes)
          * - _next/static (static files)
          * - _next/image (image optimization files)
          * - favicon.ico (favicon file)
          * - robots.txt (must remain readable so crawlers see Disallow: / on staging)
+         * - sw.js, offline.html (shared service worker and offline fallback)
+         * - icons/ (PWA icons, badge, and install-sheet screenshots)
+         * - apple-touch-icon.png, *.webmanifest, and root image files (.png, .svg, .ico)
          */
-        '/((?!api|_next/static|_next/image|favicon.ico|robots.txt).*)',
+        '/((?!api|_next/static|_next/image|favicon\\.ico$|robots\\.txt$|sw\\.js$|offline\\.html$|icons/|apple-touch-icon\\.png$|[^/]+\\.webmanifest$|[^/]+\\.png$|[^/]+\\.svg$|[^/]+\\.ico$).*)',
     ],
+}
+
+export function isPublicPwaStaticPath(pathname) {
+    if (!pathname) return false
+    if (
+        pathname === '/sw.js' ||
+        pathname === '/offline.html' ||
+        pathname === '/apple-touch-icon.png' ||
+        pathname === '/favicon.ico' ||
+        pathname === '/robots.txt' ||
+        pathname.startsWith('/icons/')
+    ) {
+        return true
+    }
+    return /^\/[^/]+\.(webmanifest|png|svg|ico)$/i.test(pathname)
 }
 
 export async function middleware(request) {
     const hostname = request.headers.get('host') || ''
     const pathname = request.nextUrl.pathname
+
+    // Always serve shared PWA static files directly from public/ on every subdomain,
+    // without rewrites, auth redirects, or Basic Auth credential issues.
+    if (isPublicPwaStaticPath(pathname)) {
+        return NextResponse.next()
+    }
 
     // Define the main app domain (handle localhost, staging, and production)
     const isLocalhost = hostname.includes('localhost') || hostname.includes('127.0.0.1')

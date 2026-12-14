@@ -141,11 +141,51 @@
   background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* Focus Styles */
-.focus-visible\:ring-2:focus-visible {
-  outline: none;
-  ring: 2px;
-  ring-offset: 2px;
+/* Focus Styles (U1, WCAG 2.4.7 / 2.4.11)
+ * Every interactive element gets a visible keyboard focus outline by default.
+ * Components that draw their own ring (focus-visible:ring-*) or opt out with
+ * Tailwind's outline-none keep doing so, because utility classes win over this
+ * zero-specificity base rule. */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid hsl(var(--tagdeer-green));
+    outline-offset: 2px;
+  }
+}
+
+/* Mobile bottom tab bar (U1): keep page content and the footer clear of it. */
+@media (max-width: 767.98px) {
+  body:has([data-bottom-tabbar]) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The install banner (W1) sits above the tab bar instead of covering it. */
+  body:has([data-bottom-tabbar]) [data-install-prompt] {
+    bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Reduced motion (U1, WCAG 2.3.3): people who ask their device for less motion
+ * get no sliding, floating or bouncing. Content still appears, just without
+ * the movement. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* The impact bubble's animation ends fully transparent; show it still. */
+  .animate-impact-bubble {
+    animation: none !important;
+  }
 }
 
 /* RTL Support Improvements */

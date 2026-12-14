@@ -134,7 +134,7 @@ export default function StorefrontGalleryUI({ images = [], title, theme, isRTL }
                                 />
                             ))}
                             {images.length > 8 && (
-                                <span className="text-[10px] text-slate-400 ml-1">+{images.length - 8}</span>
+                                <span className="text-xs text-slate-400 ml-1">+{images.length - 8}</span>
                             )}
                         </div>
                     )}

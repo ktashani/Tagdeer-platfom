@@ -115,7 +115,7 @@ export default function StorefrontLogEntries({ logs, isRTL, theme }) {
                             className="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600 transition-all"
                         />
                     ))}
-                    {logs.length > 10 && <span className="text-[10px] text-slate-400 ml-1">+{logs.length - 10}</span>}
+                    {logs.length > 10 && <span className="text-xs text-slate-400 ml-1">+{logs.length - 10}</span>}
                 </div>
             )}
         </div>
@@ -188,11 +188,11 @@ function LogEntryCard({ log, user, supabase, showToast, isRTL, theme, t, lang })
                         {authorName}
                         {isVerifiedAuthor && <BadgeCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />}
                     </p>
-                    <p className="text-[11px] text-slate-400 dark:text-slate-500 font-medium">
+                    <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
                         {new Date(log.created_at).toLocaleDateString(isRTL ? 'ar-LY' : 'en-US', { month: 'short', day: 'numeric' })}
                     </p>
                 </div>
-                <span className={`text-[9px] font-bold px-2 py-1 rounded-full uppercase tracking-widest shrink-0 ${
+                <span className={`text-xs font-bold px-2 py-1 rounded-full uppercase tracking-widest shrink-0 ${
                     isRecommend
                         ? 'bg-emerald-200/60 text-emerald-700 dark:bg-emerald-800/40 dark:text-emerald-300'
                         : 'bg-rose-200/60 text-rose-700 dark:bg-rose-800/40 dark:text-rose-300'
