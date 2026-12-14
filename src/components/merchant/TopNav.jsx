@@ -22,6 +22,7 @@ import {
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
+import InstallAppButton from '@/components/pwa/InstallAppButton';
 
 export default function TopNav() {
     const pathname = usePathname();
@@ -312,6 +313,8 @@ export default function TopNav() {
                         </div>
                     )}
                 </div>
+
+                <InstallAppButton app="merchant" variant="dark" size="compact" labelClassName="sr-only sm:not-sr-only" />
 
                 <Popover>
                     <PopoverTrigger asChild>
