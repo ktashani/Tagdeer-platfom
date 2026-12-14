@@ -5,6 +5,7 @@ import { WalletTab } from './WalletTab';
 
 const mockPush = vi.fn();
 const mockOrder = vi.fn();
+const mockRpc = vi.fn();
 
 const mockUser = {
     id: 'user-wallet-1',
@@ -28,6 +29,7 @@ vi.mock('./PlatformHelp', () => ({
 }));
 
 const mockSupabase = {
+    rpc: (...args) => mockRpc(...args),
     from: () => ({
         select: () => ({
             eq: () => ({
@@ -104,6 +106,28 @@ describe('WalletTab — Active, Used History & Direct Grants', () => {
         vi.clearAllMocks();
         currentUserState = { ...mockUser };
         mockOrder.mockResolvedValue({ data: sampleCoupons, error: null });
+        mockRpc.mockResolvedValue({ data: [], error: null });
+    });
+
+    it('shows stamp cards with a Migdar bar and how many visits are left', async () => {
+        mockRpc.mockResolvedValue({ data: [
+            { id: 'card-1', business_name: 'Cafe Tagdeer', offer_type: 'free_item', item_name: 'Free coffee', stamps_count: 3, stamps_required: 8, status: 'active' },
+            { id: 'card-2', business_name: 'Bakery', offer_type: 'percentage', discount_value: 20, stamps_count: 5, stamps_required: 5, status: 'completed' },
+        ], error: null });
+        render(<WalletTab />);
+
+        await waitFor(() => expect(screen.getByTestId('stamp-cards')).toBeInTheDocument());
+        expect(mockRpc).toHaveBeenCalledWith('get_my_stamp_cards');
+        expect(screen.getByRole('progressbar', { name: 'Cafe Tagdeer Migdar' })).toHaveAttribute('aria-valuenow', '3');
+        expect(screen.getByTestId('stamp-card-card-1')).toHaveTextContent('5 more visits to go');
+        expect(screen.getByTestId('stamp-card-card-1')).toHaveTextContent('Reward: Free coffee');
+        expect(screen.getByTestId('stamp-card-card-2')).toHaveTextContent('Card full!');
+    });
+
+    it('hides the stamp card section when there are none', async () => {
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByText('20% Off')).toBeInTheDocument());
+        expect(screen.queryByTestId('stamp-cards')).not.toBeInTheDocument();
     });
 
     it('switches cleanly between Active, Used, and Expired wallet tabs and displays redeemed Hot Coupon bonus', async () => {
