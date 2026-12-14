@@ -48,6 +48,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
+| U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **In review** (2026-12-15) | `claude/home-ux-slow-network` | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -57,6 +58,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 | Claude (Tagdeer channel thread, PWA task) | W1 follow-up: "Install the app" button + iPhone guide (owner chose "Install button first", 2026-12-14) | `claude/w1-install-button` | 2026-12-14 | `src/lib/installPrompt.js`, `src/hooks/useInstallApp.js`, `src/components/pwa/*Install*`, `Navigation.jsx`, merchant `TopNav.jsx`, `translations.js` (pwa_ keys) |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
@@ -111,6 +113,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (U2 home page + slow networks) · Claude (Tagdeer channel thread, UI/UX task):** home page reordered so real businesses (server-built from published storefronts) sit right under the search, with category shortcuts; three merchant/Trust Engine banners merged into one; guide cards say "اقرأ الدليل"; blog cut to 3 stories with WebP copies (`scripts/build-cover-thumbs.py`, `public/images/covers/`). `src/lib/homeContent.js` builds the cards on the server so `libyaBlog.js`/`libyaGuides.js` no longer ship in the home JS. Branch `claude/home-ux-slow-network`. Next steps (BusinessDataProvider on every page, sw.js page caching, install banner timing) listed in the release note; sw.js and the install banner belong to the PWA work.
 - **2026-12-15 (G1 Gader ledger) · Claude (business logic assessment thread):**
   - Owner settled D-18 and chose to build the "now" items from the business logic proposal assessment: G1 (this) and G2 (terms + naming, separate branch).
   - Added `20261219000100_g1_gader_ledger.sql` (+ rollback, `g1_gader_ledger.test.sql` 23 checks, post-deploy checks) and the "Gader earning" panel on `/admin/vote-audit` (`GaderEarningControls`, Vitest).

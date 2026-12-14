@@ -33,8 +33,8 @@ export default function HomeDirectoryLinks({ listings }) {
                     <h2 id="home-directory-heading" className="text-2xl md:text-3xl font-black text-slate-900">
                         دليل تقدير حسب المدينة والقسم
                     </h2>
-                    <p className="text-slate-500 text-sm" lang="en" dir="ltr">
-                        Browse the Tagdeer directory by city and category
+                    <p className="text-slate-500 text-sm">
+                        تصفح كل الأنشطة في طرابلس وبنغازي ومصراتة وباقي ليبيا
                     </p>
                 </header>
 

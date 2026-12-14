@@ -12,6 +12,7 @@ import {
 } from './libyaBlog';
 import BlogIndexClient from '@/components/consumer/BlogIndexClient';
 import HomeBlogShowcase from '@/components/consumer/HomeBlogShowcase';
+import { buildHomeBlogCards } from '@/lib/homeContent';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 
@@ -131,7 +132,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
     });
 
     it('mounts HomeBlogShowcase cleanly and renders crawlable links to /blog and featured stories', () => {
-        render(<HomeBlogShowcase lang="ar" isRTL={true} />);
+        render(<HomeBlogShowcase cards={buildHomeBlogCards(LIBYA_BLOG_POSTS)} lang="ar" isRTL={true} />);
 
         expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/تخطط لزيارة ليبيا/);
         expect(screen.getByRole('link', { name: /تصفح المدونة الكاملة/ })).toHaveAttribute('href', '/blog');
