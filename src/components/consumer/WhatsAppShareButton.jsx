@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Share2, Check } from 'lucide-react';
+import { trackEvent, ANALYTICS_EVENTS } from '@/lib/analytics';
 
 /**
  * Builds a pre-filled WhatsApp share URL with authentic Tagdeer Protocol copy.
@@ -55,6 +56,7 @@ export default function WhatsAppShareButton({
                 href={waHref}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent(ANALYTICS_EVENTS.SHARE, { method: 'whatsapp', content_type: 'business' })}
                 className={`inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold shadow-sm transition-all ${
                     compact ? 'px-3 py-1.5 text-xs' : 'px-4 py-2 text-sm'
                 }`}
