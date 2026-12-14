@@ -55,6 +55,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Antigravity (`5694cc32`) | W1b (RTL Switch, Notifications nav, Push Gader milestone + clawback, Admin targeted broadcasts) | `feat/w1b-push-ux-gader-admin` | 2026-12-15 | `src/components/ui/switch.tsx`, `src/components/Navigation/Navigation.jsx`, `src/app/notifications/page.jsx`, `src/app/(consumer)/profile/page.jsx`, `src/components/profile/MilestoneChecklist.jsx`, `src/components/pwa/PushToggle.jsx`, `src/app/(portals)/admin/notifications/*`, `src/app/api/admin/notifications/*`, `supabase/migrations/20261218000100_w1b_push_gader_and_admin_broadcasts.sql`, `supabase/functions/push-dispatch/routing.ts` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
