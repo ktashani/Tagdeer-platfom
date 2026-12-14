@@ -107,6 +107,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-14 (U1 wording fix) · Claude:** home hero chip `hero_tag_earn` now reads "اكسب قَدْرك 🎁" / "Earn Gader 🎁" instead of "points" (glossary rule). Branch `claude/ux-gader-wording`. Other "نقاط" strings remain (profile, merchant QR kit, PlatformHelp, translations `gader_points`, `vote_mock_toast`, `anon_limit_desc`, `faq_a5`, seo.js); not changed here.
 - **2026-12-14 (W1 live on Staging & Production) · Antigravity (`5694cc32`):**
   - On owner's go-ahead: merged W1 PR #42 into `Staging`, generated separate Staging & Production VAPID key pairs and `PUSH_DISPATCH_SECRET`s, configured `NEXT_PUBLIC_VAPID_PUBLIC_KEY` in Vercel Preview & Production, rehearsed (rolled back) then applied `20261216000100_w1_web_push.sql` + Vault secrets (`project_url`, `push_dispatch_secret`) + `pg_net` on both Staging (`ipjvgbxkouadovjqwncx`) and Production (`fhxbildxtfmbcwggvxtk`), and deployed `push-dispatch` (`--no-verify-jwt`) to both.
   - Verified Staging (`35/35 OK`, 0 advisor ERRORs, `push-dispatch` `401`/`404`, live manifests & `/sw.js`) and Production (`3/3` W1 checks OK, 0 advisor ERRORs, `push-dispatch` `401`/`404`).
