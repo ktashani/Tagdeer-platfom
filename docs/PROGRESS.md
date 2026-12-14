@@ -108,6 +108,9 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (BottomTabBar Wallet badge cleanup) · Antigravity (`5694cc32`):**
+  - Removed the floating Gader balance badge from the mobile `BottomTabBar` Wallet icon (`src/components/Navigation/BottomTabBar.jsx`) on owner feedback: multi-digit Gader balances wrapped vertically over the 24px icon and looked like unread counts; Gader balance remains inside `/wallet` and `/profile`. Branch `fix/bottom-tabbar-wallet-badge`.
+
 - **2026-12-15 (W1b Push UX, Gader Milestone & Admin Broadcasts) · Antigravity (`5694cc32`):**
   - Built W1b on `feat/w1b-push-ux-gader-admin` (PR #49 into `Staging`, riding with PR #47 `PushToggle` PostgREST `.catch()` fix and PR #48 U1 wording fix).
   - Fixed RTL `<Switch />` thumb overflow (`dir="ltr"` + `h-6 w-11` / `size-5` emerald pill), added live unread-badge Notification Bell in desktop/mobile `Navigation` and "View Notifications" button on `/profile`, and polished `/notifications` (cold-launch back fallback, `system_announcement` + `coupon_expiring` icons, RTL unread dot, `clearAppBadge()`).
