@@ -41,7 +41,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | Planned (proposed) | | Android/desktop fully; iPhone only from iOS 16.4 once added to the Home Screen. Needs VAPID keys (edge-function secret) |
-| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **In review** | `claude/p4-loyalty-mechanics` | `docs/releases/2026-12-14-loyalty-p4.md`. Not applied to any hosted DB yet; waits for owner's go-ahead |
+| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
@@ -107,7 +107,8 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
 - **2026-12-14 (P4) · Claude (Tagdeer channel thread):**
-  - Owner asked to start P4. Built on `claude/p4-loyalty-mechanics`; PR into Staging for review. Not applied to any hosted DB.
+  - Owner asked to start P4. Built on `claude/p4-loyalty-mechanics`, PR #44 into Staging.
+  - Owner approved release: migration rehearsed (rolled back) then applied on staging and production, fingerprints matched the local replay; then released Staging → main.
   - Migration `20261217000100_loyalty_p4_mechanics.sql`: five mechanics, `stamp_cards`/`stamp_ledger`, `apply_walk_in_offer`, `get_my_stamp_cards`, `expire_stamp_cards` (pg_cron hourly). Rollback in `supabase/rollback/`.
   - UI: program type step on the coupons page (`ProgramMechanicPicker`), scanner stamps + counter offers + basket check, basket check on verify and `/redeem/[serial]`, stamp cards in the wallet (`StampCardsSection`). Shared rules in `src/lib/loyaltyMechanics.js`.
   - Product defaults chosen are listed in the release note; the owner may change any of them.
