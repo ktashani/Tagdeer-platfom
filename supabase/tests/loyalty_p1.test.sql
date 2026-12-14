@@ -66,9 +66,9 @@ SELECT tests_p1.ok((SELECT mechanic = 'coupon' AND rules = '{}'::jsonb FROM publ
   'mechanic defaults to coupon, rules to {}');
 
 DO $$ BEGIN
-  UPDATE public.merchant_coupons SET mechanic = 'stamp_card' WHERE id = '00000000-0000-0000-0000-0000000001d1';
-  RAISE EXCEPTION 'ASSERTION FAILED: unsupported mechanic accepted';
-EXCEPTION WHEN check_violation THEN RAISE NOTICE 'ok - mechanics not built yet are refused (P4 widens the list)';
+  UPDATE public.merchant_coupons SET mechanic = 'points_ledger' WHERE id = '00000000-0000-0000-0000-0000000001d1';
+  RAISE EXCEPTION 'ASSERTION FAILED: unknown mechanic accepted';
+EXCEPTION WHEN check_violation THEN RAISE NOTICE 'ok - unknown mechanics are refused (P4 added the built ones)';
 END $$;
 
 -- ── 2. Imported codes go to the inventory, never stay in the public column ────

@@ -41,7 +41,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **In review** | PR #42 (`feat/w1-pwa-web-push`) | `docs/releases/2026-12-14-pwa-web-push.md`. Steps 1–7 built & tested; rolling out to Staging for live QA |
-| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | Planned | | Stamp cards (incl. wallet view) + imported codes from Pro |
+| P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
@@ -121,6 +121,15 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
   - Database & Edge Function: added `supabase/migrations/20261216000100_w1_web_push.sql`, rollback script, `supabase/tests/w1_web_push.test.sql`, updated `postdeploy_check.sql`, and built `supabase/functions/push-dispatch/` (`@negrel/webpush@0.5.0` with raw base64url → P-256 JWK conversion, 404/410 + 5-failure cleanup). Confirmed `vote_milestone` is sent to `businesses.claimed_by` in SQL, so routed it to **Merchant → `/dashboard`**.
   - UI & opt-in: added `InstallPrompt`, `PushToggle` (Profile & Merchant Settings, with per-type mutes), `FirstCouponPushCard` (`CouponAwardModal` & `WalletTab`), sign-out subscription cleanup in `AuthProvider`, and bilingual `src/i18n/translations.js` keys.
   - Verification: Vitest 64/64 files (326/326 tests), `next build` green, Playwright `tests/e2e/pwa.spec.js` 3/3 passed, GitHub Actions CI green (including `replay.sh` + `w1_web_push.test.sql`). Release note at `docs/releases/2026-12-14-pwa-web-push.md`.
+
+- **2026-12-14 (P4) · Claude (Tagdeer channel thread):**
+  - Owner asked to start P4. Built on `claude/p4-loyalty-mechanics`, PR #44 into Staging.
+  - Owner approved release: migration rehearsed (rolled back) then applied on staging and production, fingerprints matched the local replay; then released Staging → main.
+  - Migration `20261217000100_loyalty_p4_mechanics.sql`: five mechanics, `stamp_cards`/`stamp_ledger`, `apply_walk_in_offer`, `get_my_stamp_cards`, `expire_stamp_cards` (pg_cron hourly). Rollback in `supabase/rollback/`.
+  - UI: program type step on the coupons page (`ProgramMechanicPicker`), scanner stamps + counter offers + basket check, basket check on verify and `/redeem/[serial]`, stamp cards in the wallet (`StampCardsSection`). Shared rules in `src/lib/loyaltyMechanics.js`.
+  - Product defaults chosen are listed in the release note; the owner may change any of them.
+  - Gotchas: `redeem_coupon` now has one 3-arg signature (`p_basket_confirmed` default false); `enforce_subscription_campaign_limits` has 5 args (old 4-arg named calls still work). Stamps use the Africa/Tripoli day. A second scan in the same transaction hits the `business_interactions` unique key, so tests insert the second visit directly.
+  - `src/i18n/translations.js` not touched (W1); new strings are inline.
 
 - **2026-12-14 (GA4 live) · Claude (Tagdeer channel):**
   - Owner created the GA4 property under his own Google account: measurement ID `G-Y9TXLXJ237`, time zone Libya, currency USD (GA4 offers no LYD).

@@ -10,6 +10,7 @@ import { AlertCircle, Clock, Gift, Loader2, Lock, Phone, ShieldCheck, Store, Tic
 import { QRCodeSVG } from 'qrcode.react';
 import { getBarrierProgress } from '@/lib/couponEngine';
 import { PlatformHelp } from './PlatformHelp';
+import StampCardsSection from './StampCardsSection';
 import FirstCouponPushCard from '@/components/pwa/FirstCouponPushCard';
 
 export function WalletTab() {
@@ -128,6 +129,11 @@ export function WalletTab() {
                                 {coupon.source === 'DIRECT' && (
                                     <Badge className="bg-emerald-500/30 hover:bg-emerald-500/40 text-white border-0 backdrop-blur-md text-xs">
                                         {lang === 'ar' ? 'مباشر' : 'Direct'}
+                                    </Badge>
+                                )}
+                                {coupon.source === 'COUNTER' && (
+                                    <Badge className="bg-amber-500/30 hover:bg-amber-500/40 text-white border-0 backdrop-blur-md text-xs">
+                                        {lang === 'ar' ? 'عرض عند الكاونتر' : 'At the counter'}
                                     </Badge>
                                 )}
                                 {coupon.source === 'RESOLUTION' && (
@@ -390,6 +396,8 @@ export function WalletTab() {
                         ))}
                     </div>
                 </div>
+
+                <StampCardsSection supabase={supabase} userId={user?.id} lang={lang} />
 
                 {activeCoupons.length > 0 && <FirstCouponPushCard className="mb-6" />}
 

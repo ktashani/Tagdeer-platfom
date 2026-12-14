@@ -17,7 +17,9 @@ import LoyaltyCouponsPlaybook from '@/components/merchant/LoyaltyCouponsPlaybook
 import { clampValidityDays } from '@/lib/gaderPass';
 import { usePathname } from 'next/navigation';
 import CampaignChannelTabs from '@/components/merchant/CampaignChannelTabs';
+import ProgramMechanicPicker from '@/components/merchant/ProgramMechanicPicker';
 import { rulesForFamily, ruleWithinFamily, familyOfRule, summarizeRedemptions, totalRedemptions } from '@/lib/campaignChannels';
+import { PERK_TIERS, DEFAULT_RULES, mechanicLabel, mechanicsForRule, buildRules, validateProgram, describeRules } from '@/lib/loyaltyMechanics';
 
 export default function CouponCommandCenter() {
     const { user, supabase, showToast, lang } = useTagdeer();
@@ -59,6 +61,9 @@ export default function CouponCommandCenter() {
         itemName: '',
         quantity: '25',
         distributionRule: 'PUBLIC_POOL', // PUBLIC_POOL, VIP_SCAN, RESOLUTION_ONLY
+        // P4: how the program works. Coupon is the classic one-off wallet coupon.
+        mechanic: 'coupon',
+        rules: { ...DEFAULT_RULES.promotion, ...DEFAULT_RULES.buy_x_get_y, ...DEFAULT_RULES.stamp_card },
         validityDays: '14', // days a wallet coupon stays valid after it is issued (3–90)
         expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString().split('T')[0]
     };
@@ -102,6 +107,8 @@ export default function CouponCommandCenter() {
                     claimed: c.claimed_count || 0,
                     status: c.status,
                     validityDays: c.validity_days,
+                    mechanic: c.mechanic || 'coupon',
+                    rules: c.rules || {},
                     expiry: new Date(c.expiry_date).toISOString().split('T')[0]
                 }));
                 setCampaigns(mapped);
@@ -234,13 +241,23 @@ export default function CouponCommandCenter() {
         const effectiveTier = isFreeTier ? 'ALL' : newCoupon.targetTier;
         const discountVal = parseFloat(newCoupon.value) || null;
         const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
+        const mechanic = mechanicsForRule(rule).includes(newCoupon.mechanic) ? newCoupon.mechanic : 'coupon';
+        const programRules = buildRules(mechanic, newCoupon.rules);
+        const programTier = mechanic === 'tier_perk' && !PERK_TIERS.includes(effectiveTier) ? 'GOLD_ONLY' : effectiveTier;
 
-        // Tier Checks via RPC (passes quantity + target_tier + distribution_rule)
+        const problem = validateProgram({ mechanic, distributionRule: rule, rules: programRules, targetTier: programTier, expiryDate: newCoupon.expiryDate });
+        if (problem) {
+            showToast(problem);
+            return;
+        }
+
+        // Tier Checks via RPC (passes quantity + target_tier + distribution_rule + mechanic)
         const { data: tierCheck, error: tierError } = await supabase.rpc('enforce_subscription_campaign_limits', {
             p_business_id: myBusiness.id,
             p_quantity: qty,
-            p_target_tier: effectiveTier,
+            p_target_tier: programTier,
             p_distribution_rule: rule,
+            p_mechanic: mechanic,
         });
 
         if (tierError) {
@@ -258,7 +275,7 @@ export default function CouponCommandCenter() {
             business_id: myBusiness.id,
             created_by: user.id,
             title: newCoupon.title || null,
-            target_tier: effectiveTier,
+            target_tier: programTier,
             offer_type: newCoupon.offerType,
             discount_value: discountVal,
             item_name: newCoupon.itemName || null,
@@ -266,6 +283,8 @@ export default function CouponCommandCenter() {
             remaining_quantity: qty,
             claimed_count: 0,
             distribution_rule: rule,
+            mechanic,
+            rules: programRules,
             validity_days: clampValidityDays(newCoupon.validityDays),
             expiry_date: new Date(newCoupon.expiryDate).toISOString()
         }]).select().single();
@@ -816,6 +835,16 @@ export default function CouponCommandCenter() {
                                         </div>
                                     </div>
 
+                                    <ProgramMechanicPicker
+                                        mechanic={mechanicsForRule(ruleWithinFamily(newCoupon.distributionRule, activeTab)).includes(newCoupon.mechanic) ? newCoupon.mechanic : 'coupon'}
+                                        rules={newCoupon.rules}
+                                        distributionRule={ruleWithinFamily(newCoupon.distributionRule, activeTab)}
+                                        targetTier={newCoupon.targetTier}
+                                        merchantTier={merchantTier}
+                                        lang={lang || 'ar'}
+                                        onChange={(patch) => setNewCoupon(prev => ({ ...prev, ...patch }))}
+                                    />
+
                                     <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
                                         <Button type="submit" className="w-full h-12 text-lg">
                                             Launch Campaign
@@ -869,6 +898,12 @@ export default function CouponCommandCenter() {
                                 <div className="flex items-center text-sm text-slate-500 gap-1.5">
                                     {getRuleIcon(campaign.rule)} {getRuleName(campaign.rule)}
                                 </div>
+                                {campaign.mechanic && campaign.mechanic !== 'coupon' && (
+                                    <div className="mt-2 flex flex-wrap items-center gap-2" data-testid={`mechanic-${campaign.id}`}>
+                                        <Badge variant="secondary" className="text-[10px]">{mechanicLabel(campaign.mechanic, lang || 'ar')}</Badge>
+                                        <span className="text-xs text-slate-500">{describeRules(campaign.mechanic, campaign.rules, campaign.targetTier)}</span>
+                                    </div>
+                                )}
                             </div>
 
                             <CardContent className="p-0 flex-1 flex flex-col justify-between">

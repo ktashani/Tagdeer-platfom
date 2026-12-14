@@ -1,0 +1,136 @@
+"use client";
+
+import { Lock } from 'lucide-react';
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+    MECHANIC_HINTS,
+    PERK_TIERS,
+    mechanicLabel,
+    mechanicsForRule,
+    isMechanicAllowedOnPlan,
+    tierName,
+} from '@/lib/loyaltyMechanics';
+
+/**
+ * P4: picks how a loyalty program works (coupon, promotion, Buy X get Y,
+ * stamp card, tier perk) and edits that mechanic's rules.
+ *
+ * Only the mechanics that fit the chosen channel are offered. Mechanics the
+ * merchant's plan doesn't include are shown locked, so the merchant can see
+ * what Pro adds. The database enforces the same matrix.
+ */
+export default function ProgramMechanicPicker({
+    mechanic = 'coupon',
+    rules = {},
+    distributionRule,
+    targetTier = 'ALL',
+    merchantTier = 'Free',
+    lang = 'en',
+    onChange,
+}) {
+    const isRTL = lang === 'ar';
+    const options = mechanicsForRule(distributionRule);
+    const setRule = (key, value) => onChange({ rules: { ...rules, [key]: value } });
+
+    return (
+        <div className="space-y-3" data-testid="program-mechanic-picker">
+            <Label className="text-base font-semibold">{isRTL ? '4. نوع البرنامج' : '4. Program type'}</Label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2" role="radiogroup" aria-label={isRTL ? 'نوع البرنامج' : 'Program type'}>
+                {options.map((m) => {
+                    const locked = !isMechanicAllowedOnPlan(m, merchantTier);
+                    const selected = mechanic === m;
+                    return (
+                        <button
+                            type="button"
+                            key={m}
+                            role="radio"
+                            aria-checked={selected}
+                            disabled={locked}
+                            data-testid={`mechanic-option-${m}`}
+                            onClick={() => onChange({
+                                mechanic: m,
+                                ...(m === 'tier_perk' && !PERK_TIERS.includes(targetTier) ? { targetTier: 'GOLD_ONLY' } : {}),
+                            })}
+                            className={`p-3 text-sm rounded-lg border-2 text-start transition-all disabled:opacity-60 disabled:cursor-not-allowed ${selected ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}
+                        >
+                            <span className="font-semibold flex items-center gap-1">
+                                {mechanicLabel(m, lang)}
+                                {locked && <Lock className="w-3 h-3" aria-label={isRTL ? 'يتطلب باقة Pro' : 'Needs the Pro plan'} />}
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
+            <p className="text-xs text-slate-500">{MECHANIC_HINTS[mechanic] || MECHANIC_HINTS.coupon}</p>
+            {options.some((m) => !isMechanicAllowedOnPlan(m, merchantTier)) && (
+                <p className="text-[11px] text-amber-700">
+                    {isRTL ? 'العروض وبطاقات الأختام وميزات المستوى متاحة في باقة Pro.' : 'Promotions, Buy X get Y, stamp cards and tier perks come with the Pro plan.'}
+                </p>
+            )}
+
+            {mechanic === 'promotion' && (
+                <div className="space-y-2">
+                    <Label htmlFor="per-person-limit">{isRTL ? 'عدد مرات الاستخدام لكل شخص' : 'Uses per person'}</Label>
+                    <Input id="per-person-limit" type="number" min={1} max={10}
+                        value={rules.per_person_limit ?? 1}
+                        onChange={(e) => setRule('per_person_limit', e.target.value)} />
+                    <p className="text-xs text-slate-500">{isRTL ? 'ينتهي العرض في تاريخ الانتهاء أعلاه.' : 'The promotion ends on the expiry date above.'}</p>
+                </div>
+            )}
+
+            {mechanic === 'buy_x_get_y' && (
+                <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                        <Label htmlFor="buy-quantity">{isRTL ? 'يشتري (العدد)' : 'Buy (how many)'}</Label>
+                        <Input id="buy-quantity" type="number" min={1} max={20} value={rules.buy_quantity ?? ''} onChange={(e) => setRule('buy_quantity', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="buy-item">{isRTL ? 'ماذا يشتري' : 'What they buy'}</Label>
+                        <Input id="buy-item" maxLength={80} placeholder={isRTL ? 'مثلاً قهوة' : 'e.g. coffee'} value={rules.buy_item ?? ''} onChange={(e) => setRule('buy_item', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="get-quantity">{isRTL ? 'يحصل على (العدد)' : 'Get (how many)'}</Label>
+                        <Input id="get-quantity" type="number" min={1} max={10} value={rules.get_quantity ?? ''} onChange={(e) => setRule('get_quantity', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="get-item">{isRTL ? 'ماذا يحصل (اختياري)' : 'What they get (optional)'}</Label>
+                        <Input id="get-item" maxLength={80} placeholder={isRTL ? 'نفس المنتج' : 'Same item'} value={rules.get_item ?? ''} onChange={(e) => setRule('get_item', e.target.value)} />
+                    </div>
+                    <p className="text-xs text-slate-500 col-span-2">{isRTL ? 'يؤكد الكاشير السلة قبل تطبيق العرض.' : 'The cashier confirms the basket before the offer is applied.'}</p>
+                </div>
+            )}
+
+            {mechanic === 'stamp_card' && (
+                <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-2">
+                        <Label htmlFor="stamps-required">{isRTL ? 'عدد الأختام' : 'Stamps to fill the card'}</Label>
+                        <Input id="stamps-required" type="number" min={3} max={20} value={rules.stamps_required ?? ''} onChange={(e) => setRule('stamps_required', e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="card-validity">{isRTL ? 'مدة البطاقة (أيام)' : 'Card lasts (days)'}</Label>
+                        <Input id="card-validity" type="number" min={14} max={365} value={rules.card_validity_days ?? ''} onChange={(e) => setRule('card_validity_days', e.target.value)} />
+                    </div>
+                    <p className="text-xs text-slate-500 col-span-2">{isRTL ? 'كل مسح لبطاقة القَدْر يضيف ختماً واحداً في اليوم. المكافأة هي العرض أعلاه، وتصل إلى المحفظة عند اكتمال البطاقة.' : 'Each Gader Pass scan adds one stamp a day. The reward is the offer above, sent to the wallet when the card is full. Quantity is the number of rewards.'}</p>
+                </div>
+            )}
+
+            {mechanic === 'tier_perk' && (
+                <div className="space-y-2">
+                    <Label htmlFor="perk-tier">{isRTL ? 'لأعضاء المستوى' : 'For members at'}</Label>
+                    <select
+                        id="perk-tier"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                        value={PERK_TIERS.includes(targetTier) ? targetTier : 'GOLD_ONLY'}
+                        onChange={(e) => onChange({ targetTier: e.target.value })}
+                    >
+                        {PERK_TIERS.map((t) => (
+                            <option key={t} value={t}>{isRTL ? `${tierName(t)} فما فوق` : `${tierName(t)} and above`}</option>
+                        ))}
+                    </select>
+                    <p className="text-xs text-slate-500">{isRTL ? 'يُطبَّق مرة واحدة في اليوم بعد مسح بطاقة القَدْر.' : 'Applied once a day after you scan their Gader Pass.'}</p>
+                </div>
+            )}
+        </div>
+    );
+}
