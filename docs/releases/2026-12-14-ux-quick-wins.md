@@ -65,6 +65,11 @@ After W1 merged, its install banner (`fixed bottom-4`) covered the tab bar on ph
 `calc(5rem + safe area)` below 768px, only on pages that show the tab bar. The merchant
 portal and desktop keep the original position.
 
+## Follow-up: hero wording
+
+The home hero chip said "اكسب نقاط قَدْر" / "Earn Loyalty Points". It now says
+"اكسب قَدْرك" / "Earn Gader", following the glossary (Gader, never "points").
+
 ## Checks
 
 - New tests: `BottomTabBar.test.jsx`, `Toast.test.jsx`, `useDocumentDirection.test.js`,
