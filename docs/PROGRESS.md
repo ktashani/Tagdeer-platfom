@@ -56,6 +56,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude (Tagdeer channel thread, PWA task) | W1 follow-up: "Install the app" button + iPhone guide (owner chose "Install button first", 2026-12-14) | `claude/w1-install-button` | 2026-12-14 | `src/lib/installPrompt.js`, `src/hooks/useInstallApp.js`, `src/components/pwa/*Install*`, `Navigation.jsx`, merchant `TopNav.jsx`, `translations.js` (pwa_ keys) |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -107,6 +108,15 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (BottomTabBar Wallet badge cleanup) · Antigravity (`5694cc32`):**
+  - Removed the floating Gader balance badge from the mobile `BottomTabBar` Wallet icon (`src/components/Navigation/BottomTabBar.jsx`) on owner feedback: multi-digit Gader balances wrapped vertically over the 24px icon and looked like unread counts; Gader balance remains inside `/wallet` and `/profile`. Branch `fix/bottom-tabbar-wallet-badge`.
+
+- **2026-12-14 (W1 follow-up: Install the app button) · Claude (Tagdeer channel thread, PWA task):**
+  - Owner chose "Install button first". Branch `claude/w1-install-button`, PR into `Staging` (not merged, not released).
+  - The browser's install prompt is now captured once in `src/lib/installPrompt.js` and shared by the W1 banner and the new `InstallAppButton` (public header, desktop and phone; merchant top bar). iPhone/iPad get `IosInstallGuide`, a 3-step Share → Add to Home Screen sheet; the banner's iOS card gained "Show me how". Hidden in standalone mode and after install.
+  - Checked: push keys were already set on both environments, and a production push reached a real iPhone at 21:02 UTC. `merchant.tagdeer.app/merchant.webmanifest` serves the manifest (no longer the login page), so no fix was needed.
+  - New strings in `translations.js` (`pwa_install_short`, `pwa_ios_guide_how`, `pwa_ios_step_*`, `pwa_ios_guide_note`, `pwa_ios_guide_close`).
 
 - **2026-12-15 (W1b Push UX, Gader Milestone & Admin Broadcasts) · Antigravity (`5694cc32`):**
   - Built W1b on `feat/w1b-push-ux-gader-admin` (PR #49 into `Staging`, riding with PR #47 `PushToggle` PostgREST `.catch()` fix and PR #48 U1 wording fix).

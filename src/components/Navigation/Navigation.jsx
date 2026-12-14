@@ -6,6 +6,7 @@ import { useTagdeer } from '../../context/TagdeerContext';
 import { useDocumentDirection } from '../../hooks/useDocumentDirection';
 import { useNotifications } from '../../hooks/useNotifications';
 import { BottomTabBar } from './BottomTabBar';
+import InstallAppButton from '../pwa/InstallAppButton';
 
 function NotificationBellLink({ lang, isActive, mobile = false, onClick }) {
   const { unreadCount } = useNotifications({ limit: 20 });
@@ -131,6 +132,8 @@ export function Navigation({
               })}
             </ul>
 
+            <InstallAppButton app="public" variant="light" size="regular" />
+
             <button
               type="button"
               onClick={handleToggleLang}
@@ -175,6 +178,7 @@ export function Navigation({
                 onClick={() => setIsMobileMenuOpen(false)}
               />
             )}
+            <InstallAppButton app="public" variant="light" size="compact" labelClassName="sr-only min-[420px]:not-sr-only" />
             <button
               type="button"
               onClick={handleToggleLang}

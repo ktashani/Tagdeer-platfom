@@ -26,15 +26,6 @@ export function activeTabFor(pathname) {
     return null;
 }
 
-function formatGader(value, lang) {
-    const n = Number(value) || 0;
-    try {
-        return new Intl.NumberFormat(lang === 'ar' ? 'ar-LY' : 'en-US', { notation: n >= 10000 ? 'compact' : 'standard' }).format(n);
-    } catch {
-        return String(n);
-    }
-}
-
 /**
  * Mobile-only bottom tab bar (U1). Thumb-reach navigation for the four places
  * people return to, plus a raised centre action to give a Tagdeer.
@@ -47,8 +38,6 @@ export function BottomTabBar() {
     if (isTabBarHidden(pathname)) return null;
 
     const active = activeTabFor(pathname);
-    const hasBalance = Boolean(user) && user.gader !== undefined && user.gader !== null;
-    const gaderLabel = hasBalance ? formatGader(user.gader, lang) : null;
 
     const itemClass = (isActive) =>
         `flex flex-1 flex-col items-center justify-center gap-1 min-h-[56px] min-w-[44px] px-1 pt-1.5 pb-1 text-xs font-semibold transition-colors rounded-xl ${
@@ -98,21 +87,10 @@ export function BottomTabBar() {
                     <Link
                         href="/wallet"
                         aria-current={active === 'wallet' ? 'page' : undefined}
-                        aria-label={gaderLabel !== null ? ux(lang, 'wallet_balance', gaderLabel) : undefined}
                         className={itemClass(active === 'wallet')}
                     >
                         {indicator(active === 'wallet')}
-                        <span className="relative">
-                            <Wallet className="h-6 w-6" aria-hidden="true" />
-                            {gaderLabel !== null && (
-                                <span
-                                    aria-hidden="true"
-                                    className="absolute -top-2 start-3.5 min-w-[1.5rem] rounded-full bg-amber-500 px-1.5 text-xs font-bold leading-5 text-white text-center"
-                                >
-                                    {gaderLabel}
-                                </span>
-                            )}
-                        </span>
+                        <Wallet className="h-6 w-6" aria-hidden="true" />
                         <span>{ux(lang, 'tab_wallet')}</span>
                     </Link>
                 </li>
