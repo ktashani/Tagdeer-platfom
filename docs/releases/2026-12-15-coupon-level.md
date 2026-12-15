@@ -34,3 +34,7 @@ Rollback: `supabase/rollback/20261225000100_coupon_unlock_level_rollback.sql` (p
 
 - `supabase/tests/coupon_unlock_level.test.sql`: 10 checks (setting, fallback, under/over the level, admin change, pool status).
 - All 16 SQL test files pass on a fresh local replay; Vitest 475 tests pass.
+
+## Fix: old 200 row (20261225000200)
+
+Staging and production already had `min_gader_for_rewards = 200` in `platform_config`, added by hand on May 10 and never read by code. The first migration's `ON CONFLICT DO NOTHING` kept it, so on staging the level stayed 200 after PR #77. Migration `20261225000200_coupon_level_old_row.sql` lifts that row to 500 only when it still holds 200 and no admin saved it (`updated_by` is null). Apply it right after `20261225000100` on each database.

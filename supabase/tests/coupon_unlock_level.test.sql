@@ -5,6 +5,8 @@
 --   3. Changing the setting changes who gets coupons, with no code change.
 --   4. pool_coupon_status() says whether the pool has a coupon to hand out,
 --      and anyone can read it.
+--   5. The fix 20261225000200 lifts an old, unsaved 200 row to 500 and
+--      leaves any level an admin saved.
 
 \set ON_ERROR_STOP 1
 BEGIN;
@@ -116,5 +118,18 @@ UPDATE public.merchant_coupons SET remaining_quantity = 0 WHERE id = '00000000-0
 SELECT tests_cul.ok((public.pool_coupon_status() ->> 'pool_open')::boolean = false
                     AND (public.pool_coupon_status() ->> 'min_gader')::int = 250,
   'when the last pool coupon is gone, the status says empty and shows the current level');
+
+-- ── 5. Old 200 row on hosted databases (fix 20261225000200) ─────────────────
+RESET ROLE;
+UPDATE public.platform_config SET value = '200'::jsonb, updated_by = NULL WHERE key = 'min_gader_for_rewards';
+\i supabase/migrations/20261225000200_coupon_level_old_row.sql
+SELECT tests_cul.ok(public.min_gader_for_rewards() = 500, 'an old 200 row nobody saved is lifted to 500');
+UPDATE public.platform_config SET value = '200'::jsonb,
+       updated_by = '00000000-0000-0000-0000-000000005a01' WHERE key = 'min_gader_for_rewards';
+\i supabase/migrations/20261225000200_coupon_level_old_row.sql
+SELECT tests_cul.ok(public.min_gader_for_rewards() = 200, 'a 200 an admin saved is left as it is');
+UPDATE public.platform_config SET value = '350'::jsonb, updated_by = NULL WHERE key = 'min_gader_for_rewards';
+\i supabase/migrations/20261225000200_coupon_level_old_row.sql
+SELECT tests_cul.ok(public.min_gader_for_rewards() = 350, 'any other level is left as it is');
 
 ROLLBACK;
