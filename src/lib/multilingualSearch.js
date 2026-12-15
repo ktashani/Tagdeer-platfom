@@ -4,8 +4,9 @@
  * People type in Arabic, English, Turkish, French, Italian, German or Spanish,
  * in Arabic or Latin letters. This module:
  *   1. normalizes text (Arabic letter variants, accents, Turkish letters),
- *   2. understands category and city words in those languages
- *      ("Trablus restoran", "pharmacie Benghazi", "مطاعم طرابلس"),
+ *   2. understands category and city words in those languages and in the
+ *      Libyan dialect ("Trablus restoran", "pharmacie Benghazi", "كوشة طرابلس",
+ *      "سبيطار", "حانوت", "كاوتشو"),
  *   3. matches business names across scripts with a rough consonant skeleton
  *      ("al aalam" finds "العالم").
  *
@@ -56,46 +57,46 @@ const CATEGORY_WORDS = {
         'cafe', 'kafe', 'coffee', 'kahve', 'kahveci', 'caffe', 'kaffee', 'cafeteria', 'coffee shop',
         'bakery', 'fırın', 'pastane', 'patisserie', 'boulangerie', 'panetteria', 'bäckerei', 'panaderia',
         'sweets', 'tatlı', 'tatlıcı', 'dessert', 'food', 'yemek', 'essen', 'cibo', 'comida', 'nourriture',
-        'مطعم', 'مطاعم', 'مقهى', 'مقاهي', 'كافيه', 'كافي', 'قهوة', 'حلويات', 'حلوى', 'مخبز', 'مخابز', 'اكل', 'أكل',
+        'مطعم', 'مطاعم', 'كوشة', 'كوش', 'قهاوي', 'شاورما', 'سفنز', 'بازين', 'كسكسي', 'حلواني', 'فطاير', 'فطائر', 'مشروبات', 'مقهى', 'مقاهي', 'كافيه', 'كافي', 'قهوة', 'حلويات', 'حلوى', 'مخبز', 'مخابز', 'اكل', 'أكل',
     ],
     healthcare: [
         'hospital', 'hastane', 'hôpital', 'ospedale', 'krankenhaus', 'clinic', 'klinik', 'clinique', 'clinica',
         'doctor', 'doktor', 'médecin', 'arzt', 'medico', 'dentist', 'dişçi', 'diş hekimi', 'dentiste', 'zahnarzt', 'dentista',
         'pharmacy', 'eczane', 'pharmacie', 'farmacia', 'apotheke', 'sağlık', 'health', 'santé', 'laboratory', 'laboratuvar', 'lab',
-        'مستشفى', 'مستشفيات', 'مصحة', 'مصحات', 'عيادة', 'عيادات', 'صيدلية', 'صيدليات', 'طبيب', 'دكتور', 'اسنان', 'أسنان', 'مختبر', 'تحاليل',
+        'مستشفى', 'مستشفيات', 'سبيطار', 'سبيطارات', 'سبيتار', 'طبيب اسنان', 'دكتور اسنان', 'تحليل', 'مصحة', 'مصحات', 'عيادة', 'عيادات', 'صيدلية', 'صيدليات', 'طبيب', 'دكتور', 'اسنان', 'أسنان', 'مختبر', 'تحاليل',
     ],
     telecom: [
         'telecom', 'telekom', 'internet', 'fiber', 'fibre', 'mobile', 'mobil', 'sim card', 'sim kart', 'gsm', 'wifi', 'data package', 'paket',
-        'انترنت', 'إنترنت', 'اتصالات', 'شريحة', 'باقات', 'فايبر',
+        'انترنت', 'إنترنت', 'اتصالات', 'شريحة', 'شرايح', 'شرائح', 'باقات', 'باقة', 'فايبر', 'نت', 'واي فاي', 'رصيد', 'كرت', 'كروت', 'كروت شحن',
     ],
     'banks-fintech': [
         'bank', 'banks', 'banka', 'banque', 'banca', 'banco', 'atm', 'döviz', 'exchange office', 'payment', 'ödeme', 'paiement', 'pagamento', 'pago', 'zahlung', 'fintech',
-        'مصرف', 'مصارف', 'بنك', 'بنوك', 'صراف', 'صرافة', 'دفع الكتروني', 'دفع إلكتروني',
+        'مصرف', 'مصارف', 'بنك', 'بنوك', 'صراف', 'صرافة', 'حوالة', 'حوالات', 'سيولة', 'كاش', 'بطاقة مصرفية', 'فيزا', 'ماستر كارد', 'دفع الكتروني', 'دفع إلكتروني',
     ],
     shipping: [
         'shipping', 'kargo', 'cargo', 'livraison', 'spedizione', 'versand', 'envio', 'delivery', 'teslimat', 'courier', 'kurye', 'nakliye', 'freight',
-        'شحن', 'توصيل', 'بريد', 'شحنات',
+        'شحن', 'توصيل', 'بريد', 'شحنات', 'دليفري', 'ديليفري', 'ديلفري', 'مندوب توصيل', 'شحن من تركيا', 'شحن من الصين',
     ],
     travel: [
         'hotel', 'hotels', 'otel', 'albergo', 'hôtel', 'airline', 'airlines', 'havayolu', 'flight', 'flights', 'uçuş', 'uçak bileti', 'volo', 'flug', 'vuelo',
         'travel', 'seyahat', 'voyage', 'viaggio', 'reise', 'viaje', 'travel agency', 'seyahat acentesi', 'agence de voyage',
-        'فندق', 'فنادق', 'طيران', 'سفر', 'رحلات', 'تذاكر', 'سياحة وسفر',
+        'فندق', 'فنادق', 'اوتيل', 'أوتيل', 'طيران', 'سفر', 'رحلات', 'تذاكر', 'تيكت', 'تكت', 'حجز طيران', 'مكتب سفر', 'مكاتب سفر', 'سياحة وسفر',
     ],
     shopping: [
         'mall', 'avm', 'alışveriş merkezi', 'shopping', 'alışveriş', 'store', 'shop', 'mağaza', 'boutique', 'negozio', 'geschäft', 'tienda',
         'supermarket', 'süpermarket', 'market', 'supermarché', 'supermercato', 'supermercado',
         'electronics', 'elektronik', 'électronique', 'elettronica', 'clothes', 'giyim', 'vêtements', 'abbigliamento', 'kleidung', 'ropa', 'fashion', 'moda',
-        'مول', 'مولات', 'متجر', 'متاجر', 'محل', 'محلات', 'سوبرماركت', 'ملابس', 'الكترونيات', 'إلكترونيات', 'تسوق',
+        'مول', 'مولات', 'متجر', 'متاجر', 'محل', 'محلات', 'حانوت', 'حوانيت', 'دكان', 'دكاكين', 'ماركت', 'سوبر ماركت', 'بوتيك', 'سوق', 'سوبرماركت', 'ملابس', 'الكترونيات', 'إلكترونيات', 'تسوق',
     ],
     automotive: [
         'car repair', 'mechanic', 'garage', 'garaj', 'oto tamir', 'oto servis', 'tamirci', 'sanayi', 'mécanicien', 'meccanico', 'werkstatt', 'taller',
         'tyre', 'tire', 'tires', 'lastik', 'pneu', 'car wash', 'oto yıkama',
-        'ميكانيكي', 'صيانة سيارات', 'ورشة', 'ورش', 'كهرباء سيارات', 'اطارات', 'إطارات', 'غسيل سيارات',
+        'ميكانيكي', 'ميكانيك', 'ميكانيكا', 'صيانة سيارات', 'ورشة', 'ورش', 'كاوتشو', 'كوتشو', 'كاوتش', 'بنشر', 'بنشري', 'سمكري', 'دهان سيارات', 'كهرباء سيارات', 'اطارات', 'إطارات', 'غسيل سيارات',
     ],
     education: [
         'school', 'schools', 'okul', 'école', 'scuola', 'schule', 'escuela', 'university', 'üniversite', 'université', 'università', 'universität', 'universidad',
         'course', 'courses', 'kurs', 'dershane', 'cours', 'corso', 'curso', 'training', 'eğitim', 'formation', 'academy', 'akademi', 'kindergarten', 'anaokulu',
-        'مدرسة', 'مدارس', 'جامعة', 'جامعات', 'دورات', 'دورة', 'تدريب', 'تعليم', 'معهد', 'روضة',
+        'مدرسة', 'مدارس', 'كورس', 'كورسات', 'دروس خصوصية', 'تقوية', 'جامعة', 'جامعات', 'دورات', 'دورة', 'تدريب', 'تعليم', 'معهد', 'روضة',
     ],
     landmarks: [
         'museum', 'müze', 'musée', 'museo', 'ruins', 'ören yeri', 'antik kent', 'ancient', 'tarihi', 'historic', 'historical', 'castle', 'kale',
@@ -105,25 +106,25 @@ const CATEGORY_WORDS = {
     'beauty-wellness': [
         'salon', 'kuaför', 'coiffeur', 'parrucchiere', 'friseur', 'peluqueria', 'barber', 'berber', 'beauty', 'güzellik', 'beauté', 'bellezza', 'schönheit', 'belleza',
         'spa', 'hammam', 'hamam', 'nails', 'manicure', 'skincare', 'cilt bakımı',
-        'صالون', 'تجميل', 'حلاق', 'سبا', 'عناية بالبشرة', 'كوافير',
+        'صالون', 'تجميل', 'حلاق', 'حلاقة', 'كوافيرة', 'ميك اب', 'مكياج', 'حنة', 'حناء', 'سبا', 'عناية بالبشرة', 'كوافير',
     ],
     'gold-jewelry': [
         'gold', 'altın', 'kuyumcu', 'oro', 'jewelry', 'jewellery', 'jeweler', 'mücevher', 'bijouterie', 'joaillerie', 'gioielleria', 'schmuck', 'juwelier', 'joyería',
-        'ذهب', 'مجوهرات', 'صاغة', 'صائغ', 'سوق الذهب',
+        'ذهب', 'مجوهرات', 'صاغة', 'صائغ', 'صايغ', 'صياغة', 'فضة', 'سوق الذهب',
     ],
     'gyms-fitness': [
         'gym', 'fitness', 'spor salonu', 'salle de sport', 'palestra', 'gimnasio', 'fitnessstudio', 'crossfit', 'workout',
-        'جيم', 'رياضة', 'لياقة', 'نادي رياضي', 'صالة رياضية',
+        'جيم', 'رياضة', 'لياقة', 'كمال اجسام', 'كمال أجسام', 'نادي رياضي', 'صالة رياضية',
     ],
     'car-rental': [
         'car rental', 'rent a car', 'rental car', 'araba kiralama', 'araç kiralama', 'oto kiralama', 'kiralık araba', 'location de voiture', 'location voiture',
         'autonoleggio', 'noleggio auto', 'autovermietung', 'mietwagen', 'alquiler de coches', 'alquiler de autos',
-        'تأجير سيارات', 'ايجار سيارات', 'إيجار سيارات', 'تاجير',
+        'تأجير سيارات', 'ايجار سيارات', 'إيجار سيارات', 'تاجير', 'كراء سيارات', 'كراء', 'سيارات للايجار', 'سيارات ايجار',
     ],
     'wedding-halls': [
         'wedding', 'wedding hall', 'düğün', 'düğün salonu', 'nikah salonu', 'mariage', 'salle des fêtes', 'salle de mariage', 'matrimonio', 'sala ricevimenti',
         'hochzeit', 'hochzeitssaal', 'boda', 'salón de bodas', 'event hall', 'event venue', 'banquet hall',
-        'قاعة', 'قاعات', 'افراح', 'أفراح', 'فرح', 'مناسبات', 'عرس', 'اعراس', 'أعراس',
+        'قاعة', 'قاعات', 'صالة افراح', 'صالة أفراح', 'صالات افراح', 'صالات أفراح', 'افراح', 'أفراح', 'فرح', 'مناسبات', 'عرس', 'اعراس', 'أعراس', 'ليلة الحنة', 'حفلة', 'حفلات',
     ],
 };
 
