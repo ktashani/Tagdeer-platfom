@@ -135,7 +135,7 @@ async function loginAndGoToProfile(page) {
 
     // Wait for authenticated content
     await page.waitForSelector(
-        '.bg-blue-800, .bg-gradient-to-br, [class*="bg-blue"]',
+        '.bg-emerald-800, .bg-gradient-to-br, [class*="bg-emerald"]',
         { state: 'visible', timeout: 10000 }
     );
 }
@@ -172,7 +172,7 @@ test.describe('Auth E2E', () => {
         await loginAndGoToProfile(page);
 
         expect(page.url()).toContain('/profile');
-        const profileContent = page.locator('.bg-blue-800, .bg-gradient-to-br');
+        const profileContent = page.locator('.bg-emerald-800, .bg-gradient-to-br');
         await expect(profileContent.first()).toBeVisible();
     });
 
