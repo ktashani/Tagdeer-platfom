@@ -56,6 +56,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
 | L1a | Swipeable stamp card wallet: one card in view, business initial, stamp dots, Migdar bar, days left, dots to jump | **In review** (PR into Staging) | `claude/loyalty-stamp-wallet` | Owner asked for a swipe wallet and said "Start building" 2026-12-15. `docs/releases/2026-12-15-stamp-card-wallet-l1a.md`. No DB |
+| L1c | Loyalty phase 1: members save a business's stamp card from its page before visiting; starter stamps (0-2); business logo on wallet cards | **In review** (PR into Staging, stacked on L1a, 2026-12-15) | | `docs/releases/2026-12-15-collect-stamp-cards-l1c.md`. Migration `20261231000100` tested locally only |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -66,7 +67,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
-| Claude (Tagdeer channel thread, loyalty task) | L1c collect a stamp card before visiting, starter stamps, business logo on wallet cards (stacked on L1a #91) | `claude/loyalty-collect-stamp-cards` | 2026-12-15 | new migration `20261231000100_*` (new table `saved_stamp_programs`; replaces `_stamp_walk_in_visit`, `get_my_stamp_cards`), `src/components/profile/StampCardsSection.jsx`, new `src/components/consumer/StampCardOffer.jsx`, `src/app/(consumer)/b/[slug]/page.jsx`, `ProgramMechanicPicker.jsx`, `loyaltyMechanics.js` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -120,6 +120,12 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (L1c collect stamp cards) · Claude (loyalty task thread):**
+  - Members can save a stamp card from `/b/<slug>` (`StampCardOffer`) before visiting. Saving writes `saved_stamp_programs` only; the first Gader Pass scan starts the real card and reserves the reward, as before, then deletes the saved row.
+  - `rules.starter_stamps` (0-2, at least 2 left to earn) is checked by its own trigger `trg_validate_stamp_starter`, not in `_validate_program_mechanic`, so it does not clash with L1b's replacement of that function.
+  - `get_my_stamp_cards` now returns `business_logo_url` (from `storefronts.logo_url`), `starter_stamps` and saved cards (`status: 'saved'`, `id: 'saved-<program_id>'`); `id` is text now.
+  - Branch is stacked on L1a (#91): merge #91 first.
 
 - **2026-12-15 (L1a stamp card wallet) · Claude (loyalty best-practice thread):**
   - Stamp cards in the wallet became a swipe row (`StampCardsSection.jsx`), keeping the old test ids and texts. Logo upload and add-a-card-before-visiting need DB changes and come in a later phase 1 PR.

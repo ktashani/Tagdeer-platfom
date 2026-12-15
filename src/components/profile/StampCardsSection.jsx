@@ -11,7 +11,7 @@ const rewardText = (card, isAr) => {
     return card.title || '';
 };
 
-// First letter of the business name, as a stand-in until businesses have a logo.
+// First letter of the business name, shown when the business has no logo.
 const initialOf = (name) => (String(name || '').trim().charAt(0) || '★').toUpperCase();
 
 function daysLeftText(days, isAr) {
@@ -24,6 +24,35 @@ function daysLeftText(days, isAr) {
         return `تنتهي بعد ${days} يوماً`;
     }
     return `Ends in ${days} days`;
+}
+
+function BusinessBadge({ card }) {
+    const [broken, setBroken] = useState(false);
+    if (card.business_logo_url && !broken) {
+        return (
+            <div className="w-11 h-11 rounded-2xl bg-white border border-amber-200 overflow-hidden shrink-0">
+                <img
+                    src={card.business_logo_url}
+                    alt=""
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                    onError={() => setBroken(true)}
+                    data-testid={`stamp-card-logo-${card.id}`}
+                />
+            </div>
+        );
+    }
+    return (
+        <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white font-black text-lg flex items-center justify-center shrink-0" aria-hidden="true">
+            {initialOf(card.business_name)}
+        </div>
+    );
+}
+
+function starterText(n, isAr) {
+    if (!n) return null;
+    if (isAr) return n === 1 ? 'يشمل ختماً مجانياً للبداية' : 'يشمل ختمين مجانيين للبداية';
+    return n === 1 ? 'Includes 1 free starter stamp' : `Includes ${n} free starter stamps`;
 }
 
 function StampDots({ count, required }) {
@@ -85,6 +114,15 @@ export default function StampCardsSection({ supabase, userId, lang = 'ar' }) {
         setActive(i);
     };
 
+    // L1c: a card saved before visiting can be taken off the wallet.
+    const removeSaved = async (card) => {
+        const { data, error } = await supabase.rpc('remove_saved_stamp_card', { p_program_id: card.program_id });
+        if (!error && data?.success !== false) {
+            setCards((prev) => prev.filter((c) => c.id !== card.id));
+            setActive(0);
+        }
+    };
+
     if (cards.length === 0) return null;
 
     return (
@@ -115,6 +153,8 @@ export default function StampCardsSection({ supabase, userId, lang = 'ar' }) {
                     const daysText = daysLeftText(days, isAr);
                     const done = card.status === 'completed';
                     const expired = card.status === 'expired';
+                    const saved = card.status === 'saved';
+                    const starter = starterText(Number(card.starter_stamps || 0), isAr);
                     return (
                         <div
                             key={card.id}
@@ -127,9 +167,7 @@ export default function StampCardsSection({ supabase, userId, lang = 'ar' }) {
                             data-testid={`stamp-card-${card.id}`}
                         >
                             <div className="flex items-start gap-3">
-                                <div className="w-11 h-11 rounded-2xl bg-amber-500 text-white font-black text-lg flex items-center justify-center shrink-0" aria-hidden="true">
-                                    {initialOf(card.business_name)}
-                                </div>
+                                <BusinessBadge card={card} />
                                 <div className="min-w-0 flex-1">
                                     <p className="font-bold text-slate-900 dark:text-white truncate">{card.business_name}</p>
                                     <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -150,12 +188,29 @@ export default function StampCardsSection({ supabase, userId, lang = 'ar' }) {
                             <p className="mt-2 text-xs text-slate-600 dark:text-slate-400">
                                 {done
                                     ? (isAr ? 'اكتملت البطاقة! المكافأة في كوبوناتك.' : 'Card full! Your reward is in My coupons.')
+                                    : saved
+                                        ? (isAr
+                                            ? 'محفوظة. تبدأ البطاقة في أول زيارة عند مسح بطاقة القَدْر.'
+                                            : 'Saved. Your first visit starts this card when they scan your Gader Pass.')
                                     : expired
                                         ? (isAr ? 'انتهت صلاحية هذه البطاقة.' : 'This card has expired.')
                                         : (isAr
                                             ? `باقي ${progress.remaining} زيارة. ختم واحد في اليوم عند مسح بطاقة القَدْر.`
                                             : `${progress.remaining} more visits to go. One stamp a day when they scan your Gader Pass.`)}
                             </p>
+                            {starter && !done && !expired && (
+                                <p className="mt-1 text-xs font-semibold text-amber-700" data-testid={`stamp-card-starter-${card.id}`}>{starter}</p>
+                            )}
+                            {saved && (
+                                <button
+                                    type="button"
+                                    onClick={() => removeSaved(card)}
+                                    className="mt-2 text-xs font-semibold text-slate-500 underline"
+                                    data-testid={`stamp-card-remove-${card.id}`}
+                                >
+                                    {isAr ? 'إزالة من محفظتي' : 'Remove from my wallet'}
+                                </button>
+                            )}
                             {daysText && (
                                 <p className={`mt-1 text-xs font-semibold ${days <= 3 ? 'text-red-600' : 'text-slate-500'}`} data-testid={`stamp-card-days-${card.id}`}>
                                     {daysText}

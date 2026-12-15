@@ -44,6 +44,30 @@ describe('StampCardsSection (swipe wallet)', () => {
         expect(tabs[2]).toHaveAttribute('aria-selected', 'true');
     });
 
+    it('shows the business logo, saved cards and starter stamps, and removes a saved card', async () => {
+        const saved = {
+            id: 'saved-p9', program_id: 'p9', business_name: 'Juice Bar', business_logo_url: 'https://example.test/logo.png',
+            offer_type: 'free_item', item_name: 'Juice', stamps_count: 1, stamps_required: 6, starter_stamps: 1,
+            status: 'saved', expires_at: null,
+        };
+        const supabase = {
+            rpc: vi.fn((fn) => Promise.resolve(fn === 'get_my_stamp_cards'
+                ? { data: [cards[0], saved], error: null }
+                : { data: { success: true }, error: null })),
+        };
+        render(<StampCardsSection supabase={supabase} userId="u1" lang="en" />);
+        await waitFor(() => expect(screen.getByTestId('stamp-card-saved-p9')).toBeInTheDocument());
+        expect(screen.getByTestId('stamp-card-logo-saved-p9')).toHaveAttribute('src', 'https://example.test/logo.png');
+        expect(screen.getByTestId('stamp-card-saved-p9')).toHaveTextContent('Your first visit starts this card');
+        expect(screen.getByTestId('stamp-card-starter-saved-p9')).toHaveTextContent('Includes 1 free starter stamp');
+        expect(screen.queryByTestId('stamp-card-days-saved-p9')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('stamp-card-remove-c1')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByTestId('stamp-card-remove-saved-p9'));
+        await waitFor(() => expect(screen.queryByTestId('stamp-card-saved-p9')).not.toBeInTheDocument());
+        expect(supabase.rpc).toHaveBeenCalledWith('remove_saved_stamp_card', { p_program_id: 'p9' });
+    });
+
     it('speaks Arabic', async () => {
         render(<StampCardsSection supabase={supabaseWith([cards[1]])} userId="u1" lang="ar" />);
         await waitFor(() => expect(screen.getByText('بطاقات الأختام')).toBeInTheDocument());
