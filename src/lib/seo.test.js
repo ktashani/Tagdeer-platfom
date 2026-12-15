@@ -12,7 +12,7 @@ import {
     sanitizeTrackingIds,
     serializeJsonLd,
 } from './seo';
-import { getSchemaTypeForBusiness, resolveCategoryBySlug, resolveRegionBySlug } from './seoTaxonomy';
+import { getSchemaTypeForBusiness, resolveCategoryByDbName, resolveCategoryBySlug, resolveRegionBySlug } from './seoTaxonomy';
 import robots from '@/app/robots';
 import sitemap from '@/app/sitemap';
 
@@ -259,6 +259,8 @@ describe('SEO helpers, Libyan taxonomy, sitemap, and robots', () => {
         expect(resolveCategoryBySlug('gold-jewelry')?.schemaType).toBe('JewelryStore');
         expect(resolveCategoryBySlug('gyms-fitness')?.schemaType).toBe('ExerciseGym');
         expect(resolveCategoryBySlug('car-rental')?.schemaType).toBe('AutoRental');
+        expect(resolveCategoryBySlug('wedding-halls')?.schemaType).toBe('EventVenue');
+        expect(resolveCategoryByDbName('قاعات الأفراح')?.slug).toBe('wedding-halls');
     });
 
     it('uses http protocol for localhost domains in getSiteUrl', () => {
