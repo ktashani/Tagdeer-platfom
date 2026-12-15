@@ -56,6 +56,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | G4 | Coupon level: Gader needed for pool coupons is an admin setting (Tier rules), 500 by default (was 200 in code); wallet says when the pool is empty; wallet text 1 to 4 a week by tier | **Built, PR into Staging** (2026-12-15) | | `docs/releases/2026-12-15-coupon-level.md`. Migration `20261225000100` tested locally only |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
+| L1d | Rewards hub on /wallet: Near me (counter offers in your city, with their rules and whether you can use them now), My coupons (unchanged), My level (coupon and next-level Migdar bars, level table from Tier rules) | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-rewards-hub-l1d.md`. Migration `20270101000100` (read-only `get_offers_near_me`) tested locally only. Missions tab waits for phase 2 |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -65,7 +66,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude (Tagdeer channel thread, loyalty task) | L1d Rewards hub: Near me and My level tabs beside My coupons | `claude/loyalty-rewards-hub` | 2026-12-15 | `src/app/(consumer)/wallet/page.jsx`, new `src/components/profile/RewardsHub*.jsx`, `NearMeOffers*.jsx`, `LevelTab*.jsx`, `src/lib/rewardsHub.js`, new migration `get_offers_near_me` |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
@@ -121,6 +121,11 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (L1d Rewards hub) · Claude (loyalty thread):**
+  - Owner said "Start building" phases 0 and 1 of the loyalty toolkit. This is the Rewards hub from phase 1.
+  - `/wallet` renders `RewardsHub` (tabs Near me / My coupons / My level). `WalletTab` is untouched so phase 0 (PR #90) merges cleanly.
+  - New `get_offers_near_me` (read only), `src/lib/rewardsHub.js`, `NearMeOffers.jsx`, `LevelTab.jsx`. Level numbers come from `platform_config` Tier rules keys, with the G3 defaults as fallback.
+  - The menu label stays "My coupons" / كوبوناتي (glossary guard); renaming it to "My rewards" / مكافآتي is the owner's call.
 - **2026-12-15 (S3 any-language search) · Claude (search pages thread):**
   - Owner asked for the site to be searchable by people writing in Turkish or other languages, and chose "Any-language search".
   - New `src/lib/multilingualSearch.js`: normalizes Arabic letter variants, accents and Turkish letters; reads category words (by `seoTaxonomy` slug) and city spellings (Trablus, Bingazi, Misurata...) in 7 languages; matches names across scripts with a per-word consonant skeleton ("al aalam" finds "حلويات العالم"). Discover uses it and shows "Searching for: <category> · <city>" under the box.
