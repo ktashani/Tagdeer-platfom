@@ -9,6 +9,7 @@
  *  - payment_* / subscription_*       -> merchant -> /billing
  *  - campaign_expired                 -> merchant -> /campaigns
  *  - coupon_redeemed                  -> merchant -> /coupons (TTL 1h)
+ *  - codes_low_stock                  -> merchant -> /coupons (imported codes running low or out)
  *  - system_announcement              -> both (public -> /notifications, merchant -> /dashboard)
  *  - unknown / future types           -> fallback public -> /notifications
  */
@@ -81,6 +82,11 @@ export const NOTIFICATION_PUSH_ROUTES = Object.freeze({
         apps: ['merchant'],
         urls: { merchant: '/coupons' },
         ttl: SHORT_TTL_SECONDS,
+    },
+    codes_low_stock: {
+        apps: ['merchant'],
+        urls: { merchant: '/coupons' },
+        ttl: DEFAULT_TTL_SECONDS,
     },
     system_announcement: {
         apps: ['public', 'merchant'],

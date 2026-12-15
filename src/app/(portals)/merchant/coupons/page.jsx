@@ -20,6 +20,10 @@ import CampaignChannelTabs from '@/components/merchant/CampaignChannelTabs';
 import ProgramMechanicPicker from '@/components/merchant/ProgramMechanicPicker';
 import { rulesForFamily, ruleWithinFamily, familyOfRule, summarizeRedemptions, totalRedemptions } from '@/lib/campaignChannels';
 import { PERK_TIERS, DEFAULT_RULES, mechanicLabel, mechanicsForRule, buildRules, validateProgram, describeRules } from '@/lib/loyaltyMechanics';
+import { parseCodeFile, stockByProgram } from '@/lib/importedCodes';
+import ImportedCodesStock from '@/components/merchant/ImportedCodesStock';
+import TillCodesDialog from '@/components/merchant/TillCodesDialog';
+import RejectedCodesList from '@/components/merchant/RejectedCodesList';
 
 export default function CouponCommandCenter() {
     const { user, supabase, showToast, lang } = useTagdeer();
@@ -50,6 +54,10 @@ export default function CouponCommandCenter() {
     const [isImportOpen, setIsImportOpen] = useState(false);
     const [importFile, setImportFile] = useState(null);
     const [parsedCodes, setParsedCodes] = useState([]);
+    // P5: what the server would leave out of the file, and why; and the merchant's choice on expired codes.
+    const [importCheck, setImportCheck] = useState(null);
+    const [returnExpiredCodes, setReturnExpiredCodes] = useState(false);
+    const [codeStock, setCodeStock] = useState({});
 
     const { activeBusiness: myBusiness, myBusinesses, selectedBusinessId, setSelectedBusinessId } = useActiveBusiness();
 
@@ -109,10 +117,20 @@ export default function CouponCommandCenter() {
                     validityDays: c.validity_days,
                     mechanic: c.mechanic || 'coupon',
                     rules: c.rules || {},
+                    source: c.source || null,
                     expiry: new Date(c.expiry_date).toISOString().split('T')[0]
                 }));
                 setCampaigns(mapped);
                 setTotalCount(count || 0);
+
+                // P5: stock counts for campaigns of imported codes.
+                if (mapped.some(c => c.source === 'merchant_import')) {
+                    const res = await supabase.rpc('program_code_stock', { p_business_id: myBusiness.id });
+                    if (isStale()) return;
+                    setCodeStock(stockByProgram(res?.data));
+                } else {
+                    setCodeStock({});
+                }
 
                 // Redemptions come from the append-only log (P1), one row per used coupon.
                 const ids = mapped.map(c => c.id);
@@ -309,16 +327,22 @@ export default function CouponCommandCenter() {
         const file = e.target.files[0];
         if (!file) return;
         setImportFile(file);
+        setImportCheck(null);
         const reader = new FileReader();
-        reader.onload = (event) => {
-            const text = event.target.result;
-            // Support CSV or simple txt with one code per line
-            const lines = text.split('\n').map(l => l.trim().replace(/,/g, '')).filter(l => l.length > 0);
-            
-            // Deduplicate lines
-            const uniqueCodes = [...new Set(lines)];
-            setParsedCodes(uniqueCodes);
-            setNewCoupon(prev => ({ ...prev, quantity: uniqueCodes.length.toString() }));
+        reader.onload = async (event) => {
+            // TXT with one code per line, or CSV with the code in the first column.
+            const codes = parseCodeFile(event.target.result);
+            setParsedCodes(codes);
+            if (codes.length === 0 || !supabase || !myBusiness) return;
+            // P5: the server says which codes it would leave out, and why.
+            const res = await supabase.rpc('check_import_codes', { p_business_id: myBusiness.id, p_codes: codes });
+            const check = res?.data;
+            if (check?.success) {
+                setImportCheck(check);
+                setNewCoupon(prev => ({ ...prev, quantity: String(check.ok_count) }));
+            } else {
+                setNewCoupon(prev => ({ ...prev, quantity: String(new Set(codes).size) }));
+            }
         };
         reader.readAsText(file);
     };
@@ -326,14 +350,15 @@ export default function CouponCommandCenter() {
     const handleImportCoupon = async (e) => {
         e.preventDefault();
 
-        if (parsedCodes.length === 0) {
-            showToast("No valid codes found in file.");
+        if (parsedCodes.length === 0 || importCheck?.ok_count === 0) {
+            showToast(isRTL ? "لا توجد أكواد صالحة في الملف." : "No valid codes found in file.");
             return;
         }
 
         if (!supabase || !myBusiness || !user) return;
 
-        const qty = parsedCodes.length;
+        // Only codes that can be used count; the database stocks exactly these.
+        const qty = importCheck ? importCheck.ok_count : new Set(parsedCodes).size;
         const effectiveTier = isFreeTier ? 'ALL' : newCoupon.targetTier;
         const discountVal = parseFloat(newCoupon.value) || null;
         const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
@@ -366,7 +391,8 @@ export default function CouponCommandCenter() {
             validity_days: clampValidityDays(newCoupon.validityDays),
             expiry_date: new Date(newCoupon.expiryDate).toISOString(),
             source: 'merchant_import',
-            imported_codes: parsedCodes
+            imported_codes: parsedCodes,
+            return_expired_codes: returnExpiredCodes
         }]).select().single();
 
         if (error) {
@@ -378,19 +404,22 @@ export default function CouponCommandCenter() {
         if (data) {
             setCurrentPage(1);
             fetchCampaigns(1);
-            showToast(`Imported ${qty} codes successfully!`);
+            showToast(isRTL ? `تم استيراد ${data.initial_quantity ?? qty} كود` : `Imported ${data.initial_quantity ?? qty} codes successfully!`);
         }
 
         setIsImportOpen(false);
         setNewCoupon(initialCouponState);
         setImportFile(null);
         setParsedCodes([]);
+        setImportCheck(null);
+        setReturnExpiredCodes(false);
     };
 
     const handleEditCampaignSubmit = async (e) => {
         e.preventDefault();
 
-        const qty = parseInt(editingCampaign.total) || 50;
+        const isImported = editingCampaign.source === 'merchant_import';
+        const qty = isImported ? editingCampaign.total : (parseInt(editingCampaign.total) || 50);
         const discountVal = parseFloat(editingCampaign.value) || null;
 
         // Ensure initial_quantity is not decreased below claimed_count
@@ -402,7 +431,7 @@ export default function CouponCommandCenter() {
         const updates = {
             title: editingCampaign.title || null,
             target_tier: editingCampaign.targetTier,
-            initial_quantity: qty,
+            ...(isImported ? {} : { initial_quantity: qty }),
             // A campaign can move between channels of its own family only (D-01).
             distribution_rule: ruleWithinFamily(editingCampaign.rule, familyOfRule(editingCampaign.originalRule || editingCampaign.rule)),
             expiry_date: new Date(editingCampaign.expiry).toISOString()
@@ -560,6 +589,11 @@ export default function CouponCommandCenter() {
                                     <DialogDescription>Upload a CSV or TXT file with one code per line. These will act as a new campaign.</DialogDescription>
                                 </DialogHeader>
 
+                                {isFreeTier ? (
+                                    <p className="mt-4 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900 p-4 text-sm text-amber-800 dark:text-amber-300" data-testid="import-needs-pro">
+                                        {isRTL ? 'استيراد الأكواد متاح في باقة Pro وما فوق.' : 'Importing your own codes needs the Pro plan or higher.'}
+                                    </p>
+                                ) : (
                                 <form onSubmit={handleImportCoupon} className="space-y-6 mt-4">
                                     {/* File Upload Box */}
                                     <div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 text-center bg-slate-50 dark:bg-slate-900/50 relative hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors">
@@ -574,9 +608,15 @@ export default function CouponCommandCenter() {
                                             {importFile ? importFile.name : 'Click or drag file to upload'}
                                         </p>
                                         <p className="text-xs text-slate-500 mt-1">
-                                            {parsedCodes.length > 0 ? `Found ${parsedCodes.length} valid codes` : 'One code per line (TXT) or first column (CSV)'}
+                                            {importCheck
+                                                ? (isRTL ? `${importCheck.ok_count} كود جاهز` : `${importCheck.ok_count} codes ready`)
+                                                : parsedCodes.length > 0 ? `Found ${parsedCodes.length} codes` : 'One code per line (TXT) or first column (CSV)'}
                                         </p>
                                     </div>
+
+                                    {importCheck && (
+                                        <RejectedCodesList rejected={importCheck.rejected} total={Number(importCheck.rejected_count) || 0} isRTL={isRTL} />
+                                    )}
 
                                     {/* Reuse the Campaign form layout for offer details */}
                                     {parsedCodes.length > 0 && (
@@ -633,14 +673,42 @@ export default function CouponCommandCenter() {
                                                 </div>
                                             </div>
 
-                                            <Button type="submit" className="w-full bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900">
-                                                Import {parsedCodes.length} Codes
+                                            <label className="flex items-start gap-3 rounded-lg border border-slate-200 dark:border-slate-800 p-3 text-sm cursor-pointer">
+                                                <input
+                                                    type="checkbox"
+                                                    className="mt-1"
+                                                    checked={returnExpiredCodes}
+                                                    onChange={(e) => setReturnExpiredCodes(e.target.checked)}
+                                                />
+                                                <span>
+                                                    <span className="font-medium">{isRTL ? 'أعد الكود إلى المخزون إذا انتهت صلاحية الكوبون دون استخدام' : 'Put a code back in stock when a coupon expires unused'}</span>
+                                                    <span className="block text-xs text-slate-500 mt-0.5">
+                                                        {isRTL
+                                                            ? 'اختره فقط إذا كان نظام البيع لديك يرفض الكود بعد انتهاء صلاحيته في تقدير.'
+                                                            : 'Only choose this if your till refuses a code once its Tagdeer coupon has expired.'}
+                                                    </span>
+                                                </span>
+                                            </label>
+
+                                            <Button type="submit" disabled={importCheck?.ok_count === 0} className="w-full bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900">
+                                                Import {importCheck ? importCheck.ok_count : parsedCodes.length} Codes
                                             </Button>
                                         </div>
                                     )}
                                 </form>
+                                )}
                             </DialogContent>
                         </Dialog>
+
+                        {!isFreeTier && myBusiness && (
+                            <TillCodesDialog
+                                businessId={myBusiness.id}
+                                supabase={supabase}
+                                isRTL={isRTL}
+                                showToast={showToast}
+                                onChanged={() => fetchCampaigns(currentPage, activeTab)}
+                            />
+                        )}
 
                         {/* Create Coupon Modal */}
                         <Dialog open={isCreateOpen} onOpenChange={openForm(setIsCreateOpen)}>
@@ -923,6 +991,17 @@ export default function CouponCommandCenter() {
                                         />
                                     </div>
 
+                                    {campaign.source === 'merchant_import' && (
+                                        <ImportedCodesStock
+                                            campaign={campaign}
+                                            stock={codeStock[campaign.id]}
+                                            supabase={supabase}
+                                            isRTL={isRTL}
+                                            showToast={showToast}
+                                            onChanged={() => fetchCampaigns(currentPage, activeTab)}
+                                        />
+                                    )}
+
                                     <p className="text-sm text-slate-500 mt-3" data-testid={`redeemed-${campaign.id}`}>
                                         {isRTL ? 'استُخدم: ' : 'Used in store: '}
                                         <span className="font-semibold text-slate-700 dark:text-slate-300">{redemptionSummary[campaign.id]?.redeemed || 0}</span>
@@ -1060,11 +1139,22 @@ export default function CouponCommandCenter() {
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
+                                {editingCampaign.source === 'merchant_import' ? (
+                                    <div className="space-y-2">
+                                        <Label>{isRTL ? 'الكمية' : 'Quantity'}</Label>
+                                        <p className="text-sm text-slate-600 dark:text-slate-400">
+                                            {isRTL
+                                                ? 'تتبع الكمية أكوادك المستوردة. أضف أكوادًا من بطاقة الحملة.'
+                                                : 'The quantity follows your imported codes. Add codes from the campaign card.'}
+                                        </p>
+                                    </div>
+                                ) : (
                                 <div className="space-y-2">
                                     <Label>Initial Quantity (Current: {editingCampaign.total})</Label>
                                     <Input type="number" min={editingCampaign.claimed} value={editingCampaign.total} onChange={(e) => setEditingCampaign({ ...editingCampaign, total: e.target.value })} />
                                     <p className="text-xs text-slate-500">Cannot be lower than claimed ({editingCampaign.claimed})</p>
                                 </div>
+                                )}
                                 <div className="space-y-2">
                                     <Label>Expiry Date</Label>
                                     <Input type="date" value={editingCampaign.expiry} onChange={(e) => setEditingCampaign({ ...editingCampaign, expiry: e.target.value })} />
