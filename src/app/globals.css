@@ -42,7 +42,7 @@
   
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: calc(5.5rem + env(safe-area-inset-top, 0px));
     scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   }
   
