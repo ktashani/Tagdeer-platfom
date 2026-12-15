@@ -10,7 +10,7 @@ import { CheckCircle2, Gift, XCircle, Scan, Keyboard } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { parseScanInput, describeSkippedGader, campaignLabel, LEGACY_PASS_MESSAGE } from '@/lib/gaderPass';
 import { useTagdeer } from '@/context/TagdeerContext';
-import { isCounterMechanic, mechanicLabel, describeRules, stampProgress } from '@/lib/loyaltyMechanics';
+import { isCounterMechanic, mechanicLabel, describeRules, stampProgress, offerOpenNow, offerHoursLabel } from '@/lib/loyaltyMechanics';
 import { toast } from 'sonner';
 
 export default function ScannerModal({ isOpen, onClose, businessId }) {
@@ -395,12 +395,15 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                         ) : (
                                             realCoupons.map(coupon => {
                                                 const couponName = campaignLabel(coupon);
+                                                // L1b: outside its hours the offer is shown but can't be applied (the server checks too).
+                                                const closedNow = isCounterMechanic(coupon.mechanic) && !offerOpenNow(coupon.rules || {});
                                                 return (
                                                     <button
                                                         key={coupon.id}
                                                         data-testid={`walk-in-${coupon.id}`}
+                                                        disabled={closedNow}
                                                         onClick={() => (isCounterMechanic(coupon.mechanic) ? handleApplyCounterOffer(coupon) : handleAllocateCoupon(coupon))}
-                                                        className="w-full flex items-center justify-between p-4 border-b last:border-0 hover:bg-indigo-50 transition-colors group"
+                                                        className="w-full flex items-center justify-between p-4 border-b last:border-0 hover:bg-indigo-50 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                                                     >
                                                         <div className="flex items-center gap-3">
                                                             <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
@@ -411,6 +414,11 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                                                 {isCounterMechanic(coupon.mechanic) && (
                                                                     <span className="block text-xs text-slate-500">
                                                                         {mechanicLabel(coupon.mechanic)} · {describeRules(coupon.mechanic, coupon.rules || {}, coupon.target_tier)}
+                                                                    </span>
+                                                                )}
+                                                                {closedNow && (
+                                                                    <span className="block text-xs text-amber-700" data-testid={`walk-in-closed-${coupon.id}`}>
+                                                                        Not now: runs {offerHoursLabel(coupon.rules || {})} Libya time
                                                                     </span>
                                                                 )}
                                                             </span>
