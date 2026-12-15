@@ -598,8 +598,8 @@ export default function StorefrontBuilder() {
 
                                 {/* Import panel */}
                                 {showImportPanel && (
-                                    <div className="p-4 rounded-xl border-2 border-blue-300 dark:border-blue-700 bg-blue-50/50 dark:bg-blue-950/20 space-y-4">
-                                        <Label className="font-bold text-blue-600">Import Products</Label>
+                                    <div className="p-4 rounded-xl border-2 border-emerald-300 dark:border-emerald-700 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-4">
+                                        <Label className="font-bold text-emerald-700">Import Products</Label>
 
                                         {/* CSV upload */}
                                         <div className="space-y-2">
@@ -617,7 +617,7 @@ export default function StorefrontBuilder() {
                                             <Label className="text-xs text-slate-500">Paste Feed URL (XML, JSON, CSV)</Label>
                                             <div className="flex gap-2">
                                                 <Input value={importUrl} onChange={e => setImportUrl(e.target.value)} placeholder="https://example.com/products.xml" className="flex-1" />
-                                                <Button size="sm" onClick={handleFetchFeed} disabled={isImporting || !importUrl.trim()} className="bg-blue-600 hover:bg-blue-700 text-white">
+                                                <Button size="sm" onClick={handleFetchFeed} disabled={isImporting || !importUrl.trim()} className="bg-emerald-600 hover:bg-emerald-700 text-white">
                                                     {isImporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <ExternalLink className="w-4 h-4" />}
                                                 </Button>
                                             </div>

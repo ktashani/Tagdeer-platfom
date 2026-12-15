@@ -41,7 +41,7 @@ export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit
         <textarea 
           value={voteReason} 
           onChange={(e) => setVoteReason(e.target.value)}
-          className="w-full p-4 rounded-xl border border-slate-300 mb-4 h-32 focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+          className="w-full p-4 rounded-xl border border-slate-300 mb-4 h-32 focus:ring-2 focus:ring-emerald-500 outline-none resize-none"
           placeholder={t('vote_reason')}
         ></textarea>
 
@@ -53,12 +53,12 @@ export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit
               type="checkbox"
               checked={tosAccepted}
               onChange={(e) => setTosAccepted(e.target.checked)}
-              className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+              className="mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500 shrink-0"
             />
             <span className="leading-relaxed">
               {isAr
-                ? <>أقرّ بأن تقديري يعبّر عن تجربتي الشخصية الفعلية بحسن نية، ويخلو تماماً من التشهير أو السب أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">لشروط الاستخدام وسياسة منع التشهير</Link>.</>
-                : <>I confirm this Tagdeer reflects my genuine personal experience in good faith, contains no defamation, insults, or false accusations, and that I bear sole legal liability under the <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">Terms of Service &amp; Anti-Defamation Policy</Link>.</>
+                ? <>أقرّ بأن تقديري يعبّر عن تجربتي الشخصية الفعلية بحسن نية، ويخلو تماماً من التشهير أو السب أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" className="text-emerald-700 hover:underline font-semibold" target="_blank">لشروط الاستخدام وسياسة منع التشهير</Link>.</>
+                : <>I confirm this Tagdeer reflects my genuine personal experience in good faith, contains no defamation, insults, or false accusations, and that I bear sole legal liability under the <Link href="/terms" className="text-emerald-700 hover:underline font-semibold" target="_blank">Terms of Service &amp; Anti-Defamation Policy</Link>.</>
               }
             </span>
           </label>
@@ -66,8 +66,8 @@ export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit
           /* Logged-in: explicit anti-defamation attestation notice */
           <p className="text-xs text-slate-500 mb-4 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3">
             {isAr
-              ? <>بالإرسال، أقرّ بأن هذا التقدير يعكس تجربتي الشخصية الحقيقية بحسن نية، ويخلو من التشهير أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">لشروط الاستخدام</Link>.</>
-              : <>By submitting, I warrant this Tagdeer reflects my genuine personal experience in good faith, contains no defamation or false accusations, and I accept sole legal responsibility per the <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">Terms of Service</Link>.</>
+              ? <>بالإرسال، أقرّ بأن هذا التقدير يعكس تجربتي الشخصية الحقيقية بحسن نية، ويخلو من التشهير أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" className="text-emerald-700 hover:underline font-semibold" target="_blank">لشروط الاستخدام</Link>.</>
+              : <>By submitting, I warrant this Tagdeer reflects my genuine personal experience in good faith, contains no defamation or false accusations, and I accept sole legal responsibility per the <Link href="/terms" className="text-emerald-700 hover:underline font-semibold" target="_blank">Terms of Service</Link>.</>
             }
           </p>
         )}

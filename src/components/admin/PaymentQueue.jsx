@@ -113,7 +113,7 @@ export default function PaymentQueue() {
       {/* Loading */}
       {loading && (
         <div className="flex justify-center py-8">
-          <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent" />
+          <div className="animate-spin rounded-full h-6 w-6 border-2 border-emerald-600 border-t-transparent" />
         </div>
       )}
 
@@ -134,7 +134,7 @@ export default function PaymentQueue() {
                 <span className={`px-2 py-0.5 text-xs font-medium rounded-full border ${statusConfig[txn.status]?.color || ''}`}>
                   {statusConfig[txn.status]?.label || txn.status}
                 </span>
-                <span className="text-sm font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
+                <span className="text-sm font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                   {txn.requested_tier}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export default function PaymentQueue() {
 
               {txn.proof_url && (
                 <a href={txn.proof_url} target="_blank" rel="noopener noreferrer"
-                   className="text-xs text-blue-600 hover:underline">
+                   className="text-xs text-emerald-700 hover:underline">
                   📎 عرض إثبات الدفع
                 </a>
               )}

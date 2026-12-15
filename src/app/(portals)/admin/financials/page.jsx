@@ -288,7 +288,7 @@ export default function FinancialsPage() {
         contact_request: { label: 'Contact Request (No Payment)', color: 'text-sky-300 bg-sky-500/15' },
         manual_bank: { label: 'Bank Transfer', color: 'text-amber-400 bg-amber-400/10' },
         crypto_usdt: { label: 'USDT', color: 'text-purple-400 bg-purple-400/10' },
-        tlync_lyd: { label: 'Tlync', color: 'text-blue-400 bg-blue-400/10' }
+        tlync_lyd: { label: 'Tlync', color: 'text-emerald-500 bg-emerald-400/10' }
     };
 
     const handleGrantTrial = async () => {
@@ -499,7 +499,7 @@ export default function FinancialsPage() {
                     </button>
                     <button
                         onClick={() => setActiveTab('reports')}
-                        className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'reports' ? 'bg-blue-500/10 text-blue-400 shadow-sm border border-blue-500/20' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'reports' ? 'bg-emerald-500/10 text-emerald-500 shadow-sm border border-emerald-500/20' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <TrendingUp className="w-4 h-4" /> Revenue Reports
                     </button>
@@ -822,7 +822,7 @@ export default function FinancialsPage() {
                                                                                     <span className={`text-[10px] px-1.5 py-0.5 rounded uppercase font-bold ${biz.status === 'published' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-600/20 text-slate-400'}`}>{biz.status}</span>
                                                                                 </div>
                                                                                 <div className="flex gap-2 mt-2 flex-wrap">
-                                                                                    {biz.is_shielded && <span className="text-[10px] bg-blue-500/10 text-blue-400 px-1.5 py-0.5 rounded">Shield L{biz.shield_level}</span>}
+                                                                                    {biz.is_shielded && <span className="text-[10px] bg-emerald-500/10 text-emerald-500 px-1.5 py-0.5 rounded">Shield L{biz.shield_level}</span>}
                                                                                     {biz.activeRibbon && <span className="text-[10px] bg-amber-500/10 text-amber-400 px-1.5 py-0.5 rounded">🏷️ {biz.activeRibbon.label}</span>}
                                                                                 </div>
                                                                             </div>
@@ -978,7 +978,7 @@ export default function FinancialsPage() {
                                 <div className="text-3xl font-bold text-white mb-2">{computedMRR.toLocaleString()} <span className="text-lg text-slate-500">LYD</span></div>
                                 <div className="text-slate-400 text-xs font-medium">Active Pro &amp; Enterprise recurring</div>
                             </div>
-                            <div className="bg-slate-800/50 border border-blue-500/30 p-6 rounded-2xl">
+                            <div className="bg-slate-800/50 border border-emerald-500/30 p-6 rounded-2xl">
                                 <h3 className="text-sm font-medium text-slate-400 mb-2">Total Collected</h3>
                                 <div className="text-3xl font-bold text-white mb-2">{revenueAnalytics.totalCollectedLyd.toLocaleString()} <span className="text-lg text-slate-500">LYD</span></div>
                                 <div className="text-amber-400 text-xs font-medium">+{revenueAnalytics.pendingPipelineLyd.toLocaleString()} LYD pending review</div>
@@ -1103,7 +1103,7 @@ export default function FinancialsPage() {
                                         const actionColors = {
                                             approved: 'text-emerald-400 bg-emerald-400/10',
                                             rejected: 'text-red-400 bg-red-400/10',
-                                            activated: 'text-blue-400 bg-blue-400/10',
+                                            activated: 'text-emerald-500 bg-emerald-400/10',
                                             expired: 'text-amber-400 bg-amber-400/10',
                                             suspended: 'text-orange-400 bg-orange-400/10',
                                             terminated: 'text-red-500 bg-red-500/10',
@@ -1220,7 +1220,7 @@ export default function FinancialsPage() {
                                     onChange={e => setActionReason(e.target.value)}
                                     placeholder={`Reason for ${showActionModal.type}...`}
                                     rows={3}
-                                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-blue-500 resize-none"
+                                    className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-emerald-500 resize-none"
                                 />
                                 <p className="text-xs text-slate-500 mt-1">Logged in the immutable audit trail.</p>
                             </div>

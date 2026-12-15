@@ -116,7 +116,7 @@ export default function MerchantOnboarding({ business, profile, onComplete }) {
   const currentStep = STEPS[step];
 
   return (
-    <div className="fixed inset-0 z-50 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-gradient-to-br from-emerald-600 via-teal-700 to-purple-800 flex items-center justify-center p-4">
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden">
         <div className="absolute -top-40 -right-40 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
@@ -139,9 +139,9 @@ export default function MerchantOnboarding({ business, profile, onComplete }) {
         {/* Card */}
         <div className="bg-white rounded-3xl shadow-2xl overflow-hidden">
           {/* Step header */}
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-8 py-6 border-b border-blue-100">
+          <div className="bg-gradient-to-r from-emerald-50 to-teal-50 px-8 py-6 border-b border-emerald-100">
             <div className="flex items-center gap-3">
-              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-blue-600 text-white font-bold text-lg shadow-sm">
+              <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-600 text-white font-bold text-lg shadow-sm">
                 {step + 1}
               </div>
               <div>
@@ -187,7 +187,7 @@ export default function MerchantOnboarding({ business, profile, onComplete }) {
             <button
               onClick={step === 2 ? handleContactSave : handleNext}
               disabled={saving}
-              className="px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl transition-all shadow-sm shadow-blue-600/20 disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl transition-all shadow-sm shadow-emerald-600/20 disabled:opacity-50 flex items-center gap-2"
             >
               {saving && (
                 <div className="animate-spin rounded-full h-3.5 w-3.5 border-2 border-white border-t-transparent" />
@@ -212,26 +212,26 @@ function WelcomeStep({ business, profile }) {
         تهانينا، {profile?.full_name || 'التاجر'}!
       </h3>
       <p className="text-slate-500 mb-6 max-w-md mx-auto">
-        تمت الموافقة على طلبك لإدارة <span className="font-semibold text-blue-600">{business?.name || 'عملك'}</span>.
+        تمت الموافقة على طلبك لإدارة <span className="font-semibold text-emerald-700">{business?.name || 'عملك'}</span>.
         دعنا نساعدك في إعداد ملفك التجاري في بضع خطوات بسيطة.
       </p>
-      <div className="bg-blue-50 rounded-2xl p-6 text-right max-w-md mx-auto border border-blue-100">
-        <h4 className="font-semibold text-blue-900 mb-3 text-lg">ما ستحصل عليه:</h4>
-        <ul className="space-y-3 text-sm text-blue-800">
+      <div className="bg-emerald-50 rounded-2xl p-6 text-right max-w-md mx-auto border border-emerald-100">
+        <h4 className="font-semibold text-emerald-900 mb-3 text-lg">ما ستحصل عليه:</h4>
+        <ul className="space-y-3 text-sm text-emerald-800">
           <li className="flex items-center gap-3">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
             صفحة عمل احترافية على تقدير
           </li>
           <li className="flex items-center gap-3">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
             مؤشر القدر — سمعة رقمية حقيقية
           </li>
           <li className="flex items-center gap-3">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
             أدوات لإدارة العروض و الكوبونات
           </li>
           <li className="flex items-center gap-3">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
+            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">✓</span>
             تحليلات عن تقييمات الزبائن
           </li>
         </ul>
@@ -250,7 +250,7 @@ function BrandingStep({ formData, setFormData }) {
       {/* Logo upload */}
       <div>
         <label className="block text-sm font-semibold text-slate-700 mb-2">شعار العمل</label>
-        <div className="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors cursor-pointer group">
+        <div className="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-emerald-400 transition-colors cursor-pointer group">
           <div className="text-4xl mb-2 group-hover:scale-110 transition-transform">🖼️</div>
           <p className="text-sm text-slate-500">اسحب الصورة هنا أو اضغط للاختيار</p>
           <p className="text-xs text-slate-400 mt-1">PNG, JPG — 500×500 مستحسن</p>
@@ -260,7 +260,7 @@ function BrandingStep({ formData, setFormData }) {
       {/* Cover upload */}
       <div>
         <label className="block text-sm font-semibold text-slate-700 mb-2">صورة الغلاف</label>
-        <div className="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-blue-400 transition-colors cursor-pointer group">
+        <div className="border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center hover:border-emerald-400 transition-colors cursor-pointer group">
           <div className="text-4xl mb-2 group-hover:scale-110 transition-transform">🏞️</div>
           <p className="text-sm text-slate-500">اسحب الصورة هنا أو اضغط للاختيار</p>
           <p className="text-xs text-slate-400 mt-1">1200×400 مستحسن</p>
@@ -291,7 +291,7 @@ function ContactStep({ formData, setFormData }) {
             value={formData.phone}
             onChange={handleChange('phone')}
             placeholder="+218 91 XXXXXXX"
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
             dir="ltr"
           />
         </div>
@@ -302,7 +302,7 @@ function ContactStep({ formData, setFormData }) {
             value={formData.email}
             onChange={handleChange('email')}
             placeholder="info@yourbusiness.ly"
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
             dir="ltr"
           />
         </div>
@@ -313,7 +313,7 @@ function ContactStep({ formData, setFormData }) {
             value={formData.address}
             onChange={handleChange('address')}
             placeholder="شارع المدار، طرابلس"
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
           />
         </div>
         <div>
@@ -323,7 +323,7 @@ function ContactStep({ formData, setFormData }) {
             value={formData.facebook}
             onChange={handleChange('facebook')}
             placeholder="https://facebook.com/yourbusiness"
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
             dir="ltr"
           />
         </div>
@@ -334,7 +334,7 @@ function ContactStep({ formData, setFormData }) {
             value={formData.instagram}
             onChange={handleChange('instagram')}
             placeholder="https://instagram.com/yourbusiness"
-            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none text-sm"
+            className="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm"
             dir="ltr"
           />
         </div>
@@ -387,26 +387,26 @@ function PlanStep() {
             onClick={() => setSelected(plan.id)}
             className={`relative p-5 rounded-2xl border-2 text-right transition-all ${
               selected === plan.id
-                ? 'border-blue-500 bg-blue-50 shadow-sm'
+                ? 'border-emerald-500 bg-emerald-50 shadow-sm'
                 : 'border-slate-200 hover:border-slate-300'
-            } ${plan.highlighted ? 'ring-2 ring-blue-200' : ''}`}
+            } ${plan.highlighted ? 'ring-2 ring-emerald-200' : ''}`}
           >
             {plan.badge && (
               <span className={`absolute -top-2.5 right-3 px-2.5 py-0.5 text-[10px] font-bold rounded-full ${
-                plan.id === 'free' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-600 text-white'
+                plan.id === 'free' ? 'bg-emerald-100 text-emerald-700' : 'bg-emerald-600 text-white'
               }`}>
                 {plan.badge}
               </span>
             )}
             <div className="text-lg font-bold text-slate-900">{plan.name}</div>
             <div className="text-xs text-slate-400 mb-2">{plan.nameEn}</div>
-            <div className="text-2xl font-bold text-blue-600 mb-3">
+            <div className="text-2xl font-bold text-emerald-700 mb-3">
               {plan.price} <span className="text-sm font-normal text-slate-400">LYD/شهر</span>
             </div>
             <ul className="space-y-1.5">
               {plan.features.map((f, i) => (
                 <li key={i} className="text-xs text-slate-600 flex items-center gap-1.5">
-                  <span className="text-blue-500">✓</span> {f}
+                  <span className="text-emerald-600">✓</span> {f}
                 </li>
               ))}
             </ul>

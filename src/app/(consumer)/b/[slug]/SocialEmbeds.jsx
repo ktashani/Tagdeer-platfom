@@ -33,7 +33,7 @@ export function FacebookBlock({ url, isRTL }) {
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 md:p-6 shadow-sm border border-slate-200 dark:border-slate-800 flex flex-col items-center overflow-hidden">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full gap-4 mb-4">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-sm shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white shadow-sm shrink-0">
                         <Facebook className="w-5 h-5" />
                     </div>
                     <div>
@@ -42,7 +42,7 @@ export function FacebookBlock({ url, isRTL }) {
                     </div>
                 </div>
                 <a href={url} target="_blank" rel="noopener noreferrer"
-                    className="text-xs font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 hover:bg-blue-500/20 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1">
+                    className="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 rounded-full transition-colors flex items-center gap-1">
                     {isRTL ? 'زيارة الصفحة' : 'View Page'} <ChevronRight className="w-3 h-3" />
                 </a>
             </div>

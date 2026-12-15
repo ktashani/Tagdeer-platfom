@@ -23,7 +23,7 @@ export default function PrivacyPage() {
 
                 {/* 1. Introduction */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '1. مقدمة' : '1. Introduction'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed">
@@ -35,7 +35,7 @@ export default function PrivacyPage() {
 
                 {/* 2. Information We Collect */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '2. المعلومات التي نجمعها' : '2. Information We Collect'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed mb-4">
@@ -67,7 +67,7 @@ export default function PrivacyPage() {
 
                 {/* 3. Purpose of Data Processing */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '3. الغرض من معالجة البيانات' : '3. Purpose of Data Processing'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed">
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
 
                 {/* 4. Data Sharing */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '4. مشاركة البيانات ومعالجات الأطراف الثالثة' : '4. Data Sharing & Third-Party Processors'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed mb-4">
@@ -96,7 +96,7 @@ export default function PrivacyPage() {
 
                 {/* 5. Account Termination */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '5. إنهاء الحساب وحذف البيانات' : '5. Account Termination & Data Deletion'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed mb-4">
@@ -108,8 +108,8 @@ export default function PrivacyPage() {
                         <li>
                             <strong className="text-slate-900">{isAr ? 'كيفية الحذف: ' : 'How to delete: '}</strong>
                             {isAr
-                                ? <>انتقل إلى إعدادات ملفك الشخصي وحدد &quot;حذف الحساب&quot;، أو أرسل طلباً رسمياً للحذف إلى <a href="mailto:support@tagdeer.app" className="text-blue-600 hover:text-blue-800 underline underline-offset-2">support@tagdeer.app</a>.</>
-                                : <>Navigate to your Profile Settings and select &quot;Delete Account,&quot; or submit a formal deletion request to <a href="mailto:support@tagdeer.app" className="text-blue-600 hover:text-blue-800 underline underline-offset-2">support@tagdeer.app</a>.</>}
+                                ? <>انتقل إلى إعدادات ملفك الشخصي وحدد &quot;حذف الحساب&quot;، أو أرسل طلباً رسمياً للحذف إلى <a href="mailto:support@tagdeer.app" className="text-emerald-700 hover:text-emerald-800 underline underline-offset-2">support@tagdeer.app</a>.</>
+                                : <>Navigate to your Profile Settings and select &quot;Delete Account,&quot; or submit a formal deletion request to <a href="mailto:support@tagdeer.app" className="text-emerald-700 hover:text-emerald-800 underline underline-offset-2">support@tagdeer.app</a>.</>}
                         </li>
                         <li>
                             <strong className="text-slate-900">{isAr ? 'النتائج: ' : 'Consequences: '}</strong>
@@ -122,7 +122,7 @@ export default function PrivacyPage() {
 
                 {/* 6. Law Enforcement Disclosure */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '6. الإفصاح القضائي وحفظ الأدلة في حالات التشهير وإساءة الاستخدام' : '6. Judicial Disclosure & Abuse Preservation'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed">
@@ -134,7 +134,7 @@ export default function PrivacyPage() {
 
                 {/* 7. Anonymous User Data */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '7. بيانات المستخدمين المجهولين والاحتفاظ بها' : '7. Anonymous User Data & Retention'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed">
@@ -146,7 +146,7 @@ export default function PrivacyPage() {
 
                 {/* 8. Device Fingerprinting */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '8. بصمة الجهاز' : '8. Device Fingerprinting'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed">
@@ -158,7 +158,7 @@ export default function PrivacyPage() {
 
                 {/* 9. Site Analytics */}
                 <div className="bg-white p-6 rounded-xl shadow-sm mb-6 border border-gray-100">
-                    <h2 className="text-xl font-bold text-blue-600 mb-4">
+                    <h2 className="text-xl font-bold text-emerald-700 mb-4">
                         {isAr ? '9. تحليلات الموقع' : '9. Site Analytics'}
                     </h2>
                     <p className="text-gray-700 leading-relaxed">
@@ -178,7 +178,7 @@ export default function PrivacyPage() {
                             ? 'لأي أسئلة حول سياسة الخصوصية هذه، يُرجى التواصل معنا عبر:'
                             : 'For any questions about this privacy policy, please contact us at:'}
                     </p>
-                    <a href="mailto:support@tagdeer.app" className="inline-block mt-3 text-blue-400 hover:text-blue-300 font-semibold transition-colors">
+                    <a href="mailto:support@tagdeer.app" className="inline-block mt-3 text-emerald-500 hover:text-emerald-300 font-semibold transition-colors">
                         support@tagdeer.app
                     </a>
                 </div>

@@ -127,14 +127,14 @@ export default function MerchantVerifyPage() {
                         onChange={(e) => setCouponId(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleLookup()}
                         placeholder="TAG-XXX-YYYYYY"
-                        className="flex-1 px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white placeholder:text-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all text-sm font-mono"
+                        className="flex-1 px-4 py-3 bg-slate-900/50 border border-slate-600 rounded-xl text-white placeholder:text-slate-500 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all text-sm font-mono"
                         dir="ltr"
                     />
                     <button
                         type="button"
                         onClick={handleLookup}
                         disabled={loading || !couponId.trim()}
-                        className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2 text-sm"
+                        className="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl transition-colors disabled:opacity-50 flex items-center gap-2 text-sm"
                     >
                         {loading ? (
                             <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent" />

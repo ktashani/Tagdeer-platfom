@@ -188,7 +188,7 @@ function DiscoverContent() {
 
     return (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <h1 className="text-3xl font-bold text-blue-900 mb-8">{t('discover_title')}</h1>
+            <h1 className="text-3xl font-bold text-emerald-900 mb-8">{t('discover_title')}</h1>
 
             <search aria-label={lang === 'ar' ? 'البحث وتصفية الأنشطة التجارية' : 'Search and filter businesses'} className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-slate-200 mb-8 space-y-4">
                 <div className="flex flex-col md:flex-row gap-3 sm:gap-4">
@@ -202,7 +202,7 @@ function DiscoverContent() {
                             placeholder={lang === 'ar'
                                 ? 'ابحث باسم النشاط أو الحي أو الشارع (مثل: بيتزا، حي الأندلس، بن عاشور)...'
                                 : 'Search by business name, neighborhood, or street...'}
-                            className={`w-full min-w-0 ${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-blue-500 outline-none text-base`}
+                            className={`w-full min-w-0 ${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-base`}
                             value={searchQuery}
                             onChange={(e) => handleSearchChange(e.target.value)}
                         />

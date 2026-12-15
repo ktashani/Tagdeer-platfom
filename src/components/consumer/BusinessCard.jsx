@@ -35,7 +35,7 @@ function BusinessCard({
 
     // Contact icons data
     const contactLinks = [
-        business.phone && { icon: Phone, href: `tel:${business.phone}`, label: 'Phone', color: 'text-blue-600' },
+        business.phone && { icon: Phone, href: `tel:${business.phone}`, label: 'Phone', color: 'text-emerald-700' },
         business.whatsapp && { icon: MessageCircle, href: `https://wa.me/${business.whatsapp}`, label: 'WhatsApp', color: 'text-green-600' },
         business.instagram && { icon: Instagram, href: business.instagram.startsWith('http') ? business.instagram : `https://instagram.com/${business.instagram}`, label: 'Instagram', color: 'text-pink-600' },
         business.facebook && { icon: Facebook, href: business.facebook.startsWith('http') ? business.facebook : `https://facebook.com/${business.facebook}`, label: 'Facebook', color: 'text-blue-700' },
@@ -163,7 +163,7 @@ function BusinessCard({
 
                         {/* Tagdeer Verified Badge logic */}
                         {business.isClaimed && (
-                            <span className="flex items-center gap-1 text-blue-600 text-xs font-semibold bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
+                            <span className="flex items-center gap-1 text-emerald-700 text-xs font-semibold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
                                 <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                                 {lang === 'ar' ? 'موثّق' : 'Verified'}
                             </span>
@@ -271,7 +271,7 @@ function BusinessCard({
             )}
 
             {hasStorefront && (
-                <a href={`/b/${business.storefront.slug}`} className="mb-4 w-full min-h-[44px] bg-slate-50 hover:bg-blue-50 text-blue-600 border border-slate-200 hover:border-blue-200 py-2.5 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors text-sm">
+                <a href={`/b/${business.storefront.slug}`} className="mb-4 w-full min-h-[44px] bg-slate-50 hover:bg-emerald-50 text-emerald-700 border border-slate-200 hover:border-emerald-200 py-2.5 rounded-xl font-bold flex justify-center items-center gap-2 transition-colors text-sm">
                     <Store className="w-4 h-4 shrink-0" aria-hidden="true" />
                     {lang === 'ar' ? 'زيارة صفحة النشاط' : 'Visit Storefront'}
                 </a>
@@ -316,7 +316,7 @@ function BusinessCard({
                         value={inlineReason}
                         onChange={(e) => setInlineReason(e.target.value)}
                         placeholder={lang === 'ar' ? 'اكتب ملاحظتك هنا... (اختياري)' : 'Write your note here... (optional)'}
-                        className="w-full p-3 rounded-lg border border-slate-200 text-sm resize-none focus:ring-2 focus:ring-blue-500 outline-none bg-white"
+                        className="w-full p-3 rounded-lg border border-slate-200 text-sm resize-none focus:ring-2 focus:ring-emerald-500 outline-none bg-white"
                         rows={2}
                         dir={isRTL ? 'rtl' : 'ltr'}
                     />
@@ -329,13 +329,13 @@ function BusinessCard({
                                 type="checkbox"
                                 checked={inlineConsent}
                                 onChange={(e) => setInlineConsent(e.target.checked)}
-                                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500 shrink-0"
                             />
                             <span className="text-xs text-slate-600 leading-relaxed group-hover:text-slate-800">
                                 {lang === 'ar' ? (
-                                    <>أقرّ بأن تقديري يعبّر عن تجربتي الشخصية الفعلية بحسن نية، ويخلو تماماً من التشهير أو السب أو القذف، وأتحمل وحدي كامل المسؤولية القانونية عنه. أوافق على <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">شروط الاستخدام وسياسة منع التشهير</Link>.</>
+                                    <>أقرّ بأن تقديري يعبّر عن تجربتي الشخصية الفعلية بحسن نية، ويخلو تماماً من التشهير أو السب أو القذف، وأتحمل وحدي كامل المسؤولية القانونية عنه. أوافق على <Link href="/terms" target="_blank" className="text-emerald-700 underline hover:text-emerald-800">شروط الاستخدام وسياسة منع التشهير</Link>.</>
                                 ) : (
-                                    <>I confirm this Tagdeer reflects my genuine personal experience in good faith without defamation or insults, and I bear sole legal liability. I agree to the <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">Terms of Service &amp; Anti-Defamation Policy</Link>.</>
+                                    <>I confirm this Tagdeer reflects my genuine personal experience in good faith without defamation or insults, and I bear sole legal liability. I agree to the <Link href="/terms" target="_blank" className="text-emerald-700 underline hover:text-emerald-800">Terms of Service &amp; Anti-Defamation Policy</Link>.</>
                                 )}
                             </span>
                         </label>
@@ -343,9 +343,9 @@ function BusinessCard({
                         /* Logged-in & consented: explicit anti-defamation reminder */
                         <p className="text-xs text-slate-500 mt-3 leading-relaxed">
                             {lang === 'ar' ? (
-                                <>بالإرسال، أقرّ بأن تقديري يعبّر عن تجربتي الشخصية بحسن نية ويخلو من التشهير أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">لشروط الاستخدام</Link>.</>
+                                <>بالإرسال، أقرّ بأن تقديري يعبّر عن تجربتي الشخصية بحسن نية ويخلو من التشهير أو القذف أو الادعاءات الكاذبة، وأتحمل وحدي كامل المسؤولية القانونية عنه وفقاً <Link href="/terms" target="_blank" className="text-emerald-700 underline hover:text-emerald-800">لشروط الاستخدام</Link>.</>
                             ) : (
-                                <>By submitting, I warrant this Tagdeer reflects my genuine personal experience in good faith without defamation or false accusations, and accept sole legal liability per the <Link href="/terms" target="_blank" className="text-blue-600 underline hover:text-blue-800">Terms of Service</Link>.</>
+                                <>By submitting, I warrant this Tagdeer reflects my genuine personal experience in good faith without defamation or false accusations, and accept sole legal liability per the <Link href="/terms" target="_blank" className="text-emerald-700 underline hover:text-emerald-800">Terms of Service</Link>.</>
                             )}
                         </p>
                     )}
@@ -387,7 +387,7 @@ function BusinessCard({
                     type="button"
                     onClick={() => toggleLogs(business.id)}
                     aria-expanded={Boolean(expandedLogs[business.id])}
-                    className="w-full min-h-[44px] flex justify-between items-center font-semibold text-slate-700 mb-3 hover:text-blue-600"
+                    className="w-full min-h-[44px] flex justify-between items-center font-semibold text-slate-700 mb-3 hover:text-emerald-700"
                 >
                     <div className="flex items-center gap-2">
                         <MessageSquare className="h-4 w-4" aria-hidden="true" />
@@ -413,7 +413,7 @@ function BusinessCard({
 
             {/* Phase 5: The Veiled Gader FOMO Trigger */}
             {!business.isClaimed && business.shadow_score > business.display_score && (
-                <div className="mt-4 mt-auto p-4 bg-gradient-to-r from-slate-900 to-blue-950 rounded-xl border border-blue-900 shadow-inner relative overflow-hidden group">
+                <div className="mt-4 mt-auto p-4 bg-gradient-to-r from-slate-900 to-emerald-950 rounded-xl border border-emerald-900 shadow-inner relative overflow-hidden group">
                     <div className="absolute -right-10 top-1/2 -translate-y-1/2 opacity-10 blur-md pointer-events-none transition-all group-hover:blur-sm group-hover:opacity-20 text-7xl font-black text-white">
                         {business.shadow_score}%
                     </div>
@@ -423,7 +423,7 @@ function BusinessCard({
                                 <Zap className="w-4 h-4 text-yellow-400 shrink-0" aria-hidden="true" />
                                 {lang === 'ar' ? 'اكشف مؤشر القَدْر الحقيقي' : 'Unveil Your Gader'}
                             </h4>
-                            <p className="text-xs text-blue-200 mt-1">
+                            <p className="text-xs text-emerald-200 mt-1">
                                 {lang === 'ar' ? (
                                     <>مؤشرك الحقيقي ممتاز <strong className="text-white">{business.shadow_score}%</strong>. وثّق نشاطك مجاناً لرفع الحد وإطلاق 25 كوبون ولاء.</>
                                 ) : (
@@ -431,7 +431,7 @@ function BusinessCard({
                                 )}
                             </p>
                         </div>
-                        <a href="/merchant/login" className="w-full sm:w-auto text-center px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg whitespace-nowrap transition-colors">
+                        <a href="/merchant/login" className="w-full sm:w-auto text-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg whitespace-nowrap transition-colors">
                             {lang === 'ar' ? 'وثّق نشاطك الآن' : 'Claim Now'}
                         </a>
                     </div>

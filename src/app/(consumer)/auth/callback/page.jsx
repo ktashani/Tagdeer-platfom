@@ -200,7 +200,7 @@ function AuthCallbackInner() {
 
     return (
         <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 text-slate-800">
-            <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-4" />
+            <Loader2 className="w-12 h-12 text-emerald-700 animate-spin mb-4" />
             <h2 className="text-xl font-bold">{statusText}</h2>
             <p className="text-slate-500 mt-2 text-sm">
                 {lang === 'ar' ? 'يرجى الانتظار بينما نقوم بإعداد حسابك...' : 'Please wait while we set up your account...'}
@@ -213,7 +213,7 @@ export default function AuthCallbackPage() {
     return (
         <Suspense fallback={
             <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 text-slate-800">
-                <Loader2 className="w-12 h-12 text-blue-600 animate-spin mb-4" />
+                <Loader2 className="w-12 h-12 text-emerald-700 animate-spin mb-4" />
                 <h2 className="text-xl font-bold">Verifying...</h2>
             </div>
         }>

@@ -10,17 +10,17 @@ import { Bell, CheckCheck, Filter, Loader2, ArrowLeft, Trash2, AlertTriangle, Gi
 const TYPE_CONFIG = {
     claim_approved: { icon: Store, color: 'bg-emerald-100 text-emerald-600', label: 'Claim' },
     claim_rejected: { icon: AlertTriangle, color: 'bg-red-100 text-red-600', label: 'Claim' },
-    payment_approved: { icon: CreditCard, color: 'bg-blue-100 text-blue-600', label: 'Payment' },
+    payment_approved: { icon: CreditCard, color: 'bg-emerald-100 text-emerald-700', label: 'Payment' },
     payment_rejected: { icon: CreditCard, color: 'bg-red-100 text-red-600', label: 'Payment' },
     payment_received: { icon: CreditCard, color: 'bg-emerald-100 text-emerald-600', label: 'Payment' },
     subscription_expiring: { icon: AlertTriangle, color: 'bg-amber-100 text-amber-600', label: 'Subscription' },
     subscription_expired: { icon: AlertTriangle, color: 'bg-red-100 text-red-600', label: 'Subscription' },
     coupon_granted: { icon: Gift, color: 'bg-emerald-100 text-emerald-600', label: 'Reward' },
     coupon_expiring: { icon: Bell, color: 'bg-amber-100 text-amber-600', label: 'Reminder' },
-    coupon_redeemed: { icon: Gift, color: 'bg-blue-100 text-blue-600', label: 'Coupon' },
+    coupon_redeemed: { icon: Gift, color: 'bg-emerald-100 text-emerald-700', label: 'Coupon' },
     vote_milestone: { icon: Bell, color: 'bg-amber-100 text-amber-600', label: 'Milestone' },
     system_announcement: { icon: Megaphone, color: 'bg-emerald-100 text-emerald-700', label: 'Announcement' },
-    verification: { icon: ShieldCheck, color: 'bg-blue-100 text-blue-600', label: 'Verification' },
+    verification: { icon: ShieldCheck, color: 'bg-emerald-100 text-emerald-700', label: 'Verification' },
 };
 
 const DEFAULT_CONFIG = { icon: Bell, color: 'bg-slate-100 text-slate-600', label: 'Notification' };
@@ -168,7 +168,7 @@ export default function NotificationsPage() {
             {/* Notification List */}
             {loading ? (
                 <div className="flex justify-center py-12">
-                    <Loader2 className="w-6 h-6 animate-spin text-blue-600" />
+                    <Loader2 className="w-6 h-6 animate-spin text-emerald-700" />
                 </div>
             ) : filteredNotifications.length === 0 ? (
                 <div className="text-center py-16">
@@ -188,7 +188,7 @@ export default function NotificationsPage() {
                                 key={n.id}
                                 onClick={() => !n.is_read && markAsRead(n.id)}
                                 className={`relative bg-white rounded-xl border p-4 transition-all cursor-pointer group ${
-                                    n.is_read ? 'border-slate-200 opacity-70' : 'border-blue-200 shadow-sm hover:shadow-md'
+                                    n.is_read ? 'border-slate-200 opacity-70' : 'border-emerald-200 shadow-sm hover:shadow-md'
                                 }`}
                             >
                                 {!n.is_read && (

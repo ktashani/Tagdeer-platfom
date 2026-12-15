@@ -287,7 +287,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
 
                     {scanStatus === 'processing' && (
                         <div className="flex flex-col items-center animate-pulse">
-                            <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mb-4" />
+                            <div className="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4" />
                             <p className="text-slate-500 font-medium">Verifying...</p>
                         </div>
                     )}
@@ -363,7 +363,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                         <Button
                                             onClick={() => setShowCoupons(true)}
                                             disabled={customer && !customer.phone_verified}
-                                            className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white h-11"
+                                            className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white h-11"
                                         >
                                             <Gift className="w-4 h-4 mr-2" />
                                             Give walk-in offer

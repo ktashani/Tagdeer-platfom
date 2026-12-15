@@ -41,7 +41,7 @@ export default function MerchantOnboarding() {
                     </div>
                     <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-2">Admin Account Detected</h2>
                     <p className="text-slate-500 mb-6">Admin accounts cannot claim businesses. Please log in with a dedicated merchant account to proceed.</p>
-                    <button onClick={() => router.push('/merchant/login?reason=merchant_required')} className="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-colors">
+                    <button onClick={() => router.push('/merchant/login?reason=merchant_required')} className="px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition-colors">
                         Go to Merchant Login
                     </button>
                 </div>
@@ -418,7 +418,7 @@ export default function MerchantOnboarding() {
             <div className="w-full max-w-4xl">
                 {/* Header & Progress */}
                 <div className="mb-10 text-center">
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-4">
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-4">
                         {t('merchant_onboarding')}
                     </h1>
 
@@ -427,13 +427,13 @@ export default function MerchantOnboarding() {
                         {/* Connecting Line */}
                         <div className="absolute top-1/2 left-0 right-0 h-1 bg-slate-200 dark:bg-slate-800 -z-10 -translate-y-1/2 rounded-full"></div>
                         <div
-                            className={`absolute top-1/2 h-1 bg-blue-600 -z-10 -translate-y-1/2 rounded-full transition-all duration-500 ease-in-out ${isRTL ? 'right-0' : 'left-0'}`}
+                            className={`absolute top-1/2 h-1 bg-emerald-600 -z-10 -translate-y-1/2 rounded-full transition-all duration-500 ease-in-out ${isRTL ? 'right-0' : 'left-0'}`}
                             style={{ width: `${((Math.min(step, 3) - 1) / 2) * 100}%` }}
                         ></div>
 
                         {/* Dots */}
                         {[1, 2, 3].map((i) => (
-                            <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-500 ${step >= i ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/30' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'}`}>
+                            <div key={i} className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-500 ${step >= i ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/30' : 'bg-slate-200 dark:bg-slate-800 text-slate-400'}`}>
                                 {step > i ? <Check className="w-5 h-5" /> : i}
                             </div>
                         ))}
@@ -482,7 +482,7 @@ export default function MerchantOnboarding() {
                                                             <div
                                                                 key={b.id}
                                                                 onClick={() => selectExistingBusiness(b)}
-                                                                className={`p-3 flex justify-between items-center transition-colors ${b.claimed_by ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-900' : 'cursor-pointer hover:bg-blue-50 dark:hover:bg-blue-900/20'}`}
+                                                                className={`p-3 flex justify-between items-center transition-colors ${b.claimed_by ? 'opacity-50 cursor-not-allowed bg-slate-50 dark:bg-slate-900' : 'cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/20'}`}
                                                             >
                                                                 <div>
                                                                     <div className="font-semibold text-sm">{b.name}</div>
@@ -495,7 +495,7 @@ export default function MerchantOnboarding() {
                                                                         <Lock className="w-3 h-3" /> Claimed
                                                                     </Badge>
                                                                 ) : (
-                                                                    <Button size="sm" variant="ghost" className="h-7 text-xs text-blue-600 hover:text-blue-700 hover:bg-blue-100 px-2 rounded-lg">
+                                                                    <Button size="sm" variant="ghost" className="h-7 text-xs text-emerald-700 hover:text-emerald-700 hover:bg-emerald-100 px-2 rounded-lg">
                                                                         Claim
                                                                     </Button>
                                                                 )}
@@ -521,13 +521,13 @@ export default function MerchantOnboarding() {
 
                                 {/* Selected Existing Display */}
                                 {selectedExisting ? (
-                                    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-5 flex justify-between items-center">
+                                    <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-5 flex justify-between items-center">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-800 rounded-xl flex items-center justify-center text-blue-600 dark:text-blue-300">
+                                            <div className="w-10 h-10 bg-emerald-100 dark:bg-emerald-800 rounded-xl flex items-center justify-center text-emerald-700 dark:text-emerald-300">
                                                 <Store className="w-5 h-5" />
                                             </div>
                                             <div>
-                                                <div className="text-xs font-semibold text-blue-500 tracking-wider uppercase mb-0.5">Claiming Business</div>
+                                                <div className="text-xs font-semibold text-emerald-600 tracking-wider uppercase mb-0.5">Claiming Business</div>
                                                 <div className="font-bold text-slate-800 dark:text-slate-200">{selectedExisting.name}</div>
                                                 <div className="text-xs text-slate-500 mt-1 flex gap-2">
                                                     <span>{selectedExisting.region || 'Unknown'}</span>
@@ -546,13 +546,13 @@ export default function MerchantOnboarding() {
                                         <div className="space-y-4">
                                             <div className="space-y-2">
                                                 <Label>{t('legal_business_name')}</Label>
-                                                <Input placeholder="e.g., Al-Saha Clinic" value={businessData.name} onChange={(e) => setBusinessData({ ...businessData, name: e.target.value })} className="rounded-xl border-slate-200 dark:border-slate-800 focus:ring-blue-500" />
+                                                <Input placeholder="e.g., Al-Saha Clinic" value={businessData.name} onChange={(e) => setBusinessData({ ...businessData, name: e.target.value })} className="rounded-xl border-slate-200 dark:border-slate-800 focus:ring-emerald-500" />
                                             </div>
                                             <div className="grid grid-cols-2 gap-4">
                                                 <div className="space-y-2">
                                                     <Label>{t('category')}</Label>
                                                     <select
-                                                        className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-800 dark:bg-slate-950 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.4c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095.3c3.6-3.6%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px_12px] bg-[position:right_12px_center] bg-no-repeat"
+                                                        className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.4c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095.3c3.6-3.6%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px_12px] bg-[position:right_12px_center] bg-no-repeat"
                                                         value={businessData.category}
                                                         onChange={(e) => setBusinessData({ ...businessData, category: e.target.value })}
                                                         style={{ backgroundPosition: isRTL ? 'left 12px center' : 'right 12px center' }}
@@ -569,7 +569,7 @@ export default function MerchantOnboarding() {
                                                 <div className="space-y-2">
                                                     <Label>{t('region')}</Label>
                                                     <select
-                                                        className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-800 dark:bg-slate-950 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.4c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095.3c3.6-3.6%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px_12px] bg-[position:right_12px_center] bg-no-repeat"
+                                                        className="flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:border-slate-800 dark:bg-slate-950 appearance-none bg-[url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2364748b%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.4c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095.3c3.6-3.6%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E')] bg-[length:12px_12px] bg-[position:right_12px_center] bg-no-repeat"
                                                         value={businessData.region}
                                                         onChange={(e) => setBusinessData({ ...businessData, region: e.target.value })}
                                                         style={{ backgroundPosition: isRTL ? 'left 12px center' : 'right 12px center' }}
@@ -589,9 +589,9 @@ export default function MerchantOnboarding() {
 
                                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                                     <Label className="mb-3 block">{t('verification_doc')}</Label>
-                                    <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all group hover:border-blue-400 relative">
+                                    <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all group hover:border-emerald-400 relative">
                                         <input type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileChange} />
-                                        <div className="w-16 h-16 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                                        <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                                             <UploadCloud className="w-8 h-8" />
                                         </div>
                                         <span className="font-bold text-slate-700 dark:text-slate-300">{documents ? documents.name : t('click_to_upload')}</span>
@@ -600,7 +600,7 @@ export default function MerchantOnboarding() {
                                 </div>
 
                                 <div className="flex justify-end pt-6">
-                                    <Button size="lg" disabled={!businessData.name || !businessData.category || !documents} onClick={() => setStep(2)} className="rounded-full px-8 bg-blue-600 shadow-lg shadow-blue-500/20">
+                                    <Button size="lg" disabled={!businessData.name || !businessData.category || !documents} onClick={() => setStep(2)} className="rounded-full px-8 bg-emerald-600 shadow-lg shadow-emerald-500/20">
                                         {t('continue_to_addons')} {isRTL ? <span className="mr-2">←</span> : <span className="ml-2">→</span>}
                                     </Button>
                                 </div>
@@ -633,19 +633,19 @@ export default function MerchantOnboarding() {
                                     </div>
                                 </div>
 
-                                <div className={`p-6 rounded-3xl border-2 transition-all flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between ${shieldLevel === 2 ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/10 shadow-lg shadow-blue-500/10' : 'border-slate-100 dark:border-slate-800'}`}>
+                                <div className={`p-6 rounded-3xl border-2 transition-all flex flex-col sm:flex-row gap-6 items-start sm:items-center justify-between ${shieldLevel === 2 ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-900/10 shadow-lg shadow-emerald-500/10' : 'border-slate-100 dark:border-slate-800'}`}>
                                     <div className="flex gap-4">
-                                        <div className="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center shrink-0 shadow-inner"><ShieldAlert className="w-8 h-8" /></div>
+                                        <div className="w-14 h-14 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center shrink-0 shadow-inner"><ShieldAlert className="w-8 h-8" /></div>
                                         <div>
-                                            <h3 className="font-bold flex items-center gap-2 text-lg">{t('fatora_shield')} <Badge variant="outline" className="bg-blue-100 border-0 text-blue-700 font-bold px-3 py-0.5 rounded-full">{lang === 'ar' ? 'المستوى 2' : 'Level 2'}</Badge></h3>
+                                            <h3 className="font-bold flex items-center gap-2 text-lg">{t('fatora_shield')} <Badge variant="outline" className="bg-emerald-100 border-0 text-emerald-700 font-bold px-3 py-0.5 rounded-full">{lang === 'ar' ? 'المستوى 2' : 'Level 2'}</Badge></h3>
                                             <p className="text-sm text-slate-500 mt-1 max-w-sm leading-relaxed">{t('fatora_shield_desc')}</p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-6 w-full sm:w-auto justify-between border-t border-blue-100 sm:border-0 pt-4 sm:pt-0">
+                                    <div className="flex items-center gap-6 w-full sm:w-auto justify-between border-t border-emerald-100 sm:border-0 pt-4 sm:pt-0">
                                         <div className={isRTL ? 'text-left' : 'text-right'}>
                                             <div className="font-black text-xl text-slate-900 dark:text-white">{t('price_per_month').replace('{price}', shieldPricing.fatora)}</div>
                                         </div>
-                                        <Switch checked={shieldLevel === 2} onCheckedChange={(c) => setShieldLevel(c ? 2 : 1)} disabled={shieldLevel === 0} className="data-[state=checked]:bg-blue-600 scale-110" />
+                                        <Switch checked={shieldLevel === 2} onCheckedChange={(c) => setShieldLevel(c ? 2 : 1)} disabled={shieldLevel === 0} className="data-[state=checked]:bg-emerald-600 scale-110" />
                                     </div>
                                 </div>
                             </div>
@@ -672,7 +672,7 @@ export default function MerchantOnboarding() {
                                     <div className="bg-slate-50 dark:bg-slate-800/50 rounded-3xl p-6 border border-slate-100 dark:border-slate-800">
                                         <div className="flex justify-between items-center mb-6">
                                             <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center"><User className="w-6 h-6" /></div>
+                                                <div className="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-2xl flex items-center justify-center"><User className="w-6 h-6" /></div>
                                                 <div className={isRTL ? 'text-right' : 'text-left'}>
                                                     <p className="text-xs text-slate-500 uppercase tracking-wider font-bold">{t('active_tier')}</p>
                                                     <p className="font-bold text-slate-900 dark:text-white">Professional Account</p>
@@ -689,12 +689,12 @@ export default function MerchantOnboarding() {
                                             {shieldLevel > 0 && (
                                                 <div className="flex justify-between text-sm">
                                                     <span className="text-slate-500">{shieldLevel === 1 ? t('trust_shield') : t('fatora_shield')}</span>
-                                                    <span className="font-medium text-blue-600">{shieldLevel === 1 ? '20' : '50'} LYD</span>
+                                                    <span className="font-medium text-emerald-700">{shieldLevel === 1 ? '20' : '50'} LYD</span>
                                                 </div>
                                             )}
                                             <div className="flex justify-between items-center pt-4 border-t border-slate-200 dark:border-slate-700">
                                                 <span className="font-bold text-lg">{t('total_monthly')}</span>
-                                                <span className="font-black text-2xl text-blue-600">{total} LYD</span>
+                                                <span className="font-black text-2xl text-emerald-700">{total} LYD</span>
                                             </div>
                                         </div>
                                     </div>
@@ -715,20 +715,20 @@ export default function MerchantOnboarding() {
                                                 <div
                                                     key={gw.id}
                                                     onClick={() => setPaymentMethod(gw.id)}
-                                                    className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col gap-3 group ${paymentMethod === gw.id ? 'border-blue-600 bg-blue-50/30 dark:bg-blue-950/20' : 'border-slate-100 dark:border-slate-800 hover:border-slate-300'}`}
+                                                    className={`p-5 rounded-2xl border-2 cursor-pointer transition-all flex flex-col gap-3 group ${paymentMethod === gw.id ? 'border-emerald-600 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-slate-100 dark:border-slate-800 hover:border-slate-300'}`}
                                                 >
                                                     <div className="flex items-center justify-between">
-                                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${paymentMethod === gw.id ? 'bg-blue-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}>
+                                                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${paymentMethod === gw.id ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}`}>
                                                             {gw.type === 'manual' && <FileText className="w-6 h-6" />}
                                                             {gw.type === 'crypto' && <Wallet className="w-6 h-6" />}
                                                             {gw.type === 'api' && <CreditCard className="w-6 h-6" />}
                                                         </div>
-                                                        <div className={`w-5 h-5 rounded-full border-2 p-1 flex items-center justify-center ${paymentMethod === gw.id ? 'border-blue-600' : 'border-slate-300'}`}>
-                                                            {paymentMethod === gw.id && <div className="w-full h-full bg-blue-600 rounded-full" />}
+                                                        <div className={`w-5 h-5 rounded-full border-2 p-1 flex items-center justify-center ${paymentMethod === gw.id ? 'border-emerald-600' : 'border-slate-300'}`}>
+                                                            {paymentMethod === gw.id && <div className="w-full h-full bg-emerald-600 rounded-full" />}
                                                         </div>
                                                     </div>
                                                     <div>
-                                                        <span className={`font-bold block ${paymentMethod === gw.id ? 'text-blue-900 dark:text-blue-400' : 'text-slate-600'}`}>
+                                                        <span className={`font-bold block ${paymentMethod === gw.id ? 'text-emerald-900 dark:text-emerald-400' : 'text-slate-600'}`}>
                                                             {lang === 'ar' ? gw.name_ar : gw.name}
                                                         </span>
                                                         <span className="text-xs text-slate-400">{gw.currency}</span>
@@ -760,8 +760,8 @@ export default function MerchantOnboarding() {
                                                     <div
                                                         className={`border-2 border-dashed rounded-2xl p-6 text-center cursor-pointer transition-colors ${
                                                             receiptFile
-                                                                ? 'border-blue-400 bg-blue-50/50 dark:bg-blue-950/20'
-                                                                : 'border-slate-300 dark:border-slate-700 hover:border-blue-400 hover:bg-blue-50/30'
+                                                                ? 'border-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20'
+                                                                : 'border-slate-300 dark:border-slate-700 hover:border-emerald-400 hover:bg-emerald-50/30'
                                                         }`}
                                                         onClick={() => document.getElementById('receipt-upload').click()}
                                                     >
@@ -774,8 +774,8 @@ export default function MerchantOnboarding() {
                                                         />
                                                         {receiptFile ? (
                                                             <div className="flex items-center justify-center gap-3">
-                                                                <FileText className="w-5 h-5 text-blue-600 shrink-0" />
-                                                                <span className="font-medium text-blue-700 dark:text-blue-300 truncate max-w-[200px]">{receiptFile.name}</span>
+                                                                <FileText className="w-5 h-5 text-emerald-700 shrink-0" />
+                                                                <span className="font-medium text-emerald-700 dark:text-emerald-300 truncate max-w-[200px]">{receiptFile.name}</span>
                                                                 <button
                                                                     onClick={(e) => { e.stopPropagation(); setReceiptFile(null); }}
                                                                     className="text-red-400 hover:text-red-600 text-xs font-bold shrink-0"
@@ -829,10 +829,10 @@ export default function MerchantOnboarding() {
                                     })()}
 
                                     {paymentMethod === 'tlync_lyd' && (
-                                        <div className="bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-5 text-center">
-                                            <h4 className="font-bold text-blue-800 dark:text-blue-400 text-sm mb-2">Tlync Online Payment</h4>
+                                        <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-5 text-center">
+                                            <h4 className="font-bold text-emerald-800 dark:text-emerald-400 text-sm mb-2">Tlync Online Payment</h4>
                                             <p className="text-sm text-slate-500">You will be redirected to Tlync's secure payment page after submitting.</p>
-                                            <p className="text-xs text-blue-500 mt-2 italic">Integration pending — gateway is not yet active.</p>
+                                            <p className="text-xs text-emerald-600 mt-2 italic">Integration pending — gateway is not yet active.</p>
                                         </div>
                                     )}
                                         </>
@@ -841,7 +841,7 @@ export default function MerchantOnboarding() {
 
                                 <div className="lg:col-span-2">
                                     <div className="bg-slate-900 text-white rounded-3xl p-8 sticky top-0 shadow-2xl overflow-hidden group">
-                                        <div className="absolute top-0 right-0 w-32 h-32 bg-blue-600/20 blur-3xl rounded-full -mr-16 -mt-16 group-hover:bg-blue-600/40 transition-colors duration-700"></div>
+                                        <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-600/20 blur-3xl rounded-full -mr-16 -mt-16 group-hover:bg-emerald-600/40 transition-colors duration-700"></div>
                                         <h3 className="text-xl font-bold mb-4 relative z-10">{t('ready')}</h3>
                                         <p className="text-slate-400 text-sm mb-8 leading-relaxed relative z-10">
                                             {paymentMethod === 'online' ? t('online_desc') : t('manual_desc')}
@@ -857,19 +857,19 @@ export default function MerchantOnboarding() {
                                                 required
                                                 checked={agreedToTerms}
                                                 onChange={(e) => setAgreedToTerms(e.target.checked)}
-                                                className="mt-0.5 w-4 h-4 rounded border-slate-400 text-blue-500 focus:ring-blue-500 shrink-0"
+                                                className="mt-0.5 w-4 h-4 rounded border-slate-400 text-emerald-600 focus:ring-emerald-500 shrink-0"
                                             />
                                             <span className="leading-relaxed">
                                                 {lang === 'ar'
-                                                    ? <>أقرّ بالموافقة على <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-semibold">سياسة الخصوصية</a> وإرشادات التجار. <span className="text-red-400">*</span></>
-                                                    : <>I agree to Tagdeer <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-semibold">Terms of Service</a>, <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline font-semibold">Privacy Policy</a>, and Merchant Guidelines. <span className="text-red-400">*</span></>
+                                                    ? <>أقرّ بالموافقة على <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-500 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-500 hover:underline font-semibold">سياسة الخصوصية</a> وإرشادات التجار. <span className="text-red-400">*</span></>
+                                                    : <>I agree to Tagdeer <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-500 hover:underline font-semibold">Terms of Service</a>, <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-500 hover:underline font-semibold">Privacy Policy</a>, and Merchant Guidelines. <span className="text-red-400">*</span></>
                                                 }
                                             </span>
                                         </label>
 
                                         <Button
                                             size="lg"
-                                            className="w-full rounded-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-6 text-lg shadow-xl shadow-blue-500/20 active:scale-95 transition-all relative z-10 disabled:opacity-50"
+                                            className="w-full rounded-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-6 text-lg shadow-xl shadow-emerald-500/20 active:scale-95 transition-all relative z-10 disabled:opacity-50"
                                             onClick={submitOrder}
                                             disabled={isSubmitting || !agreedToTerms}
                                         >

@@ -14,7 +14,7 @@ import { calculateTier } from '@/context/helpers/gamification';
 export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang, logout, router }) {
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8">
-            <div className="bg-blue-800 p-6 sm:p-10 text-white flex flex-col relative overflow-hidden">
+            <div className="bg-emerald-800 p-6 sm:p-10 text-white flex flex-col relative overflow-hidden">
                 {/* Decorative background element */}
                 <div className="absolute top-0 right-0 -mt-10 -mr-10 opacity-10 pointer-events-none">
                     <BadgeCheck className="w-64 h-64" />
@@ -49,20 +49,20 @@ export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang,
                     </div>
 
                     <div className="flex flex-col items-center sm:items-start flex-grow text-center sm:text-start">
-                        <div className="flex items-center gap-2 bg-blue-900/50 px-3 py-1 rounded-full text-sm font-medium mb-3 backdrop-blur-sm">
+                        <div className="flex items-center gap-2 bg-emerald-900/50 px-3 py-1 rounded-full text-sm font-medium mb-3 backdrop-blur-sm">
                             <BadgeCheck className="w-4 h-4 text-emerald-400" />
                             <span>{calculateTier(user.gader, lang, progressInfo?.thresholds, progressInfo?.currentTier || user.vipTier).name}</span>
                         </div>
                         <h1 className="text-3xl font-bold mb-1 font-mono tracking-wider">{user.full_name}</h1>
-                        <p className="text-blue-200 text-lg mb-4">{t('member_since') || 'Member since 2026'}</p>
+                        <p className="text-emerald-200 text-lg mb-4">{t('member_since') || 'Member since 2026'}</p>
 
                         <div className="flex gap-6 mt-auto">
                             <div className="flex flex-col">
-                                <span className="text-sm text-blue-200 uppercase tracking-wider font-semibold">{t('gader_points') || 'Gader Points'}</span>
+                                <span className="text-sm text-emerald-200 uppercase tracking-wider font-semibold">{t('gader_points') || 'Gader Points'}</span>
                                 <span className="text-3xl font-bold text-amber-300">{user.gader}</span>
                             </div>
                             <div className="flex flex-col">
-                                <span className="text-sm text-blue-200 uppercase tracking-wider font-semibold">{t('logs') || 'Logs'}</span>
+                                <span className="text-sm text-emerald-200 uppercase tracking-wider font-semibold">{t('logs') || 'Logs'}</span>
                                 <span className="text-3xl font-bold">{displayLogs.length}</span>
                             </div>
                         </div>

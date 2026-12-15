@@ -68,7 +68,7 @@ export default function PlatformSettings() {
     if (loading) {
         return (
             <div className="flex justify-center py-8">
-                <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent" />
+                <div className="animate-spin rounded-full h-6 w-6 border-2 border-emerald-600 border-t-transparent" />
             </div>
         );
     }
@@ -79,7 +79,7 @@ export default function PlatformSettings() {
                 <h3 className="text-lg font-bold text-slate-900">Platform Settings</h3>
                 <button
                     onClick={() => setShowAdd(!showAdd)}
-                    className="px-3 py-1.5 text-xs font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                    className="px-3 py-1.5 text-xs font-medium bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors"
                 >
                     + Add Key
                 </button>
@@ -119,7 +119,7 @@ export default function PlatformSettings() {
                                             value={val ?? ''}
                                             onChange={(e) => setConfigs(prev => ({ ...prev, [schema.key]: Number(e.target.value) }))}
                                             onBlur={(e) => handleSave(schema.key, Number(e.target.value))}
-                                            className="w-24 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-right outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="w-24 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm text-right outline-none focus:ring-2 focus:ring-emerald-500"
                                         />
                                     ) : schema.type === 'json' ? (
                                         <div className="flex items-center gap-2">
@@ -148,7 +148,7 @@ export default function PlatformSettings() {
                                             value={val ?? ''}
                                             onChange={(e) => setConfigs(prev => ({ ...prev, [schema.key]: e.target.value }))}
                                             onBlur={(e) => handleSave(schema.key, e.target.value)}
-                                            className="w-48 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                                            className="w-48 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-emerald-500"
                                             placeholder="Not set"
                                         />
                                     )}
@@ -179,26 +179,26 @@ export default function PlatformSettings() {
 
             {/* Add Custom Key */}
             {showAdd && (
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-3 animate-in slide-in-from-top-2">
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3 animate-in slide-in-from-top-2">
                     <div className="grid grid-cols-2 gap-3">
                         <input
                             type="text"
                             value={newKey}
                             onChange={(e) => setNewKey(e.target.value)}
                             placeholder="Key name"
-                            className="px-3 py-2 border border-blue-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="px-3 py-2 border border-emerald-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-emerald-500"
                         />
                         <input
                             type="text"
                             value={newValue}
                             onChange={(e) => setNewValue(e.target.value)}
                             placeholder="Value (text or JSON)"
-                            className="px-3 py-2 border border-blue-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                            className="px-3 py-2 border border-emerald-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-emerald-500"
                         />
                     </div>
                     <button
                         onClick={handleAddCustom}
-                        className="px-4 py-2 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700"
+                        className="px-4 py-2 bg-emerald-600 text-white text-xs font-medium rounded-lg hover:bg-emerald-700"
                     >
                         Save Key
                     </button>
