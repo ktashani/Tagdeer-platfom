@@ -111,7 +111,7 @@ export default async function RegionCategoryDiscoverHubPage({ params, searchPara
         let query = supabase
             .from('storefronts')
             .select(
-                'slug, description, seo_metadata, businesses!inner ( id, name, region, neighborhood, category, display_score, recommends, complains, is_shielded )'
+                'slug, description, seo_metadata, businesses!inner ( id, name, region, neighborhood, category, display_score, recommends, complains, is_shielded, claimed_by )'
             )
             .eq('status', 'published')
             .in('businesses.category', category.dbValues)

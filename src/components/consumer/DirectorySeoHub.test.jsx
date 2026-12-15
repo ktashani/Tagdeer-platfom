@@ -28,6 +28,7 @@ describe('DirectorySeoHub SSR SEO Component', () => {
                             recommends: 10,
                             complains: 1,
                             is_shielded: true,
+                            claimed_by: 'owner-1',
                         },
                     },
                 ]}
@@ -46,6 +47,35 @@ describe('DirectorySeoHub SSR SEO Component', () => {
         expect(ldScripts.length).toBe(2);
         expect(ldScripts[0].textContent).toContain('BreadcrumbList');
         expect(ldScripts[1].textContent).toContain('ItemList');
+    });
+
+    it('shows an unclaimed business held at 70 as 70%+', () => {
+        const region = resolveRegionBySlug('tripoli');
+        render(
+            <DirectorySeoHub
+                region={region}
+                lang="en"
+                storefronts={[
+                    {
+                        slug: 'unclaimed-cafe-tripoli',
+                        description: 'A cafe.',
+                        seo_metadata: {},
+                        businesses: {
+                            id: 'biz-unclaimed',
+                            name: 'Unclaimed Cafe',
+                            region: 'Tripoli',
+                            category: 'Café & Restaurants',
+                            display_score: 70,
+                            recommends: 20,
+                            complains: 0,
+                            is_shielded: false,
+                            claimed_by: null,
+                        },
+                    },
+                ]}
+            />
+        );
+        expect(screen.getByText('70%+')).toBeInTheDocument();
     });
 
     it('renders only neighborhood (no redundant city) on city hubs, and neighborhood + city on nationwide hub', () => {

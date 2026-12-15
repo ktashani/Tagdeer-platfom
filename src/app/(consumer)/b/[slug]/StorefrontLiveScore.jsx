@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
 import StorefrontLogEntries from './StorefrontLogEntries';
+import { formatGaderPercent } from '@/lib/gaderScore';
 
 /**
  * StorefrontLiveScore — Client component for real-time Gader Index + community logs.
@@ -93,8 +94,8 @@ export default function StorefrontLiveScore({
             ? Math.round(((business.recommends || 0) / totalVotes) * 100)
             : null;
 
-    const trustScore = gaderScore != null ? `${gaderScore}%` : 'N/A';
-    const complainPercent = gaderScore != null && totalVotes > 0 ? `${100 - gaderScore}%` : '0%';
+    // Unclaimed businesses are held at 70 by the database, so 70 shows as "70%+".
+    const trustScore = formatGaderPercent(gaderScore, !!business.claimed_by) ?? 'N/A';
     const greenWidth = gaderScore != null ? Math.max(gaderScore, 8) : 50;
     const redWidth = gaderScore != null ? Math.max(100 - gaderScore, 8) : 50;
 
@@ -124,9 +125,12 @@ export default function StorefrontLiveScore({
                         </span>
                     ) : (
                         <div className="flex items-center gap-1.5 text-sm font-bold">
-                            <span className="text-green-600 dark:text-green-400">{trustScore}</span>
-                            <span className="text-slate-300 dark:text-slate-600">/</span>
-                            <span className="text-red-500 dark:text-red-400">{complainPercent}</span>
+                            <span
+                                className={gaderScore >= 50 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'}
+                                dir="ltr"
+                            >
+                                {trustScore}
+                            </span>
                         </div>
                     )}
                 </div>
