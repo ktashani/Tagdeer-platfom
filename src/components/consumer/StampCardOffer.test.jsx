@@ -5,11 +5,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const mockRpc = vi.fn();
 const mockLogin = vi.fn();
 const mockToast = vi.fn();
+// One stable client, like the real context, so effects keyed on it don't refetch every render.
+const mockSupabase = { rpc: (...args) => mockRpc(...args) };
 let mockUser = { id: 'u1' };
 
 vi.mock('@/context/TagdeerContext', () => ({
     useTagdeer: () => ({
-        supabase: { rpc: mockRpc },
+        supabase: mockSupabase,
         user: mockUser,
         setShowLoginModal: mockLogin,
         showToast: mockToast,
@@ -51,9 +53,9 @@ describe('StampCardOffer', () => {
         expect(screen.getByTestId('stamp-card-offer')).toHaveTextContent('Starts with 1 free stamp, so 5 visits to go.');
 
         fireEvent.click(screen.getByTestId('stamp-offer-collect-p1'));
-        await waitFor(() => expect(screen.getByTestId('stamp-offer-saved-p1')).toHaveTextContent('In your wallet'));
+        await waitFor(() => expect(screen.getByTestId('stamp-offer-saved-p1')).toHaveTextContent('In My coupons'));
         expect(mockRpc).toHaveBeenCalledWith('collect_stamp_card', { p_program_id: 'p1' });
-        expect(screen.getByText('Open my wallet')).toHaveAttribute('href', '/wallet');
+        expect(screen.getByText('Open My coupons')).toHaveAttribute('href', '/wallet');
     });
 
     it('asks visitors to sign in first', async () => {

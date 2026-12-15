@@ -14,7 +14,7 @@ function rewardText(p, isAr) {
 
 /**
  * L1c: the stamp cards a business offers, on its public page. A member can
- * save a card to their wallet before visiting; the first Gader Pass scan at
+ * save a card to My coupons before visiting; the first Gader Pass scan at
  * the business starts it. Visitors are asked to sign in first.
  */
 export default function StampCardOffer({ businessId, isRTL = true }) {
@@ -48,7 +48,7 @@ export default function StampCardOffer({ businessId, isRTL = true }) {
                 return;
             }
             setPrograms((prev) => prev.map((p) => (p.program_id === program.program_id ? { ...p, my_state: data.state } : p)));
-            showToast?.(isAr ? 'أُضيفت البطاقة إلى محفظتك.' : 'Card added to your wallet.');
+            showToast?.(isAr ? 'أُضيفت البطاقة إلى كوبوناتي.' : 'Card added to My coupons.');
         } finally {
             setBusy(null);
         }
@@ -88,7 +88,7 @@ export default function StampCardOffer({ businessId, isRTL = true }) {
                             ) : p.my_state === 'saved' ? (
                                 <span className="text-sm font-semibold text-emerald-700 flex items-center gap-1" data-testid={`stamp-offer-saved-${p.program_id}`}>
                                     <Check className="w-4 h-4" aria-hidden="true" />
-                                    {isAr ? 'في محفظتك' : 'In your wallet'}
+                                    {isAr ? 'في كوبوناتي' : 'In My coupons'}
                                 </span>
                             ) : (
                                 <button
@@ -98,12 +98,12 @@ export default function StampCardOffer({ businessId, isRTL = true }) {
                                     className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold disabled:opacity-60"
                                     data-testid={`stamp-offer-collect-${p.program_id}`}
                                 >
-                                    {isAr ? 'أضفها إلى محفظتي' : 'Add to my wallet'}
+                                    {isAr ? 'أضفها إلى كوبوناتي' : 'Add to My coupons'}
                                 </button>
                             )}
                             {p.my_state && (
                                 <Link href="/wallet" className="text-xs font-semibold text-slate-600 underline">
-                                    {isAr ? 'افتح محفظتي' : 'Open my wallet'}
+                                    {isAr ? 'افتح كوبوناتي' : 'Open My coupons'}
                                 </Link>
                             )}
                         </div>

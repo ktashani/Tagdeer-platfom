@@ -208,7 +208,7 @@ export default function StampCardsSection({ supabase, userId, lang = 'ar' }) {
                                     className="mt-2 text-xs font-semibold text-slate-500 underline"
                                     data-testid={`stamp-card-remove-${card.id}`}
                                 >
-                                    {isAr ? 'إزالة من محفظتي' : 'Remove from my wallet'}
+                                    {isAr ? 'إزالة من كوبوناتي' : 'Remove from My coupons'}
                                 </button>
                             )}
                             {daysText && (
