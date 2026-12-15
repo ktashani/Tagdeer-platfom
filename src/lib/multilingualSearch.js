@@ -142,14 +142,14 @@ const CITY_WORDS = {
 
 // Words that carry no meaning for the search ("best cafe in Tripoli").
 const FILLER_WORDS = [
-    'in', 'at', 'near', 'nearby', 'best', 'top', 'the', 'a', 'an', 'of', 'for', 'and', 'cheap',
-    'en', 'iyi', 'en iyi', 'yakın', 'yakınımda', 'ucuz', 've', 'de', 'da', 'te', 'ta',
+    'in', 'at', 'near', 'nearby', 'near me', 'me', 'around', 'best', 'top', 'good', 'the', 'a', 'an', 'of', 'for', 'and', 'cheap', 'open now',
+    'en', 'iyi', 'en iyi', 'yakın', 'yakınımda', 'yakınımdaki', 'ucuz', 've', 'de', 'da', 'te', 'ta',
     'le', 'la', 'les', 'du', 'des', 'meilleur', 'meilleure', 'a', 'à',
     'il', 'lo', 'di', 'il migliore', 'migliore', 'vicino',
     'der', 'die', 'das', 'bester', 'beste', 'besten',
     'el', 'los', 'las', 'mejor', 'cerca',
     'libya', 'libye', 'libia', 'libyen', 'libyan', 'ليبيا',
-    'في', 'افضل', 'أفضل', 'احسن', 'أحسن', 'قريب', 'رخيص',
+    'في', 'افضل', 'أفضل', 'احسن', 'أحسن', 'قريب', 'قريب مني', 'مني', 'رخيص',
 ];
 
 function buildPhrases(map) {

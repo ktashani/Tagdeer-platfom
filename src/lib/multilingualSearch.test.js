@@ -104,6 +104,14 @@ describe('businessMatchesQuery', () => {
         expect(search('qwerty')).toEqual([]);
     });
 
+    it('general searches like "Libya cafes" list that whole category', () => {
+        expect(search('Libya cafes')).toEqual([1, 7]);
+        expect(search('ليبيا مقاهي')).toEqual([1, 7]);
+        expect(search('Libya kafeler')).toEqual([1, 7]);
+        expect(search('restaurants near me')).toEqual([1, 7]);
+        expect(search('Libya hotels')).toEqual([6]);
+    });
+
     it('a city word alone lists that city', () => {
         expect(search('Trablus')).toEqual([1, 4, 5, 6]);
         expect(search('Misurata')).toEqual([3]);
