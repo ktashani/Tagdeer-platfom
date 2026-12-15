@@ -50,6 +50,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
+| U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **In review** (2026-12-15) | `claude/home-ux-slow-network` | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -59,6 +60,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -112,6 +114,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (U2 home page + slow networks) · Claude (Tagdeer channel thread, UI/UX task):** home page reordered so real businesses (server-built from published storefronts) sit right under the search, with category shortcuts; three merchant/Trust Engine banners merged into one; guide cards say "اقرأ الدليل"; blog cut to 3 stories with WebP copies (`scripts/build-cover-thumbs.py`, `public/images/covers/`). `src/lib/homeContent.js` builds the cards on the server so `libyaBlog.js`/`libyaGuides.js` no longer ship in the home JS. Branch `claude/home-ux-slow-network`. Next steps (BusinessDataProvider on every page, sw.js page caching, install banner timing) listed in the release note; sw.js and the install banner belong to the PWA work.
 - **2026-12-15 (W2 Merchant & Admin Mobile PWA) · Antigravity (`5694cc32`):**
   - Built Admin PWA installability (`public/admin.webmanifest`, 5 distinct dark-slate/emerald `ADMIN` PNG icons in `public/icons/admin-*.png`, `AdminLayout` metadata + `AdminShell` mounting `ServiceWorkerRegister`, `InstallPrompt`, and `AdminBottomNav`, plus `InstallAppButton` in `AdminTopNav`). Enabled `/sw.js` registration on `admin.*` in `ServiceWorkerRegister.jsx` while keeping push subscription sync restricted to `public`/`merchant`.
   - Built mobile bottom tab bars (`AdminBottomNav.jsx`, `MerchantBottomNav.jsx`) with categorized "All Admin Views" / "Merchant Tools" bottom sheets, live operational counts, mobile Store Switcher and live `useNotifications` Bell in `merchant/TopNav.jsx`, and mobile-friendly layouts across `/admin`, `/admin/requests`, `/admin/businesses`, `/admin/users`, `/admin/financials`, and `/admin/settings`.
