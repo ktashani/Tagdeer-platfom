@@ -12,6 +12,10 @@ vi.mock('@/context/TagdeerContext', () => ({
     })
 }));
 
+vi.mock('@/hooks/usePlatformConfig', () => ({
+    usePlatformConfig: () => ({ minGaderForRewards: 500 }),
+}));
+
 // Mock ResizeObserver for jsdom
 global.ResizeObserver = class ResizeObserver {
     observe() {}
@@ -38,6 +42,7 @@ describe('PlatformHelp Component', () => {
         // Consumer specific cards should be visible
         expect(screen.getByText('Your Gader and coupons')).toBeDefined();
         expect(screen.getByText('QR Code Scanning')).toBeDefined();
+        expect(screen.getByText(/you need at least 500 Gader/)).toBeDefined();
         expect(screen.getByText('Fair Use & Platform Integrity')).toBeDefined();
         expect(screen.getByText('Evaluation (Tagdeer) Rules')).toBeDefined();
 

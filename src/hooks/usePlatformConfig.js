@@ -3,6 +3,13 @@
 import { useState, useEffect } from 'react';
 import { useSupabase } from './useSupabase';
 import { DEFAULT_VIP_THRESHOLDS } from '@/context/helpers/gamification';
+import { DEFAULT_MIN_GADER_FOR_REWARDS } from '@/lib/couponEngine';
+
+/** platform_config.min_gader_for_rewards as a whole number, or the default. */
+export function parseMinGader(value) {
+    const n = Number(typeof value === 'string' ? value.replace(/"/g, '') : value);
+    return Number.isFinite(n) && n >= 0 && value !== null && value !== '' ? Math.floor(n) : DEFAULT_MIN_GADER_FOR_REWARDS;
+}
 
 export function usePlatformConfig() {
     const { supabase } = useSupabase();
@@ -12,6 +19,7 @@ export function usePlatformConfig() {
         shieldPricing: { trust: 20, fatora: 50 },
         tierPricing: [],
         vipThresholds: DEFAULT_VIP_THRESHOLDS,
+        minGaderForRewards: DEFAULT_MIN_GADER_FOR_REWARDS,
         adminRoles: ['super_admin', 'admin', 'assistant_admin', 'support_agent'],
         loading: true,
         error: null
@@ -43,6 +51,7 @@ export function usePlatformConfig() {
                         if (row.key === 'categories') acc.categories = row.value;
                         if (row.key === 'regions') acc.regions = row.value;
                         if (row.key === 'admin_roles') acc.adminRoles = row.value;
+                        if (row.key === 'min_gader_for_rewards') acc.minGaderForRewards = parseMinGader(row.value);
                         return acc;
                     }, {});
 
