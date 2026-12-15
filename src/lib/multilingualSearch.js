@@ -64,7 +64,7 @@ const CATEGORY_WORDS = {
         'hospital', 'hastane', 'hôpital', 'ospedale', 'krankenhaus', 'clinic', 'klinik', 'clinique', 'clinica',
         'doctor', 'doktor', 'médecin', 'arzt', 'medico', 'dentist', 'dişçi', 'diş hekimi', 'dentiste', 'zahnarzt', 'dentista',
         'pharmacy', 'eczane', 'pharmacie', 'farmacia', 'apotheke', 'sağlık', 'health', 'santé', 'laboratory', 'laboratuvar', 'lab',
-        'مستشفى', 'مستشفيات', 'طبيب اسنان', 'دكتور اسنان', 'تحليل', 'مصحة', 'مصحات', 'عيادة', 'عيادات', 'صيدلية', 'صيدليات', 'طبيب', 'دكتور', 'اسنان', 'أسنان', 'مختبر', 'تحاليل',
+        'مستشفى', 'مستشفيات', 'سبيتار', 'سبيطار', 'طبيب اسنان', 'دكتور اسنان', 'تحليل', 'مصحة', 'مصحات', 'عيادة', 'عيادات', 'صيدلية', 'صيدليات', 'طبيب', 'دكتور', 'اسنان', 'أسنان', 'مختبر', 'تحاليل',
     ],
     telecom: [
         'telecom', 'telekom', 'internet', 'fiber', 'fibre', 'mobile', 'mobil', 'sim card', 'sim kart', 'gsm', 'wifi', 'data package', 'paket',
@@ -87,12 +87,12 @@ const CATEGORY_WORDS = {
         'mall', 'avm', 'alışveriş merkezi', 'shopping', 'alışveriş', 'store', 'shop', 'mağaza', 'boutique', 'negozio', 'geschäft', 'tienda',
         'supermarket', 'süpermarket', 'market', 'supermarché', 'supermercato', 'supermercado',
         'electronics', 'elektronik', 'électronique', 'elettronica', 'clothes', 'giyim', 'vêtements', 'abbigliamento', 'kleidung', 'ropa', 'fashion', 'moda',
-        'مول', 'مولات', 'متجر', 'متاجر', 'محل', 'محلات', 'حانوت', 'حوانيت', 'ماركت', 'سوبر ماركت', 'بوتيك', 'سوق', 'سوبرماركت', 'ملابس', 'الكترونيات', 'إلكترونيات', 'تسوق',
+        'مول', 'مولات', 'متجر', 'متاجر', 'محل', 'محلات', 'حانوت', 'حوانيت', 'سبيزا', 'ماركت', 'سوبر ماركت', 'بوتيك', 'سوق', 'سوبرماركت', 'ملابس', 'الكترونيات', 'إلكترونيات', 'تسوق',
     ],
     automotive: [
         'car repair', 'mechanic', 'garage', 'garaj', 'oto tamir', 'oto servis', 'tamirci', 'sanayi', 'mécanicien', 'meccanico', 'werkstatt', 'taller',
         'tyre', 'tire', 'tires', 'lastik', 'pneu', 'car wash', 'oto yıkama',
-        'ميكانيكي', 'ميكانيك', 'ميكانيكا', 'صيانة سيارات', 'ورشة', 'ورش', 'دهان سيارات', 'كهرباء سيارات', 'اطارات', 'إطارات', 'غسيل سيارات',
+        'ميكانيكي', 'ميكانيك', 'ميكانيكا', 'قوما', 'قومة', 'جمويستي', 'صيانة سيارات', 'ورشة', 'ورش', 'دهان سيارات', 'كهرباء سيارات', 'اطارات', 'إطارات', 'غسيل سيارات',
     ],
     education: [
         'school', 'schools', 'okul', 'école', 'scuola', 'schule', 'escuela', 'university', 'üniversite', 'université', 'università', 'universität', 'universidad',

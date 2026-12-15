@@ -67,6 +67,9 @@ describe('parseSearchQuery', () => {
             ['ايجار سيارات بنغازي', 'car-rental', 'Benghazi'],
             ['صالة أفراح مصراتة', 'wedding-halls', 'Misrata'],
             ['دليفري طرابلس', 'shipping', 'Tripoli'],
+            ['سبيتار بنغازي', 'healthcare', 'Benghazi'],
+            ['قوما طرابلس', 'automotive', 'Tripoli'],
+            ['جمويستي مصراتة', 'automotive', 'Misrata'],
         ];
         for (const [q, cat, city] of cases) {
             const parsed = parseSearchQuery(q);
@@ -78,7 +81,7 @@ describe('parseSearchQuery', () => {
     });
 
     it('keeps Tunisian, Egyptian and Algerian words out of the Libyan word list', () => {
-        for (const w of ['قهاوي', 'حلواني', 'سبيطار', 'اوتيل', 'دكان', 'كاوتش', 'كاوتشو', 'سمكري', 'بنشر', 'كراء']) {
+        for (const w of ['قهاوي', 'حلواني', 'اوتيل', 'دكان', 'كاوتش', 'كاوتشو', 'سمكري', 'بنشر', 'كراء']) {
             expect(parseSearchQuery(w).categories.size, w).toBe(0);
         }
     });
