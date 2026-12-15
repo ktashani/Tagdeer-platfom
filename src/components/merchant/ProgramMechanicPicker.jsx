@@ -52,7 +52,7 @@ export default function ProgramMechanicPicker({
                                 mechanic: m,
                                 ...(m === 'tier_perk' && !PERK_TIERS.includes(targetTier) ? { targetTier: 'GOLD_ONLY' } : {}),
                             })}
-                            className={`p-3 text-sm rounded-lg border-2 text-start transition-all disabled:opacity-60 disabled:cursor-not-allowed ${selected ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-800 dark:text-blue-300' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}
+                            className={`p-3 text-sm rounded-lg border-2 text-start transition-all disabled:opacity-60 disabled:cursor-not-allowed ${selected ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-800 dark:text-emerald-300' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}
                         >
                             <span className="font-semibold flex items-center gap-1">
                                 {mechanicLabel(m, lang)}

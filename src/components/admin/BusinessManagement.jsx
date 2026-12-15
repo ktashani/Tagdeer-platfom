@@ -105,7 +105,7 @@ export default function BusinessManagement() {
                         value={search}
                         onChange={(e) => { setSearch(e.target.value); setPage(0); }}
                         placeholder="Search business name..."
-                        className="flex-1 sm:w-56 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                        className="flex-1 sm:w-56 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-emerald-500"
                     />
                     <select
                         value={filterClaimed}
@@ -121,7 +121,7 @@ export default function BusinessManagement() {
 
             {loading && (
                 <div className="flex justify-center py-8">
-                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent" />
+                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-emerald-600 border-t-transparent" />
                 </div>
             )}
 
@@ -145,7 +145,7 @@ export default function BusinessManagement() {
                                         <div className="text-xs text-slate-400">{biz.phone || biz.id.slice(0, 8)}</div>
                                     </td>
                                     <td className="px-4 py-3">
-                                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
+                                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
                                             {biz.category || '—'}
                                         </span>
                                     </td>
@@ -166,7 +166,7 @@ export default function BusinessManagement() {
                                         <div className="flex items-center justify-end gap-1.5">
                                             <button
                                                 onClick={() => setEditingBiz({ ...biz })}
-                                                className="px-2.5 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-md hover:bg-blue-100"
+                                                className="px-2.5 py-1 text-xs font-medium bg-emerald-50 text-emerald-700 rounded-md hover:bg-emerald-100"
                                             >
                                                 Edit
                                             </button>
@@ -266,7 +266,7 @@ export default function BusinessManagement() {
                             <button
                                 onClick={handleSaveEdit}
                                 disabled={actionLoading === editingBiz.id}
-                                className="flex-1 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                                className="flex-1 py-2.5 text-sm font-medium text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 disabled:opacity-50"
                             >
                                 Save
                             </button>

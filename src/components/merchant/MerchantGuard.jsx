@@ -181,7 +181,7 @@ export default function MerchantGuard({ children }) {
     if (loading || checkingSub || !isAuthorized) {
         return (
             <div className="flex h-screen w-full items-center justify-center bg-[#F8F9FB]">
-                <Loader2 className="h-8 w-8 animate-spin border-blue-600" />
+                <Loader2 className="h-8 w-8 animate-spin border-emerald-600" />
             </div>
         )
     }

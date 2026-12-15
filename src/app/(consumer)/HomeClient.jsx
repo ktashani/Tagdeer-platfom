@@ -77,13 +77,13 @@ export default function HomePage({ topBusinesses = [], categoryShortcuts = [], b
     const reasons = [
         {
             icon: HeartHandshake,
-            tone: 'bg-blue-100 text-blue-700',
+            tone: 'bg-emerald-100 text-emerald-700',
             title: ar ? 'مساعدة الآخرين' : 'Help others',
             text: ar ? 'تجربتك ترشد غيرك لاختيار أفضل وتدعم الأنشطة التي تستحق.' : 'Your experience helps others choose well and supports businesses that deserve it.',
         },
         {
             icon: ThumbsUp,
-            tone: 'bg-blue-100 text-blue-700',
+            tone: 'bg-emerald-100 text-emerald-700',
             title: ar ? 'تحسين مستوى الخدمة' : 'Better service',
             text: ar ? 'التقدير الحقيقي يعطي أصحاب الأعمال صورة واضحة عن أدائهم.' : 'Real Tagdeer gives business owners a clear picture of how they are doing.',
         },
@@ -244,7 +244,7 @@ export default function HomePage({ topBusinesses = [], categoryShortcuts = [], b
             <section className="py-12 sm:py-16 bg-white border-t border-slate-100" dir={isRTL ? 'rtl' : 'ltr'} aria-labelledby="home-why-heading">
                 <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-8">
-                        <h2 id="home-why-heading" className="text-2xl sm:text-3xl font-bold text-blue-900 mb-2">{t('how_it_works')}</h2>
+                        <h2 id="home-why-heading" className="text-2xl sm:text-3xl font-bold text-emerald-900 mb-2">{t('how_it_works')}</h2>
                         <p className="text-base text-slate-600 max-w-2xl mx-auto">{t('how_subtitle')}</p>
                     </div>
                     <ul className="grid md:grid-cols-3 gap-4 sm:gap-6">
@@ -261,7 +261,7 @@ export default function HomePage({ topBusinesses = [], categoryShortcuts = [], b
                         ))}
                     </ul>
                     <div className="text-center mt-6">
-                        <Link href="/about#trust-engine" className="inline-flex items-center gap-1.5 text-sm font-bold text-blue-700 hover:underline">
+                        <Link href="/about#trust-engine" className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline">
                             <ShieldCheck className="w-4 h-4" aria-hidden="true" />
                             <span>{ar ? 'كيف يعمل نظام تقدير؟' : 'How Tagdeer works'}</span>
                             <DirArrow className="w-4 h-4" aria-hidden="true" />
@@ -321,14 +321,14 @@ export default function HomePage({ topBusinesses = [], categoryShortcuts = [], b
 
             {/* 7. One merchant section (was three banners) */}
             <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12" dir={isRTL ? 'rtl' : 'ltr'} aria-labelledby="home-merchant-heading">
-                <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-blue-900 p-6 sm:p-10 text-white">
+                <div className="rounded-3xl bg-gradient-to-br from-slate-900 to-emerald-900 p-6 sm:p-10 text-white">
                     <div className="flex flex-col md:flex-row md:items-center gap-6">
                         <div className="flex-1 space-y-3">
                             <p className="text-xs font-bold text-green-300">{ar ? 'لأصحاب الأعمال' : 'For business owners'}</p>
                             <h2 id="home-merchant-heading" className="text-2xl sm:text-3xl font-extrabold">
                                 {ar ? 'نمّي نشاطك مع تقدير' : 'Grow your business with Tagdeer'}
                             </h2>
-                            <p className="text-blue-100 leading-relaxed">
+                            <p className="text-emerald-100 leading-relaxed">
                                 {ar
                                     ? 'اعرف رأي زبائنك الحقيقي وزد ولاءهم بالكوبونات. قريباً: درع التقدير يوقف التصويت المجهول ويشترط إرفاق الفاتورة.'
                                     : 'See what your customers really think and grow loyalty with coupons. Coming soon: the Tagdeer Shield stops anonymous votes and asks for a receipt.'}

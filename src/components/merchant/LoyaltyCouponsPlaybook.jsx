@@ -109,7 +109,7 @@ export default function LoyaltyCouponsPlaybook({
         <section
             dir={isRTL ? 'rtl' : 'ltr'}
             aria-labelledby="loyalty-playbook-heading"
-            className="rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/50 shadow-sm overflow-hidden"
+            className="rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-emerald-50 dark:from-slate-900 dark:via-slate-900 dark:to-emerald-950/30 border border-emerald-200/80 dark:border-emerald-900/50 shadow-sm overflow-hidden"
         >
             {/* Header Bar */}
             <div className="p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-emerald-100 dark:border-slate-800">

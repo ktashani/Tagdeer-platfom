@@ -144,7 +144,7 @@ export default function TopNav() {
                 <div className="font-bold text-lg tracking-tight hidden sm:flex items-center gap-2 text-white">
                     Tagdeer <span className="font-normal text-slate-400">Merchant</span>
                     {subTier !== 'Free' && (
-                        <Badge variant="outline" className={`ms-1 text-xs h-5 ${subTier === 'Enterprise' ? 'border-purple-500 text-purple-400 bg-purple-500/10' : 'border-blue-500 text-blue-400 bg-blue-500/10'}`}>
+                        <Badge variant="outline" className={`ms-1 text-xs h-5 ${subTier === 'Enterprise' ? 'border-purple-500 text-purple-400 bg-purple-500/10' : 'border-emerald-500 text-emerald-500 bg-emerald-500/10'}`}>
                             {subTier}
                         </Badge>
                     )}
@@ -203,7 +203,7 @@ export default function TopNav() {
                         type="button"
                         onClick={() => setIsStoreMenuOpen(!isStoreMenuOpen)}
                         className={`flex items-center gap-2 md:gap-3 transition-colors rounded-full pl-2.5 pr-2.5 md:pl-3 md:pr-4 py-1.5 md:py-2 border hover:bg-slate-800 max-w-[160px] sm:max-w-[220px] md:max-w-none ${isStoreMenuOpen
-                            ? 'bg-slate-800 border-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
+                            ? 'bg-slate-800 border-emerald-500 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
                             : 'bg-transparent border-slate-700/50'
                             }`}
                     >
@@ -240,7 +240,7 @@ export default function TopNav() {
                                 </>
                             )}
                         </div>
-                        <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
+                        <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-emerald-600/20 text-emerald-500 flex items-center justify-center border border-emerald-500/30 shrink-0">
                             <Store className="w-3.5 h-3.5 md:w-4 md:h-4" />
                         </div>
                     </button>

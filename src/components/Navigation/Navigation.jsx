@@ -102,7 +102,7 @@ export function Navigation({
           >
             <BadgeCheck className="h-8 w-8 sm:h-10 sm:w-10 text-green-600 shrink-0" aria-hidden="true" />
             <div>
-              <span className="font-bold text-xl sm:text-2xl text-blue-800 tracking-tight block leading-none">Tagdeer</span>
+              <span className="font-bold text-xl sm:text-2xl text-emerald-800 tracking-tight block leading-none">Tagdeer</span>
               <span className="block text-xs text-slate-500 uppercase tracking-wider font-semibold mt-0.5">تـقــديـــر • Libya</span>
             </div>
           </Link>
@@ -119,7 +119,7 @@ export function Navigation({
                       className={`inline-flex items-center gap-1.5 text-sm lg:text-base py-1 border-b-2 transition-colors whitespace-nowrap ${
                         isActive
                           ? 'text-emerald-700 font-bold border-emerald-600'
-                          : 'text-slate-600 font-medium border-transparent hover:text-blue-600'
+                          : 'text-slate-600 font-medium border-transparent hover:text-emerald-700'
                       }`}
                     >
                       {item.isEditorial && (
@@ -161,7 +161,7 @@ export function Navigation({
                 <button
                   type="button"
                   onClick={() => setShowLoginModal(true)}
-                  className="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2.5 rounded-lg font-bold transition-colors shadow-sm tracking-wide"
+                  className="bg-emerald-700 hover:bg-emerald-800 text-white px-5 py-2.5 rounded-lg font-bold transition-colors shadow-sm tracking-wide"
                 >
                   {t('login_nav') || 'Login / Signup'}
                 </button>
@@ -193,7 +193,7 @@ export function Navigation({
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-primary-menu"
               aria-label={lang === 'ar' ? 'فتح القائمة' : 'Toggle navigation menu'}
-              className="text-slate-700 hover:text-blue-600 min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center hover:bg-slate-100 transition-colors"
+              className="text-slate-700 hover:text-emerald-700 min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center hover:bg-slate-100 transition-colors"
             >
               {isMobileMenuOpen ? <X className="h-6 w-6" aria-hidden="true" /> : <Menu className="h-6 w-6" aria-hidden="true" />}
             </button>
@@ -250,7 +250,7 @@ export function Navigation({
             <button
               type="button"
               onClick={() => { setIsMobileMenuOpen(false); setShowLoginModal(true); }}
-              className="block w-full text-center mt-4 bg-blue-700 hover:bg-blue-800 text-white px-3 py-3 rounded-md font-bold transition-colors"
+              className="block w-full text-center mt-4 bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-3 rounded-md font-bold transition-colors"
             >
               {t('login_nav') || 'Login / Signup'}
             </button>

@@ -245,7 +245,7 @@ export default function MerchantInbox() {
             <div className="max-w-6xl mx-auto">
 
                 <div className="mb-8">
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
                         Resolution Inbox
                     </h1>
                     <p className="text-slate-500 mt-1">Privately resolve complaints and flip your Gader Index.</p>
@@ -265,7 +265,7 @@ export default function MerchantInbox() {
                                         key={complaint.id}
                                         onClick={() => setSelectedChat(complaint)}
                                         className={`w-full text-left p-4 rounded-xl transition-all border ${selectedChat?.id === complaint.id
-                                            ? 'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800 shadow-sm'
+                                            ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800 shadow-sm'
                                             : 'bg-white dark:bg-slate-950 border-slate-100 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                                             }`}
                                     >
@@ -336,13 +336,13 @@ export default function MerchantInbox() {
                                             >
                                                 {msg.isCoupon ? (
                                                     // Special Coupon Message
-                                                    <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-2xl rounded-tr-sm p-4 max-w-[80%] shadow-md">
+                                                    <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl rounded-tr-sm p-4 max-w-[80%] shadow-md">
                                                         <div className="flex items-center gap-2 mb-2">
                                                             <Gift className="w-5 h-5 text-yellow-300" />
                                                             <span className="font-bold">Apology Attached</span>
                                                         </div>
-                                                        <p className="text-blue-100">{msg.text}</p>
-                                                        <p className="text-[10px] text-blue-200 mt-2 italic text-right">
+                                                        <p className="text-emerald-100">{msg.text}</p>
+                                                        <p className="text-[10px] text-emerald-200 mt-2 italic text-right">
                                                             Waiting for user to Accept & Revert...
                                                         </p>
                                                     </div>
@@ -389,7 +389,7 @@ export default function MerchantInbox() {
                         ) : (
                             // Empty State
                             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-slate-50/50 dark:bg-slate-900/50">
-                                <div className="w-24 h-24 bg-blue-100 dark:bg-blue-900/30 text-blue-500 rounded-full flex items-center justify-center mb-6">
+                                <div className="w-24 h-24 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-full flex items-center justify-center mb-6">
                                     <CheckCircle2 className="w-12 h-12" />
                                 </div>
                                 <h3 className="text-xl font-bold text-slate-800 dark:text-slate-200 mb-2">Inbox Zero!</h3>

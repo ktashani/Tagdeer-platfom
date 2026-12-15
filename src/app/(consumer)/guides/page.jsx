@@ -96,7 +96,7 @@ const ICON_MAP = {
 const ACCENT_MAP = {
     amber: 'from-amber-500 to-orange-600 bg-amber-50 text-amber-800 border-amber-200',
     emerald: 'from-emerald-500 to-teal-600 bg-emerald-50 text-emerald-800 border-emerald-200',
-    blue: 'from-blue-600 to-indigo-700 bg-blue-50 text-blue-800 border-blue-200',
+    blue: 'from-emerald-600 to-teal-700 bg-emerald-50 text-emerald-800 border-emerald-200',
     teal: 'from-teal-500 to-cyan-600 bg-teal-50 text-teal-800 border-teal-200',
     rose: 'from-rose-500 to-pink-600 bg-rose-50 text-rose-800 border-rose-200',
     orange: 'from-orange-500 to-red-600 bg-orange-50 text-orange-800 border-orange-200',
@@ -139,7 +139,7 @@ export default async function LibyaGuidesIndexPage({ searchParams }) {
             <section className="relative bg-slate-900 text-white overflow-hidden py-16 md:py-20">
                 <div className="absolute inset-0 opacity-15 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]" />
                 <div className="absolute -top-24 -end-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-                <div className="absolute -bottom-24 -start-24 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -start-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-5">
                     <div className="flex flex-wrap items-center justify-center gap-3">

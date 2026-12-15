@@ -79,7 +79,7 @@ export function WalletTab() {
     if (loading) {
         return (
             <div className="min-h-[400px] flex items-center justify-center bg-slate-50/50 rounded-2xl border border-slate-100 mt-2">
-                <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
+                <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
             </div>
         );
     }
@@ -110,7 +110,7 @@ export function WalletTab() {
             ? 'from-slate-600 to-slate-700'
             : isExpired
                 ? 'from-rose-700 to-slate-800'
-                : 'from-blue-600 to-indigo-600';
+                : 'from-emerald-600 to-teal-600';
 
         return (
             <Card
@@ -153,7 +153,7 @@ export function WalletTab() {
                                 )}
                             </div>
                             <h3 className="text-2xl font-black text-white mb-1">{couponName}</h3>
-                            <p className="text-blue-100 flex items-center gap-1 text-sm font-medium">
+                            <p className="text-emerald-100 flex items-center gap-1 text-sm font-medium">
                                 <Store className="w-4 h-4" /> {biz?.name}
                             </p>
                         </div>

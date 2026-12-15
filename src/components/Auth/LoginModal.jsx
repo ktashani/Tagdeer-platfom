@@ -45,23 +45,23 @@ export function LoginModal() {
                     setTermsAccepted(e.target.checked);
                     if (error) setError('');
                 }}
-                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500 shrink-0"
             />
             <span className="leading-relaxed">
                 {lang === 'ar' ? (
                     <>
                         أقرّ بقراءة والموافقة على{' '}
-                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">شروط الاستخدام</a>
+                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline font-bold">شروط الاستخدام</a>
                         {' '}و{' '}
-                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">سياسة الخصوصية</a>
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline font-bold">سياسة الخصوصية</a>
                         {' '}قبل إتمام التسجيل. <span className="text-red-500 font-bold">*</span>
                     </>
                 ) : (
                     <>
                         I agree to the{' '}
-                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">Terms of Service</a>
+                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline font-bold">Terms of Service</a>
                         {' '}and{' '}
-                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">Privacy Policy</a>
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline font-bold">Privacy Policy</a>
                         {' '}to finalize signup. <span className="text-red-500 font-bold">*</span>
                     </>
                 )}
@@ -373,15 +373,15 @@ export function LoginModal() {
         <Dialog open={showLoginModal} onOpenChange={handleClose}>
             <DialogContent className="sm:max-w-md overflow-y-auto max-h-[90vh]" dir={isRTL ? 'rtl' : 'ltr'}>
                 {/* Decorative top gradient */}
-                <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${step === 'email' ? 'from-blue-400 via-indigo-500 to-purple-500'
-                    : step === 'otp' ? 'from-blue-400 via-blue-500 to-indigo-500'
+                <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${step === 'email' ? 'from-emerald-400 via-teal-500 to-purple-500'
+                    : step === 'otp' ? 'from-emerald-400 via-emerald-500 to-teal-500'
                         : 'from-green-400 via-emerald-500 to-teal-500'
                     }`} />
 
                 <DialogHeader className="pt-2">
                     <div className="mx-auto mb-3">
-                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg ${step === 'email' ? 'bg-gradient-to-br from-blue-500 to-purple-600'
-                            : step === 'otp' ? 'bg-gradient-to-br from-blue-500 to-indigo-600'
+                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg ${step === 'email' ? 'bg-gradient-to-br from-emerald-500 to-purple-600'
+                            : step === 'otp' ? 'bg-gradient-to-br from-emerald-500 to-teal-600'
                                 : 'bg-gradient-to-br from-green-500 to-emerald-600'
                             }`}>
                             {step === 'phone' ? <Phone className="w-7 h-7 text-white" />
@@ -516,7 +516,7 @@ export function LoginModal() {
                             <button
                                 type="button"
                                 onClick={() => { setStep('email'); setError(''); }}
-                                className="w-full flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-blue-600 mt-1 hover:underline"
+                                className="w-full flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-emerald-700 mt-1 hover:underline"
                             >
                                 <Mail className="w-3.5 h-3.5" />
                                 {lang === 'ar' ? 'أو سجّل عبر البريد الإلكتروني' : 'Or sign in with Email'}
@@ -555,9 +555,9 @@ export function LoginModal() {
                                 />
                             </div>
 
-                            <div className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-xl px-3 py-2.5">
-                                <Mail className="w-4 h-4 text-blue-600 shrink-0" />
-                                <span className="text-xs text-blue-700 font-medium">
+                            <div className="flex items-center gap-2 bg-emerald-50 border border-emerald-100 rounded-xl px-3 py-2.5">
+                                <Mail className="w-4 h-4 text-emerald-700 shrink-0" />
+                                <span className="text-xs text-emerald-700 font-medium">
                                     {lang === 'ar' ? 'سنرسل رمز تحقق مكون من 6 أرقام إلى بريدك' : 'A 6-digit code will be sent to your inbox'}
                                 </span>
                             </div>
@@ -568,7 +568,7 @@ export function LoginModal() {
 
                             <Button
                                 type="submit"
-                                className="w-full h-12 text-base bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold transition-all shadow-md hover:shadow-lg rounded-xl"
+                                className="w-full h-12 text-base bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold transition-all shadow-md hover:shadow-lg rounded-xl"
                                 disabled={isLoading || !email || !termsAccepted || cooldownSeconds > 0}
                             >
                                 {isLoading ? (
@@ -583,7 +583,7 @@ export function LoginModal() {
                             <button
                                 type="button"
                                 onClick={() => { setStep('phone'); setError(''); }}
-                                className="w-full flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-blue-600 mt-1 hover:underline"
+                                className="w-full flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-emerald-700 mt-1 hover:underline"
                                 disabled={isLoading}
                             >
                                 <ArrowLeft className={`w-3.5 h-3.5 ${isRTL ? 'rotate-180' : ''}`} />
@@ -609,8 +609,8 @@ export function LoginModal() {
                                         onPaste={i === 0 ? handleOtpPaste : undefined}
                                         className={`w-12 h-14 text-center text-2xl font-bold rounded-xl border-2 transition-all outline-none
                                             ${digit
-                                                ? 'border-blue-500 bg-blue-50 text-blue-800'
-                                                : 'border-slate-200 bg-white text-slate-800 focus:border-blue-400 focus:bg-blue-50/50'
+                                                ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
+                                                : 'border-slate-200 bg-white text-slate-800 focus:border-emerald-400 focus:bg-emerald-50/50'
                                             }`}
                                         disabled={isLoading}
                                     />
@@ -657,7 +657,7 @@ export function LoginModal() {
 
                             <Button
                                 type="submit"
-                                className="w-full h-12 text-base bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold transition-all shadow-md hover:shadow-lg rounded-xl"
+                                className="w-full h-12 text-base bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold transition-all shadow-md hover:shadow-lg rounded-xl"
                                 disabled={isLoading || otpDigits.join('').length < 6 || !termsAccepted}
                             >
                                 {isLoading ? (
@@ -671,7 +671,7 @@ export function LoginModal() {
                                 <button
                                     type="button"
                                     onClick={() => { setStep(otpChannel === 'email' ? 'email' : 'phone'); setOtpDigits(['', '', '', '', '', '']); setError(''); }}
-                                    className="w-full flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-blue-600 hover:underline"
+                                    className="w-full flex items-center justify-center gap-1.5 text-sm text-slate-500 hover:text-emerald-700 hover:underline"
                                     disabled={isLoading}
                                 >
                                     <ArrowLeft className={`w-3.5 h-3.5 ${isRTL ? 'rotate-180' : ''}`} />
@@ -683,7 +683,7 @@ export function LoginModal() {
                                     <button
                                         type="button"
                                         onClick={() => { setStep('email'); setOtpDigits(['', '', '', '', '', '']); setError(''); }}
-                                        className="w-full flex items-center justify-center gap-1.5 text-xs text-slate-400 hover:text-blue-500 hover:underline"
+                                        className="w-full flex items-center justify-center gap-1.5 text-xs text-slate-400 hover:text-emerald-600 hover:underline"
                                         disabled={isLoading}
                                     >
                                         <Mail className="w-3 h-3" />
@@ -698,8 +698,8 @@ export function LoginModal() {
                 {/* ToS + Privacy footer */}
                 <p className="text-xs text-slate-400 text-center mt-4 leading-relaxed">
                     {lang === 'ar'
-                        ? <>بتسجيل الدخول، فإنك توافق على <a href="/terms" target="_blank" className="text-blue-500 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" className="text-blue-500 hover:underline font-semibold">سياسة الخصوصية</a>.</>
-                        : <>By logging in, you agree to our <a href="/terms" target="_blank" className="text-blue-500 hover:underline font-semibold">Terms of Service</a> and <a href="/privacy" target="_blank" className="text-blue-500 hover:underline font-semibold">Privacy Policy</a>.</>
+                        ? <>بتسجيل الدخول، فإنك توافق على <a href="/terms" target="_blank" className="text-emerald-600 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" className="text-emerald-600 hover:underline font-semibold">سياسة الخصوصية</a>.</>
+                        : <>By logging in, you agree to our <a href="/terms" target="_blank" className="text-emerald-600 hover:underline font-semibold">Terms of Service</a> and <a href="/privacy" target="_blank" className="text-emerald-600 hover:underline font-semibold">Privacy Policy</a>.</>
                     }
                 </p>
             </DialogContent>

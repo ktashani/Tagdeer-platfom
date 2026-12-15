@@ -21,7 +21,7 @@ export function Hero({
 
   return (
     <div className="relative bg-slate-900 overflow-hidden pt-8 pb-10 sm:pt-16 sm:pb-20">
-      <div className={`absolute top-[-30%] ${isRTL ? 'right-[-10%]' : 'left-[-10%]'} w-[300px] sm:w-[480px] h-[300px] sm:h-[480px] bg-blue-600/30 rounded-full blur-[100px] opacity-60 pointer-events-none`} aria-hidden="true"></div>
+      <div className={`absolute top-[-30%] ${isRTL ? 'right-[-10%]' : 'left-[-10%]'} w-[300px] sm:w-[480px] h-[300px] sm:h-[480px] bg-emerald-600/30 rounded-full blur-[100px] opacity-60 pointer-events-none`} aria-hidden="true"></div>
       <div className={`absolute bottom-[-30%] ${isRTL ? 'left-[-10%]' : 'right-[-10%]'} w-[300px] sm:w-[480px] h-[300px] sm:h-[480px] bg-green-500/20 rounded-full blur-[100px] opacity-60 pointer-events-none`} aria-hidden="true"></div>
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
@@ -34,7 +34,7 @@ export function Hero({
           {t('hero_title')}
         </h1>
 
-        <p className="text-base sm:text-lg text-blue-100/90 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-base sm:text-lg text-emerald-100/90 mb-6 sm:mb-8 max-w-2xl mx-auto leading-relaxed">
           {ar
             ? 'قيّم الشركات والمطاعم والمصحات في ليبيا، واطّلع على تجارب حقيقية قبل ما تدفع.'
             : 'Rate businesses, restaurants and clinics in Libya, and read real experiences before you pay.'}
@@ -62,7 +62,7 @@ export function Hero({
           </div>
           <button
             type="submit"
-            className="min-h-[48px] bg-blue-600 hover:bg-blue-700 text-white px-5 sm:px-7 rounded-xl font-bold text-base transition-colors shrink-0 whitespace-nowrap"
+            className="min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white px-5 sm:px-7 rounded-xl font-bold text-base transition-colors shrink-0 whitespace-nowrap"
           >
             {t('hero_search_btn')}
           </button>
@@ -89,7 +89,7 @@ export function Hero({
         <button
           type="button"
           onClick={() => navigateTo('add')}
-          className="mt-4 inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-blue-100 hover:text-white underline-offset-4 hover:underline"
+          className="mt-4 inline-flex items-center gap-1.5 min-h-[40px] text-sm font-semibold text-emerald-100 hover:text-white underline-offset-4 hover:underline"
         >
           <PlusCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{ar ? 'ما لقيت النشاط؟ أضفه الآن' : "Can't find it? Add a business"}</span>

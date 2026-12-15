@@ -168,7 +168,7 @@ export default function AnalyticsPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent" />
+        <div className="animate-spin rounded-full h-8 w-8 border-2 border-emerald-600 border-t-transparent" />
       </div>
     );
   }
@@ -264,9 +264,9 @@ export default function AnalyticsPage() {
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
           <h2 className="text-lg font-bold text-slate-900 mb-4">أداء الكوبونات</h2>
           <div className="grid grid-cols-2 gap-4 mb-4">
-            <div className="bg-blue-50 rounded-xl p-4 text-center">
-              <p className="text-2xl font-bold text-blue-700">{stats.couponTotal}</p>
-              <p className="text-xs text-blue-600 mt-1">إجمالي الكوبونات الممنوحة</p>
+            <div className="bg-emerald-50 rounded-xl p-4 text-center">
+              <p className="text-2xl font-bold text-emerald-700">{stats.couponTotal}</p>
+              <p className="text-xs text-emerald-700 mt-1">إجمالي الكوبونات الممنوحة</p>
             </div>
             <div className="bg-emerald-50 rounded-xl p-4 text-center">
               <p className="text-2xl font-bold text-emerald-700">{stats.couponRedeemed}</p>
@@ -337,7 +337,7 @@ function KPICard({ label, value, icon, color }) {
     emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     red: 'bg-red-50 text-red-700 border-red-200',
     amber: 'bg-amber-50 text-amber-700 border-amber-200',
-    blue: 'bg-blue-50 text-blue-700 border-blue-200',
+    blue: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   };
   return (

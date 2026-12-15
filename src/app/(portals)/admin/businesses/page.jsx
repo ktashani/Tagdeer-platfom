@@ -732,7 +732,7 @@ export default function BusinessRegistry() {
 
                                 {selectedBusiness.claimed && (
                                     <div className="space-y-3 mb-4">
-                                        <div className="bg-blue-500/10 border border-blue-500/20 text-blue-400 p-3 rounded-lg flex gap-3 text-sm">
+                                        <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-500 p-3 rounded-lg flex gap-3 text-sm">
                                             <Info className="w-5 h-5 shrink-0 mt-0.5" />
                                             <p>This business has been claimed by an owner. Name, category, and region can only be modified by the owner to maintain data integrity.</p>
                                         </div>

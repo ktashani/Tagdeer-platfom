@@ -11,7 +11,7 @@ import FlaggedContentQueue from '@/components/admin/FlaggedContentQueue';
 const REASON_LABELS = {
     person_based: { label: 'Person-Based Record', badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40' },
     fake_or_spam: { label: 'Fake / Spam', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40' },
-    duplicate: { label: 'Duplicate Listing', badge: 'bg-blue-500/20 text-blue-300 border-blue-500/40' },
+    duplicate: { label: 'Duplicate Listing', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' },
     owner_removal: { label: 'Owner Removal Request', badge: 'bg-purple-500/20 text-purple-300 border-purple-500/40' },
     inappropriate: { label: 'Policy Violation', badge: 'bg-red-500/20 text-red-300 border-red-500/40' },
 };

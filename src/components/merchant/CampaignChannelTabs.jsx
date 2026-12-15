@@ -32,7 +32,7 @@ export default function CampaignChannelTabs({
             icon: Store,
             label: isRTL ? 'الكاونتر والاعتذارات' : 'Counter & disputes',
             hint: isRTL ? 'منح عند مسح بطاقة القَدْر، واعتذار من صندوق الحلول' : 'Walk-in grants and apology offers',
-            active: 'border-blue-500 bg-blue-50 text-blue-800 dark:bg-blue-900/20 dark:text-blue-300',
+            active: 'border-emerald-500 bg-emerald-50 text-emerald-800 dark:bg-emerald-900/20 dark:text-emerald-300',
         },
     ];
 
@@ -76,7 +76,7 @@ export default function CampaignChannelTabs({
             ) : (
                 <div className="flex flex-wrap gap-2 text-sm" data-testid="counter-links">
                     <Link href={dashboardHref} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-900">
-                        <QrCode className="w-4 h-4 text-blue-500" />
+                        <QrCode className="w-4 h-4 text-emerald-600" />
                         {isRTL ? 'امسح بطاقة القَدْر من لوحة التحكم' : 'Scan a Gader Pass from your dashboard'}
                     </Link>
                     <Link href={inboxHref} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-800 px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-900">

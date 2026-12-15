@@ -173,9 +173,9 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
 
     return (
         <Card className="w-full bg-slate-50/50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-800 shadow-sm rounded-3xl mt-8 overflow-hidden" dir={isRTL ? 'rtl' : 'ltr'}>
-            <div className="bg-gradient-to-r from-blue-50/50 to-indigo-50/50 dark:from-slate-850 dark:to-slate-900 border-b border-slate-250 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-gradient-to-r from-emerald-50/50 to-teal-50/50 dark:from-slate-850 dark:to-slate-900 border-b border-slate-250 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
-                    <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
+                    <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                         <HelpCircle className="w-5 h-5" />
                         <h2 className="text-xl font-bold tracking-tight">{t.title}</h2>
                     </div>
@@ -189,7 +189,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                             onClick={() => setActiveTab('consumer')}
                             className={`flex items-center gap-1.5 px-4 py-2 text-xs md:text-sm font-semibold rounded-lg transition-all ${
                                 activeTab === 'consumer'
-                                    ? 'bg-white dark:bg-slate-950 text-blue-600 dark:text-blue-400 shadow-sm font-bold'
+                                    ? 'bg-white dark:bg-slate-950 text-emerald-700 dark:text-emerald-400 shadow-sm font-bold'
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                             }`}
                         >
@@ -200,7 +200,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                             onClick={() => setActiveTab('merchant')}
                             className={`flex items-center gap-1.5 px-4 py-2 text-xs md:text-sm font-semibold rounded-lg transition-all ${
                                 activeTab === 'merchant'
-                                    ? 'bg-white dark:bg-slate-950 text-blue-600 dark:text-blue-400 shadow-sm font-bold'
+                                    ? 'bg-white dark:bg-slate-950 text-emerald-700 dark:text-emerald-400 shadow-sm font-bold'
                                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                             }`}
                         >
@@ -229,7 +229,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
 
                             <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
                                 <div className="flex items-center gap-2">
-                                    <div className="p-1.5 bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 rounded-lg">
+                                    <div className="p-1.5 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 rounded-lg">
                                         <QrCode className="w-4 h-4" />
                                     </div>
                                     <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">{t.consumerScanTitle}</h4>
@@ -267,7 +267,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
 
                         {/* Rating (Tagdeer) rules details */}
                         <div className="bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 p-5 rounded-2xl space-y-4">
-                            <div className="flex items-center gap-2 text-blue-600 dark:text-blue-400">
+                            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                                 <Award className="w-4.5 h-4.5" />
                                 <h4 className="font-bold text-sm">{t.consumerRatingTitle}</h4>
                             </div>
@@ -297,7 +297,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                         {/* Core Gader Index Description */}
                         <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
                             <div className="flex items-center gap-2">
-                                <div className="p-1.5 bg-blue-50 dark:bg-blue-950/20 text-blue-600 dark:text-blue-400 rounded-lg">
+                                <div className="p-1.5 bg-emerald-50 dark:bg-emerald-950/20 text-emerald-700 dark:text-emerald-400 rounded-lg">
                                     <Award className="w-4 h-4" />
                                 </div>
                                 <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">{t.merchantIndexTitle}</h4>
@@ -318,7 +318,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                                         <tr>
                                             <th className="px-4 py-3 text-right">{t.featureName}</th>
                                             <th className="px-4 py-3 text-center text-emerald-600 font-bold">{t.freeTierName}</th>
-                                            <th className="px-4 py-3 text-center text-blue-600 font-bold">{t.proTierName}</th>
+                                            <th className="px-4 py-3 text-center text-emerald-700 font-bold">{t.proTierName}</th>
                                             <th className="px-4 py-3 text-center text-indigo-600 font-bold">{t.enterpriseTierName}</th>
                                         </tr>
                                     </thead>
@@ -344,7 +344,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                                         <tr className="hover:bg-slate-50/50">
                                             <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-250 text-right">{t.tierPoints}</td>
                                             <td className="px-4 py-3 text-center">{t.tierPointsFree}</td>
-                                            <td className="px-4 py-3 text-center font-semibold text-blue-600">{t.tierPointsPro}</td>
+                                            <td className="px-4 py-3 text-center font-semibold text-emerald-700">{t.tierPointsPro}</td>
                                             <td className="px-4 py-3 text-center font-semibold text-indigo-600">{t.tierPointsEnterprise}</td>
                                         </tr>
                                         <tr className="hover:bg-slate-50/50">

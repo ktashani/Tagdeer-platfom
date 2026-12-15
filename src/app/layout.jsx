@@ -1,4 +1,5 @@
 import '../app/globals.css';
+import { Readex_Pro } from 'next/font/google';
 import { TagdeerProvider } from '../context/TagdeerContext';
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import { STALE_CSS_GUARD_SCRIPT } from '@/lib/staleCssGuard';
@@ -9,6 +10,15 @@ import {
     getSiteUrl,
     serializeJsonLd,
 } from '@/lib/seo';
+
+// Readex Pro: one variable file holds every weight (about 22 KB for Arabic).
+// next/font downloads it at build time and serves it from our own domain,
+// so visitors never call Google and no font flashes in late.
+const readexPro = Readex_Pro({
+    subsets: ['arabic', 'latin'],
+    display: 'swap',
+    variable: '--font-readex',
+});
 
 const siteUrl = getSiteUrl();
 const isNonProdSite = siteUrl.includes('staging.') || siteUrl.includes('.vercel.app');
@@ -129,7 +139,7 @@ export default function RootLayout({ children }) {
         // the page may be wider than the phone, so iOS never shrinks the page to
         // fit. <body> uses clip, not hidden, so the sticky header keeps working.
         // Kept inline so it holds even when the CSS file fails to load.
-        <html lang="ar" suppressHydrationWarning style={{ overflowX: 'hidden' }}>
+        <html lang="ar" className={readexPro.variable} suppressHydrationWarning style={{ overflowX: 'hidden' }}>
             <body suppressHydrationWarning style={{ overflowX: 'clip' }}>
                 {/* Reloads once if an installed app brought back an old page whose stylesheet is gone. */}
                 <script dangerouslySetInnerHTML={{ __html: STALE_CSS_GUARD_SCRIPT }} />

@@ -51,9 +51,9 @@ const NOTIFICATION_STYLES = {
   },
   system_announcement: {
     icon: '📢',
-    bg: 'bg-blue-50 border-blue-200',
-    text: 'text-blue-800',
-    badge: 'bg-blue-100 text-blue-700',
+    bg: 'bg-emerald-50 border-emerald-200',
+    text: 'text-emerald-800',
+    badge: 'bg-emerald-100 text-emerald-700',
     label: 'إعلان',
   },
 };
@@ -149,7 +149,7 @@ export default function NotificationBanner({ variant = 'banner' }) {
           <div className="flex gap-2">
             <button
               onClick={markAllRead}
-              className="text-xs text-blue-600 hover:text-blue-700 font-medium transition-colors"
+              className="text-xs text-emerald-700 hover:text-emerald-700 font-medium transition-colors"
             >
               قراءة الكل
             </button>
@@ -205,7 +205,7 @@ export default function NotificationBanner({ variant = 'banner' }) {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllRead}
-                  className="text-xs text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-xs text-emerald-700 hover:text-emerald-700 font-medium"
                 >
                   قراءة الكل
                 </button>
@@ -214,7 +214,7 @@ export default function NotificationBanner({ variant = 'banner' }) {
             <div className="overflow-y-auto max-h-[380px] p-3 space-y-2">
               {loading ? (
                 <div className="flex items-center justify-center py-8">
-                  <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent" />
+                  <div className="animate-spin rounded-full h-6 w-6 border-2 border-emerald-600 border-t-transparent" />
                 </div>
               ) : notifications.length === 0 ? (
                 <div className="py-8 text-center">

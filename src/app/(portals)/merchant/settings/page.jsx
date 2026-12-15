@@ -28,7 +28,7 @@ export default function MerchantSettings() {
         'Active': { label: 'Active', class: 'bg-emerald-100 text-emerald-700' },
         'Expiring Soon': { label: 'Expiring Soon', class: 'bg-amber-100 text-amber-700' },
         'Grace Period': { label: 'Grace Period', class: 'bg-red-100 text-red-700' },
-        'Pending': { label: 'Awaiting Payment', class: 'bg-blue-100 text-blue-700' },
+        'Pending': { label: 'Awaiting Payment', class: 'bg-emerald-100 text-emerald-700' },
         'Suspended': { label: 'Suspended', class: 'bg-red-100 text-red-700' },
         'Terminated': { label: 'Terminated', class: 'bg-slate-100 text-slate-700' }
     };
@@ -702,10 +702,10 @@ export default function MerchantSettings() {
                 {/* Header */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
                     <div>
-                        <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent flex items-center gap-3">
+                        <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent flex items-center gap-3">
                             Platform Settings
                             {accountTier === 'Free' && <Badge variant="secondary" className="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Free Tier</Badge>}
-                            {accountTier === 'Pro' && <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 border-none shadow-sm"><CheckCircle2 className="w-3 h-3 mr-1" /> Pro Tier</Badge>}
+                            {accountTier === 'Pro' && <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300 border-none shadow-sm"><CheckCircle2 className="w-3 h-3 mr-1" /> Pro Tier</Badge>}
                             {accountTier === 'Enterprise' && <Badge className="bg-gradient-to-r from-purple-600 to-indigo-600 border-none text-white shadow-md shadow-purple-500/20"><Crown className="w-3 h-3 mr-1" /> Enterprise Tier</Badge>}
                         </h1>
                         <p className="text-slate-500 mt-1">Manage your personal account, business features, and team access.</p>
@@ -778,7 +778,7 @@ export default function MerchantSettings() {
 
                             {/* Tier Subscription Card */}
                             <Card className={`overflow-hidden transition-colors ${accountTier === 'Enterprise' ? 'border-purple-500/50 bg-purple-50/30 dark:bg-purple-950/20' : ''}`}>
-                                <div className={`h-1.5 w-full ${accountTier === 'Free' ? 'bg-slate-200 dark:bg-slate-800' : accountTier === 'Pro' ? 'bg-blue-500' : 'bg-gradient-to-r from-purple-500 to-indigo-500'}`} />
+                                <div className={`h-1.5 w-full ${accountTier === 'Free' ? 'bg-slate-200 dark:bg-slate-800' : accountTier === 'Pro' ? 'bg-emerald-500' : 'bg-gradient-to-r from-purple-500 to-indigo-500'}`} />
                                 <CardHeader className="pb-4">
                                     <div>
                                         <CardTitle className="flex items-center gap-2 text-xl">
@@ -842,7 +842,7 @@ export default function MerchantSettings() {
                                                 <div
                                                     key={tier.id}
                                                     className={`p-4 rounded-xl border-2 transition-all flex flex-col ${isActiveTier
-                                                        ? (isEnterprise ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20' : isPro ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/10' : 'border-slate-400 bg-slate-50 dark:bg-slate-900/50')
+                                                        ? (isEnterprise ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20' : isPro ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-900/10' : 'border-slate-400 bg-slate-50 dark:bg-slate-900/50')
                                                         : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
                                                         }`}
                                                 >
@@ -859,12 +859,12 @@ export default function MerchantSettings() {
                                                                     <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-0 text-xs">🎁 LIMITED OFFER</Badge>
                                                                 </div>
                                                             ) : (
-                                                                <p className={`text-sm font-semibold ${isEnterprise ? 'text-purple-600' : isPro ? 'text-blue-600' : 'text-slate-500'}`}>
+                                                                <p className={`text-sm font-semibold ${isEnterprise ? 'text-purple-600' : isPro ? 'text-emerald-700' : 'text-slate-500'}`}>
                                                                     {tier.price} {lang === 'ar' ? 'د.ل / شهرياً' : 'LYD / month'}
                                                                 </p>
                                                             )}
                                                         </div>
-                                                        {isActiveTier && <CheckCircle2 className={`w-5 h-5 ${isEnterprise ? 'text-purple-600' : isPro ? 'text-blue-600' : 'text-slate-600'}`} />}
+                                                        {isActiveTier && <CheckCircle2 className={`w-5 h-5 ${isEnterprise ? 'text-purple-600' : isPro ? 'text-emerald-700' : 'text-slate-600'}`} />}
                                                     </div>
                                                     <ul className="text-sm text-slate-600 dark:text-slate-400 space-y-2 mt-4 flex-1">
                                                         {displayFeatures.map((feature, fIdx) => (
@@ -884,7 +884,7 @@ export default function MerchantSettings() {
                                                                     ? 'opacity-50 cursor-not-allowed'
                                                                     : isEnterprise
                                                                         ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white border-0 shadow-lg shadow-purple-500/20 hover:from-purple-700 hover:to-indigo-700'
-                                                                        : isPro ? 'bg-blue-600 hover:bg-blue-700 text-white border-0' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                                                                        : isPro ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-0' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
                                                             }`}
                                                         >
                                                             {pendingUpgrade?.tier === tier.name
@@ -1095,16 +1095,16 @@ export default function MerchantSettings() {
                                     </div>
 
                                     {/* Shield 2 */}
-                                    <div className={`p-5 rounded-xl border-2 transition-all ${businessShield === 2 ? 'border-blue-500 bg-blue-50/30 dark:bg-blue-900/10' : 'border-slate-200 dark:border-slate-800'}`}>
+                                    <div className={`p-5 rounded-xl border-2 transition-all ${businessShield === 2 ? 'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-900/10' : 'border-slate-200 dark:border-slate-800'}`}>
                                         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                                             <div className="flex gap-4 items-center">
-                                                <div className={`p-3 rounded-full ${businessShield === 2 ? 'bg-blue-100 text-blue-600' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}`}>
+                                                <div className={`p-3 rounded-full ${businessShield === 2 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}`}>
                                                     <ShieldAlert className="w-6 h-6" />
                                                 </div>
                                                 <div>
                                                     <h3 className="font-bold flex items-center gap-2">
                                                         Tagdeer Fatora Shield
-                                                        <Badge variant="outline" className="bg-blue-100 text-blue-700 border-0">Level 2</Badge>
+                                                        <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-0">Level 2</Badge>
                                                     </h3>
                                                     <p className="text-sm text-slate-500 mt-1 max-w-md">Requires physical receipt uploads for complaints. Unlocks the <strong className="text-slate-700 dark:text-slate-300">Dispute Manager</strong>.</p>
                                                 </div>
@@ -1113,7 +1113,7 @@ export default function MerchantSettings() {
                                                 checked={businessShield === 2}
                                                 onCheckedChange={(c) => handleShieldToggle(c ? 2 : 1)}
                                                 disabled={businessShield === 0}
-                                                className="data-[state=checked]:bg-blue-600 shrink-0"
+                                                className="data-[state=checked]:bg-emerald-600 shrink-0"
                                             />
                                         </div>
                                     </div>
@@ -1170,7 +1170,7 @@ export default function MerchantSettings() {
                                                     <div className="flex justify-between items-center">
                                                         <div className="flex items-center gap-3">
                                                             <div className={`px-3 py-1.5 rounded-full text-white text-sm font-bold ${{
-                                                                red: 'bg-red-500', green: 'bg-emerald-500', blue: 'bg-blue-500',
+                                                                red: 'bg-red-500', green: 'bg-emerald-500', blue: 'bg-emerald-500',
                                                                 amber: 'bg-amber-500', purple: 'bg-purple-500', pink: 'bg-pink-500', orange: 'bg-orange-500'
                                                             }[activeRibbon.color] || 'bg-red-500'}`}>
                                                                 {activeRibbon.label}
@@ -1248,14 +1248,14 @@ export default function MerchantSettings() {
                                                     <div className="flex gap-2">
                                                         {['red', 'green', 'blue', 'amber', 'purple', 'pink', 'orange'].map(color => {
                                                             const colorMap = {
-                                                                red: 'bg-red-500', green: 'bg-emerald-500', blue: 'bg-blue-500',
+                                                                red: 'bg-red-500', green: 'bg-emerald-500', blue: 'bg-emerald-500',
                                                                 amber: 'bg-amber-500', purple: 'bg-purple-500', pink: 'bg-pink-500', orange: 'bg-orange-500'
                                                             };
                                                             return (
                                                                 <button
                                                                     key={color}
                                                                     onClick={() => setRibbonForm(prev => ({ ...prev, color }))}
-                                                                    className={`w-8 h-8 rounded-full ${colorMap[color]} transition-all ${ribbonForm.color === color ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 ring-blue-500 scale-110' : 'opacity-60 hover:opacity-100'
+                                                                    className={`w-8 h-8 rounded-full ${colorMap[color]} transition-all ${ribbonForm.color === color ? 'ring-2 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 ring-emerald-500 scale-110' : 'opacity-60 hover:opacity-100'
                                                                         }`}
                                                                 />
                                                             );
@@ -1268,7 +1268,7 @@ export default function MerchantSettings() {
                                                     <div className="flex items-center gap-2">
                                                         <span className="text-xs text-slate-500">Preview:</span>
                                                         <div className={`px-3 py-1 rounded-full text-white text-sm font-bold ${{
-                                                            red: 'bg-red-500', green: 'bg-emerald-500', blue: 'bg-blue-500',
+                                                            red: 'bg-red-500', green: 'bg-emerald-500', blue: 'bg-emerald-500',
                                                             amber: 'bg-amber-500', purple: 'bg-purple-500', pink: 'bg-pink-500', orange: 'bg-orange-500'
                                                         }[ribbonForm.color] || 'bg-red-500'}`}>
                                                             {ribbonForm.label}
@@ -1333,7 +1333,7 @@ export default function MerchantSettings() {
                                 <Card>
                                     <CardHeader>
                                         <div className="flex items-center gap-2">
-                                            <Globe className="w-5 h-5 text-blue-600" />
+                                            <Globe className="w-5 h-5 text-emerald-700" />
                                             <CardTitle>Business Contact Details</CardTitle>
                                         </div>
                                         <CardDescription>Add your business details to appear in the Discover directory as your public address book.</CardDescription>
@@ -1345,7 +1345,7 @@ export default function MerchantSettings() {
                                                 value={businessContact.description}
                                                 onChange={(e) => setBusinessContact(prev => ({ ...prev, description: e.target.value }))}
                                                 placeholder="Tell customers about your business..."
-                                                className="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-900 text-sm resize-none focus:ring-2 focus:ring-blue-500 outline-none"
+                                                className="w-full p-3 rounded-lg border border-slate-200 dark:border-slate-700 dark:bg-slate-900 text-sm resize-none focus:ring-2 focus:ring-emerald-500 outline-none"
                                                 rows={3}
                                             />
                                         </div>
@@ -1376,7 +1376,7 @@ export default function MerchantSettings() {
                                             </div>
                                         </div>
                                         <div className="flex justify-end pt-2">
-                                            <Button onClick={handleSaveBusinessContact} disabled={isSavingContact} className="bg-blue-600 hover:bg-blue-700 text-white">
+                                            <Button onClick={handleSaveBusinessContact} disabled={isSavingContact} className="bg-emerald-600 hover:bg-emerald-700 text-white">
                                                 {isSavingContact ? 'Saving...' : 'Save Contact Details'}
                                             </Button>
                                         </div>
@@ -1413,7 +1413,7 @@ export default function MerchantSettings() {
                             ) : accountTier === 'Free' ? (
                                 <Card className="border-dashed border-2 bg-slate-50/50 dark:bg-slate-900/20 text-center py-12">
                                     <CardContent className="flex flex-col items-center justify-center space-y-4">
-                                        <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/50 text-blue-600 rounded-full flex items-center justify-center">
+                                        <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 rounded-full flex items-center justify-center">
                                             <Users className="w-8 h-8" />
                                         </div>
                                         <div>
@@ -1422,7 +1422,7 @@ export default function MerchantSettings() {
                                                 Upgrade your account to Pro or Enterprise to invite cashiers, managers, and staff to run your businesses.
                                             </p>
                                         </div>
-                                        <Button className="mt-4 bg-blue-600 text-white hover:bg-blue-700">
+                                        <Button className="mt-4 bg-emerald-600 text-white hover:bg-emerald-700">
                                             Unlock with Pro
                                         </Button>
                                     </CardContent>

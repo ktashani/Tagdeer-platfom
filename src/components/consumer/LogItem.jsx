@@ -81,7 +81,7 @@ function LogItem({ log }) {
                     <div className="flex items-center gap-2 mb-1">
                         {log.type === 'recommend' ? <ThumbsUp className="h-4 w-4 text-green-500" /> : <ThumbsDown className="h-4 w-4 text-red-500" />}
                         {isVerifiedAuthor && (
-                            <div className="flex items-center gap-1 text-xs font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200 uppercase" title="Verified Tagdeer Consumer">
+                            <div className="flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 uppercase" title="Verified Tagdeer Consumer">
                                 <BadgeCheck className="w-3 h-3" /> VIP
                             </div>
                         )}
@@ -104,7 +104,7 @@ function LogItem({ log }) {
             <p className="text-slate-600 leading-relaxed mt-1">
                 {displayText}
                 {isLong && (
-                    <button onClick={() => setIsExpanded(!isExpanded)} className="text-blue-600 font-bold ml-1 hover:underline">
+                    <button onClick={() => setIsExpanded(!isExpanded)} className="text-emerald-700 font-bold ml-1 hover:underline">
                         {isExpanded ? t('show_less', 'Show Less') : t('see_more', 'See More')}
                     </button>
                 )}

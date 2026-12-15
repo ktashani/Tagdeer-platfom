@@ -393,7 +393,7 @@ export default function ProfilePage() {
                 {safePhone ? (
                     <button
                         onClick={() => setIsQrModalOpen(true)}
-                        className="w-full max-w-xs py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl font-bold shadow-md hover:shadow-lg hover:from-blue-700 hover:to-blue-800 transition-all flex justify-center items-center gap-2"
+                        className="w-full max-w-xs py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-xl font-bold shadow-md hover:shadow-lg hover:from-emerald-700 hover:to-emerald-800 transition-all flex justify-center items-center gap-2"
                     >
                         🛡️ {lang === 'ar' ? 'عرض بطاقة قَدِّر' : 'Show Gader Pass'}
                     </button>
@@ -431,35 +431,35 @@ export default function ProfilePage() {
 
             {/* 📱 Onboarding Guidance — shown when user hasn't verified phone */}
             {!user?.phone_verified && (
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6 mb-8">
+                <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-6 mb-8">
                     <div className="flex items-start gap-3">
-                        <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                            <Phone className="w-5 h-5 text-blue-600" />
+                        <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                            <Phone className="w-5 h-5 text-emerald-700" />
                         </div>
                         <div className="flex-grow">
-                            <h3 className="font-bold text-blue-900 text-lg mb-2">
+                            <h3 className="font-bold text-emerald-900 text-lg mb-2">
                                 {lang === 'ar' ? 'وثّق حسابك واكسب أكثر!' : 'Verify Your Account to Earn More!'}
                             </h3>
-                            <p className="text-blue-700 text-sm mb-3">
+                            <p className="text-emerald-700 text-sm mb-3">
                                 {lang === 'ar'
                                     ? 'حسابك غير موثق. المستخدمون الموثقون يكسبون 4 أضعاف القَدْر ويفتحون المكافآت والكوبونات.'
                                     : 'Your account is unverified. Verified users earn 4× more Gader and unlock rewards & coupons.'}
                             </p>
                             <div className="space-y-2 mb-4">
-                                <div className="flex items-center gap-2 text-sm text-blue-800">
-                                    <span className="w-5 h-5 rounded-full bg-blue-200 flex items-center justify-center text-xs font-bold">1</span>
+                                <div className="flex items-center gap-2 text-sm text-emerald-800">
+                                    <span className="w-5 h-5 rounded-full bg-emerald-200 flex items-center justify-center text-xs font-bold">1</span>
                                     {lang === 'ar' ? 'وثّق رقم هاتفك عبر واتساب' : 'Verify your phone via WhatsApp'}
                                 </div>
-                                <div className="flex items-center gap-2 text-sm text-blue-800">
-                                    <span className="w-5 h-5 rounded-full bg-blue-200 flex items-center justify-center text-xs font-bold">2</span>
+                                <div className="flex items-center gap-2 text-sm text-emerald-800">
+                                    <span className="w-5 h-5 rounded-full bg-emerald-200 flex items-center justify-center text-xs font-bold">2</span>
                                     {lang === 'ar' ? 'اجمع 200 قدر من خلال التقييمات' : 'Collect 200 Gader by giving evaluations'}
                                 </div>
-                                <div className="flex items-center gap-2 text-sm text-blue-800">
-                                    <span className="w-5 h-5 rounded-full bg-blue-200 flex items-center justify-center text-xs font-bold">3</span>
+                                <div className="flex items-center gap-2 text-sm text-emerald-800">
+                                    <span className="w-5 h-5 rounded-full bg-emerald-200 flex items-center justify-center text-xs font-bold">3</span>
                                     {lang === 'ar' ? 'افتح كوبوناتك واحصل على كوبونات مجانية!' : 'Unlock your coupons and get free coupons!'}
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 text-xs text-blue-600 bg-blue-100 rounded-lg px-3 py-2">
+                            <div className="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-100 rounded-lg px-3 py-2">
                                 <AlertTriangle className="w-3.5 h-3.5" />
                                 {lang === 'ar'
                                     ? `أنت تكسب حالياً 0.25× فقط من القَدْر. وثّق لتحصل على 1× (كامل).`
@@ -536,7 +536,7 @@ export default function ProfilePage() {
             {/* ═══ Personal Details & Email Section ═══ */}
             <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8 p-6 sm:p-10">
                 <div className="flex items-center gap-2 mb-6 border-b border-slate-100 pb-4">
-                    <User className="w-6 h-6 text-blue-800" />
+                    <User className="w-6 h-6 text-emerald-800" />
                     <h2 className="text-2xl font-bold text-slate-800">{t('personal_details') || 'Personal Details'}</h2>
                 </div>
 
@@ -574,11 +574,11 @@ export default function ProfilePage() {
                         <Label>{t('gender') || 'Gender'}</Label>
                         <div className="flex gap-4 h-10 items-center">
                             <label className="flex items-center gap-2">
-                                <input type="radio" name="gender" value="male" checked={gender === 'male'} onChange={() => setGender('male')} onBlur={handleSaveProfile} className="w-4 h-4 text-blue-600" />
+                                <input type="radio" name="gender" value="male" checked={gender === 'male'} onChange={() => setGender('male')} onBlur={handleSaveProfile} className="w-4 h-4 text-emerald-700" />
                                 <span>{t('male') || 'Male'}</span>
                             </label>
                             <label className="flex items-center gap-2">
-                                <input type="radio" name="gender" value="female" checked={gender === 'female'} onChange={() => setGender('female')} onBlur={handleSaveProfile} className="w-4 h-4 text-blue-600" />
+                                <input type="radio" name="gender" value="female" checked={gender === 'female'} onChange={() => setGender('female')} onBlur={handleSaveProfile} className="w-4 h-4 text-emerald-700" />
                                 <span>{t('female') || 'Female'}</span>
                             </label>
                         </div>
@@ -610,7 +610,7 @@ export default function ProfilePage() {
                         ) : (
                             <button
                                 onClick={() => setShowLoginModal(true)}
-                                className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700 shrink-0 font-medium"
+                                className="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-emerald-700 shrink-0 font-medium"
                             >
                                 {lang === 'ar' ? 'توثيق الرقم' : 'Verify Number'}
                             </button>
@@ -667,8 +667,8 @@ export default function ProfilePage() {
 
                     {/* OTP Verification Step */}
                     {emailStep === 'otp' && (
-                        <div className="mt-4 p-4 bg-blue-50 border border-blue-100 rounded-lg animate-in fade-in slide-in-from-top-2">
-                            <p className="text-sm text-blue-700 font-medium mb-3">
+                        <div className="mt-4 p-4 bg-emerald-50 border border-emerald-100 rounded-lg animate-in fade-in slide-in-from-top-2">
+                            <p className="text-sm text-emerald-700 font-medium mb-3">
                                 {lang === 'ar'
                                     ? `تم إرسال رمز التحقق إلى ${email}`
                                     : `A verification code has been sent to ${email}`}
@@ -682,7 +682,7 @@ export default function ProfilePage() {
                                     maxLength={6}
                                     className="text-center tracking-widest font-mono flex-grow"
                                 />
-                                <Button onClick={handleVerifyEmailOtp} disabled={emailOtp.length < 6} className="bg-blue-600 hover:bg-blue-700 text-white shrink-0">
+                                <Button onClick={handleVerifyEmailOtp} disabled={emailOtp.length < 6} className="bg-emerald-600 hover:bg-emerald-700 text-white shrink-0">
                                     {lang === 'ar' ? 'تحقق' : 'Verify'}
                                 </Button>
                             </div>
@@ -691,7 +691,7 @@ export default function ProfilePage() {
                                 <button
                                     type="button"
                                     onClick={() => { setEmailStep('idle'); setEmailOtp(''); setEmailError(''); }}
-                                    className="text-xs text-blue-500 hover:text-blue-700 font-medium"
+                                    className="text-xs text-emerald-600 hover:text-emerald-700 font-medium"
                                 >
                                     {lang === 'ar' ? '← تغيير البريد' : '← Change email'}
                                 </button>
@@ -699,7 +699,7 @@ export default function ProfilePage() {
                                     type="button"
                                     disabled={isSendingEmailOtp}
                                     onClick={handleConfirmEmail}
-                                    className="text-xs text-blue-600 hover:text-blue-800 font-semibold disabled:opacity-50"
+                                    className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold disabled:opacity-50"
                                 >
                                     {isSendingEmailOtp
                                         ? (lang === 'ar' ? 'جارٍ الإرسال...' : 'Sending...')

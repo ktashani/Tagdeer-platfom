@@ -232,7 +232,7 @@ export default function ReportsPage() {
                     <div className="flex justify-between items-center mb-6">
                         <div>
                             <h3 className="font-bold text-white text-lg flex items-center gap-2">
-                                <Users className="w-5 h-5 text-blue-400" /> Community Growth &amp; Tagdeer Activity
+                                <Users className="w-5 h-5 text-emerald-500" /> Community Growth &amp; Tagdeer Activity
                             </h3>
                             <p className="text-sm text-slate-400">Monthly new profiles vs. verified Tagdeer logs.</p>
                         </div>
@@ -251,7 +251,7 @@ export default function ReportsPage() {
                     <div className="flex-1 border border-slate-700/50 bg-slate-900/50 rounded-xl p-4 min-h-[220px]">
                         {isLoading ? (
                             <div className="h-full flex items-center justify-center">
-                                <Loader2 className="w-8 h-8 animate-spin text-blue-400" />
+                                <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
                             </div>
                         ) : (
                             <ResponsiveContainer width="100%" height={220}>
@@ -269,7 +269,7 @@ export default function ReportsPage() {
                         )}
                     </div>
                     <div className="flex justify-center gap-6 mt-4 text-xs font-medium text-slate-400">
-                        <div className="flex items-center gap-2"><div className="w-3 h-3 bg-blue-500 rounded-sm"></div> New Signups</div>
+                        <div className="flex items-center gap-2"><div className="w-3 h-3 bg-emerald-500 rounded-sm"></div> New Signups</div>
                         <div className="flex items-center gap-2"><div className="w-3 h-3 bg-emerald-500 rounded-sm"></div> Tagdeer Logs</div>
                     </div>
                 </div>
@@ -362,8 +362,8 @@ export default function ReportsPage() {
                                     )}
                                 </div>
                             </div>
-                            <div className="w-16 h-16 bg-blue-500/10 rounded-full flex items-center justify-center">
-                                <BarChart3 className="w-8 h-8 text-blue-500" />
+                            <div className="w-16 h-16 bg-emerald-500/10 rounded-full flex items-center justify-center">
+                                <BarChart3 className="w-8 h-8 text-emerald-600" />
                             </div>
                         </div>
 

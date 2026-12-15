@@ -19,7 +19,7 @@ export function Footer({ t }) {
                         <Link href="/discover" className="hover:text-white transition-colors">Discover</Link>
                         <Link href="/about" className="hover:text-white transition-colors">About</Link>
                         <Link href="/pricing" className="hover:text-white transition-colors">Pricing</Link>
-                        <a href="/merchant/login" className="hover:text-white transition-colors font-medium text-blue-400 hover:text-blue-300">Merchant Login</a>
+                        <a href="/merchant/login" className="hover:text-white transition-colors font-medium text-emerald-500 hover:text-emerald-300">Merchant Login</a>
                     </div>
                     <div className="flex flex-col items-center md:items-end gap-2">
                         <div className="flex flex-wrap items-center justify-center md:justify-end gap-x-3 gap-y-1.5 text-xs sm:text-sm text-center">

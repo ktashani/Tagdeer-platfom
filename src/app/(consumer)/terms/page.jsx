@@ -140,7 +140,7 @@ export default function TermsPage() {
     ];
 
     const colorMap = {
-        blue: { bg: 'bg-blue-100', text: 'text-blue-600', border: 'border-blue-100', heading: 'text-blue-700' },
+        blue: { bg: 'bg-emerald-100', text: 'text-emerald-700', border: 'border-emerald-100', heading: 'text-emerald-700' },
         indigo: { bg: 'bg-indigo-100', text: 'text-indigo-600', border: 'border-indigo-100', heading: 'text-indigo-700' },
         emerald: { bg: 'bg-emerald-100', text: 'text-emerald-600', border: 'border-emerald-100', heading: 'text-emerald-700' },
         amber: { bg: 'bg-amber-100', text: 'text-amber-600', border: 'border-amber-100', heading: 'text-amber-700' },
@@ -155,7 +155,7 @@ export default function TermsPage() {
 
                 {/* Header */}
                 <div className="text-center mb-10">
-                    <div className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-semibold mb-4 shadow-lg">
+                    <div className="inline-flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-full text-sm font-semibold mb-4 shadow-lg">
                         <Scale className="w-4 h-4" />
                         {isAr ? 'وثيقة قانونية ملزمة' : 'Binding Legal Policy'}
                     </div>
@@ -222,7 +222,7 @@ export default function TermsPage() {
                             <a href="mailto:legal@tagdeer.app" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 hover:bg-rose-500/30 font-semibold text-sm transition-colors">
                                 legal@tagdeer.app
                             </a>
-                            <a href="mailto:support@tagdeer.app" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500/20 border border-blue-400/40 text-blue-300 hover:bg-blue-500/30 font-semibold text-sm transition-colors">
+                            <a href="mailto:support@tagdeer.app" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/30 font-semibold text-sm transition-colors">
                                 support@tagdeer.app
                             </a>
                         </div>
