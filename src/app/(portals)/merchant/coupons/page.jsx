@@ -24,6 +24,8 @@ import { parseCodeFile, stockByProgram } from '@/lib/importedCodes';
 import ImportedCodesStock from '@/components/merchant/ImportedCodesStock';
 import TillCodesDialog from '@/components/merchant/TillCodesDialog';
 import RejectedCodesList from '@/components/merchant/RejectedCodesList';
+import OdooConnectionDialog from '@/components/merchant/OdooConnectionDialog';
+import { callOdooSync, isEnterprise } from '@/lib/odooConnection';
 
 export default function CouponCommandCenter() {
     const { user, supabase, showToast, lang } = useTagdeer();
@@ -58,6 +60,9 @@ export default function CouponCommandCenter() {
     const [importCheck, setImportCheck] = useState(null);
     const [returnExpiredCodes, setReturnExpiredCodes] = useState(false);
     const [codeStock, setCodeStock] = useState({});
+    // P6: campaigns that take their codes from the merchant's Odoo.
+    const [importFrom, setImportFrom] = useState('file');
+    const [odooLink, setOdooLink] = useState(null);
 
     const { activeBusiness: myBusiness, myBusinesses, selectedBusinessId, setSelectedBusinessId } = useActiveBusiness();
 
@@ -347,8 +352,84 @@ export default function CouponCommandCenter() {
         reader.readAsText(file);
     };
 
+    const loadOdooLink = async () => {
+        setOdooLink(null);
+        if (!supabase || !myBusiness || !isEnterprise(merchantTier)) return;
+        const res = await supabase.rpc('odoo_connection_status', { p_business_id: myBusiness.id });
+        const st = res?.data;
+        if (!st?.success || !st.connected || !st.program_id) return;
+        // An Odoo program feeds one open campaign at a time.
+        setOdooLink({ ...st, available: null, busyCampaign: Boolean(st.campaign && st.campaign.status !== 'expired') });
+    };
+
+    const chooseImportFrom = async (from) => {
+        setImportFrom(from);
+        if (from !== 'odoo' || !odooLink || odooLink.available !== null) return;
+        const preview = await callOdooSync(supabase, myBusiness.id, 'preview');
+        setOdooLink(prev => prev ? { ...prev, available: preview.success ? Number(preview.available) || 0 : 0, previewError: preview.success ? null : preview.error } : prev);
+    };
+
+    const handleImportFromOdoo = async () => {
+        if (!supabase || !myBusiness || !user || !odooLink) return;
+        const available = Number(odooLink.available) || 0;
+        if (available === 0) {
+            showToast(isRTL ? 'لا توجد كوبونات غير مستخدمة في برنامج Odoo.' : 'The Odoo program has no unused coupons to give out.');
+            return;
+        }
+        const effectiveTier = isFreeTier ? 'ALL' : newCoupon.targetTier;
+        const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
+        const { data: tierCheck, error: tierError } = await supabase.rpc('enforce_subscription_campaign_limits', {
+            p_business_id: myBusiness.id,
+            p_quantity: available,
+            p_target_tier: effectiveTier,
+            p_distribution_rule: rule,
+        });
+        if (tierError || (tierCheck && !tierCheck.success)) {
+            showToast(tierError ? "Error checking limits." : tierCheck.error);
+            return;
+        }
+        const { error } = await supabase.from('merchant_coupons').insert([{
+            business_id: myBusiness.id,
+            created_by: user.id,
+            title: newCoupon.title || null,
+            target_tier: effectiveTier,
+            offer_type: newCoupon.offerType,
+            discount_value: parseFloat(newCoupon.value) || null,
+            item_name: newCoupon.itemName || null,
+            initial_quantity: available,
+            remaining_quantity: available,
+            claimed_count: 0,
+            distribution_rule: rule,
+            validity_days: clampValidityDays(newCoupon.validityDays),
+            expiry_date: new Date(newCoupon.expiryDate).toISOString(),
+            source: 'merchant_import',
+            odoo_integration_id: odooLink.integration_id,
+            return_expired_codes: false,
+        }]);
+        if (error) {
+            console.error("Failed to start the Odoo campaign:", error);
+            showToast(error.message || "Failed to start the campaign");
+            return;
+        }
+        // The first sync stocks the codes; later ones run every 15 minutes.
+        const out = await callOdooSync(supabase, myBusiness.id, 'sync');
+        showToast(out.success
+            ? (isRTL ? `بدأت الحملة بـ ${out.stocked} كوبون من Odoo` : `Campaign started with ${out.stocked} coupons from Odoo`)
+            : (isRTL ? 'بدأت الحملة. ستُضاف الأكواد في المزامنة التالية.' : 'Campaign started. The codes will be added on the next sync.'));
+        setCurrentPage(1);
+        fetchCampaigns(1);
+        setIsImportOpen(false);
+        setNewCoupon(initialCouponState);
+        setImportFrom('file');
+        setOdooLink(null);
+    };
+
     const handleImportCoupon = async (e) => {
         e.preventDefault();
+        if (importFrom === 'odoo') {
+            await handleImportFromOdoo();
+            return;
+        }
 
         if (parsedCodes.length === 0 || importCheck?.ok_count === 0) {
             showToast(isRTL ? "لا توجد أكواد صالحة في الملف." : "No valid codes found in file.");
@@ -576,7 +657,7 @@ export default function CouponCommandCenter() {
                         )}
 
                         {/* Import Codes Modal */}
-                        <Dialog open={isImportOpen} onOpenChange={openForm(setIsImportOpen)}>
+                        <Dialog open={isImportOpen} onOpenChange={(open) => { openForm(setIsImportOpen)(open); if (open) loadOdooLink(); else { setImportFrom('file'); setOdooLink(null); } }}>
                             <DialogTrigger asChild>
                                 <Button className="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-white shadow-sm border border-slate-700">
                                     <FileUp className="w-4 h-4 mr-2" />
@@ -595,7 +676,31 @@ export default function CouponCommandCenter() {
                                     </p>
                                 ) : (
                                 <form onSubmit={handleImportCoupon} className="space-y-6 mt-4">
-                                    {/* File Upload Box */}
+                                    {odooLink && (
+                                        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={isRTL ? 'مصدر الأكواد' : 'Where the codes come from'}>
+                                            {[['file', isRTL ? 'من ملف' : 'From a file'], ['odoo', isRTL ? 'أكواد من Odoo' : 'Codes from Odoo']].map(([key, label]) => (
+                                                <button key={key} type="button" role="radio" aria-checked={importFrom === key} onClick={() => chooseImportFrom(key)}
+                                                    className={`p-3 text-center rounded-lg border-2 text-sm transition-all ${importFrom === key ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-800'}`}>
+                                                    {label}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {importFrom === 'odoo' && odooLink ? (
+                                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 text-sm space-y-1" data-testid="odoo-import-source">
+                                            <p className="font-medium">{isRTL ? `برنامج Odoo: ${odooLink.program_name || ''}` : `Odoo program: ${odooLink.program_name || ''}`}</p>
+                                            <p className="text-slate-500">
+                                                {odooLink.busyCampaign
+                                                    ? (isRTL ? 'حملة أخرى تأخذ أكوادها من هذا البرنامج. أنهِها أو أرشفها أولاً.' : 'Another campaign already takes codes from this program. End or archive it first.')
+                                                    : odooLink.available === null
+                                                        ? (isRTL ? 'جارٍ عدّ الكوبونات…' : 'Counting coupons…')
+                                                        : odooLink.previewError
+                                                            ? odooLink.previewError
+                                                            : (isRTL ? `${odooLink.available} كوبون غير مستخدم جاهز. تُضاف الكوبونات الجديدة تلقائياً كل 15 دقيقة.` : `${odooLink.available} unused coupons ready. New ones are added every 15 minutes.`)}
+                                            </p>
+                                        </div>
+                                    ) : (
                                     <div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-6 text-center bg-slate-50 dark:bg-slate-900/50 relative hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-colors">
                                         <Input 
                                             type="file" 
@@ -614,12 +719,14 @@ export default function CouponCommandCenter() {
                                         </p>
                                     </div>
 
-                                    {importCheck && (
+                                    )}
+
+                                    {importFrom === 'file' && importCheck && (
                                         <RejectedCodesList rejected={importCheck.rejected} total={Number(importCheck.rejected_count) || 0} isRTL={isRTL} />
                                     )}
 
                                     {/* Reuse the Campaign form layout for offer details */}
-                                    {parsedCodes.length > 0 && (
+                                    {(importFrom === 'odoo' ? Boolean(odooLink && !odooLink.busyCampaign && odooLink.available) : parsedCodes.length > 0) && (
                                         <div className="space-y-6 animate-in fade-in slide-in-from-top-4">
                                             <div className="space-y-3">
                                                 <Label className="text-base font-semibold">1. Campaign Details</Label>
@@ -673,6 +780,7 @@ export default function CouponCommandCenter() {
                                                 </div>
                                             </div>
 
+                                            {importFrom === 'file' && (
                                             <label className="flex items-start gap-3 rounded-lg border border-slate-200 dark:border-slate-800 p-3 text-sm cursor-pointer">
                                                 <input
                                                     type="checkbox"
@@ -689,9 +797,12 @@ export default function CouponCommandCenter() {
                                                     </span>
                                                 </span>
                                             </label>
+                                            )}
 
-                                            <Button type="submit" disabled={importCheck?.ok_count === 0} className="w-full bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900">
-                                                Import {importCheck ? importCheck.ok_count : parsedCodes.length} Codes
+                                            <Button type="submit" disabled={importFrom === 'file' && importCheck?.ok_count === 0} className="w-full bg-slate-800 hover:bg-slate-900 text-white dark:bg-slate-100 dark:hover:bg-white dark:text-slate-900">
+                                                {importFrom === 'odoo'
+                                                    ? (isRTL ? 'ابدأ الحملة من Odoo' : 'Start the campaign from Odoo')
+                                                    : `Import ${importCheck ? importCheck.ok_count : parsedCodes.length} Codes`}
                                             </Button>
                                         </div>
                                     )}
@@ -702,6 +813,16 @@ export default function CouponCommandCenter() {
 
                         {!isFreeTier && myBusiness && (
                             <TillCodesDialog
+                                businessId={myBusiness.id}
+                                supabase={supabase}
+                                isRTL={isRTL}
+                                showToast={showToast}
+                                onChanged={() => fetchCampaigns(currentPage, activeTab)}
+                            />
+                        )}
+
+                        {isEnterprise(merchantTier) && myBusiness && (
+                            <OdooConnectionDialog
                                 businessId={myBusiness.id}
                                 supabase={supabase}
                                 isRTL={isRTL}
