@@ -125,8 +125,12 @@ export default function RootLayout({ children }) {
     const navJsonLd = buildSiteNavigationJsonLd();
 
     return (
-        <html lang="ar" suppressHydrationWarning>
-            <body suppressHydrationWarning>
+        // overflow-x hidden on <html> (it applies to the whole screen): nothing on
+        // the page may be wider than the phone, so iOS never shrinks the page to
+        // fit. <body> uses clip, not hidden, so the sticky header keeps working.
+        // Kept inline so it holds even when the CSS file fails to load.
+        <html lang="ar" suppressHydrationWarning style={{ overflowX: 'hidden' }}>
+            <body suppressHydrationWarning style={{ overflowX: 'clip' }}>
                 {/* Reloads once if an installed app brought back an old page whose stylesheet is gone. */}
                 <script dangerouslySetInnerHTML={{ __html: STALE_CSS_GUARD_SCRIPT }} />
                 <script

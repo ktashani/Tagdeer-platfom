@@ -114,6 +114,11 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (No sideways scroll on phones) · Claude (UI/UX thread):**
+  - Owner's iPhone app showed the home page shrunk and cut at the edge (iOS zooms out when anything is wider than the screen; likely carried over from the unstyled stale page).
+  - Root layout now sets `overflow-x: hidden` on `<html>` and `overflow-x: clip` on `<body>` inline (holds even if CSS fails). `clip` on body keeps the sticky header working.
+  - GalleryLightbox no longer writes `body.style.overflow = 'auto'` (that would break the sticky header); it locks `html` overflow-y instead. Test: `src/lib/noSidewaysScroll.test.js`.
+
 - **2026-12-15 (stale page guard) · Claude (Tagdeer channel thread, UI/UX task):** installed app on iPhone showed an old, unstyled home page after a release (old stylesheet gone). Added `src/lib/staleCssGuard.js` (inline script in root layout, reload once when the `--tg-css-ok` marker from `globals.css` is missing; skips offline, no loop) + tests. Release note `docs/releases/2026-12-15-stale-page-guard.md`. Branch `claude/pwa-stale-page-guard`.
 - **2026-12-15 (Production Release PR #59: W2 + G1 + G2 + U2) · Antigravity (`5694cc32`):**
   - On owner's go-ahead: rehearsed (rolled back: `opening_rows = 3`, `mismatches = 0`) then applied `20261219000100_g1_gader_ledger.sql` to Production (`fhxbildxtfmbcwggvxtk`), verified **39/39 post-deploy checks OK** and **0 advisor ERRORs**.
