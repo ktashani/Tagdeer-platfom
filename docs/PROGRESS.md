@@ -65,6 +65,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude (loyalty best-practice thread) | L1g one-scan counter list (everything a member gets on this visit after one scan) | `claude/loyalty-counter-list` (stacked on L1b #94) | 2026-12-15 | new migration (read-only staff RPC `counter_offers_for_visit`), `src/components/merchant/ScannerModal.jsx` |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
