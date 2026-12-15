@@ -224,7 +224,11 @@ export function useVoteSubmission({
 
             // ── Update user's Gader points from server response ─
             if (user?.id && result.new_gader_total !== null && result.new_gader_total !== undefined) {
-                setUser(prev => prev ? { ...prev, gader: result.new_gader_total } : prev);
+                setUser(prev => prev ? {
+                    ...prev,
+                    gader: result.new_gader_total,
+                    ...(result.member_tier ? { vipTier: result.member_tier } : {}),
+                } : prev);
             }
 
             // Track anonymous vote count
@@ -252,15 +256,19 @@ export function useVoteSubmission({
 
             // Phase 2b: Diminishing returns notification
             if (user && result.past_vote_count > 0) {
+                // G3: repeat votes at the same place within 30 days earn less Gader.
+                const earned = Number(result.gader_awarded);
+                const earnedAr = Number.isFinite(earned) ? ` (+${earned} قَدْر)` : '';
+                const earnedEn = Number.isFinite(earned) ? ` (+${earned} Gader)` : '';
                 if (result.past_vote_count === 1) {
                     showToast(lang === 'ar'
-                        ? 'تم تسجيل تقييمك! تأثير تقييمك أقل لأنك قيّمت هذا النشاط مؤخرًا.'
-                        : 'Vote logged! Your impact is reduced because you recently rated this business.'
+                        ? `تم تسجيل تقييمك${earnedAr}. تأثيره وقَدْره أقل لأنك قيّمت هذا النشاط مؤخرًا.`
+                        : `Vote logged${earnedEn}. It counts and earns less because you rated this place recently.`
                     );
                 } else if (result.past_vote_count >= 2) {
                     showToast(lang === 'ar'
-                        ? 'تم تسجيل تقييمك! تأثيرك محدود — جرّب تقييم نشاط مختلف.'
-                        : 'Vote logged! Your impact is significantly reduced — try rating a different business.'
+                        ? `تم تسجيل تقييمك${earnedAr}. جرّب تقييم مكان مختلف لتكسب القَدْر كاملاً.`
+                        : `Vote logged${earnedEn}. Rate a different place to earn full Gader.`
                     );
                 }
             } else if (!isFlagged) {

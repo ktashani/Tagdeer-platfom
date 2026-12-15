@@ -284,8 +284,8 @@ export function WalletTab() {
                             <ul className="space-y-1.5 list-disc ps-4">
                                 <li>
                                     {lang === 'ar'
-                                        ? 'فوراً: +10 قَدْر لكل تقدير موثّق، وزن ثقة أعلى (1.0x حتى 2.5x مقارنة بـ 0.25x للزوار)، وبطاقة القَدْر الرقمية الخاصة بك.'
-                                        : 'Immediately: +10 Gader per verified Tagdeer, higher trust weight (1.0x–2.5x vs. 0.25x anonymous), and your Digital Gader Card.'}
+                                        ? 'فوراً: حتى +10 قَدْر لكل تقدير موثّق (أقل عند تكرار تقييم نفس المكان وفي المستويات الأعلى)، وزن ثقة أعلى (1.0x حتى 2.5x مقارنة بـ 0.25x للزوار)، وبطاقة القَدْر الرقمية الخاصة بك.'
+                                        : 'Immediately: up to +10 Gader per verified Tagdeer (less for repeat ratings of the same place and at higher tiers), higher trust weight (1.0x–2.5x vs. 0.25x anonymous), and your Digital Gader Card.'}
                                 </li>
                                 <li>
                                     {lang === 'ar'
