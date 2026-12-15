@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +19,7 @@ const dict = {
     
     // Consumer Guide
     consumerGaderTitle: "قَدْرك وكوبوناتك",
-    consumerGaderDesc: "الحد الأدنى لفتح كوبوناتك واستقبال قسائم صندوق اكتشاف المجتمع هو 200 قَدْر مع تفعيل الحساب بالهاتف. كل تقييم صادق (تقدير) يمنحك حتى +10 قَدْر، وأقل عند تكرار تقييم نفس المكان خلال 30 يوماً. المكافآت تصل تلقائياً (من مكافأة إلى 4 أسبوعياً حسب مستواك وتوفر عروض الشركاء، ويرى الذهبي وVIP العروض الجديدة أولاً) لأماكن جديدة ولا تُمنح أبداً مقابل تقييم نفس النشاط.",
+    consumerGaderDesc: "الحد الأدنى لفتح كوبوناتك واستقبال قسائم صندوق اكتشاف المجتمع هو {min} قَدْر مع تفعيل الحساب بالهاتف. كل تقييم صادق (تقدير) يمنحك حتى +10 قَدْر، وأقل عند تكرار تقييم نفس المكان خلال 30 يوماً. المكافآت تصل تلقائياً (من مكافأة إلى 4 أسبوعياً حسب مستواك وتوفر عروض الشركاء، ويرى الذهبي وVIP العروض الجديدة أولاً) لأماكن جديدة ولا تُمنح أبداً مقابل تقييم نفس النشاط.",
     
     consumerScanTitle: "مسح الكود (QR Scanning)",
     consumerScanDesc: "امسح رمز المحل لتكسب قَدْرك فوراً: محل باشتراك مجاني (+5 قَدْر)، محل باشتراك برو (+15 قَدْر)، محل باشتراك مؤسسة (+30 قَدْر وكوبون فوري).",
@@ -90,7 +91,7 @@ const dict = {
     
     // Consumer Guide
     consumerGaderTitle: "Your Gader and coupons",
-    consumerGaderDesc: "To unlock the neutral Community Discovery reward pool, you need at least 200 Gader and a verified phone. Every honest evaluation (Tagdeer) earns up to +10 Gader, less when you rate the same place again within 30 days. Pool coupons drop automatically (1 to 4 a week depending on your tier and partner availability; Gold and VIP see new ones first) for businesses you haven’t visited yet — never in exchange for a Tagdeer on a store.",
+    consumerGaderDesc: "To unlock the neutral Community Discovery reward pool, you need at least {min} Gader and a verified phone. Every honest evaluation (Tagdeer) earns up to +10 Gader, less when you rate the same place again within 30 days. Pool coupons drop automatically (1 to 4 a week depending on your tier and partner availability; Gold and VIP see new ones first) for businesses you haven’t visited yet — never in exchange for a Tagdeer on a store.",
     
     consumerScanTitle: "QR Code Scanning",
     consumerScanDesc: "Scan the in-store placard to earn Gader instantly: Free tier store (+5 Gader), Pro tier store (+15 Gader), Enterprise tier store (+30 Gader & instant coupon drop).",
@@ -160,6 +161,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
     const { lang } = useTagdeer();
     const currentLang = lang === 'ar' ? 'ar' : 'en';
     const t = dict[currentLang];
+    const { minGaderForRewards } = usePlatformConfig();
     const isRTL = currentLang === 'ar';
 
     const initialTab = role !== 'both' ? role : defaultTab;
@@ -224,7 +226,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                                     </div>
                                     <h4 className="font-bold text-slate-800 dark:text-slate-200 text-sm">{t.consumerGaderTitle}</h4>
                                 </div>
-                                <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">{t.consumerGaderDesc}</p>
+                                <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed">{t.consumerGaderDesc.replace('{min}', String(minGaderForRewards))}</p>
                             </div>
 
                             <div className="bg-white dark:bg-slate-900/60 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">

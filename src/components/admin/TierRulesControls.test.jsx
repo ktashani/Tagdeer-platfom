@@ -28,6 +28,7 @@ describe('TierRulesControls helpers', () => {
         expect(form['Gold.daily']).toBe('120');
         expect(form['Bronze.pool']).toBe('1');
         expect(form.earlyMinTier).toBe('Gold');
+        expect(form.minRewardGader).toBe('500');
     });
 
     it('keeps keys it does not edit when building rows', () => {
@@ -38,7 +39,8 @@ describe('TierRulesControls helpers', () => {
         expect(valueOf(rows, TIER_KEYS.thresholds)).toMatchObject({ guest: 0, vip: 40000 });
         expect(valueOf(rows, TIER_KEYS.voteGader)).toMatchObject({ Guest: 10, Silver: 6 });
         expect(valueOf(rows, TIER_KEYS.gates).silver.phone_verified).toBe(true);
-        expect(rows).toHaveLength(7);
+        expect(rows).toHaveLength(8);
+        expect(valueOf(rows, TIER_KEYS.minRewardGader)).toBe(500);
     });
 
     it('rejects negative values and tiers out of order', () => {
@@ -61,12 +63,14 @@ describe('TierRulesControls', () => {
         await waitFor(() => expect(vip).toHaveValue(30000));
         fireEvent.change(vip, { target: { value: '35000' } });
         fireEvent.change(screen.getByLabelText('Silver Pool coupons a week'), { target: { value: '3' } });
+        fireEvent.change(screen.getByLabelText('Gader needed for pool coupons'), { target: { value: '650' } });
         fireEvent.click(screen.getByText('Save tier rules'));
         await waitFor(() => expect(mockUpsert).toHaveBeenCalled());
         const [rows, opts] = mockUpsert.mock.calls[0];
         expect(opts).toEqual({ onConflict: 'key' });
         expect(valueOf(rows, TIER_KEYS.thresholds).vip).toBe(35000);
         expect(valueOf(rows, TIER_KEYS.poolPerWeek).Silver).toBe(3);
+        expect(valueOf(rows, TIER_KEYS.minRewardGader)).toBe(650);
         expect(mockToast).toHaveBeenCalledWith('Tier rules saved', 'success');
     });
 
