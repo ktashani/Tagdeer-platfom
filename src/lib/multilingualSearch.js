@@ -58,7 +58,7 @@ const CATEGORY_WORDS = {
         'cafe', 'kafe', 'coffee', 'kahve', 'kahveci', 'caffe', 'kaffee', 'cafeteria', 'coffee shop',
         'bakery', 'fırın', 'pastane', 'patisserie', 'boulangerie', 'panetteria', 'bäckerei', 'panaderia',
         'sweets', 'tatlı', 'tatlıcı', 'dessert', 'food', 'yemek', 'essen', 'cibo', 'comida', 'nourriture',
-        'مطعم', 'مطاعم', 'كوشة', 'كوش', 'شاورما', 'سفنز', 'بازين', 'كسكسي', 'فطائر', 'مشروبات', 'مقهى', 'مقاهي', 'كافيه', 'كافي', 'قهوة', 'حلويات', 'حلوى', 'مخبز', 'مخابز', 'اكل', 'أكل',
+        'مطعم', 'مطاعم', 'كوشة', 'كوش', 'قهاوي', 'شاورما', 'سفنز', 'بازين', 'كسكسي', 'حلواني', 'فطائر', 'مشروبات', 'مقهى', 'مقاهي', 'كافيه', 'كافي', 'قهوة', 'حلويات', 'حلوى', 'مخبز', 'مخابز', 'اكل', 'أكل',
     ],
     healthcare: [
         'hospital', 'hastane', 'hôpital', 'ospedale', 'krankenhaus', 'clinic', 'klinik', 'clinique', 'clinica',
@@ -81,18 +81,18 @@ const CATEGORY_WORDS = {
     travel: [
         'hotel', 'hotels', 'otel', 'albergo', 'hôtel', 'airline', 'airlines', 'havayolu', 'flight', 'flights', 'uçuş', 'uçak bileti', 'volo', 'flug', 'vuelo',
         'travel', 'seyahat', 'voyage', 'viaggio', 'reise', 'viaje', 'travel agency', 'seyahat acentesi', 'agence de voyage',
-        'فندق', 'فنادق', 'طيران', 'سفر', 'رحلات', 'تذاكر', 'حجز طيران', 'مكتب سفر', 'مكاتب سفر', 'سياحة وسفر',
+        'فندق', 'فنادق', 'طيران', 'سفر', 'رحلات', 'تذاكر', 'تيكت', 'حجز طيران', 'مكتب سفر', 'مكاتب سفر', 'سياحة وسفر',
     ],
     shopping: [
         'mall', 'avm', 'alışveriş merkezi', 'shopping', 'alışveriş', 'store', 'shop', 'mağaza', 'boutique', 'negozio', 'geschäft', 'tienda',
         'supermarket', 'süpermarket', 'market', 'supermarché', 'supermercato', 'supermercado',
         'electronics', 'elektronik', 'électronique', 'elettronica', 'clothes', 'giyim', 'vêtements', 'abbigliamento', 'kleidung', 'ropa', 'fashion', 'moda',
-        'مول', 'مولات', 'متجر', 'متاجر', 'محل', 'محلات', 'حانوت', 'حوانيت', 'سبيزا', 'ماركت', 'سوبر ماركت', 'بوتيك', 'سوق', 'سوبرماركت', 'ملابس', 'الكترونيات', 'إلكترونيات', 'تسوق',
+        'مول', 'مولات', 'متجر', 'متاجر', 'محل', 'محلات', 'حانوت', 'حوانيت', 'دكان', 'دكاكين', 'سبيزا', 'ماركت', 'سوبر ماركت', 'بوتيك', 'سوق', 'سوبرماركت', 'ملابس', 'الكترونيات', 'إلكترونيات', 'تسوق',
     ],
     automotive: [
         'car repair', 'mechanic', 'garage', 'garaj', 'oto tamir', 'oto servis', 'tamirci', 'sanayi', 'mécanicien', 'meccanico', 'werkstatt', 'taller',
         'tyre', 'tire', 'tires', 'lastik', 'pneu', 'car wash', 'oto yıkama',
-        'ميكانيكي', 'ميكانيك', 'ميكانيكا', 'قوما', 'قومة', 'جمويستي', 'صيانة سيارات', 'ورشة', 'ورش', 'دهان سيارات', 'كهرباء سيارات', 'اطارات', 'إطارات', 'غسيل سيارات',
+        'ميكانيكي', 'ميكانيك', 'ميكانيكا', 'قوما', 'قومة', 'جمويستي', 'صيانة سيارات', 'ورشة', 'ورش', 'سمكري', 'دهان سيارات', 'كهرباء سيارات', 'اطارات', 'إطارات', 'غسيل سيارات',
     ],
     education: [
         'school', 'schools', 'okul', 'école', 'scuola', 'schule', 'escuela', 'university', 'üniversite', 'université', 'università', 'universität', 'universidad',
