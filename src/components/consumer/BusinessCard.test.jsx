@@ -20,6 +20,10 @@ vi.mock('@/context/TagdeerContext', () => ({
     useTagdeer: () => mockUseTagdeer(),
 }));
 
+vi.mock('@/hooks/usePlatformConfig', () => ({
+    usePlatformConfig: () => ({ commentBonus: { gader: 5, weight: 1.25, min_chars: 30 } }),
+}));
+
 vi.mock('@/hooks/useVoteSubmission', () => ({
     useVoteSubmission: () => ({
         submitVote: vi.fn(),

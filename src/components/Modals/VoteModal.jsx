@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { X, ThumbsUp, ThumbsDown } from 'lucide-react';
 import Link from 'next/link';
+import { CommentBonusHint } from '../consumer/CommentBonusHint';
 
-export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit, t, type, isAnonymous, lang }) {
+export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit, t, type, isAnonymous, lang, user }) {
   const [tosAccepted, setTosAccepted] = useState(false);
 
   if (!isOpen) return null;
@@ -44,6 +45,7 @@ export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit
           className="w-full p-4 rounded-xl border border-slate-300 mb-4 h-32 focus:ring-2 focus:ring-emerald-500 outline-none resize-none"
           placeholder={t('vote_reason')}
         ></textarea>
+        <div className="-mt-3 mb-4"><CommentBonusHint text={voteReason} user={user} lang={lang} /></div>
 
         {/* ═══ ANTI-DEFAMATION & LEGAL CONSENT ═══ */}
         {isAnonymous ? (

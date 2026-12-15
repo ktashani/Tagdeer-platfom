@@ -7,6 +7,7 @@ import { calculateBusinessScore } from '@/lib/mathEngine';
 import { Phone, Globe, Instagram, Facebook, MessageCircle, Navigation, Share2, BadgeCheck, MessageSquare, ChevronUp, ChevronDown, ThumbsUp, ThumbsDown, Zap, Store, MapPin } from 'lucide-react';
 import LogItem from './LogItem';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
+import { CommentBonusHint } from './CommentBonusHint';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
 import { ux } from '@/i18n/uxStrings';
 
@@ -320,6 +321,7 @@ function BusinessCard({
                         rows={2}
                         dir={isRTL ? 'rtl' : 'ltr'}
                     />
+                    <CommentBonusHint text={inlineReason} user={user} lang={lang} />
 
                     {/* Anti-Defamation & Legal Consent */}
                     {(!user?.id || !user?.tos_accepted_at) ? (
