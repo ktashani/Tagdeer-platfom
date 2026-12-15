@@ -65,6 +65,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
+| Claude (loyalty best-practice thread) | L0 loyalty fixes: stamp cards for every member, paid profile milestones, real redeemed count, live coupon numbers | `claude/loyalty-phase0` | 2026-12-15 | `src/components/profile/WalletTab.jsx`, `MilestoneChecklist.jsx`, `ProfileHeader.jsx`, `src/app/(portals)/merchant/dashboard/page.jsx`, `src/components/merchant/LoyaltyCouponsPlaybook.jsx`, `src/lib/translations.js`, new migration `20261229000100_loyalty_milestones` (no vote/score files) |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
