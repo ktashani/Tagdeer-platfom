@@ -56,6 +56,8 @@ INSERT INTO public.profiles (id, full_name, role, status, gader_points) VALUES
 INSERT INTO public.businesses (id, name, region, category, claimed_by) VALUES
   ('00000000-0000-0000-0000-0000000003b0', 'P3 Claimed', 'Tripoli', 'Cafe', '00000000-0000-0000-0000-0000000003c1'),
   ('00000000-0000-0000-0000-0000000003b9', 'P3 Unclaimed', 'Tripoli', 'Cafe', NULL);
+-- These checks are about weights and flags, so score smoothing (20261227000100) is off here.
+UPDATE public.platform_config SET value = '0'::jsonb WHERE key = 'score_smoothing_votes';
 
 SELECT set_config('request.jwt.claim.role', 'service_role', true);
 INSERT INTO public.merchant_coupons (id, business_id, created_by, offer_type, discount_value, initial_quantity, remaining_quantity, distribution_rule, status, title, validity_days) VALUES
@@ -83,7 +85,9 @@ WHERE business_id = '00000000-0000-0000-0000-0000000003b0' AND interaction_type 
 
 INSERT INTO public.logs (business_id, profile_id, interaction_type, weight)
 VALUES ('00000000-0000-0000-0000-0000000003b9', '00000000-0000-0000-0000-0000000003d1', 'recommend', 1);
-SELECT tests_p3.ok((SELECT shadow_score = 100 AND display_score = 70 FROM public.businesses WHERE id = '00000000-0000-0000-0000-0000000003b9'),
+SELECT tests_p3.ok((SELECT b.display_score = 70 AND t.raw_score = 100
+                    FROM public.businesses b JOIN public.business_true_scores t ON t.business_id = b.id
+                    WHERE b.id = '00000000-0000-0000-0000-0000000003b9'),
   'the veil still caps an unclaimed business at 70');
 
 -- ── 2. Build a fraud pattern ────────────────────────────────────────────────

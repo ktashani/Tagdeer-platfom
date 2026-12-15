@@ -244,3 +244,36 @@ describe('BusinessCard — context-aware location UX', () => {
         expect(toggleInlineVote).toHaveBeenCalledWith('biz-1', 'recommend');
     });
 });
+
+describe('BusinessCard — claim banner without the private score', () => {
+    const renderCard = (business) =>
+        render(
+            <BusinessCard
+                business={business}
+                t={mockT}
+                lang="en"
+                isRTL={false}
+                shareToFacebook={vi.fn()}
+                expandedLogs={{}}
+                toggleLogs={vi.fn()}
+                inlineVoteType={null}
+                toggleInlineVote={vi.fn()}
+                filterRegion="All"
+            />
+        );
+    const votedLogs = [{ id: 'l1', type: 'recommend', reason_text: null, created_at: '2026-12-01T00:00:00Z' }];
+
+    it('shows the claim banner at the 70 cap without printing any other score', () => {
+        renderCard({ ...sampleBusiness, display_score: 70, shadow_score: 96, recommends: 1, logs: votedLogs });
+        expect(screen.getByText(/may score higher than 70%/)).toBeTruthy();
+        expect(screen.queryByText(/96%/)).toBeNull();
+    });
+
+    it('hides the claim banner below the cap and for claimed businesses', () => {
+        const { unmount } = renderCard({ ...sampleBusiness, display_score: 58, recommends: 1, logs: votedLogs });
+        expect(screen.queryByText(/may score higher than 70%/)).toBeNull();
+        unmount();
+        renderCard({ ...sampleBusiness, display_score: 90, isClaimed: true, recommends: 1, logs: votedLogs });
+        expect(screen.queryByText(/may score higher than 70%/)).toBeNull();
+    });
+});
