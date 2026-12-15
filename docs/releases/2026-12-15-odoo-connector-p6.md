@@ -30,8 +30,8 @@ Branch `claude/p6-odoo-connector`, PR into `Staging`. Database migration `202612
 
 ## Release steps (in this order)
 
-1. Apply the migration (staging first). Fix the recorded version to `20261222000100` if `apply_migration` records another.
-2. Pick a long random secret. Add it to Vault as `odoo_sync_secret` (`select vault.create_secret('<secret>', 'odoo_sync_secret');`) and as the Edge Function secret `ODOO_SYNC_SECRET`. Both must match.
+1. Apply the migration (staging first). Fix the recorded version to `20261222000100` if `apply_migration` records another. Then apply `20261223000100_odoo_sync_secret_check.sql` and fix its version the same way.
+2. Add a long random secret to Vault as `odoo_sync_secret`, generated inside the database so nobody sees it: `select vault.create_secret(encode(extensions.gen_random_bytes(32),'hex'), 'odoo_sync_secret');`. The function checks the schedule's token with `odoo_sync_secret_ok` (migration 20261223000100), so it needs no `ODOO_SYNC_SECRET` of its own. Done on staging and production on Dec 15.
 3. Deploy `odoo-sync` with `verify_jwt = false` (it checks the secret or the owner's sign-in itself).
 4. Merge the app. Until steps 2 and 3 are done the schedule does nothing, and "Test" in the dialog returns an error.
 

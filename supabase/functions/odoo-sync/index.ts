@@ -2,7 +2,9 @@
 //
 // Two callers:
 //  - the database schedule (pg_cron -> odoo_sync_kick), with
-//    "Authorization: Bearer <ODOO_SYNC_SECRET>" and {"mode":"schedule"};
+//    "Authorization: Bearer <Vault odoo_sync_secret>" and {"mode":"schedule"}.
+//    The token is checked by odoo_sync_secret_ok in the database, so the
+//    function needs no secret of its own;
 //  - the merchant portal, with the owner's own sign-in and
 //    {"business_id": "...", "action": "test" | "preview" | "sync"}.
 // The Odoo API key is read from Vault through odoo_sync_target and is never
@@ -12,20 +14,10 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient, type SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.7.1";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { OdooClient, countAvailable } from "./odoo.ts";
-import { safeError, syncIntegration, type SyncDb, type SyncTarget } from "./sync.ts";
+import { looksLikeScheduleToken, safeError, syncIntegration, type SyncDb, type SyncTarget } from "./sync.ts";
 
 const SCHEDULE_BATCH = 20;
 const MANUAL_GAP_MS = 60_000;
-
-function timingSafeEqual(a: string, b: string): boolean {
-    const enc = new TextEncoder();
-    const aBytes = enc.encode(a);
-    const bBytes = enc.encode(b);
-    if (aBytes.length !== bBytes.length || aBytes.length === 0) return false;
-    let diff = 0;
-    for (let i = 0; i < aBytes.length; i += 1) diff |= aBytes[i] ^ bBytes[i];
-    return diff === 0;
-}
 
 function rpcOrThrow<T>(res: { data: T | null; error: { message: string } | null }): T {
     if (res.error) throw new Error(res.error.message);
@@ -83,7 +75,6 @@ serve(async (req: Request) => {
     const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-    const syncSecret = Deno.env.get("ODOO_SYNC_SECRET") ?? "";
     const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
     const db = serviceDb(admin);
 
@@ -98,7 +89,9 @@ serve(async (req: Request) => {
 
     try {
         // 1. The schedule.
-        if (syncSecret && timingSafeEqual(token, syncSecret)) {
+        const isSchedule = looksLikeScheduleToken(token)
+            && rpcOrThrow(await admin.rpc("odoo_sync_secret_ok", { p_token: token })) === true;
+        if (isSchedule) {
             const due = rpcOrThrow(await admin.rpc("odoo_due_integrations", { p_limit: SCHEDULE_BATCH })) as unknown;
             const ids = (Array.isArray(due) ? due : []).map((d) => (typeof d === "string" ? d : (d as Record<string, string>)?.odoo_due_integrations)).filter(Boolean) as string[];
             let ok = 0;
