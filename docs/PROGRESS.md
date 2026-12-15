@@ -17,9 +17,9 @@ fix this file in the same PR.
 | | Staging (`ipjvgbxkouadovjqwncx`) | Production (`fhxbildxtfmbcwggvxtk`) |
 | --- | --- | --- |
 | App (branch → host) | `Staging` → Vercel preview/staging | `main` → Vercel production |
-| App commit | `Staging` + PR #47, #48, #49 (W1b + U1 wording + PushToggle fix) | `Staging` → `main` release PR (W1b + PR #47 + PR #48), 2026-12-15 |
-| Last DB migration recorded | `20261218000100_w1b_push_gader_and_admin_broadcasts` | `20261218000100_w1b_push_gader_and_admin_broadcasts` |
-| Post-deploy check | 37/37 OK + W1 push readiness READY + 0 advisor ERRORs (2026-12-15) | 37/37 OK (rehearsed rolled-back then applied, 1 profile backfilled) + 0 advisor ERRORs (2026-12-15) |
+| App commit | `54a08c1` (PR #54 G1, #55 G2, #57 U2, #58 W2) | release PR #59 `Staging` → `main` (`f6dcaa7`, W2 + G1 + G2 + U2), 2026-12-15 |
+| Last DB migration recorded | `20261219000100_g1_gader_ledger` | `20261219000100_g1_gader_ledger` |
+| Post-deploy check | 39/39 OK + W1 push readiness READY + 0 advisor ERRORs (2026-12-15) | 39/39 OK (rehearsed rolled-back then applied, 3 opening ledger rows, 0 mismatches) + 0 advisor ERRORs (2026-12-15) |
 | Edge functions | `whatsapp-otp-verify` v12, `whatsapp-otp-send` v11, `coupon-expiry-cron` v3, `push-dispatch` v2 | `whatsapp-otp-verify` v5, `whatsapp-otp-send` v3, `coupon-expiry-cron` v2, `push-dispatch` v2 |
 | Scheduled jobs (pg_cron) | `expire_coupons_batch` :07, `notify_expiring_coupons` :17, hourly; `run_vote_audit` daily 01:41 | same |
 
@@ -42,15 +42,15 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **Done, live on both** (2026-12-14) | PR #42, #41 | `docs/releases/2026-12-14-pwa-web-push.md`. DB migration (`20261216000100`), `pg_net`, Vault secrets, VAPID keys, and `push-dispatch` live on Staging and Production |
 | W1b | Push UX fixes (RTL `<Switch />`, nav & profile links to `/notifications`), one-time Push Opt-In Gader milestone (+25 Gader, multi-phone safe, auto clawback), and Admin Targeted Broadcast panel (`/admin/notifications`) | **Done, live on both** (2026-12-15) | PR #49 | `docs/releases/2026-12-15-push-gader-and-admin-broadcasts.md`. DB migration `20261218000100` + `push-dispatch` v2 live on Staging and Production |
-| W2 | Merchant & Admin Mobile PWA experience: Admin `/admin.webmanifest` + icons + install CTA, `AdminBottomNav` & `MerchantBottomNav`, mobile store switcher, live Merchant bell notifications, and responsive Admin review/directory/financials/settings views | **Done, on Staging** (2026-12-15) | PR #58 | `docs/releases/2026-12-15-merchant-admin-mobile-pwa.md`. Frontend & static PWA assets only (no DB migration) |
+| W2 | Merchant & Admin Mobile PWA experience: Admin `/admin.webmanifest` + icons + install CTA, `AdminBottomNav` & `MerchantBottomNav`, mobile store switcher, live Merchant bell notifications, and responsive Admin review/directory/financials/settings views | **Done, live on both** (2026-12-15) | PR #58, #59 | `docs/releases/2026-12-15-merchant-admin-mobile-pwa.md`. Frontend & static PWA assets only (no DB migration) |
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
-| G1 | Gader ledger (append-only, asset GADER), earning caps per 24 h / 7 days, stop switch, audited admin adjustments, opening balances | **Done, on Staging** (2026-12-15) | PR #54 | `docs/releases/2026-12-15-gader-ledger.md`. Migration `20261219000100` applied to the Staging database 2026-12-15; not on Production |
-| G2 | Terms section 12 "Gader and Coupons" (AR/EN, v1.3), Wallet renamed My coupons / كوبوناتي, last "نقاط" strings fixed, glossary guard test | **Done, on Staging** (2026-12-15) | PR #55 | `docs/releases/2026-12-15-terms-and-naming.md`. No database change |
+| G1 | Gader ledger (append-only, asset GADER), earning caps per 24 h / 7 days, stop switch, audited admin adjustments, opening balances | **Done, live on both** (2026-12-15) | PR #54, #59 | `docs/releases/2026-12-15-gader-ledger.md`. Migration `20261219000100` applied to Staging and Production (39/39 checks OK, 0 mismatches) |
+| G2 | Terms section 12 "Gader and Coupons" (AR/EN, v1.3), Wallet renamed My coupons / كوبوناتي, last "نقاط" strings fixed, glossary guard test | **Done, live on both** (2026-12-15) | PR #55, #59 | `docs/releases/2026-12-15-terms-and-naming.md`. No database change |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
-| U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **In review** (2026-12-15) | `claude/home-ux-slow-network` | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
+| U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -113,6 +113,16 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (No sideways scroll on phones) · Claude (UI/UX thread):**
+  - Owner's iPhone app showed the home page shrunk and cut at the edge (iOS zooms out when anything is wider than the screen; likely carried over from the unstyled stale page).
+  - Root layout now sets `overflow-x: hidden` on `<html>` and `overflow-x: clip` on `<body>` inline (holds even if CSS fails). `clip` on body keeps the sticky header working.
+  - GalleryLightbox no longer writes `body.style.overflow = 'auto'` (that would break the sticky header); it locks `html` overflow-y instead. Test: `src/lib/noSidewaysScroll.test.js`.
+
+- **2026-12-15 (stale page guard) · Claude (Tagdeer channel thread, UI/UX task):** installed app on iPhone showed an old, unstyled home page after a release (old stylesheet gone). Added `src/lib/staleCssGuard.js` (inline script in root layout, reload once when the `--tg-css-ok` marker from `globals.css` is missing; skips offline, no loop) + tests. Release note `docs/releases/2026-12-15-stale-page-guard.md`. Branch `claude/pwa-stale-page-guard`.
+- **2026-12-15 (Production Release PR #59: W2 + G1 + G2 + U2) · Antigravity (`5694cc32`):**
+  - On owner's go-ahead: rehearsed (rolled back: `opening_rows = 3`, `mismatches = 0`) then applied `20261219000100_g1_gader_ledger.sql` to Production (`fhxbildxtfmbcwggvxtk`), verified **39/39 post-deploy checks OK** and **0 advisor ERRORs**.
+  - Merged Release PR #59 (`Staging` → `main`, `f6dcaa7`) shipping W2 (Admin & Merchant Mobile PWA), G1 (Gader ledger + caps), G2 (Terms v1.3 + My coupons naming), and U2 (fast home page).
 
 - **2026-12-15 (U2 home page + slow networks) · Claude (Tagdeer channel thread, UI/UX task):** home page reordered so real businesses (server-built from published storefronts) sit right under the search, with category shortcuts; three merchant/Trust Engine banners merged into one; guide cards say "اقرأ الدليل"; blog cut to 3 stories with WebP copies (`scripts/build-cover-thumbs.py`, `public/images/covers/`). `src/lib/homeContent.js` builds the cards on the server so `libyaBlog.js`/`libyaGuides.js` no longer ship in the home JS. Branch `claude/home-ux-slow-network`. Next steps (BusinessDataProvider on every page, sw.js page caching, install banner timing) listed in the release note; sw.js and the install banner belong to the PWA work.
 - **2026-12-15 (W2 Merchant & Admin Mobile PWA) · Antigravity (`5694cc32`):**

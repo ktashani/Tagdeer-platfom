@@ -36,14 +36,13 @@ export default function GalleryLightbox({ images, initialIndex, isOpen, onClose 
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [isOpen, handlePrev, handleNext, onClose]);
 
-    // Prevent scrolling on body when lightbox is open
+    // Stop the page scrolling while the lightbox is open. The page scrolls on
+    // <html> (the root layout sets overflow-x there), so lock its vertical
+    // scroll only and leave the horizontal setting alone.
     useEffect(() => {
-        if (isOpen) {
-            document.body.style.overflow = 'hidden';
-        } else {
-            document.body.style.overflow = 'auto';
-        }
-        return () => { document.body.style.overflow = 'auto'; };
+        const root = document.documentElement;
+        root.style.overflowY = isOpen ? 'hidden' : '';
+        return () => { root.style.overflowY = ''; };
     }, [isOpen]);
 
     if (!isOpen || !images || images.length === 0) return null;
