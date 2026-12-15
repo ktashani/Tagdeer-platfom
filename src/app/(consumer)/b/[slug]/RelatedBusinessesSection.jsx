@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { createClient } from '@supabase/supabase-js';
 import { resolveRegionByDbName } from '@/lib/seoTaxonomy';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
+import { formatGaderPercent } from '@/lib/gaderScore';
 
 const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -56,7 +57,7 @@ export default async function RelatedBusinessesSection({
         if (categoryFilterValues.length > 0) {
             const { data: relatedRows } = await supabase
                 .from('storefronts')
-                .select('slug, seo_metadata, businesses!inner ( id, name, region, neighborhood, category, display_score, recommends, complains )')
+                .select('slug, seo_metadata, businesses!inner ( id, name, region, neighborhood, category, display_score, recommends, complains, claimed_by )')
                 .eq('status', 'published')
                 .neq('business_id', businessId)
                 .in('businesses.category', categoryFilterValues)
@@ -104,7 +105,7 @@ export default async function RelatedBusinessesSection({
                     const rb = rel.businesses;
                     const relVotes = (rb.recommends || 0) + (rb.complains || 0);
                     const relScore =
-                        rb.display_score != null && relVotes > 0 ? `${Math.round(rb.display_score)}%` : null;
+                        rb.display_score != null && relVotes > 0 ? formatGaderPercent(rb.display_score, !!rb.claimed_by) : null;
                     const relRegion = resolveRegionByDbName(rb.region);
                     const relLocation = formatBusinessLocation({
                         region: rb.region,
