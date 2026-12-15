@@ -18,6 +18,8 @@ import { clampValidityDays } from '@/lib/gaderPass';
 import { usePathname } from 'next/navigation';
 import CampaignChannelTabs from '@/components/merchant/CampaignChannelTabs';
 import ProgramMechanicPicker from '@/components/merchant/ProgramMechanicPicker';
+import ProgramTemplatePicker from '@/components/merchant/ProgramTemplatePicker';
+import { applyTemplate, campaignCostLine } from '@/lib/programTemplates';
 import { rulesForFamily, ruleWithinFamily, familyOfRule, summarizeRedemptions, totalRedemptions } from '@/lib/campaignChannels';
 import { PERK_TIERS, DEFAULT_RULES, mechanicLabel, mechanicsForRule, buildRules, validateProgram, describeRules } from '@/lib/loyaltyMechanics';
 import { parseCodeFile, stockByProgram } from '@/lib/importedCodes';
@@ -82,6 +84,8 @@ export default function CouponCommandCenter() {
     };
 
     const [newCoupon, setNewCoupon] = useState(initialCouponState);
+    // L1e: the template that last filled the create form, if any.
+    const [appliedTemplateId, setAppliedTemplateId] = useState(null);
     const [editingCampaign, setEditingCampaign] = useState(null);
 
     const [campaigns, setCampaigns] = useState([]);
@@ -207,6 +211,7 @@ export default function CouponCommandCenter() {
     const openForm = (setOpen) => (open) => {
         if (open) {
             setNewCoupon(prev => ({ ...prev, distributionRule: ruleWithinFamily(prev.distributionRule, activeTab) }));
+            setAppliedTemplateId(null);
         }
         setOpen(open);
     };
@@ -326,6 +331,7 @@ export default function CouponCommandCenter() {
 
         setIsCreateOpen(false);
         setNewCoupon(initialCouponState);
+        setAppliedTemplateId(null);
     };
 
     const handleFileUpload = (e) => {
@@ -846,6 +852,18 @@ export default function CouponCommandCenter() {
                                 </DialogHeader>
 
                                 <form onSubmit={handleCreateCoupon} className="space-y-6 mt-4">
+                                    <ProgramTemplatePicker
+                                        category={myBusiness?.category}
+                                        family={activeTab}
+                                        merchantTier={merchantTier}
+                                        lang={lang || 'ar'}
+                                        appliedId={appliedTemplateId}
+                                        onApply={(template) => {
+                                            setNewCoupon(prev => ({ ...prev, ...applyTemplate(template, prev.rules, { lang: lang || 'ar' }) }));
+                                            setAppliedTemplateId(template.id);
+                                        }}
+                                    />
+
                                     {/* Basics */}
                                     <div className="space-y-3">
                                         <Label className="text-base font-semibold">1. Campaign Details</Label>
@@ -943,6 +961,11 @@ export default function CouponCommandCenter() {
                                                     ? (isRTL ? 'الحد الأقصى لحملة البداية المجانية: 25 كوبوناً.' : 'Free Starter limit: up to 25 coupons.')
                                                     : (isRTL ? 'كم عدد الكوبونات المتاحة في هذه الحملة؟' : 'How many coupons to offer in this campaign?')}
                                             </p>
+                                            {campaignCostLine(newCoupon, lang || 'ar') && (
+                                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300" data-testid="campaign-cost-line">
+                                                    {campaignCostLine(newCoupon, lang || 'ar')}
+                                                </p>
+                                            )}
                                         </div>
                                         <div className="space-y-2">
                                             <Label>Expiry Date</Label>
