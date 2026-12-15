@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
+import { releaseForeignDeviceSubscription } from '@/lib/pushClient';
 
 function isAdminContext() {
     if (typeof window === 'undefined') return true;
@@ -80,6 +81,18 @@ export default function ServiceWorkerRegister({ app = 'public' }) {
         return () => {
             navigator.serviceWorker.removeEventListener('message', handleSwMessage);
         };
+    }, [app, supabase, user?.id]);
+
+    // A phone keeps one push subscription for the whole site, whoever is signed
+    // in. When a different account signs in and the database says that
+    // subscription isn't theirs, stop it in the browser so the previous
+    // account's alerts stop arriving here. This account can then turn
+    // notifications on for itself from Profile.
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        if (app === 'admin' || isAdminContext()) return;
+        if (!supabase || !user?.id) return;
+        releaseForeignDeviceSubscription(supabase);
     }, [app, supabase, user?.id]);
 
     return null;
