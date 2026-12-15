@@ -326,7 +326,7 @@ export function buildStorefrontFaqItems({ business, gaderScore = null, totalVote
             },
             {
                 q: `How can I share my experience with ${name}?`,
-                a: `Choose Recommend or Complain directly on this page to leave your Tagdeer. Verified phone accounts carry higher Migdar weight (1.0x to 2.5x) and earn Gader points.`,
+                a: `Choose Recommend or Complain directly on this page to leave your Tagdeer. Verified phone accounts carry higher Migdar weight (1.0x to 2.5x) and earn Gader.`,
             },
             {
                 q: `Is ${name} officially verified on Tagdeer?`,
@@ -347,7 +347,7 @@ export function buildStorefrontFaqItems({ business, gaderScore = null, totalVote
         },
         {
             q: `كيف أضيف تقييمي أو تجربتي مع ${name}؟`,
-            a: `يمكنك الضغط مباشرة على «أنصح به» أو «لا أنصح به» في هذه الصفحة وكتابة تجربتك الحقيقية. التقييمات الموثّقة برقم واتساب تحمل وزناً أعلى في مقدار الثقة (من 1.0x حتى 2.5x) وتمنحك نقاط قَدْر.`,
+            a: `يمكنك الضغط مباشرة على «أنصح به» أو «لا أنصح به» في هذه الصفحة وكتابة تجربتك الحقيقية. التقييمات الموثّقة برقم واتساب تحمل وزناً أعلى في مقدار الثقة (من 1.0x حتى 2.5x) وتمنحك قَدْراً.`,
         },
         {
             q: `هل صفحة ${name} موثّقة من قبل إدارة النشاط على تقدير؟`,

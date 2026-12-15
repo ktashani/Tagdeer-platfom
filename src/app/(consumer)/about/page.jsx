@@ -120,7 +120,7 @@ export default function AboutRoute() {
                             </span>
                             <div className="mt-3 pt-3 border-t border-slate-200/50">
                                 <span className="text-xs font-semibold text-slate-400">
-                                    {tier.range} {lang === 'ar' ? 'نقطة' : 'pts'}
+                                    {tier.range} {lang === 'ar' ? 'قَدْر' : 'Gader'}
                                 </span>
                             </div>
                         </div>

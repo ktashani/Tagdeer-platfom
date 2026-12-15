@@ -6,21 +6,14 @@ import { usePathname } from 'next/navigation'
 import { logoutAdmin } from '@/actions/adminAuth'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { useAdminRole, isRouteAllowedForRole } from '@/components/admin/AdminGuard'
-import { Menu, X, LayoutDashboard, ClipboardList, Building2, Users, AlertTriangle, DollarSign, Megaphone, BarChart3, Settings, LogOut, ShieldAlert, Send } from 'lucide-react'
-
-const NAV_ITEMS = [
-    { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-    { name: 'Requests', href: '/admin/requests', icon: ClipboardList },
-    { name: 'Businesses', href: '/admin/businesses', icon: Building2 },
-    { name: 'Users', href: '/admin/users', icon: Users },
-    { name: 'Disputes', href: '/admin/disputes', icon: AlertTriangle },
-    { name: 'Vote audit', href: '/admin/vote-audit', icon: ShieldAlert },
-    { name: 'Financials', href: '/admin/financials', icon: DollarSign },
-    { name: 'Campaigns', href: '/admin/campaigns', icon: Megaphone },
-    { name: 'Broadcasts', href: '/admin/notifications', icon: Send },
-    { name: 'Reports', href: '/admin/reports', icon: BarChart3 },
-    { name: 'Settings', href: '/admin/settings', icon: Settings },
-]
+import {
+    ADMIN_NAV_GROUPS,
+    ADMIN_NAV_ITEMS,
+    resolveAdminPath,
+    isAdminNavItemActive,
+} from '@/components/admin/adminNavItems'
+import InstallAppButton from '@/components/pwa/InstallAppButton'
+import { Menu, X, LogOut } from 'lucide-react'
 
 export default function AdminTopNav() {
     const pathname = usePathname()
@@ -28,14 +21,28 @@ export default function AdminTopNav() {
     const { role: adminRole } = useAdminRole()
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
-    const visibleNavItems = NAV_ITEMS.filter((item) =>
-        !adminRole ? true : isRouteAllowedForRole(item.href, adminRole)
+    const isAllowed = (href) => (!adminRole ? true : isRouteAllowedForRole(href, adminRole))
+    const visibleNavItems = ADMIN_NAV_ITEMS.filter((item) => isAllowed(item.href))
+    const visibleGroups = ADMIN_NAV_GROUPS.map((group) => ({
+        ...group,
+        items: group.items.filter((item) => isAllowed(item.href)),
+    })).filter((group) => group.items.length > 0)
+
+    const isSubdomain = typeof window !== 'undefined' && window.location.hostname.startsWith('admin.')
+    const getPath = (href) => resolveAdminPath(href, isSubdomain)
+
+    const currentNavItem = visibleNavItems.find((item) =>
+        isAdminNavItemActive(pathname, item.href, isSubdomain)
     )
 
-    // Helper to dynamically adapt paths based on whether we are currently on the admin subdomain
-    const isSubdomain = typeof window !== 'undefined' && window.location.hostname.startsWith('admin.')
-    const getPath = (href) => isSubdomain ? href.replace(/^\/admin/, '') || '/' : href
-
+    const roleInitials =
+        adminRole === 'super_admin'
+            ? 'SA'
+            : adminRole === 'assistant_admin'
+                ? 'AA'
+                : adminRole === 'support_agent'
+                    ? 'SP'
+                    : 'A'
 
     const handleLogout = async () => {
         await logoutAdmin()
@@ -43,17 +50,17 @@ export default function AdminTopNav() {
         window.location.href = '/login'
     }
 
-    if (pathname === '/admin/login' || pathname === '/login') return null;
+    if (pathname === '/admin/login' || pathname === '/login') return null
 
     return (
         <>
-            <nav className="border-b border-slate-800 bg-slate-950 px-4 md:px-6 py-3 flex justify-between items-center sticky top-0 z-50">
-                <div className="flex items-center gap-4 md:gap-8">
-                    {/* Hamburger Menu Button (Mobile) */}
+            <nav className="border-b border-slate-800 bg-slate-950/95 backdrop-blur-md px-3 md:px-6 py-2.5 flex justify-between items-center gap-3 sticky top-0 z-50">
+                <div className="flex items-center gap-2.5 md:gap-6 min-w-0 flex-1">
+                    {/* Hamburger Menu Button (Mobile & Tablet) */}
                     <button
                         type="button"
                         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                        className="md:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                        className="xl:hidden inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl hover:bg-slate-800 text-slate-300 hover:text-white transition-colors shrink-0"
                         aria-label="Toggle menu"
                         aria-expanded={isMobileMenuOpen}
                         aria-controls="admin-mobile-menu"
@@ -61,24 +68,34 @@ export default function AdminTopNav() {
                         {isMobileMenuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
                     </button>
 
-                    <Link href={getPath('/admin')} className="font-bold text-lg md:text-xl tracking-tight text-emerald-400">
-                        Tagdeer <span className="text-white">Admin</span>
+                    <Link
+                        href={getPath('/admin')}
+                        className="font-bold text-base md:text-lg tracking-tight text-emerald-400 whitespace-nowrap shrink-0 flex items-center gap-1.5"
+                    >
+                        <span>Tagdeer</span>
+                        <span className="text-white">Admin</span>
+                        {currentNavItem && (
+                            <span className="xl:hidden text-xs font-semibold text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-full ms-1">
+                                {currentNavItem.shortLabel}
+                            </span>
+                        )}
                     </Link>
 
-                    {/* Desktop Navigation */}
-                    <div className="hidden md:flex gap-1 items-center bg-slate-900/50 p-1 rounded-lg border border-slate-800">
+                    {/* Desktop Navigation (xl+) */}
+                    <div className="hidden xl:flex gap-1 items-center bg-slate-900/60 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
                         {visibleNavItems.map((item) => {
                             const targetPath = getPath(item.href)
-                            const isActive = targetPath === '/' ? pathname === '/' : pathname.startsWith(targetPath)
+                            const isActive = isAdminNavItemActive(pathname, item.href, isSubdomain)
                             return (
                                 <Link
                                     key={item.name}
                                     href={targetPath}
                                     aria-current={isActive ? 'page' : undefined}
-                                    className={`px-3 lg:px-4 py-1.5 rounded-md text-sm font-medium transition-all duration-200 ${isActive
-                                        ? 'bg-emerald-500/10 text-emerald-400 shadow-sm'
-                                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
-                                        }`}
+                                    className={`px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                                        isActive
+                                            ? 'bg-emerald-500/15 text-emerald-400 shadow-sm'
+                                            : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800'
+                                    }`}
                                 >
                                     {item.name}
                                 </Link>
@@ -87,31 +104,68 @@ export default function AdminTopNav() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3">
-                    <div className="h-8 w-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-sm font-bold text-emerald-400 shadow-inner">
-                        A
+                <div className="flex items-center gap-2 shrink-0">
+                    <InstallAppButton
+                        app="admin"
+                        variant="dark"
+                        size="compact"
+                        labelClassName="sr-only sm:not-sr-only"
+                    />
+                    <div
+                        title={adminRole || 'Admin'}
+                        className="h-9 w-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-xs font-bold text-emerald-400 shadow-inner"
+                    >
+                        {roleInitials}
                     </div>
                     <button
+                        type="button"
                         onClick={handleLogout}
-                        className="text-sm font-medium text-slate-400 hover:text-red-400 transition-colors hidden sm:block"
+                        className="text-sm font-medium text-slate-400 hover:text-red-400 transition-colors hidden sm:block px-2 py-1"
                     >
                         Logout
                     </button>
                 </div>
             </nav>
 
-            {/* Mobile Navigation Drawer */}
+            {/* Tablet Quick-Tab Strip (md to xl) so iPad/tablet switches all views in one tap */}
+            <div className="hidden md:flex xl:hidden items-center gap-1.5 overflow-x-auto px-4 py-2 bg-slate-900/90 border-b border-slate-800">
+                {visibleNavItems.map((item) => {
+                    const targetPath = getPath(item.href)
+                    const isActive = isAdminNavItemActive(pathname, item.href, isSubdomain)
+                    const Icon = item.icon
+                    return (
+                        <Link
+                            key={item.href}
+                            href={targetPath}
+                            aria-current={isActive ? 'page' : undefined}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                                isActive
+                                    ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                    : 'text-slate-400 hover:text-white hover:bg-slate-800 border border-transparent'
+                            }`}
+                        >
+                            <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                            {item.name}
+                        </Link>
+                    )
+                })}
+            </div>
+
+            {/* Mobile & Tablet Categorized Navigation Drawer */}
             {isMobileMenuOpen && (
                 <>
-                    {/* Backdrop */}
                     <div
-                        className="md:hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+                        className="xl:hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50"
                         onClick={() => setIsMobileMenuOpen(false)}
                     />
 
-                    {/* Slide-in Menu */}
-                    <div id="admin-mobile-menu" role="dialog" aria-modal="true" aria-label="Admin menu" className="md:hidden fixed top-0 start-0 w-72 h-full bg-slate-950 border-e border-slate-800 z-50 animate-in slide-in-from-left duration-200 flex flex-col">
-                        {/* Menu Header */}
+                    <div
+                        id="admin-mobile-menu"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Admin menu"
+                        className="xl:hidden fixed top-0 start-0 w-72 max-w-[85vw] h-full bg-slate-950 border-e border-slate-800 z-50 animate-in slide-in-from-left duration-200 flex flex-col"
+                    >
                         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
                             <span className="font-bold text-lg text-emerald-400">
                                 Tagdeer <span className="text-white">Admin</span>
@@ -120,45 +174,53 @@ export default function AdminTopNav() {
                                 type="button"
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 aria-label="Close menu"
-                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-lg hover:bg-slate-800 text-slate-400"
+                                className="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white"
                             >
                                 <X className="w-5 h-5" aria-hidden="true" />
                             </button>
                         </div>
 
-                        {/* Nav Links */}
-                        <div className="flex-1 overflow-y-auto py-4 px-3">
-                            <div className="space-y-1">
-                                {visibleNavItems.map((item) => {
-                                    const targetPath = getPath(item.href)
-                                    const isActive = targetPath === '/' ? pathname === '/' : pathname.startsWith(targetPath)
-                                    const Icon = item.icon
-                                    return (
-                                        <Link
-                                            key={item.name}
-                                            href={targetPath}
-                                            onClick={() => setIsMobileMenuOpen(false)}
-                                            aria-current={isActive ? 'page' : undefined}
-                                            className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${isActive
-                                                ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                                                : 'text-slate-400 hover:text-white hover:bg-slate-800/80 border border-transparent'
+                        <div className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
+                            {visibleGroups.map((group) => (
+                                <div key={group.id} className="space-y-1">
+                                    <p className="px-3 text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                        {group.label}
+                                    </p>
+                                    {group.items.map((item) => {
+                                        const targetPath = getPath(item.href)
+                                        const isActive = isAdminNavItemActive(pathname, item.href, isSubdomain)
+                                        const Icon = item.icon
+                                        return (
+                                            <Link
+                                                key={item.name}
+                                                href={targetPath}
+                                                onClick={() => setIsMobileMenuOpen(false)}
+                                                aria-current={isActive ? 'page' : undefined}
+                                                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                                                    isActive
+                                                        ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                                        : 'text-slate-300 hover:text-white hover:bg-slate-800/80 border border-transparent'
                                                 }`}
-                                        >
-                                            <Icon className={`w-5 h-5 ${isActive ? 'text-emerald-400' : 'text-slate-500'}`} aria-hidden="true" />
-                                            {item.name}
-                                        </Link>
-                                    )
-                                })}
-                            </div>
+                                            >
+                                                <Icon
+                                                    className={`w-5 h-5 ${isActive ? 'text-emerald-400' : 'text-slate-500'}`}
+                                                    aria-hidden="true"
+                                                />
+                                                {item.name}
+                                            </Link>
+                                        )
+                                    })}
+                                </div>
+                            ))}
                         </div>
 
-                        {/* Logout at Bottom */}
-                        <div className="border-t border-slate-800 p-4">
+                        <div className="border-t border-slate-800 p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                             <button
+                                type="button"
                                 onClick={handleLogout}
-                                className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition-all"
+                                className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-xl text-sm font-semibold text-red-400 bg-red-500/10 hover:bg-red-500/20 transition-all"
                             >
-                                <LogOut className="w-5 h-5" />
+                                <LogOut className="w-4 h-4" aria-hidden="true" />
                                 Logout
                             </button>
                         </div>

@@ -213,29 +213,29 @@ export default function BusinessRegistry() {
     return (
         <div className="animate-in fade-in duration-500">
             {/* Header & Controls */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 md:mb-8">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">Business Registry</h1>
-                    <p className="text-slate-400 mt-1">Manage the live database of businesses and data integrity.</p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">Business Registry</h1>
+                    <p className="text-slate-400 text-sm md:text-base mt-1">Manage the live database of businesses and data integrity.</p>
                 </div>
 
-                <div className="flex gap-3 items-center">
+                <div className="flex flex-wrap gap-2.5 items-center w-full lg:w-auto">
                     {!isMergeMode ? (
                         <>
-                            <div className="relative">
+                            <div className="relative flex-1 min-w-[200px] sm:flex-none sm:w-64">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                                 <input
                                     type="text"
                                     placeholder="Search businesses..."
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="bg-slate-900 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors w-64"
+                                    className="bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors w-full"
                                 />
                             </div>
                             <div className="relative z-30">
                                 <button
                                     onClick={() => setIsFilterOpen(!isFilterOpen)}
-                                    className={`border px-4 py-2 rounded-lg transition-colors flex items-center gap-2 text-sm font-medium ${activeFilterCount > 0 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'}`}
+                                    className={`border px-3.5 py-2.5 rounded-xl transition-colors flex items-center gap-2 text-sm font-medium ${activeFilterCount > 0 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20' : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300'}`}
                                 >
                                     <Filter className="w-4 h-4" />
                                     Filters
@@ -247,7 +247,7 @@ export default function BusinessRegistry() {
                                 </button>
 
                                 {isFilterOpen && (
-                                    <div className="absolute top-12 right-0 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-4 animate-in slide-in-from-top-2">
+                                    <div className="absolute top-12 left-0 sm:left-auto sm:right-0 w-72 max-w-[calc(100vw-2rem)] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-4 animate-in slide-in-from-top-2">
                                         <div className="flex justify-between items-center mb-4">
                                             <h3 className="font-bold text-white">Filters</h3>
                                             {activeFilterCount > 0 && (
@@ -339,11 +339,110 @@ export default function BusinessRegistry() {
                 </div>
             </div>
 
-            <div className="flex gap-6 relative">
+            <div className="flex flex-col lg:flex-row gap-6 relative">
 
-                {/* Main Table Area */}
-                <div className={`transition-all duration-300 ${isMergeMode ? 'w-2/3' : 'w-full'}`}>
-                    <div className="bg-slate-800/30 border border-slate-700/50 rounded-2xl overflow-x-auto">
+                {/* Main List / Table Area */}
+                <div className={`transition-all duration-300 ${isMergeMode ? 'w-full lg:w-2/3' : 'w-full'}`}>
+                    {/* Mobile Card List */}
+                    <div className="md:hidden space-y-3">
+                        {isLoading ? (
+                            <SkeletonTable rows={5} cols={2} variant="dark" />
+                        ) : businesses.length === 0 ? (
+                            <div className="text-center py-10 text-slate-500 bg-slate-800/20 border border-slate-800 rounded-2xl text-sm">
+                                لا توجد شركات مطابقة / No businesses found
+                            </div>
+                        ) : businesses.map((business) => {
+                            const isSelected = selectedForMerge.includes(business.id)
+                            return (
+                                <div
+                                    key={business.id}
+                                    className={`p-4 rounded-2xl border transition-colors ${isSelected ? 'bg-amber-500/10 border-amber-500/40' : 'bg-slate-800/40 border-slate-700/60'}`}
+                                >
+                                    <div className="flex items-start justify-between gap-3">
+                                        <div className="min-w-0">
+                                            <div className="font-bold text-white text-base truncate">{business.name}</div>
+                                            <div className="text-xs text-slate-400 mt-0.5">{business.category} · {business.city}</div>
+                                        </div>
+                                        <div className={`shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full text-sm font-bold ${business.gaderIndex >= 80 ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : business.gaderIndex >= 50 ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-red-500/10 text-red-400 border border-red-500/20'}`}>
+                                            {business.gaderIndex}
+                                        </div>
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-1.5 mt-3">
+                                        {business.claimed && (
+                                            <span className="bg-emerald-500/10 text-emerald-400 text-xs px-2 py-0.5 rounded-full font-semibold">Claimed</span>
+                                        )}
+                                        {business.status === 'restricted' && (
+                                            <span className="bg-red-500/10 text-red-400 text-xs px-2 py-0.5 rounded-full font-semibold">Restricted</span>
+                                        )}
+                                        {business.status === 'pending_review' && (
+                                            <span className="bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full font-semibold">Pending Review</span>
+                                        )}
+                                        <span className="text-xs text-slate-400 ms-auto">Shield: {business.shieldStatus}</span>
+                                    </div>
+                                    <div className="mt-3 pt-3 border-t border-slate-700/50">
+                                        {isMergeMode ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleMergeSelection(business.id)}
+                                                disabled={mergeStep > 1 && !isSelected}
+                                                className={`w-full py-2.5 rounded-xl text-xs font-bold border transition-colors ${isSelected ? 'bg-amber-500 border-amber-500 text-slate-950' : 'bg-slate-900 border-slate-700 text-slate-200 disabled:opacity-50'}`}
+                                            >
+                                                {isSelected ? 'Selected for Merge' : 'Select to Merge'}
+                                            </button>
+                                        ) : (
+                                            <button
+                                                type="button"
+                                                onClick={async () => {
+                                                    setSelectedBusiness(business);
+                                                    setEditForm({ name: business.name, category: business.category, region: business.city });
+                                                    setIsEditMode(false);
+                                                    setClaimerProfile(null);
+                                                    setStorefrontData(null);
+                                                    setIsFetchingClaimer(true);
+                                                    try {
+                                                        const promises = [];
+                                                        if (business.claimed && business.owner_id) {
+                                                            promises.push(
+                                                                supabase.from('profiles').select('*').eq('id', business.owner_id).single().then(({ data, error }) => {
+                                                                    if (error && error.code !== 'PGRST116') throw error;
+                                                                    if (data) setClaimerProfile(data);
+                                                                })
+                                                            );
+                                                        }
+                                                        promises.push(
+                                                            supabase.from('storefronts').select('*').eq('business_id', business.id).maybeSingle().then(({ data }) => {
+                                                                if (data) setStorefrontData(data);
+                                                            })
+                                                        );
+                                                        await Promise.all(promises);
+                                                    } catch (err) {
+                                                        console.error("Error fetching related records:", err);
+                                                    } finally {
+                                                        setIsFetchingClaimer(false);
+                                                    }
+                                                }}
+                                                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-emerald-400 text-xs font-bold flex items-center justify-center gap-1.5"
+                                            >
+                                                <Eye className="w-4 h-4" /> View &amp; Manage
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            )
+                        })}
+                        {totalCount > PAGE_SIZE && (
+                            <Pagination
+                                currentPage={currentPage}
+                                totalItems={totalCount}
+                                pageSize={PAGE_SIZE}
+                                onPageChange={setCurrentPage}
+                                variant="dark"
+                            />
+                        )}
+                    </div>
+
+                    {/* Desktop Table */}
+                    <div className="hidden md:block bg-slate-800/30 border border-slate-700/50 rounded-2xl overflow-x-auto">
                         <table className="w-full text-left text-sm text-slate-400 min-w-[700px]">
                             <thead className="text-xs uppercase bg-slate-800/50 border-b border-slate-700/50">
                                 <tr>
@@ -497,7 +596,7 @@ export default function BusinessRegistry() {
 
                 {/* Merge Tool Sidebar */}
                 {isMergeMode && (
-                    <div className="w-1/3 bg-slate-800/80 border border-amber-500/30 rounded-2xl p-6 shadow-2xl animate-in slide-in-from-right-8 duration-300 sticky top-24 h-fit">
+                    <div className="w-full lg:w-1/3 bg-slate-800/80 border border-amber-500/30 rounded-2xl p-5 md:p-6 shadow-2xl animate-in slide-in-from-right-8 duration-300 lg:sticky lg:top-24 h-fit">
                         <div className="flex items-center gap-3 mb-6">
                             <div className="p-3 bg-amber-500/20 rounded-xl">
                                 <Combine className="w-6 h-6 text-amber-500" />

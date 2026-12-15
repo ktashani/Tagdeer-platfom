@@ -43,6 +43,23 @@ test.describe('PWA manifests, headers, and service worker registration (W1)', ()
         expect(swRes.headers()['content-security-policy']).toMatch(/default-src 'self'/i);
     });
 
+    test('admin host serves /admin.webmanifest without redirecting to /login', async ({ request }) => {
+        const manifestRes = await request.get('/admin.webmanifest', {
+            headers: { host: 'admin.localhost:3000' },
+            maxRedirects: 0,
+        });
+        expect(manifestRes.status()).toBe(200);
+        expect(manifestRes.headers()['content-type']).toMatch(/application\/manifest\+json/i);
+
+        const manifest = await manifestRes.json();
+        expect(manifest.id).toBe('/admin');
+        expect(manifest.start_url).toBe('/?source=pwa');
+        expect(manifest.display).toBe('standalone');
+        expect(manifest.name).toContain('Tagdeer Admin');
+        expect(manifest.icons.filter((i) => i.purpose === 'any').length).toBeGreaterThanOrEqual(2);
+        expect(manifest.icons.filter((i) => i.purpose === 'maskable').length).toBeGreaterThanOrEqual(2);
+    });
+
     test('public page links /site.webmanifest and registers /sw.js; merchant page links /merchant.webmanifest', async ({ browser }) => {
         // Local plain-http dev needs bypassCSP because next.config.js sends upgrade-insecure-requests
         const context = await browser.newContext({ bypassCSP: true });
@@ -68,6 +85,13 @@ test.describe('PWA manifests, headers, and service worker registration (W1)', ()
             .last()
             .getAttribute('href');
         expect(merchantManifestHref).toBe('/merchant.webmanifest');
+
+        await page.goto('/admin/login', { waitUntil: 'domcontentloaded' });
+        const adminManifestHref = await page
+            .locator('link[rel="manifest"]')
+            .last()
+            .getAttribute('href');
+        expect(adminManifestHref).toBe('/admin.webmanifest');
 
         await context.close();
     });

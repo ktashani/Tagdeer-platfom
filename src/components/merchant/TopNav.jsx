@@ -22,6 +22,7 @@ import {
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
+import { useNotifications } from '@/hooks/useNotifications';
 import InstallAppButton from '@/components/pwa/InstallAppButton';
 
 export default function TopNav() {
@@ -29,6 +30,7 @@ export default function TopNav() {
     const router = useRouter();
     const { user, businesses, supabase, logout, showToast } = useTagdeer();
     const { activeBusiness, myBusinesses, selectedBusinessId, setSelectedBusinessId, claimStatuses } = useActiveBusiness();
+    const { notifications: merchantNotifications, unreadCount: merchantUnreadCount, markRead, markAllRead } = useNotifications({ limit: 10 });
 
     const [isStoreMenuOpen, setIsStoreMenuOpen] = useState(false);
     const storeMenuRef = useRef(null);
@@ -149,8 +151,8 @@ export default function TopNav() {
                 </div>
             </div>
 
-            {/* Centered Navigation Icons (HRM Style) */}
-            <div className="flex items-center gap-1 sm:gap-2">
+            {/* Centered Navigation Icons (Desktop & Tablet md+; phones use MerchantBottomNav) */}
+            <div className="hidden md:flex items-center gap-1 lg:gap-2">
                 {navItems.map((item) => {
                     const isActive = pathname.startsWith(item.href);
                     const Icon = item.icon;
@@ -193,58 +195,59 @@ export default function TopNav() {
             </div>
 
             {/* Right Side Actions & Profile */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 md:gap-4 min-w-0">
 
-                {/* Store Selector Dropdown */}
-                <div className="relative hidden md:block" ref={storeMenuRef}>
+                {/* Store Selector Dropdown (Compact on mobile, full on md+) */}
+                <div className="relative" ref={storeMenuRef}>
                     <button
+                        type="button"
                         onClick={() => setIsStoreMenuOpen(!isStoreMenuOpen)}
-                        className={`flex items-center gap-3 transition-colors rounded-full pl-3 pr-4 py-2 border hover:bg-slate-800 ${isStoreMenuOpen
+                        className={`flex items-center gap-2 md:gap-3 transition-colors rounded-full pl-2.5 pr-2.5 md:pl-3 md:pr-4 py-1.5 md:py-2 border hover:bg-slate-800 max-w-[160px] sm:max-w-[220px] md:max-w-none ${isStoreMenuOpen
                             ? 'bg-slate-800 border-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.2)]'
                             : 'bg-transparent border-slate-700/50'
                             }`}
                     >
-                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isStoreMenuOpen ? 'rotate-180' : ''}`} />
-                        <div className="flex flex-col items-start leading-none">
+                        <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform shrink-0 ${isStoreMenuOpen ? 'rotate-180' : ''}`} />
+                        <div className="flex flex-col items-start leading-none min-w-0">
                             {myBusinesses.length > 0 ? (
                                 <>
-                                    <span className="text-sm font-bold text-white mb-1">{activeStore?.name || 'Select Business'}</span>
+                                    <span className="text-xs md:text-sm font-bold text-white mb-0.5 md:mb-1 truncate max-w-[96px] sm:max-w-[150px] md:max-w-[180px]">{activeStore?.name || 'Select Business'}</span>
                                     {claimStatuses[activeStore?.id] === 'pending' ? (
-                                        <span className="text-xs text-amber-400 flex items-center gap-1.5 font-medium">
+                                        <span className="text-[11px] md:text-xs text-amber-400 flex items-center gap-1.5 font-medium">
                                             Pending <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse hidden sm:block"></span>
                                         </span>
                                     ) : claimStatuses[activeStore?.id] === 'missing_docs' ? (
-                                        <span className="text-xs text-red-400 flex items-center gap-1.5 font-medium">
+                                        <span className="text-[11px] md:text-xs text-red-400 flex items-center gap-1.5 font-medium">
                                             Action Required <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse hidden sm:block"></span>
                                         </span>
                                     ) : (
-                                        <span className="text-xs text-emerald-400 flex items-center gap-1.5 font-medium">
+                                        <span className="text-[11px] md:text-xs text-emerald-400 flex items-center gap-1.5 font-medium">
                                             Open <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse hidden sm:block"></span>
                                         </span>
                                     )}
                                 </>
                             ) : pendingClaim ? (
                                 <>
-                                    <span className="text-sm font-bold text-white mb-1">{pendingClaim.name}</span>
-                                    <span className="text-xs text-amber-400 flex items-center gap-1.5 font-medium">
-                                        {pendingClaim.status === 'missing_docs' ? 'Action Required' : 'Approval Pending'}
+                                    <span className="text-xs md:text-sm font-bold text-white mb-0.5 md:mb-1 truncate max-w-[96px] sm:max-w-[150px]">{pendingClaim.name}</span>
+                                    <span className="text-[11px] md:text-xs text-amber-400 flex items-center gap-1.5 font-medium">
+                                        {pendingClaim.status === 'missing_docs' ? 'Action Required' : 'Pending'}
                                     </span>
                                 </>
                             ) : (
                                 <>
-                                    <span className="text-sm font-bold text-slate-400 mb-1">No Business</span>
-                                    <span className="text-xs text-slate-500 font-medium">Claim your business</span>
+                                    <span className="text-xs md:text-sm font-bold text-slate-400 mb-0.5 md:mb-1">No Business</span>
+                                    <span className="text-[11px] md:text-xs text-slate-500 font-medium hidden sm:inline">Claim your business</span>
                                 </>
                             )}
                         </div>
-                        <div className="w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center ml-2 border border-blue-500/30">
-                            <Store className="w-4 h-4" />
+                        <div className="w-7 h-7 md:w-8 md:h-8 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center border border-blue-500/30 shrink-0">
+                            <Store className="w-3.5 h-3.5 md:w-4 md:h-4" />
                         </div>
                     </button>
 
                     {/* Dropdown Menu */}
                     {isStoreMenuOpen && (
-                        <div className="absolute top-full right-0 mt-3 w-80 bg-[#16181D] border border-[#2A2D35] rounded-[24px] shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div className="absolute top-full right-0 mt-3 w-72 sm:w-80 max-w-[calc(100vw-1.5rem)] bg-[#16181D] border border-[#2A2D35] rounded-[24px] shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-200">
 
                             <div className="px-6 py-5">
                                 <p className="text-[13px] font-bold text-slate-400 tracking-[0.2em] text-center mb-4">YOUR BUSINESSES</p>
@@ -318,20 +321,70 @@ export default function TopNav() {
 
                 <Popover>
                     <PopoverTrigger asChild>
-                        <button className="relative p-2 text-slate-400 hover:text-white transition-colors bg-slate-800 rounded-full focus:outline-none focus:ring-0">
+                        <button
+                            type="button"
+                            aria-label={merchantUnreadCount > 0 ? `Notifications (${merchantUnreadCount} unread)` : 'Notifications'}
+                            className="relative inline-flex items-center justify-center min-h-[40px] min-w-[40px] text-slate-300 hover:text-white transition-colors bg-slate-800 rounded-full focus:outline-none focus:ring-0"
+                        >
                             <Bell className="w-4 h-4" />
-                            <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border border-[#1A1C23]"></span>
+                            {merchantUnreadCount > 0 && (
+                                <span className="absolute -top-0.5 -end-0.5 min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-rose-500 text-white text-[10px] font-black leading-none flex items-center justify-center border border-[#1A1C23]">
+                                    {merchantUnreadCount > 99 ? '99+' : merchantUnreadCount}
+                                </span>
+                            )}
                         </button>
                     </PopoverTrigger>
-                    <PopoverContent align="end" className="w-80 bg-[#16181D] border-[#2A2D35] p-0 shadow-2xl">
-                        <div className="p-4 border-b border-[#2A2D35]">
+                    <PopoverContent align="end" className="w-80 max-w-[calc(100vw-1.5rem)] bg-[#16181D] border-[#2A2D35] p-0 shadow-2xl">
+                        <div className="p-4 border-b border-[#2A2D35] flex items-center justify-between gap-2">
                             <h4 className="font-bold text-white leading-none">Notifications</h4>
+                            {merchantUnreadCount > 0 && (
+                                <button
+                                    type="button"
+                                    onClick={() => markAllRead?.()}
+                                    className="text-xs font-semibold text-indigo-400 hover:text-indigo-300"
+                                >
+                                    Mark all read
+                                </button>
+                            )}
                         </div>
-                        <div className="py-8 px-4 text-center">
-                            <div className="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-500">
-                                <Bell className="w-6 h-6" />
+                        {merchantNotifications.length === 0 ? (
+                            <div className="py-8 px-4 text-center">
+                                <div className="w-12 h-12 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-500">
+                                    <Bell className="w-6 h-6" />
+                                </div>
+                                <p className="text-slate-400 text-sm">You have no notifications yet.</p>
                             </div>
-                            <p className="text-slate-400 text-sm">You have no new notifications.</p>
+                        ) : (
+                            <div className="max-h-80 overflow-y-auto divide-y divide-[#2A2D35]">
+                                {merchantNotifications.map((notif) => (
+                                    <button
+                                        key={notif.id}
+                                        type="button"
+                                        onClick={() => {
+                                            if (!notif.is_read) markRead?.(notif.id);
+                                        }}
+                                        className={`w-full text-left p-3.5 transition-colors hover:bg-[#1E222B] ${
+                                            notif.is_read ? 'opacity-70' : 'bg-indigo-500/5'
+                                        }`}
+                                    >
+                                        <div className="flex items-start justify-between gap-2">
+                                            <p className="text-xs font-bold text-white leading-snug">{notif.title}</p>
+                                            {!notif.is_read && <span className="w-2 h-2 rounded-full bg-indigo-400 shrink-0 mt-1" />}
+                                        </div>
+                                        {notif.message && (
+                                            <p className="text-xs text-slate-400 mt-1 line-clamp-2">{notif.message}</p>
+                                        )}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        <div className="p-2.5 border-t border-[#2A2D35] text-center">
+                            <Link
+                                href={`${basePath}/settings`}
+                                className="text-xs font-semibold text-slate-400 hover:text-white"
+                            >
+                                Manage device push alerts →
+                            </Link>
                         </div>
                     </PopoverContent>
                 </Popover>

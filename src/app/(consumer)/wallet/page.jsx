@@ -23,7 +23,7 @@ export default function WalletPage() {
             <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-6">
                 <Wallet className="w-16 h-16 text-slate-300 mb-4" />
                 <h2 className="text-xl font-bold mb-2">
-                    {lang === 'ar' ? 'سجل الدخول لعرض محفظتك' : 'Log in to view your wallet'}
+                    {lang === 'ar' ? 'سجل الدخول لعرض كوبوناتك' : 'Log in to view your coupons'}
                 </h2>
                 <p className="text-slate-500 mb-6">
                     {lang === 'ar' ? 'يجب تسجيل الدخول لرؤية القسائم الخاصة بك.' : 'You must be logged in to see your coupons.'}
