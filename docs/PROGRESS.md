@@ -65,6 +65,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Claude (loyalty best-practice thread) | L1e category templates + cost line in the merchant studio | `claude/loyalty-category-templates` | 2026-12-15 | `src/lib/programTemplates.js`, `src/components/merchant/ProgramTemplatePicker.jsx`, `src/app/(portals)/merchant/coupons/page.jsx` |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
