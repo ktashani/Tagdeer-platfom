@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, Clock, Gift, Loader2, Lock, Phone, ShieldCheck, Store, Ticket, Zap } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import { getBarrierProgress } from '@/lib/couponEngine';
+import { getBarrierProgress, poolCouponsPerWeekFor } from '@/lib/couponEngine';
 import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { PlatformHelp } from './PlatformHelp';
 import StampCardsSection from './StampCardsSection';
@@ -24,7 +24,9 @@ export function WalletTab() {
     const [walletTab, setWalletTab] = useState('ACTIVE'); // 'ACTIVE' | 'REDEEMED' | 'EXPIRED'
 
     // Barrier + Phone Gate (coupon level from Tier rules + phone_verified)
-    const { minGaderForRewards } = usePlatformConfig();
+    const { minGaderForRewards, poolCouponsPerWeekByTier } = usePlatformConfig();
+    // Pool coupons a week for this member's tier (Tier rules), shown in the empty wallet.
+    const weeklyPoolCoupons = poolCouponsPerWeekFor(poolCouponsPerWeekByTier, user?.vipTier);
     const barrierProgress = getBarrierProgress(user, minGaderForRewards);
     const isEligible = barrierProgress.isFullyEligible;
     // false when the pool has no coupon to hand out right now; null while unknown.
@@ -239,6 +241,9 @@ export function WalletTab() {
                         </div>
                     </div>
                 )}
+
+                {/* Stamp cards don't need the coupon level: every member collects them. */}
+                <StampCardsSection supabase={supabase} userId={user?.id} lang={lang} />
                 <div className="min-h-[400px] flex items-center justify-center p-6 bg-slate-50/50 rounded-2xl border border-slate-100 mt-2">
                     <div className="max-w-md w-full text-center space-y-5">
                         <div className="w-20 h-20 bg-slate-200 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto">
@@ -451,8 +456,8 @@ export function WalletTab() {
                         </h3>
                         <p className="text-slate-500 max-w-md mx-auto mb-6 text-sm leading-relaxed">
                             {lang === 'ar'
-                                ? 'كوبوناتك مفتوحة وجاهزة! استمر في مشاركة تقديرك الصادق — يوزّع صندوق اكتشاف المجتمع كوبونات الشركاء تلقائياً (حتى مكافأتين أسبوعياً حسب توفر العروض النشطة) لأماكن لم تزرها من قبل.'
-                                : 'Your coupons are unlocked and ready! Keep sharing honest Tagdeer — our neutral Community Discovery Pool automatically drops partner coupons (up to 2 rewards/week, subject to active partner availability) for places you haven’t tried yet.'}
+                                ? `كوبوناتك مفتوحة وجاهزة! استمر في مشاركة تقديرك الصادق — يوزّع صندوق اكتشاف المجتمع كوبونات الشركاء تلقائياً (${weeklyPoolCoupons === 1 ? 'كوبون واحد' : weeklyPoolCoupons === 2 ? 'كوبونان' : `حتى ${weeklyPoolCoupons} كوبونات`} في الأسبوع حسب مستواك وتوفر العروض) لأماكن لم تزرها من قبل.`
+                                : `Your coupons are unlocked and ready! Keep sharing honest Tagdeer — our neutral Community Discovery Pool automatically drops partner coupons (up to ${weeklyPoolCoupons} a week at your level, subject to active partner availability) for places you haven’t tried yet.`}
                         </p>
                         <Button onClick={() => router.push('/discover')} className="rounded-full px-8">
                             {lang === 'ar' ? 'استكشف لتربح' : 'Discover & Earn'}

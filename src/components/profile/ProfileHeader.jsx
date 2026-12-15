@@ -12,6 +12,11 @@ import { calculateTier } from '@/context/helpers/gamification';
  * points, log count, and gamification progress bar.
  */
 export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang, logout, router }) {
+    // The year the account was made (profiles.created_at), not a fixed year.
+    const memberSinceYear = (() => {
+        const d = user?.member_since ? new Date(user.member_since) : null;
+        return d && !Number.isNaN(d.getTime()) ? d.getFullYear() : null;
+    })();
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8">
             <div className="bg-emerald-800 p-6 sm:p-10 text-white flex flex-col relative overflow-hidden">
@@ -54,7 +59,11 @@ export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang,
                             <span>{calculateTier(user.gader, lang, progressInfo?.thresholds, progressInfo?.currentTier || user.vipTier).name}</span>
                         </div>
                         <h1 className="text-3xl font-bold mb-1 font-mono tracking-wider">{user.full_name}</h1>
-                        <p className="text-emerald-200 text-lg mb-4">{t('member_since') || 'Member since 2026'}</p>
+                        {memberSinceYear && (
+                            <p className="text-emerald-200 text-lg mb-4">
+                                {lang === 'ar' ? `عضو منذ ${memberSinceYear}` : `Member since ${memberSinceYear}`}
+                            </p>
+                        )}
 
                         <div className="flex gap-6 mt-auto">
                             <div className="flex flex-col">
