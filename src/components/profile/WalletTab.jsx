@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { AlertCircle, Clock, Gift, Loader2, Lock, Phone, ShieldCheck, Store, Ticket, Zap } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { getBarrierProgress } from '@/lib/couponEngine';
+import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { PlatformHelp } from './PlatformHelp';
 import StampCardsSection from './StampCardsSection';
 import FirstCouponPushCard from '@/components/pwa/FirstCouponPushCard';
@@ -22,9 +23,26 @@ export function WalletTab() {
     const [selectedCoupon, setSelectedCoupon] = useState(null);
     const [walletTab, setWalletTab] = useState('ACTIVE'); // 'ACTIVE' | 'REDEEMED' | 'EXPIRED'
 
-    // Barrier + Phone Gate (200 Gader + phone_verified)
-    const barrierProgress = getBarrierProgress(user);
+    // Barrier + Phone Gate (coupon level from Tier rules + phone_verified)
+    const { minGaderForRewards } = usePlatformConfig();
+    const barrierProgress = getBarrierProgress(user, minGaderForRewards);
     const isEligible = barrierProgress.isFullyEligible;
+    // false when the pool has no coupon to hand out right now; null while unknown.
+    const [poolOpen, setPoolOpen] = useState(null);
+
+    useEffect(() => {
+        if (!isEligible || !supabase) return;
+        let cancelled = false;
+        (async () => {
+            try {
+                const { data, error } = await supabase.rpc('pool_coupon_status');
+                if (!cancelled && !error && data && typeof data.pool_open === 'boolean') setPoolOpen(data.pool_open);
+            } catch {
+                // Leave the note hidden when the status can't be read.
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [isEligible, supabase]);
 
     useEffect(() => {
         if (!loading && !user) {
@@ -279,7 +297,7 @@ export function WalletTab() {
 
                         <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 text-start space-y-2 text-xs text-slate-600 dark:text-slate-400">
                             <p className="font-bold text-slate-800 dark:text-slate-200">
-                                {lang === 'ar' ? 'ما الذي تكسبه فوراً مقابل ما يُفتح عند 200 قَدْر؟' : 'What you earn right now vs. at 200 Gader:'}
+                                {lang === 'ar' ? `ما الذي تكسبه فوراً مقابل ما يُفتح عند ${barrierProgress.required} قَدْر؟` : `What you earn right now vs. at ${barrierProgress.required} Gader:`}
                             </p>
                             <ul className="space-y-1.5 list-disc ps-4">
                                 <li>
@@ -289,8 +307,8 @@ export function WalletTab() {
                                 </li>
                                 <li>
                                     {lang === 'ar'
-                                        ? 'عند 200 قَدْر + هاتف موثّق: تُفتح كوبوناتك لاستقبال كوبونات من صندوق اكتشاف المجتمع (حتى مكافأتين أسبوعياً حسب توفر عروض الشركاء، ولا تُمنح أبداً مقابل تقييم نشاط معيّن).'
-                                        : 'At 200 Gader + verified phone: unlocks neutral Community Discovery Pool drops (up to 2 rewards/week, subject to active partner availability — never tied to reviewing a specific store).'}
+                                        ? `عند ${barrierProgress.required} قَدْر + هاتف موثّق: تُفتح كوبوناتك لاستقبال كوبونات من صندوق اكتشاف المجتمع (من كوبون إلى 4 أسبوعياً حسب مستواك وتوفر عروض الشركاء، ولا تُمنح أبداً مقابل تقييم نشاط معيّن).`
+                                        : `At ${barrierProgress.required} Gader + verified phone: unlocks neutral Community Discovery Pool coupons (1 to 4 a week depending on your tier and partner offers — never tied to reviewing a specific store).`}
                                 </li>
                             </ul>
                         </div>
@@ -398,6 +416,20 @@ export function WalletTab() {
                 </div>
 
                 <StampCardsSection supabase={supabase} userId={user?.id} lang={lang} />
+
+                {poolOpen === false && (
+                    <div
+                        data-testid="pool-empty-note"
+                        className="mb-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+                    >
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <p>
+                            {lang === 'ar'
+                                ? 'لا توجد كوبونات في الصندوق حالياً. تقدّمك محفوظ، وستصلك الكوبونات تلقائياً عندما يضيف الشركاء عروضاً جديدة.'
+                                : 'There are no coupons in the pool right now. Your progress is kept, and coupons will arrive automatically when partners add new offers.'}
+                        </p>
+                    </div>
+                )}
 
                 {activeCoupons.length > 0 && <FirstCouponPushCard className="mb-6" />}
 

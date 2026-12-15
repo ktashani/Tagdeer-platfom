@@ -11,6 +11,7 @@ export const TIER_KEYS = {
     caps: 'gader_earn_caps_by_tier',
     poolPerWeek: 'pool_coupons_per_week_by_tier',
     earlyAccess: 'pool_early_access',
+    minRewardGader: 'min_gader_for_rewards',
 };
 
 export const TIER_ROWS = ['Bronze', 'Silver', 'Gold', 'VIP'];
@@ -28,6 +29,7 @@ export const DEFAULT_TIER_RULES = {
     caps: { Silver: { daily: 100, weekly: 400 }, Gold: { daily: 120, weekly: 500 }, VIP: { daily: 150, weekly: 600 } },
     poolPerWeek: { Guest: 1, Bronze: 1, Silver: 2, Gold: 3, VIP: 4 },
     earlyAccess: { hours: 24, min_tier: 'Gold' },
+    minRewardGader: 500,
 };
 
 function asObject(value, fallback) {
@@ -58,6 +60,8 @@ export function toForm(stored = {}) {
         repeatLater: String(num(rep.later, d.repeatVote.later)),
         earlyHours: String(num(early.hours, d.earlyAccess.hours)),
         earlyMinTier: ['Silver', 'Gold', 'VIP'].includes(early.min_tier) ? early.min_tier : d.earlyAccess.min_tier,
+        minRewardGader: String(num(typeof stored.minRewardGader === 'string'
+            ? stored.minRewardGader.replace(/"/g, '') : stored.minRewardGader, d.minRewardGader)),
     };
     for (const tier of TIER_ROWS) {
         const k = tier.toLowerCase();
@@ -125,6 +129,7 @@ export function buildRows(form, stored = {}) {
             { key: TIER_KEYS.caps, value: caps },
             { key: TIER_KEYS.poolPerWeek, value: pool },
             { key: TIER_KEYS.earlyAccess, value: { hours: read('earlyHours'), min_tier: form.earlyMinTier } },
+            { key: TIER_KEYS.minRewardGader, value: Math.floor(read('minRewardGader')) },
         ],
     };
 }
@@ -235,6 +240,10 @@ export default function TierRulesControls({ supabase, canEdit, toast }) {
                 </table>
             </div>
             <div className="mt-3 flex flex-wrap items-end gap-3 text-xs text-slate-400">
+                <label className="flex flex-col gap-1">
+                    Gader needed for pool coupons (with a verified phone)
+                    {input('minRewardGader', 'Gader needed for pool coupons')}
+                </label>
                 <label className="flex flex-col gap-1">
                     Gader for a 2nd vote at the same place (30 days)
                     {input('repeatSecond', 'Gader for a second vote at the same place')}

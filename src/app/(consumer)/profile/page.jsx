@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Toast } from '@/components/Toast';
 import { AccountStatusBanner } from '@/components/profile/AccountStatusBanner';
-import { getBarrierProgress } from '@/lib/couponEngine';
+import { getBarrierProgress, DEFAULT_MIN_GADER_FOR_REWARDS } from '@/lib/couponEngine';
 
 // Extracted components
 import { ProfileHeader } from '@/components/profile/ProfileHeader';
@@ -244,7 +244,7 @@ export default function ProfilePage() {
     const progressInfo = getProgressInfo(user.gader, user.vipTier);
 
     // Barrier progress for reward eligibility
-    const minGaderForRewards = platformConfig?.minGaderForRewards || 200;
+    const minGaderForRewards = platformConfig?.minGaderForRewards ?? DEFAULT_MIN_GADER_FOR_REWARDS;
     const barrierProgress = getBarrierProgress(user, minGaderForRewards);
 
     // Step 1: Send verification OTP to new email via Supabase Auth
@@ -452,7 +452,7 @@ export default function ProfilePage() {
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-emerald-800">
                                     <span className="w-5 h-5 rounded-full bg-emerald-200 flex items-center justify-center text-xs font-bold">2</span>
-                                    {lang === 'ar' ? 'اجمع 200 قدر من خلال التقييمات' : 'Collect 200 Gader by giving evaluations'}
+                                    {lang === 'ar' ? `اجمع ${minGaderForRewards} قدر من خلال التقييمات` : `Collect ${minGaderForRewards} Gader by giving evaluations`}
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-emerald-800">
                                     <span className="w-5 h-5 rounded-full bg-emerald-200 flex items-center justify-center text-xs font-bold">3</span>

@@ -9,12 +9,19 @@ const mockRpc = vi.fn();
 
 const mockUser = {
     id: 'user-wallet-1',
-    gader: 250,
+    gader: 600,
     phone_verified: true,
     status: 'Active',
 };
 
 let currentUserState = { ...mockUser };
+let mockMinGader = 500;
+let stampCards = [];
+let poolStatus = { pool_open: true, min_gader: 500 };
+
+vi.mock('@/hooks/usePlatformConfig', () => ({
+    usePlatformConfig: () => ({ minGaderForRewards: mockMinGader }),
+}));
 
 vi.mock('next/navigation', () => ({
     useRouter: () => ({ push: mockPush }),
@@ -106,14 +113,19 @@ describe('WalletTab — Active, Used History & Direct Grants', () => {
         vi.clearAllMocks();
         currentUserState = { ...mockUser };
         mockOrder.mockResolvedValue({ data: sampleCoupons, error: null });
-        mockRpc.mockResolvedValue({ data: [], error: null });
+        mockMinGader = 500;
+        stampCards = [];
+        poolStatus = { pool_open: true, min_gader: 500 };
+        mockRpc.mockImplementation((name) => Promise.resolve(
+            name === 'pool_coupon_status' ? { data: poolStatus, error: null } : { data: stampCards, error: null }
+        ));
     });
 
     it('shows stamp cards with a Migdar bar and how many visits are left', async () => {
-        mockRpc.mockResolvedValue({ data: [
+        stampCards = [
             { id: 'card-1', business_name: 'Cafe Tagdeer', offer_type: 'free_item', item_name: 'Free coffee', stamps_count: 3, stamps_required: 8, status: 'active' },
             { id: 'card-2', business_name: 'Bakery', offer_type: 'percentage', discount_value: 20, stamps_count: 5, stamps_required: 5, status: 'completed' },
-        ], error: null });
+        ];
         render(<WalletTab />);
 
         await waitFor(() => expect(screen.getByTestId('stamp-cards')).toBeInTheDocument());
@@ -143,7 +155,38 @@ describe('WalletTab — Active, Used History & Direct Grants', () => {
         expect(screen.getByText(/\+15 Gader/i)).toBeInTheDocument();
     });
 
-    it('still surfaces DIRECT coupons when consumer is below 200 Gader pool lock and opens QR modal on click', async () => {
+    it('says the pool is empty when there is no coupon to hand out', async () => {
+        poolStatus = { pool_open: false, min_gader: 500 };
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByTestId('pool-empty-note')).toBeInTheDocument());
+        expect(mockRpc).toHaveBeenCalledWith('pool_coupon_status');
+        expect(screen.getByTestId('pool-empty-note')).toHaveTextContent('no coupons in the pool right now');
+    });
+
+    it('shows no pool note when the pool has coupons', async () => {
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByText('20% Off')).toBeInTheDocument());
+        await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('pool_coupon_status'));
+        expect(screen.queryByTestId('pool-empty-note')).not.toBeInTheDocument();
+    });
+
+    it('locks the pool below the coupon level from the admin setting', async () => {
+        currentUserState = { id: 'user-mid', gader: 250, phone_verified: true, status: 'Active' };
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByText('250 / 500 Gader')).toBeInTheDocument());
+        expect(screen.getByText(/1 to 4 a week depending on your tier/)).toBeInTheDocument();
+        expect(screen.queryByText(/up to 2 rewards/)).not.toBeInTheDocument();
+    });
+
+    it('follows a lower coupon level set by an admin', async () => {
+        mockMinGader = 200;
+        currentUserState = { id: 'user-mid', gader: 250, phone_verified: true, status: 'Active' };
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByText('20% Off')).toBeInTheDocument());
+        expect(screen.queryByText('250 / 200 Gader')).not.toBeInTheDocument();
+    });
+
+    it('still surfaces DIRECT coupons when consumer is below the Gader pool lock and opens QR modal on click', async () => {
         currentUserState = { id: 'user-low', gader: 20, phone_verified: true, status: 'Active' };
         render(<WalletTab />);
 

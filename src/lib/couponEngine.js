@@ -3,9 +3,13 @@
  */
 import { generateCouponSerial } from './serialCodeGenerator';
 
+// Gader needed before pool coupons start. Admins change it in Tier rules
+// (platform_config.min_gader_for_rewards); this is the fallback.
+export const DEFAULT_MIN_GADER_FOR_REWARDS = 500;
+
 // Eligibility Rules — Gader Barrier + Phone Gate
 const ELIGIBILITY = {
-    minGaderPoints: 200,   // Platform barrier — configurable via platform_config.min_gader_for_rewards
+    minGaderPoints: DEFAULT_MIN_GADER_FOR_REWARDS,
     requiredStatus: ['Active'],
     requirePhoneVerified: true
 };
@@ -37,10 +41,10 @@ export function isEligibleForCoupon(user, overrideMinGader) {
 /**
  * Returns the barrier progress for a user.
  * @param {Object} user - The user object
- * @param {number} [minGader=200] - Minimum Gader from platform config
+ * @param {number} [minGader=DEFAULT_MIN_GADER_FOR_REWARDS] - Minimum Gader from platform config
  * @returns {Object} - { current, required, percentage, meetsBarrier, meetsPhone, isFullyEligible }
  */
-export function getBarrierProgress(user, minGader = 200) {
+export function getBarrierProgress(user, minGader = DEFAULT_MIN_GADER_FOR_REWARDS) {
     const current = user?.gader_points || user?.gader || 0;
     const meetsBarrier = current >= minGader;
     const meetsPhone = !!user?.phone_verified;

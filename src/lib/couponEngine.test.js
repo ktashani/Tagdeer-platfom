@@ -6,8 +6,8 @@ describe('couponEngine – isEligibleForCoupon (Barrier + Phone Gate)', () => {
         expect(isEligibleForCoupon(null)).toBe(false);
     });
 
-    it('returns false when Gader below 200 barrier', () => {
-        expect(isEligibleForCoupon({ gader_points: 199, phone_verified: true, status: 'Active' })).toBe(false);
+    it('returns false when Gader below the default 500 barrier', () => {
+        expect(isEligibleForCoupon({ gader_points: 499, phone_verified: true, status: 'Active' })).toBe(false);
     });
 
     it('returns false when phone not verified even with sufficient Gader', () => {
@@ -15,7 +15,7 @@ describe('couponEngine – isEligibleForCoupon (Barrier + Phone Gate)', () => {
     });
 
     it('returns true when both gates pass', () => {
-        expect(isEligibleForCoupon({ gader_points: 200, phone_verified: true, status: 'Active' })).toBe(true);
+        expect(isEligibleForCoupon({ gader_points: 500, phone_verified: true, status: 'Active' })).toBe(true);
     });
 
     it('returns false when status is Banned', () => {
@@ -28,7 +28,7 @@ describe('couponEngine – isEligibleForCoupon (Barrier + Phone Gate)', () => {
     });
 
     it('uses user.gader as fallback for user.gader_points', () => {
-        expect(isEligibleForCoupon({ gader: 200, phone_verified: true, status: 'Active' })).toBe(true);
+        expect(isEligibleForCoupon({ gader: 500, phone_verified: true, status: 'Active' })).toBe(true);
     });
 });
 
@@ -36,25 +36,25 @@ describe('couponEngine – getBarrierProgress', () => {
     it('returns 0% for new user', () => {
         const progress = getBarrierProgress({ gader: 0, phone_verified: false });
         expect(progress.current).toBe(0);
-        expect(progress.required).toBe(200);
-        expect(progress.remaining).toBe(200);
+        expect(progress.required).toBe(500);
+        expect(progress.remaining).toBe(500);
         expect(progress.percentage).toBe(0);
         expect(progress.meetsBarrier).toBe(false);
         expect(progress.meetsPhone).toBe(false);
         expect(progress.isFullyEligible).toBe(false);
     });
 
-    it('returns correct progress at 100 Gader', () => {
-        const progress = getBarrierProgress({ gader: 100, phone_verified: true });
+    it('returns correct progress at 250 Gader', () => {
+        const progress = getBarrierProgress({ gader: 250, phone_verified: true });
         expect(progress.percentage).toBe(50);
-        expect(progress.remaining).toBe(100);
+        expect(progress.remaining).toBe(250);
         expect(progress.meetsBarrier).toBe(false);
         expect(progress.meetsPhone).toBe(true);
         expect(progress.isFullyEligible).toBe(false);
     });
 
-    it('returns fully eligible at 200+ with phone verified', () => {
-        const progress = getBarrierProgress({ gader: 250, phone_verified: true });
+    it('returns fully eligible at 500+ with phone verified', () => {
+        const progress = getBarrierProgress({ gader: 600, phone_verified: true });
         expect(progress.percentage).toBe(100);
         expect(progress.remaining).toBe(0);
         expect(progress.meetsBarrier).toBe(true);
