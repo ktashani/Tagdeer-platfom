@@ -66,6 +66,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
+| Claude (Tagdeer channel thread, loyalty task) | L1c collect a stamp card before visiting, starter stamps, business logo on wallet cards (stacked on L1a #91) | `claude/loyalty-collect-stamp-cards` | 2026-12-15 | new migration `20261231000100_*` (new table `saved_stamp_programs`; replaces `_stamp_walk_in_visit`, `get_my_stamp_cards`), `src/components/profile/StampCardsSection.jsx`, new `src/components/consumer/StampCardOffer.jsx`, `src/app/(consumer)/b/[slug]/page.jsx`, `ProgramMechanicPicker.jsx`, `loyaltyMechanics.js` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
