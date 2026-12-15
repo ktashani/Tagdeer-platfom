@@ -413,12 +413,9 @@ function BusinessCard({
             </div>
             )}
 
-            {/* Phase 5: The Veiled Gader FOMO Trigger */}
-            {!business.isClaimed && business.shadow_score > business.display_score && (
+            {/* Phase 5: The Veiled Gader FOMO Trigger. The real score is private (20261227000100), so no number here. */}
+            {!business.isClaimed && totalVotes > 0 && Number(business.display_score) >= 70 && (
                 <div className="mt-4 mt-auto p-4 bg-gradient-to-r from-slate-900 to-emerald-950 rounded-xl border border-emerald-900 shadow-inner relative overflow-hidden group">
-                    <div className="absolute -right-10 top-1/2 -translate-y-1/2 opacity-10 blur-md pointer-events-none transition-all group-hover:blur-sm group-hover:opacity-20 text-7xl font-black text-white">
-                        {business.shadow_score}%
-                    </div>
                     <div className="relative z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
                         <div className="min-w-0">
                             <h4 className="font-bold text-white flex items-center gap-2 text-sm sm:text-base">
@@ -427,9 +424,9 @@ function BusinessCard({
                             </h4>
                             <p className="text-xs text-emerald-200 mt-1">
                                 {lang === 'ar' ? (
-                                    <>مؤشرك الحقيقي ممتاز <strong className="text-white">{business.shadow_score}%</strong>. وثّق نشاطك مجاناً لرفع الحد وإطلاق 25 كوبون ولاء.</>
+                                    <>قد يكون مؤشر هذا النشاط أعلى من 70%. وثّق نشاطك مجاناً لكشفه وإطلاق 25 كوبون ولاء.</>
                                 ) : (
-                                    <>Your true score is an Excellent <strong className="text-white">{business.shadow_score}%</strong>. Claim this profile free to unlock it.</>
+                                    <>This business may score higher than 70%. Claim this profile free to unlock it.</>
                                 )}
                             </p>
                         </div>
