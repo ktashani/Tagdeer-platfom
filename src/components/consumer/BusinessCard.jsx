@@ -7,6 +7,7 @@ import { calculateBusinessScore } from '@/lib/mathEngine';
 import { Phone, Globe, Instagram, Facebook, MessageCircle, Navigation, Share2, BadgeCheck, MessageSquare, ChevronUp, ChevronDown, ThumbsUp, ThumbsDown, Zap, Store, MapPin } from 'lucide-react';
 import LogItem from './LogItem';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
+import { formatGaderPercent } from '@/lib/gaderScore';
 import { CommentBonusHint } from './CommentBonusHint';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
 import { ux } from '@/i18n/uxStrings';
@@ -29,6 +30,7 @@ function BusinessCard({
     const { rawRecommends, rawComplains } = calculateBusinessScore(business.logs || []);
     const totalVotes = rawRecommends + rawComplains;
     const safeIndex = business.display_score ?? (totalVotes === 0 ? 50 : 50);
+    const scoreLabel = formatGaderPercent(safeIndex, business.isClaimed);
     const avatarLetter = business.name ? business.name.charAt(0).toUpperCase() : '?';
     const [inlineSubmitting, setInlineSubmitting] = useState(false);
     const [inlineReason, setInlineReason] = useState('');
@@ -196,7 +198,7 @@ function BusinessCard({
                     <button
                         type="button"
                         aria-label={lang === 'ar' ? `مشاركة ${business.name}` : `Share ${business.name}`}
-                        onClick={() => shareToFacebook(business.name, `Tagdeer Gader Index: ${safeIndex}%`)}
+                        onClick={() => shareToFacebook(business.name, `Tagdeer Gader Index: ${scoreLabel}`)}
                         className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-slate-50 rounded-full hover:bg-slate-100 text-slate-500 transition-colors"
                     >
                         <Share2 className="h-4 w-4 sm:h-5 sm:w-5" aria-hidden="true" />
@@ -236,9 +238,7 @@ function BusinessCard({
                         </div>
                     </div>
                     <div className="flex items-center gap-1.5 text-sm font-bold">
-                        <span className="text-green-700">{safeIndex}%</span>
-                        <span className="text-slate-400" aria-hidden="true">/</span>
-                        <span className="text-red-600">{100 - safeIndex}%</span>
+                        <span className={safeIndex >= 50 ? 'text-green-700' : 'text-red-600'} dir="ltr">{scoreLabel}</span>
                     </div>
                 </div>
 

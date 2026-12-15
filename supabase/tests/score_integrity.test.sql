@@ -2,7 +2,7 @@
 -- Verifies:
 --   1. The smoothing setting is stored; bad values fall back to 5.
 --   2. One recommend shows 58, not 100; the true score is kept privately.
---   3. Unclaimed businesses still stay between 30 and 70.
+--   3. Unclaimed businesses are held at 70 or below (no floor since 20261228000100).
 --   4. A member adding a business can't set its score or claim it.
 --   5. A claimed owner can edit their business but not its score or owner.
 --   6. Claiming shows the smoothed score; unclaiming puts the veil back.
@@ -92,7 +92,7 @@ SELECT tests_si.votes(3, 20, 'complain');
 SELECT tests_si.ok(tests_si.score(2) = 70
                    AND (SELECT smoothed_score = 90 FROM public.business_true_scores WHERE business_id = tests_si.biz(2)),
   '20 recommends on an unclaimed business show 70 (smoothed 90 kept privately)');
-SELECT tests_si.ok(tests_si.score(3) = 30, '20 complaints on an unclaimed business show 30');
+SELECT tests_si.ok(tests_si.score(3) = 10, '20 complaints on an unclaimed business show 10 (no 30 floor)');
 
 -- ── 4. A member adding a business can't set its score or claim it ─────────────────
 SELECT tests_si.login(tests_si.m(1));
