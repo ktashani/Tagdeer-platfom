@@ -1,5 +1,6 @@
 import { getSiteUrl } from '@/lib/seo';
 import { getRegionGeoCoordinates } from '@/lib/seoTaxonomy';
+import { LIBYA_OCCASION_POSTS } from '@/lib/libyaBlogOccasions';
 
 /**
  * Tagdeer Libya Editorial Journal & Visitor Advisory Catalog ("مدونة تقدير ليبيا")
@@ -27,6 +28,8 @@ export const BLOG_CATEGORIES = [
     { id: 'coffee', ar: 'ثقافة القهوة', en: 'Café Culture' },
     { id: 'cities', ar: 'مدن ليبيا', en: 'City Escapes' },
     { id: 'lifestyle', ar: 'الفنادق والعائلة', en: 'Stay & Family' },
+    { id: 'occasions', ar: 'رمضان والأفراح والمناسبات', en: 'Ramadan, Weddings & Occasions' },
+    { id: 'shipping', ar: 'الشحن والتسوق من الخارج', en: 'Shipping & Shopping from Abroad' },
 ];
 
 export const LIBYA_BLOG_POSTS = [
@@ -2194,6 +2197,7 @@ export const LIBYA_BLOG_POSTS = [
             },
         ],
     },
+    ...LIBYA_OCCASION_POSTS,
 ];
 
 export function getBlogPostBySlug(slug) {

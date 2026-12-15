@@ -187,6 +187,16 @@ export const SEO_CATEGORIES = [
         introAr: 'دليل شركات ومكاتب تأجير السيارات في طرابلس ومطار معيتيقة وبنغازي ومصراتة — قارن جودة الأسطول، التأمين، وخدمة الزوار قبل الحجز.',
         introEn: 'Compare verified international and local car rental agencies in Tripoli (Mitiga Airport), Benghazi, and Misrata before booking your rental vehicle in Libya.',
     },
+    {
+        slug: 'wedding-halls',
+        dbValues: ['Wedding Halls', 'Wedding Hall', 'Event Halls', 'Event Venue', 'قاعات الأفراح', 'قاعات افراح', 'قاعة أفراح', 'قاعات المناسبات', 'صالات الأفراح'],
+        ar: 'قاعات الأفراح والمناسبات',
+        arSingular: 'قاعة أفراح ومناسبات',
+        en: 'Wedding & Event Halls',
+        schemaType: 'EventVenue',
+        introAr: 'قارن قاعات الأفراح والمناسبات في طرابلس وبنغازي ومصراتة من خلال تجارب العرسان والعائلات: السعة، قسم النساء، المولّد والتكييف، الضيافة، والالتزام بالعقد.',
+        introEn: 'Compare wedding and event halls in Tripoli, Benghazi and Misrata through the experiences of couples and families: capacity, women’s section, generator and air conditioning, catering, and sticking to the contract.',
+    },
 ];
 
 const EXTRA_REGION_LABELS = [

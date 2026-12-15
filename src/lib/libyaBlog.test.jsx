@@ -29,7 +29,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
     });
 
     it('contains 12 complete bilingual editorial tourism, food-culture, international dining & women lifestyle articles with real openly-licensed photos', () => {
-        expect(LIBYA_BLOG_POSTS.length).toBe(15);
+        expect(LIBYA_BLOG_POSTS.length).toBe(18);
         const slugs = new Set();
         for (const post of LIBYA_BLOG_POSTS) {
             expect(post.slug).toBeTruthy();
@@ -172,5 +172,32 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         expect(rentalBlog?.category).toBe('transport');
         expect(rentalBlog?.sections.some((s) => s.tryAtPlaces?.some((p) => p.slug === 'sixt-tripoli-mitiga-libya'))).toBe(true);
         expect(rentalBlog?.faqs.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('includes the S2 seasonal search pages: Ramadan 2027, wedding halls and shipping to Libya', () => {
+        const ramadan = getBlogPostBySlug('ramadan-2027-libya-iftar-suhoor-sweets-guide');
+        const weddings = getBlogPostBySlug('wedding-halls-libya-how-to-choose-tripoli-benghazi-misrata');
+        const shipping = getBlogPostBySlug('shipping-from-turkey-china-to-libya-guide');
+
+        expect(ramadan?.category).toBe('occasions');
+        expect(weddings?.category).toBe('occasions');
+        expect(shipping?.category).toBe('shipping');
+
+        expect(ramadan.keywords).toContain('رمضان 2027 ليبيا');
+        expect(weddings.keywords).toContain('قاعات افراح طرابلس');
+        expect(shipping.keywords).toContain('الشحن من تركيا الى ليبيا');
+
+        for (const post of [ramadan, weddings, shipping]) {
+            expect(post.faqs.length).toBeGreaterThanOrEqual(3);
+            const text = JSON.stringify(post);
+            // Gader is never called points, and coupons live under "My coupons".
+            expect(text).not.toMatch(/نقاط|نقطة|points/i);
+            const { faqJsonLd } = buildBlogPostJsonLd(post, [], 'ar');
+            expect(faqJsonLd?.mainEntity).toHaveLength(post.faqs.length);
+        }
+
+        // Dates that depend on the moon sighting are written as expected, never as fixed.
+        expect(ramadan.sections[0].paragraphsAr.join(' ')).toContain('يُتوقّع');
+        expect(ramadan.sections[0].paragraphsEn.join(' ')).toContain('expected');
     });
 });
