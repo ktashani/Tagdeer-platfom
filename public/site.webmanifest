@@ -39,8 +39,8 @@
   ],
   "shortcuts": [
     {
-      "name": "محفظتي | Wallet",
-      "short_name": "المحفظة",
+      "name": "كوبوناتي | My coupons",
+      "short_name": "كوبوناتي",
       "description": "عرض كوبوناتك ومكافآت القَدْر",
       "url": "/wallet?source=pwa-shortcut",
       "icons": [

@@ -149,21 +149,7 @@ export function ClientLayout({ children }) {
             }
         }
 
-        // Award +10 Gader Points to verified users
-        // Facebook-only users can still earn points, but only phone-verified users get the shield badge
-        if (user?.id && supabase) {
-            try {
-                const newPoints = (user.gader || 0) + 10;
-                await supabase
-                    .from('profiles')
-                    .update({ gader_points: newPoints })
-                    .eq('id', user.id);
-                // Update local state so UI reflects immediately
-                user.gader = newPoints;
-            } catch (e) {
-                console.error('Error awarding points:', e);
-            }
-        }
+        // Gader is awarded by the database (submit_vote); clients cannot change it.
 
         // Only track anonymous vote count for non-verified users
         if (!user) {

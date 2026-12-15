@@ -154,7 +154,7 @@ export function AuthProvider({ children }) {
                             })(),
                             userId: profile.user_id || `AUTH-${prev.id.substring(0, 5).toUpperCase()}`,
                             gader: profile.gader_points || 0,
-                            vipTier: profile.vip_tier || calculateTier(profile.gader_points || 0, lang, platformConfig?.vipThresholds).name,
+                            vipTier: profile.vip_tier || calculateTier(profile.gader_points || 0, lang, platformConfig?.vipThresholds).key,
                             full_name: profile.full_name || prev.email?.split('@')[0] || 'Tagdeer User',
                             role: profile.role || 'consumer',
                             status: profile.status || 'Active',
@@ -186,13 +186,13 @@ export function AuthProvider({ children }) {
                     });
                 } else {
                     // No profile row — mark as enriched with defaults so we don't re-fetch
-                    setUser(prev => prev ? { ...prev, gader: 0, vipTier: calculateTier(0, lang, platformConfig?.vipThresholds).name } : prev);
+                    setUser(prev => prev ? { ...prev, gader: 0, vipTier: calculateTier(0, lang, platformConfig?.vipThresholds).key } : prev);
                 }
             } catch (err) {
                 console.error('Profile enrichment exception:', err);
                 // Mark as enriched with defaults to prevent infinite re-fetch loop
                 if (!cancelled) {
-                    setUser(prev => prev ? { ...prev, gader: 0, vipTier: calculateTier(0, lang, platformConfig?.vipThresholds).name } : prev);
+                    setUser(prev => prev ? { ...prev, gader: 0, vipTier: calculateTier(0, lang, platformConfig?.vipThresholds).key } : prev);
                 }
             }
         };
@@ -219,7 +219,7 @@ export function AuthProvider({ children }) {
                 phone,
                 userId: 'VIP-E2ETST',
                 gader: 20,
-                vipTier: calculateTier(20, lang, platformConfig?.vipThresholds).name,
+                vipTier: calculateTier(20, lang, platformConfig?.vipThresholds).key,
                 full_name: getRandomCommunityTitle(lang),
                 avatarUrl: '/avatars/default.png',
                 id: 'mock-e2e-uuid',
@@ -324,13 +324,13 @@ export function AuthProvider({ children }) {
                 phone,
                 userId: `VIP-${randomAlphanumeric}`,
                 gader: 20,
-                vipTier: calculateTier(20, lang, platformConfig?.vipThresholds).name,
+                vipTier: calculateTier(20, lang, platformConfig?.vipThresholds).key,
                 full_name: getRandomCommunityTitle(lang),
                 avatarUrl: '/avatars/default.png',
                 id: 'mock-uuid'
             });
             setShowLoginModal(false);
-            showToast(lang === 'ar' ? 'مرحباً بك في تقدير! حصلت على +20 نقطة' : 'Welcome to Tagdeer! You earned +20 points!');
+            showToast(lang === 'ar' ? 'مرحباً بك في تقدير! حصلت على +20 قَدْر' : 'Welcome to Tagdeer! You earned +20 Gader!');
             return;
         }
 
@@ -383,7 +383,7 @@ export function AuthProvider({ children }) {
                 phone_verified: profile.phone_verified ?? true,
                 userId: profile.user_id,
                 gader: profile.gader_points ?? 20,
-                vipTier: profile.vip_tier || calculateTier(profile.gader_points ?? 20, lang).name,
+                vipTier: profile.vip_tier || calculateTier(profile.gader_points ?? 20, lang).key,
                 full_name: profile.full_name || getRandomCommunityTitle(lang),
                 city: profile.city,
                 gender: profile.gender,

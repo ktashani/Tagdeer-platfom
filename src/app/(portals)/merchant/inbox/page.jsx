@@ -218,7 +218,7 @@ export default function MerchantInbox() {
             setMerchantCoupons(prev => prev.map(c => c.id === coupon.id
                 ? { ...c, remaining_quantity: Math.max(0, (c.remaining_quantity || 1) - 1) }
                 : c));
-            showToast(`🎟️ Apology coupon ${data.serial} issued to customer's wallet!`);
+            showToast(`🎟️ Apology coupon ${data.serial} issued to the customer!`);
         } catch (err) {
             showToast(err.message || "Failed to attach apology coupon");
             setMessages(prev => prev.filter(m => m.id !== tempId));

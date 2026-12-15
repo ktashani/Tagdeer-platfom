@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { usePlatformConfig } from '@/hooks/usePlatformConfig';
+import { DEFAULT_VIP_THRESHOLDS, TIER_ORDER, normalizeTier, tierFromGader } from '@/context/helpers/gamification';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Mail, User, ShieldCheck, Phone, AlertTriangle, Target, Lock, Bell } from 'lucide-react';
@@ -223,43 +224,24 @@ export default function ProfilePage() {
         return Math.abs(ageDate.getUTCFullYear() - 1970);
     };
 
-    // Helper: Gamification Progress matching dynamic thresholds
-    const getProgressInfo = (points) => {
-        const th = platformConfig?.vipThresholds || { guest: 0, bronze: 20, silver: 1000, gold: 5000, vip: 20000 };
-        let currentTier = "Guest";
-        let nextTier = "Bronze";
-        let maxPoints = th.bronze;
-        let p = points || 0;
+    // Helper: progress toward the next tier. The tier itself comes from the
+    // database (vip_tier), which also checks each tier's gate (G3).
+    const getProgressInfo = (points, vipTier) => {
+        const th = { ...DEFAULT_VIP_THRESHOLDS, ...(platformConfig?.vipThresholds || {}) };
+        const p = Number(points) || 0;
+        const currentTier = normalizeTier(vipTier) || tierFromGader(p, th);
+        const nextTier = TIER_ORDER[TIER_ORDER.indexOf(currentTier) + 1] || 'Max';
 
-        if (p < th.bronze) {
-            currentTier = "Guest";
-            nextTier = "Bronze";
-            maxPoints = th.bronze;
-        } else if (p >= th.bronze && p < th.silver) {
-            currentTier = "Bronze";
-            nextTier = "Silver";
-            maxPoints = th.silver;
-        } else if (p >= th.silver && p < th.gold) {
-            currentTier = "Silver";
-            nextTier = "Gold";
-            maxPoints = th.gold;
-        } else if (p >= th.gold && p < th.vip) {
-            currentTier = "Gold";
-            nextTier = "VIP";
-            maxPoints = th.vip;
-        } else if (p >= th.vip) {
-            currentTier = "VIP";
-            nextTier = "Max";
-            maxPoints = p; // already at max
+        if (nextTier === 'Max') {
+            return { percentage: 100, pointsNeeded: 0, currentTier, nextTier, thresholds: th };
         }
-
-        const percentage = currentTier === "VIP" ? 100 : Math.min(((p) / maxPoints) * 100, 100);
-        const pointsNeeded = maxPoints - p;
-
-        return { percentage, pointsNeeded: pointsNeeded > 0 ? pointsNeeded : 0, nextTier, thresholds: th };
+        const maxPoints = th[nextTier.toLowerCase()] || 1;
+        const percentage = Math.min((p / maxPoints) * 100, 100);
+        const pointsNeeded = Math.max(maxPoints - p, 0);
+        return { percentage, pointsNeeded, currentTier, nextTier, thresholds: th };
     };
 
-    const progressInfo = getProgressInfo(user.gader);
+    const progressInfo = getProgressInfo(user.gader, user.vipTier);
 
     // Barrier progress for reward eligibility
     const minGaderForRewards = platformConfig?.minGaderForRewards || 200;
@@ -387,8 +369,8 @@ export default function ProfilePage() {
                         <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0" />
                         <p className="text-sm font-medium leading-relaxed">
                             {lang === 'ar'
-                                ? '⚠️ حسابك غير مكتمل. للحصول على الصلاحيات الكاملة ونقاط قَدِّر، يرجى ربط وتوثيق رقم هاتفك.'
-                                : '⚠️ Your account is incomplete. To get full access and Gader Points, please link and verify your phone number.'}
+                                ? '⚠️ حسابك غير مكتمل. للحصول على الصلاحيات الكاملة وكسب قَدْرك، يرجى ربط وتوثيق رقم هاتفك.'
+                                : '⚠️ Your account is incomplete. To get full access and earn Gader, please link and verify your phone number.'}
                         </p>
                     </div>
                 </div>
@@ -432,7 +414,7 @@ export default function ProfilePage() {
                         }}
                         className="w-full max-w-xs py-3 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-xl font-bold shadow-md hover:shadow-lg hover:from-amber-500 hover:to-orange-600 transition-all flex justify-center items-center gap-2"
                     >
-                        💳 {lang === 'ar' ? 'محفظة المكافآت' : 'My Wallet'}
+                        🎟️ {lang === 'ar' ? 'كوبوناتي' : 'My coupons'}
                     </button>
                 ) : (
                     <button
@@ -441,8 +423,8 @@ export default function ProfilePage() {
                     >
                         <Lock className="w-4 h-4" />
                         {lang === 'ar'
-                            ? `محفظة مقفلة (${barrierProgress.remaining} قدر متبقي)`
-                            : `Wallet Locked (${barrierProgress.remaining} Gader left)`}
+                            ? `الكوبونات مقفلة (${barrierProgress.remaining} قَدْر متبقٍ)`
+                            : `Coupons locked (${barrierProgress.remaining} Gader left)`}
                     </button>
                 )}
             </div>
@@ -460,8 +442,8 @@ export default function ProfilePage() {
                             </h3>
                             <p className="text-blue-700 text-sm mb-3">
                                 {lang === 'ar'
-                                    ? 'حسابك غير موثق. المستخدمون الموثقون يكسبون 4 أضعاف النقاط ويفتحون المكافآت والكوبونات.'
-                                    : 'Your account is unverified. Verified users earn 4× more Gader points and unlock rewards & coupons.'}
+                                    ? 'حسابك غير موثق. المستخدمون الموثقون يكسبون 4 أضعاف القَدْر ويفتحون المكافآت والكوبونات.'
+                                    : 'Your account is unverified. Verified users earn 4× more Gader and unlock rewards & coupons.'}
                             </p>
                             <div className="space-y-2 mb-4">
                                 <div className="flex items-center gap-2 text-sm text-blue-800">
@@ -474,14 +456,14 @@ export default function ProfilePage() {
                                 </div>
                                 <div className="flex items-center gap-2 text-sm text-blue-800">
                                     <span className="w-5 h-5 rounded-full bg-blue-200 flex items-center justify-center text-xs font-bold">3</span>
-                                    {lang === 'ar' ? 'افتح المحفظة واحصل على كوبونات مجانية!' : 'Unlock wallet & earn free coupons!'}
+                                    {lang === 'ar' ? 'افتح كوبوناتك واحصل على كوبونات مجانية!' : 'Unlock your coupons and get free coupons!'}
                                 </div>
                             </div>
                             <div className="flex items-center gap-2 text-xs text-blue-600 bg-blue-100 rounded-lg px-3 py-2">
                                 <AlertTriangle className="w-3.5 h-3.5" />
                                 {lang === 'ar'
-                                    ? `أنت تكسب حالياً 0.25× فقط من النقاط. وثّق لتحصل على 1× (كامل).`
-                                    : `You're currently earning only 0.25× points. Verify to earn full 1× rate.`}
+                                    ? `أنت تكسب حالياً 0.25× فقط من القَدْر. وثّق لتحصل على 1× (كامل).`
+                                    : `You're currently earning only 0.25× Gader. Verify to earn the full 1× rate.`}
                             </div>
                         </div>
                     </div>

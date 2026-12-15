@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, Fragment } from 'react'
-import { Wallet, CreditCard, Image as ImageIcon, CheckCircle2, TrendingUp, DollarSign, ExternalLink, ShieldCheck, Loader2, ChevronDown, Building, Tag, Store, XCircle, ScrollText, AlertTriangle } from 'lucide-react'
+import { Wallet, CreditCard, Image as ImageIcon, CheckCircle2, TrendingUp, DollarSign, ExternalLink, ShieldCheck, Loader2, ChevronDown, Building, Tag, Store, XCircle, ScrollText, AlertTriangle, ArrowLeft } from 'lucide-react'
 import {
     ResponsiveContainer,
     BarChart,
@@ -471,41 +471,41 @@ export default function FinancialsPage() {
         <div className="animate-in fade-in duration-500 min-h-[calc(100vh-8rem)] flex flex-col">
 
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 shrink-0">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6 md:mb-8 shrink-0">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">The Libyan Treasury</h1>
-                    <p className="text-slate-400 mt-1">Manage manual payments, upgrades, and revenue generation.</p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">The Libyan Treasury</h1>
+                    <p className="text-slate-400 text-sm md:text-base mt-1">Manage manual payments, upgrades, and revenue generation.</p>
                 </div>
 
-                <div className="bg-slate-800/50 p-1 rounded-lg border border-slate-700/50 flex text-sm font-medium">
+                <div className="bg-slate-800/50 p-1 rounded-xl border border-slate-700/50 flex overflow-x-auto max-w-full gap-1 text-xs md:text-sm font-medium">
                     <button
                         onClick={() => { setActiveTab('queue'); setSelectedTxn(null) }}
-                        className={`px-4 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'queue' ? 'bg-amber-500/20 text-amber-500 shadow-sm border border-amber-500/20' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'queue' ? 'bg-amber-500/20 text-amber-500 shadow-sm border border-amber-500/20' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <Wallet className="w-4 h-4" /> Transfer Queue
                         {transfers.length > 0 && <span className="bg-amber-500 text-slate-900 text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">{transfers.length}</span>}
                     </button>
                     <button
                         onClick={() => setActiveTab('subs')}
-                        className={`px-4 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'subs' ? 'bg-emerald-500/10 text-emerald-400 shadow-sm border border-emerald-500/20' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'subs' ? 'bg-emerald-500/10 text-emerald-400 shadow-sm border border-emerald-500/20' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <ShieldCheck className="w-4 h-4" /> Active Subscriptions
                     </button>
                     <button
                         onClick={() => setActiveTab('trial_campaigns')}
-                        className={`px-4 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'trial_campaigns' ? 'bg-indigo-500/10 text-indigo-400 shadow-sm border border-indigo-500/20' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'trial_campaigns' ? 'bg-indigo-500/10 text-indigo-400 shadow-sm border border-indigo-500/20' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <CreditCard className="w-4 h-4" /> Trial Campaigns
                     </button>
                     <button
                         onClick={() => setActiveTab('reports')}
-                        className={`px-4 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'reports' ? 'bg-blue-500/10 text-blue-400 shadow-sm border border-blue-500/20' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'reports' ? 'bg-blue-500/10 text-blue-400 shadow-sm border border-blue-500/20' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <TrendingUp className="w-4 h-4" /> Revenue Reports
                     </button>
                     <button
                         onClick={() => { setActiveTab('audit'); fetchAuditLog(); }}
-                        className={`px-4 py-1.5 rounded-md transition-colors flex items-center gap-1.5 ${activeTab === 'audit' ? 'bg-red-500/10 text-red-400 shadow-sm border border-red-500/20' : 'text-slate-400 hover:text-slate-200'}`}
+                        className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'audit' ? 'bg-red-500/10 text-red-400 shadow-sm border border-red-500/20' : 'text-slate-400 hover:text-slate-200'}`}
                     >
                         <ScrollText className="w-4 h-4" /> Audit Trail
                     </button>
@@ -518,7 +518,7 @@ export default function FinancialsPage() {
                 {/* 1. Bank Transfer Queue */}
                 {activeTab === 'queue' && (
                     <>
-                        <div className={`transition-all duration-300 flex flex-col bg-slate-800/30 border border-slate-700/50 rounded-2xl overflow-hidden ${selectedTxn ? 'w-1/2' : 'w-full'}`}>
+                        <div className={`transition-all duration-300 flex flex-col bg-slate-800/30 border border-slate-700/50 rounded-2xl overflow-hidden ${selectedTxn ? 'w-full md:w-1/2' : 'w-full'}`}>
                             <div className="p-4 border-b border-slate-700/50 bg-slate-800/50 shrink-0 flex justify-between items-center">
                                 <h3 className="font-semibold text-white">Pending Upgrade Requests</h3>
                                 <select
@@ -571,9 +571,26 @@ export default function FinancialsPage() {
                         </div>
 
                         {selectedTxn && (
-                            <div className="w-1/2 bg-slate-800/50 border border-slate-700 rounded-2xl flex flex-col overflow-hidden animate-in slide-in-from-right-8 duration-300">
-                                <div className="p-4 border-b border-slate-700/50 bg-slate-800 shrink-0">
-                                    <h3 className="font-semibold text-white">Verification: {selectedTxn.id}</h3>
+                            <div className="fixed inset-0 z-[60] md:static md:z-auto w-full md:w-1/2 bg-slate-900 md:bg-slate-800/50 md:border border-slate-700 md:rounded-2xl flex flex-col overflow-hidden animate-in slide-in-from-right-8 duration-300">
+                                <div className="p-4 border-b border-slate-700/50 bg-slate-950 md:bg-slate-800 shrink-0 flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <button
+                                            type="button"
+                                            onClick={() => setSelectedTxn(null)}
+                                            className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 text-xs font-semibold text-slate-200 shrink-0"
+                                        >
+                                            <ArrowLeft className="w-4 h-4" /> Back
+                                        </button>
+                                        <h3 className="font-semibold text-white truncate">Verification: {selectedTxn.id}</h3>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSelectedTxn(null)}
+                                        aria-label="Close transaction verification"
+                                        className="text-slate-400 hover:text-white p-1.5 shrink-0"
+                                    >
+                                        <XCircle className="w-5 h-5" />
+                                    </button>
                                 </div>
                                 <div className="flex-1 p-6 overflow-y-auto">
 

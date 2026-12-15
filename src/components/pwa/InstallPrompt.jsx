@@ -131,13 +131,17 @@ export default function InstallPrompt({ app = 'public', forceEligible = false })
         ? t('pwa_ios_guide_title')
         : app === 'merchant'
             ? t('pwa_install_title_merchant')
-            : t('pwa_install_title_public');
+            : app === 'admin'
+                ? t('pwa_install_title_admin')
+                : t('pwa_install_title_public');
 
     const description = isIosGuide
         ? t('pwa_ios_guide_steps')
         : app === 'merchant'
             ? t('pwa_install_desc_merchant')
-            : t('pwa_install_desc_public');
+            : app === 'admin'
+                ? t('pwa_install_desc_admin')
+                : t('pwa_install_desc_public');
 
     return (
         <>

@@ -17,11 +17,11 @@ const dict = {
     tabMerchant: "دليل التاجر",
     
     // Consumer Guide
-    consumerGaderTitle: "محفظة قَدْر (Gader Wallet)",
-    consumerGaderDesc: "الحد الأدنى لفتح المحفظة واستقبال قسائم صندوق اكتشاف المجتمع هو 200 قَدْر مع تفعيل الحساب بالهاتف. كل تقييم صادق (تقدير) يمنحك +10 قَدْر. المكافآت تصل تلقائياً (حتى مكافأتين أسبوعياً حسب توفر عروض الشركاء) لأماكن جديدة ولا تُمنح أبداً مقابل تقييم نفس النشاط.",
+    consumerGaderTitle: "قَدْرك وكوبوناتك",
+    consumerGaderDesc: "الحد الأدنى لفتح كوبوناتك واستقبال قسائم صندوق اكتشاف المجتمع هو 200 قَدْر مع تفعيل الحساب بالهاتف. كل تقييم صادق (تقدير) يمنحك حتى +10 قَدْر، وأقل عند تكرار تقييم نفس المكان خلال 30 يوماً. المكافآت تصل تلقائياً (من مكافأة إلى 4 أسبوعياً حسب مستواك وتوفر عروض الشركاء، ويرى الذهبي وVIP العروض الجديدة أولاً) لأماكن جديدة ولا تُمنح أبداً مقابل تقييم نفس النشاط.",
     
     consumerScanTitle: "مسح الكود (QR Scanning)",
-    consumerScanDesc: "امسح رمز المحل لكسب نقاط قَدْر: اشتراك مجاني (+5)، اشتراك برو (+15)، اشتراك مؤسسة (+30 + كوبون فوري).",
+    consumerScanDesc: "امسح رمز المحل لتكسب قَدْرك فوراً: محل باشتراك مجاني (+5 قَدْر)، محل باشتراك برو (+15 قَدْر)، محل باشتراك مؤسسة (+30 قَدْر وكوبون فوري).",
     
     consumerAntiCheatTitle: "إرشادات الاستخدام العادل وأمان المنصة",
     consumerAntiCheatDesc: "لضمان تجربة عادلة وموثوقة لجميع الأعضاء، يرجى مراعاة حدود الاستخدام التالية:",
@@ -64,7 +64,7 @@ const dict = {
     tierCouponsPro: "غير محدود + استهداف فئات VIP",
     tierCouponsEnterprise: "غير محدود + استهداف فئات VIP",
     
-    tierPoints: "نقاط كسب الزبائن",
+    tierPoints: "قَدْر الزبون لكل مسح",
     tierPointsFree: "5 قَدْر لكل مسح",
     tierPointsPro: "15 قَدْر لكل مسح",
     tierPointsEnterprise: "30 قَدْر لكل مسح",
@@ -89,8 +89,8 @@ const dict = {
     tabMerchant: "Merchant Guide",
     
     // Consumer Guide
-    consumerGaderTitle: "Gader Wallet",
-    consumerGaderDesc: "To unlock the neutral Community Discovery reward pool, your wallet must hold at least 200 Gader and your phone must be OTP verified. Every honest evaluation (Tagdeer) earns +10 Gader. Pool coupons drop automatically (up to 2/week, subject to active partner availability) for businesses you haven’t visited yet — never in exchange for reviewing a store.",
+    consumerGaderTitle: "Your Gader and coupons",
+    consumerGaderDesc: "To unlock the neutral Community Discovery reward pool, you need at least 200 Gader and a verified phone. Every honest evaluation (Tagdeer) earns up to +10 Gader, less when you rate the same place again within 30 days. Pool coupons drop automatically (1 to 4 a week depending on your tier and partner availability; Gold and VIP see new ones first) for businesses you haven’t visited yet — never in exchange for a Tagdeer on a store.",
     
     consumerScanTitle: "QR Code Scanning",
     consumerScanDesc: "Scan the in-store placard to earn Gader instantly: Free tier store (+5 Gader), Pro tier store (+15 Gader), Enterprise tier store (+30 Gader & instant coupon drop).",
@@ -136,7 +136,7 @@ const dict = {
     tierCouponsPro: "Unlimited + VIP tier targeting",
     tierCouponsEnterprise: "Unlimited + VIP tier targeting",
     
-    tierPoints: "Points per Customer Scan",
+    tierPoints: "Customer Gader per Scan",
     tierPointsFree: "5 Gader",
     tierPointsPro: "15 Gader",
     tierPointsEnterprise: "30 Gader",

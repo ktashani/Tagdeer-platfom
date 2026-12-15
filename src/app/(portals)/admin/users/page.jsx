@@ -1,9 +1,10 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Search, UserX, UserMinus, ShieldAlert, Award, AlertCircle, TrendingUp, TrendingDown, History, Loader2, Settings, UserCheck, Edit3, Store, Users, User, AlertTriangle, Ban } from 'lucide-react'
+import { Search, UserX, UserMinus, ShieldAlert, Award, AlertCircle, TrendingUp, TrendingDown, History, Loader2, Settings, UserCheck, Edit3, Store, Users, User, AlertTriangle, Ban, ArrowLeft, X } from 'lucide-react'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { usePlatformConfig } from '@/hooks/usePlatformConfig'
+import { DEFAULT_VIP_THRESHOLDS, normalizeTier, tierFromGader } from '@/context/helpers/gamification'
 import { formatDistanceToNow } from 'date-fns'
 import Pagination from '@/components/ui/PaginationNav'
 import { SkeletonTable } from '@/components/ui/SkeletonLoaders'
@@ -139,16 +140,12 @@ export default function UsersPage() {
             if (error) throw error
 
             if (data) {
-                const th = platformConfig?.vipThresholds || { guest: 0, bronze: 20, silver: 1000, gold: 5000, vip: 20000 };
+                const th = { ...DEFAULT_VIP_THRESHOLDS, ...(platformConfig?.vipThresholds || {}) };
 
                 const mapped = data.map(dbUser => {
                     const pts = dbUser.gader_points || 0;
-                    let tier = 'Guest';
-                    if (pts >= (th.vip || 20000)) tier = 'VIP';
-                    else if (pts >= th.gold) tier = 'Gold';
-                    else if (pts >= th.silver) tier = 'Silver';
-                    else if (pts >= th.bronze) tier = 'Bronze';
-                    else tier = 'Guest';
+                    // The database keeps the real tier (Gader plus its gate, G3).
+                    const tier = normalizeTier(dbUser.vip_tier) || tierFromGader(pts, th);
 
                     return {
                         id: dbUser.id,
@@ -429,21 +426,21 @@ export default function UsersPage() {
     }
 
     return (
-        <div className="animate-in fade-in duration-500 flex flex-col h-[calc(100vh-5rem)] md:h-[calc(100vh-8rem)]">
+        <div className="animate-in fade-in duration-500 flex flex-col min-h-[calc(100vh-8rem)] md:h-[calc(100vh-8rem)]">
 
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 shrink-0">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 md:mb-6 shrink-0">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">User Management</h1>
-                    <p className="text-slate-400 mt-1">Manage platform users, enforce rules, and monitor accounts.</p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">User Management</h1>
+                    <p className="text-slate-400 text-sm md:text-base mt-1">Manage platform users, enforce rules, and monitor accounts.</p>
                 </div>
 
-                <div className="flex gap-3 items-center">
+                <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center w-full md:w-auto">
                     {/* Status Filter */}
                     <select
                         value={statusFilter}
                         onChange={e => setStatusFilter(e.target.value)}
-                        className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors"
+                        className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors"
                     >
                         <option value="all">All Statuses</option>
                         <option value="Active">Active ({stats.total - stats.restricted - stats.banned})</option>
@@ -451,14 +448,14 @@ export default function UsersPage() {
                         <option value="Banned">Banned ({stats.banned})</option>
                     </select>
  
-                    <div className="relative w-full sm:w-auto">
+                    <div className="relative w-full sm:w-72">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
                         <input
                             type="text"
                             placeholder="Search by name, email, phone..."
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            className="bg-slate-900 border border-slate-700 rounded-lg pl-10 pr-4 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors w-full sm:w-72"
+                            className="bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 transition-colors w-full"
                         />
                     </div>
                 </div>
@@ -523,14 +520,14 @@ export default function UsersPage() {
                 )}
             </div>
  
-            <div className="flex gap-6 flex-1 min-h-0 overflow-hidden">
+            <div className="flex gap-6 flex-1 min-h-0 md:overflow-hidden">
  
-                {/* User List */}
+                {/* User List (Responsive cards on mobile, table on md+) */}
                 <div className={`transition-all duration-300 flex flex-col min-h-0 ${selectedUser ? 'hidden md:flex md:w-1/2' : 'w-full'}`}>
                     <div className="bg-slate-800/30 border border-slate-700/50 rounded-2xl overflow-hidden flex flex-col flex-1">
-                        <div className="overflow-x-auto flex-1">
-                            <table className="w-full text-left text-sm text-slate-400 min-w-[600px]">
-                                <thead className="text-xs uppercase bg-slate-800/50 border-b border-slate-700/50 sticky top-0 z-10">
+                        <div className="md:overflow-x-auto flex-1">
+                            <table className="block md:table w-full text-left text-sm text-slate-400 md:min-w-[600px]">
+                                <thead className="hidden md:table-header-group text-xs uppercase bg-slate-800/50 border-b border-slate-700/50 sticky top-0 z-10">
                                     <tr>
                                         <th scope="col" className="px-6 py-4 font-medium text-slate-300">User Details</th>
                                         <th scope="col" className="px-6 py-4 font-medium text-slate-300">Role</th>
@@ -539,27 +536,27 @@ export default function UsersPage() {
                                         <th scope="col" className="px-6 py-4 font-medium text-slate-300 text-right">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="block md:table-row-group divide-y divide-slate-800/80 md:divide-y-0">
                                     {isLoading ? (
-                                        <tr><td colSpan={5} className="p-0"><SkeletonTable rows={8} cols={5} variant="dark" /></td></tr>
+                                        <tr className="block md:table-row"><td colSpan={5} className="block md:table-cell p-0"><SkeletonTable rows={8} cols={5} variant="dark" /></td></tr>
                                     ) : users.length > 0 ? users.map((user) => (
                                         <tr
                                             key={user.id}
-                                            className={`border-b border-slate-700/50 transition-colors cursor-pointer ${selectedUser?.id === user.id
+                                            className={`flex flex-wrap items-center gap-x-3 gap-y-2 p-4 md:p-0 md:table-row border-b border-slate-700/50 transition-colors cursor-pointer ${selectedUser?.id === user.id
                                                 ? 'bg-emerald-500/10 border-emerald-500/30'
                                                 : user.status === 'Banned' ? 'hover:bg-red-900/10' : user.status === 'Restricted' ? 'hover:bg-amber-900/10' : 'hover:bg-slate-800/50'
                                                 }`}
                                             onClick={() => setSelectedUser(user)}
                                         >
-                                            <td className="px-6 py-4">
-                                                <div className="font-medium text-white">{user.name}</div>
-                                                <div className="text-xs text-slate-500 mt-1">{user.phone} • {user.email}</div>
+                                            <td className="w-full md:w-auto md:table-cell p-0 md:px-6 md:py-4">
+                                                <div className="font-semibold md:font-medium text-white truncate">{user.name}</div>
+                                                <div className="text-xs text-slate-500 mt-0.5 md:mt-1 truncate">{user.phone} • {user.email}</div>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="inline-flex md:table-cell p-0 md:px-6 md:py-4">
                                                 {getRoleBadge(user.role)}
                                             </td>
-                                            <td className="px-6 py-4 text-center">
-                                                <div className="font-bold text-white mb-1">{user.gader} Gader</div>
+                                            <td className="inline-flex items-center gap-1.5 md:table-cell p-0 md:px-6 md:py-4 md:text-center">
+                                                <div className="font-bold text-emerald-400 md:text-white md:mb-1 text-xs md:text-sm">{user.gader} Gader</div>
                                                 <span className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider ${user.tier === 'Gold' ? 'bg-yellow-500/10 text-yellow-500 border border-yellow-500/20' :
                                                     user.tier === 'Silver' ? 'bg-slate-300/10 text-slate-300 border border-slate-300/20' :
                                                         'bg-amber-700/10 text-amber-600 border border-amber-700/20'
@@ -567,16 +564,16 @@ export default function UsersPage() {
                                                     {user.tier}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td className="inline-flex md:table-cell p-0 md:px-6 md:py-4">
                                                 {getStatusBadge(user.status)}
                                             </td>
-                                            <td className="px-6 py-4 text-right">
-                                                <button className="text-emerald-400 hover:text-emerald-300 font-medium transition-colors text-xs">View Profile</button>
+                                            <td className="ms-auto md:ms-0 inline-flex md:table-cell p-0 md:px-6 md:py-4 md:text-right">
+                                                <button className="text-emerald-400 hover:text-emerald-300 font-semibold md:font-medium transition-colors text-xs">View Profile</button>
                                             </td>
                                         </tr>
                                     )) : (
-                                        <tr>
-                                            <td colSpan={5} className="px-6 py-12 text-center text-slate-500">
+                                        <tr className="block md:table-row">
+                                            <td colSpan={5} className="block md:table-cell px-6 py-12 text-center text-slate-500">
                                                 No users found matching your criteria.
                                             </td>
                                         </tr>
@@ -598,23 +595,42 @@ export default function UsersPage() {
 
                 {/* User Profile View Sidebar */}
                 {selectedUser && (
-                    <div className="w-full md:w-1/2 bg-slate-800/80 border border-slate-700 rounded-2xl flex flex-col overflow-hidden animate-in slide-in-from-right-8 duration-300 fixed md:relative inset-0 md:inset-auto z-40 md:z-auto">
+                    <div className="w-full md:w-1/2 bg-slate-900 md:bg-slate-800/80 md:border border-slate-700 md:rounded-2xl flex flex-col overflow-hidden animate-in slide-in-from-right-8 duration-300 fixed md:relative inset-0 md:inset-auto z-[60] md:z-auto">
+                        {/* Mobile Top Bar */}
+                        <div className="md:hidden flex items-center justify-between px-4 py-3 bg-slate-950 border-b border-slate-800 shrink-0">
+                            <button
+                                type="button"
+                                onClick={() => setSelectedUser(null)}
+                                className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-200 px-2.5 py-1.5 rounded-lg bg-slate-800"
+                            >
+                                <ArrowLeft className="w-4 h-4" /> Back to Users
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedUser(null)}
+                                aria-label="Close user profile"
+                                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-lg text-slate-400 hover:text-white"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
                         {/* Profile Header */}
-                        <div className="p-6 border-b border-slate-700/50 bg-slate-800 shrink-0">
-                            <div className="flex justify-between items-start">
-                                <div className="flex gap-4 items-center">
-                                    <div className={`h-16 w-16 rounded-full border-2 flex items-center justify-center text-xl font-bold text-white shadow-inner ${selectedUser.role === 'merchant' ? 'bg-blue-900/50 border-blue-500/50' : 'bg-slate-700 border-slate-600'}`}>
+                        <div className="p-4 md:p-6 border-b border-slate-700/50 bg-slate-800 shrink-0">
+                            <div className="flex justify-between items-start gap-2">
+                                <div className="flex gap-3 md:gap-4 items-center min-w-0">
+                                    <div className={`h-12 w-12 md:h-16 md:w-16 rounded-full border-2 flex items-center justify-center text-lg md:text-xl font-bold text-white shadow-inner shrink-0 ${selectedUser.role === 'merchant' ? 'bg-blue-900/50 border-blue-500/50' : 'bg-slate-700 border-slate-600'}`}>
                                         {selectedUser.name.charAt(0)}
                                     </div>
-                                    <div>
-                                        <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-                                            {selectedUser.name}
-                                            <button onClick={startEditing} className="p-1 hover:bg-slate-700 rounded-full text-slate-500 hover:text-emerald-400 transition-colors">
+                                    <div className="min-w-0">
+                                        <h2 className="text-lg md:text-2xl font-bold text-white flex items-center gap-2 truncate">
+                                            <span className="truncate">{selectedUser.name}</span>
+                                            <button onClick={startEditing} className="p-1 hover:bg-slate-700 rounded-full text-slate-500 hover:text-emerald-400 transition-colors shrink-0">
                                                 <Edit3 className="w-4 h-4" />
                                             </button>
                                         </h2>
                                         <div className="flex items-center gap-2 mt-1">
-                                            <p className="text-sm text-slate-400">{selectedUser.phone} • {selectedUser.email}</p>
+                                            <p className="text-xs md:text-sm text-slate-400 truncate">{selectedUser.phone} • {selectedUser.email}</p>
                                         </div>
                                         <div className="flex items-center gap-2 mt-2">
                                             {getRoleBadge(selectedUser.role)}
@@ -622,9 +638,9 @@ export default function UsersPage() {
                                         </div>
                                     </div>
                                 </div>
-                                <div className="flex gap-2">
-                                    <button onClick={() => setSelectedUser(null)} className="p-2 text-slate-500 hover:text-white transition-colors">
-                                        <UserX className="w-5 h-5" />
+                                <div className="hidden md:flex gap-2">
+                                    <button onClick={() => setSelectedUser(null)} aria-label="Close user profile" className="p-2 text-slate-500 hover:text-white transition-colors">
+                                        <X className="w-5 h-5" />
                                     </button>
                                 </div>
                             </div>

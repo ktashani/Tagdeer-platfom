@@ -4,6 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useMemo } from 'react';
 import MerchantGuard from '@/components/merchant/MerchantGuard';
 import TopNav from '@/components/merchant/TopNav';
+import MerchantBottomNav from '@/components/merchant/MerchantBottomNav';
 import { ActiveBusinessProvider, useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { Lock, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -77,11 +78,12 @@ export default function MerchantShell({ children }) {
             <MerchantGuard>
                 <ActiveBusinessProvider>
                     {!hideNav && <TopNav />}
-                    <main className="p-4 md:p-8 max-w-[1400px] mx-auto">
+                    <main className="p-3 sm:p-4 md:p-8 max-w-[1400px] mx-auto">
                         <BusinessRouteGate>
                             {children}
                         </BusinessRouteGate>
                     </main>
+                    {!hideNav && <MerchantBottomNav />}
                     {!hideNav && <InstallPrompt app="merchant" />}
                 </ActiveBusinessProvider>
             </MerchantGuard>

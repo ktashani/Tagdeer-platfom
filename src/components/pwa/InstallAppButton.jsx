@@ -52,7 +52,12 @@ export default function InstallAppButton({ app = 'public', variant = 'light', si
     };
 
     const label = size === 'compact' ? t('pwa_install_short') : t('pwa_install_cta');
-    const fullLabel = app === 'merchant' ? t('pwa_install_title_merchant') : t('pwa_install_title_public');
+    const fullLabel =
+        app === 'merchant'
+            ? t('pwa_install_title_merchant')
+            : app === 'admin'
+                ? t('pwa_install_title_admin')
+                : t('pwa_install_title_public');
 
     return (
         <>

@@ -63,6 +63,10 @@ INSERT INTO public.profiles (id, full_name, role, phone_verified, gader_points, 
 ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, phone_verified = EXCLUDED.phone_verified,
     gader_points = EXCLUDED.gader_points, phone = EXCLUDED.phone, status = 'Active';
 
+-- G3 (20261220000100) adds tier gates (account age, businesses voted at).
+-- They have their own tests in g3_tier_rules.test.sql; here tiers follow Gader only.
+UPDATE public.platform_config SET value = '{}'::jsonb WHERE key = 'tier_gates';
+
 INSERT INTO public.businesses (id, name, region, category, claimed_by) VALUES
   ('00000000-0000-0000-0000-0000000004b1', 'P4 Cafe', 'Tripoli', 'Cafe', '00000000-0000-0000-0000-0000000004a1'),
   ('00000000-0000-0000-0000-0000000004b2', 'P4 Free Shop', 'Tripoli', 'Cafe', '00000000-0000-0000-0000-0000000004f1');

@@ -296,99 +296,99 @@ export default function SettingsPage() {
         <div className="animate-in fade-in duration-500 min-h-[calc(100vh-8rem)] flex flex-col">
 
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 shrink-0">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 md:mb-8 shrink-0">
                 <div>
-                    <h1 className="text-3xl font-bold text-white tracking-tight">Platform Control Center</h1>
-                    <p className="text-slate-400 mt-1">Live configuration impacting the entire Tagdeer ecosystem.</p>
+                    <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">Platform Control Center</h1>
+                    <p className="text-slate-400 text-sm md:text-base mt-1">Live configuration impacting the entire Tagdeer ecosystem.</p>
                 </div>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-8 flex-1 min-h-0">
+            <div className="flex flex-col md:flex-row gap-4 md:gap-8 flex-1 min-h-0">
 
-                {/* Vertical Navigation Sidebar */}
-                <div className="w-full md:w-64 flex flex-col gap-2 shrink-0">
+                {/* Navigation: Horizontal scrollable pills on mobile, vertical sidebar on md+ */}
+                <div className="w-full md:w-64 flex flex-row md:flex-col gap-2 overflow-x-auto pb-1 md:pb-0 shrink-0">
                     <button
                         onClick={() => setActiveTab('categories')}
-                        className={`flex items-center justify-between p-3 rounded-xl transition-all ${activeTab === 'categories' ? 'bg-slate-800 text-white font-semibold border-l-4 border-emerald-500 shadow-md' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border-l-4 border-transparent'}`}
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 md:p-3 rounded-xl transition-all whitespace-nowrap shrink-0 ${activeTab === 'categories' ? 'bg-slate-800 text-white font-semibold border border-emerald-500/40 md:border-0 md:border-l-4 md:border-emerald-500 shadow-md' : 'bg-slate-900/60 md:bg-transparent text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-slate-800 md:border-0 md:border-l-4 md:border-transparent'}`}
                     >
-                        <div className="flex items-center gap-3"><Grid className="w-5 h-5" /> Categories</div>
-                        {activeTab === 'categories' && <ChevronRight className="w-4 h-4 text-slate-500" />}
+                        <div className="flex items-center gap-2.5 text-sm"><Grid className="w-4 h-4 md:w-5 md:h-5" /> Categories</div>
+                        {activeTab === 'categories' && <ChevronRight className="hidden md:block w-4 h-4 text-slate-500" />}
                     </button>
 
                     <button
                         onClick={() => setActiveTab('locations')}
-                        className={`flex items-center justify-between p-3 rounded-xl transition-all ${activeTab === 'locations' ? 'bg-slate-800 text-white font-semibold border-l-4 border-emerald-500 shadow-md' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border-l-4 border-transparent'}`}
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 md:p-3 rounded-xl transition-all whitespace-nowrap shrink-0 ${activeTab === 'locations' ? 'bg-slate-800 text-white font-semibold border border-emerald-500/40 md:border-0 md:border-l-4 md:border-emerald-500 shadow-md' : 'bg-slate-900/60 md:bg-transparent text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-slate-800 md:border-0 md:border-l-4 md:border-transparent'}`}
                     >
-                        <div className="flex items-center gap-3"><MapPin className="w-5 h-5" /> Regions</div>
-                        {activeTab === 'locations' && <ChevronRight className="w-4 h-4 text-slate-500" />}
+                        <div className="flex items-center gap-2.5 text-sm"><MapPin className="w-4 h-4 md:w-5 md:h-5" /> Regions</div>
+                        {activeTab === 'locations' && <ChevronRight className="hidden md:block w-4 h-4 text-slate-500" />}
                     </button>
 
                     <button
                         onClick={() => setActiveTab('pricing')}
-                        className={`flex items-center justify-between p-3 rounded-xl transition-all ${activeTab === 'pricing' ? 'bg-slate-800 text-white font-semibold border-l-4 border-emerald-500 shadow-md' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border-l-4 border-transparent'}`}
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 md:p-3 rounded-xl transition-all whitespace-nowrap shrink-0 ${activeTab === 'pricing' ? 'bg-slate-800 text-white font-semibold border border-emerald-500/40 md:border-0 md:border-l-4 md:border-emerald-500 shadow-md' : 'bg-slate-900/60 md:bg-transparent text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-slate-800 md:border-0 md:border-l-4 md:border-transparent'}`}
                     >
-                        <div className="flex items-center gap-3"><DollarSign className="w-5 h-5" /> Pricing & Tiers</div>
-                        {activeTab === 'pricing' && <ChevronRight className="w-4 h-4 text-slate-500" />}
+                        <div className="flex items-center gap-2.5 text-sm"><DollarSign className="w-4 h-4 md:w-5 md:h-5" /> Pricing & Tiers</div>
+                        {activeTab === 'pricing' && <ChevronRight className="hidden md:block w-4 h-4 text-slate-500" />}
                     </button>
 
                     <button
                         onClick={() => setActiveTab('admins')}
-                        className={`flex items-center justify-between p-3 rounded-xl transition-all ${activeTab === 'admins' ? 'bg-slate-800 text-white font-semibold border-l-4 border-emerald-500 shadow-md' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border-l-4 border-transparent'}`}
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 md:p-3 rounded-xl transition-all whitespace-nowrap shrink-0 ${activeTab === 'admins' ? 'bg-slate-800 text-white font-semibold border border-emerald-500/40 md:border-0 md:border-l-4 md:border-emerald-500 shadow-md' : 'bg-slate-900/60 md:bg-transparent text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-slate-800 md:border-0 md:border-l-4 md:border-transparent'}`}
                     >
-                        <div className="flex items-center gap-3"><Lock className="w-5 h-5" /> Admin Access</div>
-                        {activeTab === 'admins' && <ChevronRight className="w-4 h-4 text-slate-500" />}
+                        <div className="flex items-center gap-2.5 text-sm"><Lock className="w-4 h-4 md:w-5 md:h-5" /> Admin Access</div>
+                        {activeTab === 'admins' && <ChevronRight className="hidden md:block w-4 h-4 text-slate-500" />}
                     </button>
 
                     <button
                         onClick={() => setActiveTab('gateways')}
-                        className={`flex items-center justify-between p-3 rounded-xl transition-all ${activeTab === 'gateways' ? 'bg-slate-800 text-white font-semibold border-l-4 border-emerald-500 shadow-md' : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border-l-4 border-transparent'}`}
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 md:p-3 rounded-xl transition-all whitespace-nowrap shrink-0 ${activeTab === 'gateways' ? 'bg-slate-800 text-white font-semibold border border-emerald-500/40 md:border-0 md:border-l-4 md:border-emerald-500 shadow-md' : 'bg-slate-900/60 md:bg-transparent text-slate-400 hover:bg-slate-800/50 hover:text-slate-200 border border-slate-800 md:border-0 md:border-l-4 md:border-transparent'}`}
                     >
-                        <div className="flex items-center gap-3"><CreditCard className="w-5 h-5" /> Payment Gateways</div>
-                        {activeTab === 'gateways' && <ChevronRight className="w-4 h-4 text-slate-500" />}
+                        <div className="flex items-center gap-2.5 text-sm"><CreditCard className="w-4 h-4 md:w-5 md:h-5" /> Payment Gateways</div>
+                        {activeTab === 'gateways' && <ChevronRight className="hidden md:block w-4 h-4 text-slate-500" />}
                     </button>
                 </div>
 
                 {/* Main Content Area */}
-                <div className="flex-1 bg-slate-800/30 border border-slate-700/50 rounded-2xl flex flex-col w-full h-[600px] overflow-hidden">
+                <div className="flex-1 bg-slate-800/30 border border-slate-700/50 rounded-2xl flex flex-col w-full min-h-[480px] md:h-[600px] md:overflow-hidden">
 
                     {/* Categories Tab */}
                     {activeTab === 'categories' && (
                         <div className="flex flex-col h-full animate-in fade-in slide-in-from-bottom-4 duration-300">
-                            <div className="p-6 border-b border-slate-700/50 flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-slate-800/50 shrink-0">
+                            <div className="p-4 md:p-6 border-b border-slate-700/50 flex flex-col sm:flex-row justify-between sm:items-center gap-4 bg-slate-800/50 shrink-0">
                                 <div>
-                                    <h2 className="text-xl font-bold text-white">Business Categories</h2>
-                                    <p className="text-sm text-slate-400 mt-1">These propagate to the Add Business and Discover filters.</p>
+                                    <h2 className="text-lg md:text-xl font-bold text-white">Business Categories</h2>
+                                    <p className="text-xs md:text-sm text-slate-400 mt-1">These propagate to the Add Business and Discover filters.</p>
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="flex gap-2 w-full sm:w-auto">
                                     <input
                                         type="text"
                                         placeholder="New Category Name"
                                         value={newCategoryName}
                                         onChange={e => setNewCategoryName(e.target.value)}
-                                        className="bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
+                                        className="flex-1 sm:w-48 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"
                                     />
                                     <button
                                         onClick={handleAddCategory}
                                         disabled={isSaving || !newCategoryName.trim()}
-                                        className="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2 text-sm font-semibold"
+                                        className="bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-white px-4 py-2 rounded-xl transition-colors flex items-center gap-1.5 text-sm font-semibold shrink-0"
                                     >
                                         <Plus className="w-4 h-4" /> Add
                                     </button>
                                 </div>
                             </div>
-                            <div className="p-6 overflow-y-auto flex-1">
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div className="p-4 md:p-6 overflow-y-auto flex-1">
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
                                     {categories.map((cat, idx) => {
                                         const name = typeof cat === 'string' ? cat : cat.name;
                                         const isActive = typeof cat === 'string' ? true : cat.isActive;
 
                                         return (
                                             <div key={idx} className={`bg-slate-900 border ${isActive ? 'border-slate-700' : 'border-red-900/50 opacity-60'} rounded-xl p-4 flex items-center justify-between group`}>
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-semibold text-white">{name}</span>
-                                                    {!isActive && <span className="text-[10px] bg-red-500/20 text-red-500 px-1.5 py-0.5 rounded uppercase font-bold">Inactive</span>}
+                                                <div className="flex items-center gap-2 min-w-0">
+                                                    <span className="font-semibold text-white truncate">{name}</span>
+                                                    {!isActive && <span className="text-[10px] bg-red-500/20 text-red-500 px-1.5 py-0.5 rounded uppercase font-bold shrink-0">Inactive</span>}
                                                 </div>
-                                                <div className="flex items-center gap-2">
+                                                <div className="flex items-center gap-2 shrink-0">
                                                     <button
                                                         onClick={() => {
                                                             const updated = [...categories];
@@ -400,13 +400,14 @@ export default function SettingsPage() {
                                                             setCategories(updated);
                                                             saveConfig('categories', updated);
                                                         }}
-                                                        className={`text-[10px] px-2 py-1 rounded border transition-colors ${isActive ? 'border-red-500/50 text-red-400 hover:bg-red-500/10' : 'border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10'}`}
+                                                        className={`text-xs px-2.5 py-1.5 rounded-lg border transition-colors ${isActive ? 'border-red-500/50 text-red-400 hover:bg-red-500/10' : 'border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10'}`}
                                                     >
                                                         {isActive ? 'Disable' : 'Enable'}
                                                     </button>
                                                     <button
                                                         onClick={() => handleDeleteCategory(idx)}
-                                                        className="text-slate-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity"
+                                                        aria-label={`Delete ${name}`}
+                                                        className="p-1.5 text-slate-400 hover:text-red-400 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity"
                                                     >
                                                         <Trash2 className="w-4 h-4" />
                                                     </button>

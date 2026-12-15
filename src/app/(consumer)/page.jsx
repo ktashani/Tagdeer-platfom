@@ -2,8 +2,11 @@ import HomeClient from './HomeClient';
 import HomeDirectoryLinks from '@/components/consumer/HomeDirectoryLinks';
 import { buildStaticPageMetadata } from '@/lib/seo';
 import { fetchPublishedListings } from '@/lib/seoHubs';
+import { buildCategoryShortcuts, buildHomeBlogCards, buildTopListings, HOME_GUIDES_COUNT } from '@/lib/homeContent';
 
-// The directory links are rebuilt at most once an hour.
+// The directory links, top businesses and category shortcuts are rebuilt at
+// most once an hour. They are built here, on the server, so they are in the
+// first HTML and the browser never downloads the full blog and guide text.
 export const revalidate = 3600;
 
 export const metadata = buildStaticPageMetadata({
@@ -20,7 +23,12 @@ export default async function HomePage() {
     const listings = await fetchPublishedListings();
     return (
         <>
-            <HomeClient />
+            <HomeClient
+                topBusinesses={buildTopListings(listings, 8)}
+                categoryShortcuts={buildCategoryShortcuts(listings, 8)}
+                blogCards={buildHomeBlogCards()}
+                guidesCount={HOME_GUIDES_COUNT}
+            />
             <HomeDirectoryLinks listings={listings} />
         </>
     );

@@ -80,7 +80,7 @@ export default function LoyaltyCouponsPlaybook({
               {
                   icon: QrCode,
                   title: '4. Scan & Redeem In-Store',
-                  desc: 'Scan the customer’s Wallet QR pass or Digital Gader Card at checkout to verify redemption in seconds and track campaign ROI.',
+                  desc: 'Scan the customer’s coupon QR or Digital Gader Card at checkout to verify redemption in seconds and track campaign ROI.',
               },
           ];
 

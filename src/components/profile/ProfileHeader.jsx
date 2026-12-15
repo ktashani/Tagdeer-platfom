@@ -4,6 +4,8 @@ import React from 'react';
 import { BadgeCheck, LogOut, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { TierGateHint } from '@/components/profile/TierGateHint';
+import { calculateTier } from '@/context/helpers/gamification';
 
 /**
  * ProfileHeader — displays the user's avatar, tier badge, name,
@@ -37,12 +39,11 @@ export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang,
                         {user.avatarUrl ? (
                             <img src={user.avatarUrl} alt="User Avatar" className="w-full h-full object-cover" />
                         ) : (() => {
-                            const pts = user.gader || 0;
-                            const th = progressInfo?.thresholds || { guest: 0, bronze: 20, silver: 1000, gold: 5000, vip: 20000 };
-                            if (pts >= th.vip) return <span>💎</span>;
-                            if (pts >= th.gold) return <span>🥇</span>;
-                            if (pts >= th.silver) return <span>🥈</span>;
-                            if (pts >= th.bronze) return <span>🥉</span>;
+                            const tier = progressInfo?.currentTier;
+                            if (tier === 'VIP') return <span>💎</span>;
+                            if (tier === 'Gold') return <span>🥇</span>;
+                            if (tier === 'Silver') return <span>🥈</span>;
+                            if (tier === 'Bronze') return <span>🥉</span>;
                             return <span>👤</span>;
                         })()}
                     </div>
@@ -50,7 +51,7 @@ export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang,
                     <div className="flex flex-col items-center sm:items-start flex-grow text-center sm:text-start">
                         <div className="flex items-center gap-2 bg-blue-900/50 px-3 py-1 rounded-full text-sm font-medium mb-3 backdrop-blur-sm">
                             <BadgeCheck className="w-4 h-4 text-emerald-400" />
-                            <span>{user.vipTier}</span>
+                            <span>{calculateTier(user.gader, lang, progressInfo?.thresholds, progressInfo?.currentTier || user.vipTier).name}</span>
                         </div>
                         <h1 className="text-3xl font-bold mb-1 font-mono tracking-wider">{user.full_name}</h1>
                         <p className="text-blue-200 text-lg mb-4">{t('member_since') || 'Member since 2026'}</p>
@@ -82,9 +83,12 @@ export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang,
                     <span className="text-sm font-bold text-indigo-600">{user.gader} / {(user.gader || 0) + progressInfo.pointsNeeded} {t('gader_points') || 'Gader Points'}</span>
                 </div>
                 <Progress value={progressInfo.percentage} className="h-3 bg-slate-200" indicatorcolor="bg-indigo-600" />
+                {progressInfo.pointsNeeded > 0 && (
                 <p className="text-sm text-slate-500 mt-2 font-medium">
-                    {t('points_to_next_tier')?.replace('{points}', progressInfo.pointsNeeded).replace('{tier}', progressInfo.nextTier) || `Only ${progressInfo.pointsNeeded} more Gader Points to reach ${progressInfo.nextTier} Tier!`}
+                    {t('points_to_next_tier')?.replace('{points}', progressInfo.pointsNeeded).replace('{tier}', progressInfo.nextTier) || `Only ${progressInfo.pointsNeeded} more Gader to reach ${progressInfo.nextTier} Tier!`}
                 </p>
+                )}
+                <TierGateHint lang={lang} />
             </div>
         </div>
     );
