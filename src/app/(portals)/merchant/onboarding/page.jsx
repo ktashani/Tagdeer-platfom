@@ -298,7 +298,6 @@ export default function MerchantOnboarding() {
                 await supabase
                     .from('businesses')
                     .update({
-                        claimed_by: activeUser.id,
                         is_shielded: shieldLevel > 0,
                     })
                     .eq('id', businessId);
@@ -310,7 +309,7 @@ export default function MerchantOnboarding() {
                         name: businessData.name,
                         category: businessData.category,
                         region: businessData.region,
-                        claimed_by: activeUser.id,
+                        // The business becomes the merchant's when an admin approves the claim below.
                         is_shielded: shieldLevel > 0,
                         source: 'Merchant Onboarding'
                     }])
