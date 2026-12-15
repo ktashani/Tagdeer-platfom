@@ -11,6 +11,7 @@ import { Skeleton, BusinessCardSkeleton, BusinessCardSkeletonGrid } from '@/comp
 import BusinessCard from '@/components/consumer/BusinessCard';
 import LogItem from '@/components/consumer/LogItem';
 import { ux } from '@/i18n/uxStrings';
+import { parseSearchQuery, businessMatchesQuery, describeParsedQuery } from '@/lib/multilingualSearch';
 
 function DiscoverContent() {
     const {
@@ -137,18 +138,16 @@ function DiscoverContent() {
         return recentLogs.length * 100 + totalVotes; // recent activity weighted heavily
     }, []);
 
-    const normalizedQuery = debouncedSearch.trim().toLowerCase();
+    // Any-language search: understands category and city words in Arabic,
+    // English, Turkish, French, Italian, German and Spanish, and matches
+    // names across Arabic and Latin letters.
+    const parsedQuery = useMemo(() => parseSearchQuery(debouncedSearch), [debouncedSearch]);
+    const understoodLabels = useMemo(() => describeParsedQuery(parsedQuery, lang), [parsedQuery, lang]);
     const normalizedNeighborhood = selectedNeighborhood.trim().toLowerCase();
 
     const filteredBusinesses = businesses
         .filter(b => {
-            const matchesSearch = !normalizedQuery || [
-                b.name,
-                b.englishName,
-                b.neighborhood,
-                b.neighborhoodAr,
-                b.neighborhoodEn,
-            ].some((field) => typeof field === 'string' && field.toLowerCase().includes(normalizedQuery));
+            const matchesSearch = businessMatchesQuery(b, parsedQuery);
             const matchesRegion = selectedRegion === 'All' || b.region === selectedRegion;
             const matchesNeighborhood = !normalizedNeighborhood || [
                 b.neighborhood,
@@ -198,10 +197,10 @@ function DiscoverContent() {
                             ref={searchInputRef}
                             type="search"
                             aria-describedby={isRateMode ? 'discover-rate-hint' : undefined}
-                            aria-label={lang === 'ar' ? 'ابحث باسم النشاط أو الحي أو الشارع' : 'Search by business name, neighborhood, or street'}
+                            aria-label={lang === 'ar' ? 'ابحث بأي لغة باسم النشاط أو نوعه أو المدينة أو الحي' : 'Search in any language by business name, type, city or neighborhood'}
                             placeholder={lang === 'ar'
-                                ? 'ابحث باسم النشاط أو الحي أو الشارع (مثل: بيتزا، حي الأندلس، بن عاشور)...'
-                                : 'Search by business name, neighborhood, or street...'}
+                                ? 'ابحث بأي لغة (مثل: مطاعم طرابلس، صيدلية، حي الأندلس، بن عاشور)...'
+                                : 'Search in any language (e.g. cafe Tripoli, pharmacie, Trablus restoran)...'}
                             className={`w-full min-w-0 ${isRTL ? 'pr-10 pl-4' : 'pl-10 pr-4'} py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-base`}
                             value={searchQuery}
                             onChange={(e) => handleSearchChange(e.target.value)}
@@ -226,6 +225,13 @@ function DiscoverContent() {
                         </select>
                     </div>
                 </div>
+
+                {understoodLabels.length > 0 && (
+                    <p data-testid="search-understood" className="text-sm text-slate-600" aria-live="polite">
+                        {lang === 'ar' ? 'نبحث عن: ' : 'Searching for: '}
+                        <span className="font-semibold text-emerald-800">{understoodLabels.join(' · ')}</span>
+                    </p>
+                )}
 
                 {isRateMode && (
                     <p id="discover-rate-hint" className="text-sm font-medium text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-xl px-4 py-3">
