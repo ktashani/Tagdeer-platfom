@@ -131,6 +131,11 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
   - New directory category `wedding-halls` in `src/lib/seoTaxonomy.js` (schema `EventVenue`). Its hubs are noindex until a published business has a matching category name (e.g. "Wedding Halls" or "قاعات الأفراح"); the add-business category list comes from the database and was not changed.
   - Covers reuse existing openly licensed photos with their credits. Ramadan dates are written as expected (about 8 Feb 2027; Eid about 9 or 10 Mar 2027); update after the moon sighting.
 
+- **2026-12-15 (Top and bottom bars clear the notch and home bar) · Claude (UI/UX thread):**
+  - Owner: in the admin and merchant apps (and some phones) the top edge near the Dynamic Island and the bottom edge can't be tapped, so corner buttons are hard to hit.
+  - Cause: the root viewport uses `viewport-fit=cover` (page drawn under the status bar and home indicator), the admin app also uses the `black-translucent` status bar, and Android 15+ draws edge to edge, but no top bar padded itself by `env(safe-area-inset-top)`. Bottom bars already did.
+  - Fix: public header, admin top bar, admin slide-out menu and merchant top bar now pad by the top inset (0 on phones that don't need it); public mobile menu height and `scroll-padding-top` account for it. Test: `src/lib/safeAreas.test.js`.
+
 - **2026-12-15 (Readex Pro font + one brand green) · Claude (UI/UX thread):**
   - Owner picked Readex Pro (variable, about 22 KB Arabic for every weight) after a side-by-side comparison. Loaded with `next/font/google` in the root layout (self-hosted at build, `display: swap`, subsets arabic + latin) and set as the first Tailwind `sans` font through `--font-readex`.
   - Main actions now use one brand green: `--primary`/`--ring` set to #059669, and Tailwind `blue-*` classes changed to `emerald-*` across src (plain light-mode text one shade darker so it stays readable; blue-to-indigo button gradients now green-to-teal).
