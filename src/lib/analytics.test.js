@@ -1,5 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { getMeasurementId, isTrackedLocation, sanitizeParams, trackEvent } from './analytics';
+import {
+    getMeasurementId,
+    isExcludedBrowser,
+    isTrackedLocation,
+    sanitizeParams,
+    setAnalyticsOptOut,
+    trackEvent,
+} from './analytics';
 
 describe('analytics helpers', () => {
     afterEach(() => {
@@ -60,5 +67,19 @@ describe('analytics helpers', () => {
         window.gtag = vi.fn();
         expect(trackEvent('login', { method: 'email' })).toBe(false);
         expect(window.gtag).not.toHaveBeenCalled();
+    });
+
+    it('leaves out admin browsers only', () => {
+        expect(isExcludedBrowser({ cookie: '' })).toBe(false);
+        expect(isExcludedBrowser({ cookie: 'a=b; tagdeer_no_analytics=1' })).toBe(true);
+        expect(isExcludedBrowser({ cookie: 'tagdeer_no_analytics=0' })).toBe(false);
+        expect(isExcludedBrowser({ cookie: 'xtagdeer_no_analytics=1' })).toBe(false);
+    });
+
+    it('sets and clears the admin cookie', () => {
+        setAnalyticsOptOut(true);
+        expect(isExcludedBrowser({ cookie: document.cookie })).toBe(true);
+        setAnalyticsOptOut(false);
+        expect(isExcludedBrowser({ cookie: document.cookie })).toBe(false);
     });
 });
