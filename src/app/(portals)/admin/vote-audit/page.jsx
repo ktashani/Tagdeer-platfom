@@ -5,6 +5,7 @@ import { ShieldAlert, RefreshCw, Loader2, CheckCircle2, XCircle, Undo2, Play } f
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useAdminRole } from '@/components/admin/AdminGuard';
 import GaderEarningControls from '@/components/admin/GaderEarningControls';
+import TierRulesControls from '@/components/admin/TierRulesControls';
 
 // Who may decide a case (D-03). The database enforces the same rule.
 export const VOTE_AUDIT_DECIDER_ROLES = ['super_admin', 'admin'];
@@ -244,6 +245,7 @@ export default function VoteAuditPage() {
             </div>
 
             <GaderEarningControls supabase={supabase} canEdit={canDecide} toast={toast} />
+            <TierRulesControls supabase={supabase} canEdit={canDecide} toast={toast} />
 
             {!canDecide && (
                 <p className="text-xs text-amber-300 mb-4">Only admin and super admin can decide cases. You can view them.</p>
