@@ -64,6 +64,17 @@ describe('pushRouting notification type-to-app table', () => {
         expect(route.tag).toBe('coupon_redeemed:uc-77');
     });
 
+    it('routes codes_low_stock to merchant /coupons, one alert per campaign', () => {
+        const route = resolvePushRoute({
+            id: 'n-9',
+            type: 'codes_low_stock',
+            metadata: { business_id: 'b-1', campaign_id: 'mc-3', codes_left: 0 },
+        });
+        expect(route.apps).toEqual(['merchant']);
+        expect(route.urls.merchant).toBe('/coupons');
+        expect(route.tag).toBe('codes_low_stock:mc-3');
+    });
+
     it('routes system_announcement to both public and merchant apps', () => {
         const route = resolvePushRoute({ id: 'n-6', type: 'system_announcement' });
         expect(route.apps).toEqual(['public', 'merchant']);
@@ -112,8 +123,8 @@ describe('pushRouting notification type-to-app table', () => {
         expect(route.ttl).toBe(DEFAULT_TTL_SECONDS);
     });
 
-    it('covers all 14 notification types allowed by notifications_type_check', () => {
-        expect(Object.keys(NOTIFICATION_PUSH_ROUTES)).toHaveLength(14);
+    it('covers all 15 notification types routed for push (codes_low_stock added in P5)', () => {
+        expect(Object.keys(NOTIFICATION_PUSH_ROUTES)).toHaveLength(15);
     });
 
     it('replaces alerts for the same item with deterministic tag', () => {

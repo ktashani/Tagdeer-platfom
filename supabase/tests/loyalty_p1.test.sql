@@ -173,13 +173,14 @@ RESET ROLE;
 UPDATE public.user_coupons SET status = 'VOID', void_reason = 'test', voided_at = now() WHERE serial_code = 'POS-A2';
 SELECT tests_p1.ok((SELECT status = 'void' FROM public.code_inventory WHERE code = 'POS-A2'), 'voided coupon voids its code');
 
--- ── 6. Out of imported codes: behaviour unchanged (falls back to a TAG- code) ─
+-- ── 6. Out of imported codes: P5 stops instead of making a Tagdeer code ───────
 SELECT tests_p1.as_service();
 SELECT public._issue_coupon_from_campaign('00000000-0000-0000-0000-0000000001d3', '00000000-0000-0000-0000-0000000001c1', 'POOL', 'vote', NULL, NULL, 1.0) ->> 'serial' AS s3 \gset
-SELECT public._issue_coupon_from_campaign('00000000-0000-0000-0000-0000000001d3', '00000000-0000-0000-0000-0000000001c3', 'POOL', 'vote', NULL, NULL, 1.0) ->> 'serial' AS s4 \gset
-SELECT tests_p1.ok(:'s3' = 'POS-A3' AND :'s4' <> 'POS-A3' AND :'s4' NOT LIKE 'POS-%', 'after the last code, issuing falls back to a Tagdeer code (P5 will stop instead)');
-SELECT tests_p1.ok((SELECT remaining_quantity = 1 AND claimed_count = 4 FROM public.merchant_coupons WHERE id = '00000000-0000-0000-0000-0000000001d3'),
-  'program stock counters still move as before');
+SELECT public._issue_coupon_from_campaign('00000000-0000-0000-0000-0000000001d3', '00000000-0000-0000-0000-0000000001c3', 'POOL', 'vote', NULL, NULL, 1.0) AS r4 \gset
+SELECT tests_p1.ok(:'s3' = 'POS-A3' AND (:'r4'::jsonb ->> 'success') = 'false', 'after the last code, issuing stops (P5)');
+SELECT tests_p1.ok((SELECT remaining_quantity = 0 AND initial_quantity = 3 AND claimed_count = 3 AND status = 'exhausted'
+                    FROM public.merchant_coupons WHERE id = '00000000-0000-0000-0000-0000000001d3'),
+  'program stock follows the codes and the program is exhausted');
 
 -- ── 7. Merchant adds codes later: stocked, column stays empty ────────────────
 SELECT tests_p1.login('00000000-0000-0000-0000-0000000001a1');
