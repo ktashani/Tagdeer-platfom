@@ -1,6 +1,7 @@
 import '../app/globals.css';
 import { TagdeerProvider } from '../context/TagdeerContext';
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
+import { STALE_CSS_GUARD_SCRIPT } from '@/lib/staleCssGuard';
 import {
     buildOrganizationJsonLd,
     buildSiteNavigationJsonLd,
@@ -126,6 +127,8 @@ export default function RootLayout({ children }) {
     return (
         <html lang="ar" suppressHydrationWarning>
             <body suppressHydrationWarning>
+                {/* Reloads once if an installed app brought back an old page whose stylesheet is gone. */}
+                <script dangerouslySetInnerHTML={{ __html: STALE_CSS_GUARD_SCRIPT }} />
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: serializeJsonLd(websiteJsonLd) }}
