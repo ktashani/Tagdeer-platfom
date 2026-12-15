@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { DEFAULT_COMMENT_BONUS, parseCommentBonus } from '@/lib/commentBonus';
 
 // platform_config keys read by the G3 tier rules (migration 20261220000100).
 export const TIER_KEYS = {
@@ -12,6 +13,7 @@ export const TIER_KEYS = {
     poolPerWeek: 'pool_coupons_per_week_by_tier',
     earlyAccess: 'pool_early_access',
     minRewardGader: 'min_gader_for_rewards',
+    commentBonus: 'comment_bonus',
 };
 
 export const TIER_ROWS = ['Bronze', 'Silver', 'Gold', 'VIP'];
@@ -30,6 +32,7 @@ export const DEFAULT_TIER_RULES = {
     poolPerWeek: { Guest: 1, Bronze: 1, Silver: 2, Gold: 3, VIP: 4 },
     earlyAccess: { hours: 24, min_tier: 'Gold' },
     minRewardGader: 500,
+    commentBonus: DEFAULT_COMMENT_BONUS,
 };
 
 function asObject(value, fallback) {
@@ -63,6 +66,10 @@ export function toForm(stored = {}) {
         minRewardGader: String(num(typeof stored.minRewardGader === 'string'
             ? stored.minRewardGader.replace(/"/g, '') : stored.minRewardGader, d.minRewardGader)),
     };
+    const cb = stored.commentBonus === undefined ? d.commentBonus : parseCommentBonus(stored.commentBonus);
+    form.commentGader = String(cb.gader);
+    form.commentWeight = String(cb.weight);
+    form.commentMinChars = String(cb.min_chars);
     for (const tier of TIER_ROWS) {
         const k = tier.toLowerCase();
         form[`${tier}.gader`] = String(num(th[k], d.thresholds[k]));
@@ -93,6 +100,15 @@ export function buildRows(form, stored = {}) {
         if (form[field] === '' || !Number.isFinite(Number(value)) || Number(value) < 0) {
             return { error: 'Every value must be a number, zero or more' };
         }
+    }
+    if (read('commentWeight') < 1 || read('commentWeight') > 3) {
+        return { error: 'Comment weight must be between 1 and 3' };
+    }
+    if (read('commentGader') > 100) {
+        return { error: 'Comment Gader can be 100 at most' };
+    }
+    if (read('commentMinChars') < 1 || read('commentMinChars') > 1000) {
+        return { error: 'Shortest comment must be between 1 and 1000 characters' };
     }
     const order = TIER_ROWS.map((t) => read(`${t}.gader`));
     if (!order.every((v, i) => i === 0 || v > order[i - 1])) {
@@ -130,6 +146,14 @@ export function buildRows(form, stored = {}) {
             { key: TIER_KEYS.poolPerWeek, value: pool },
             { key: TIER_KEYS.earlyAccess, value: { hours: read('earlyHours'), min_tier: form.earlyMinTier } },
             { key: TIER_KEYS.minRewardGader, value: Math.floor(read('minRewardGader')) },
+            {
+                key: TIER_KEYS.commentBonus,
+                value: {
+                    gader: Math.floor(read('commentGader')),
+                    weight: read('commentWeight'),
+                    min_chars: Math.floor(read('commentMinChars')),
+                },
+            },
         ],
     };
 }
@@ -198,10 +222,11 @@ export default function TierRulesControls({ supabase, canEdit, toast }) {
         }
     };
 
-    const input = (field, label) => (
+    const input = (field, label, step) => (
         <input
             type="number"
             min="0"
+            step={step}
             aria-label={label}
             value={form[field] ?? ''}
             onChange={set(field)}
@@ -253,6 +278,18 @@ export default function TierRulesControls({ supabase, canEdit, toast }) {
                     {input('repeatLater', 'Gader for later votes at the same place')}
                 </label>
                 <label className="flex flex-col gap-1">
+                    Extra Gader for a real comment (first vote at a place)
+                    {input('commentGader', 'Extra Gader for a real comment')}
+                </label>
+                <label className="flex flex-col gap-1">
+                    Score weight for a real comment (1 to 3)
+                    {input('commentWeight', 'Score weight for a real comment', '0.05')}
+                </label>
+                <label className="flex flex-col gap-1">
+                    Shortest real comment (characters)
+                    {input('commentMinChars', 'Shortest real comment')}
+                </label>
+                <label className="flex flex-col gap-1">
                     First look at new pool coupons (hours)
                     {input('earlyHours', 'First look hours')}
                 </label>
@@ -282,6 +319,8 @@ export default function TierRulesControls({ supabase, canEdit, toast }) {
             <p className="mt-2 text-xs text-slate-500">
                 Silver, Gold and VIP also need a verified phone. Bronze uses the base caps above. Members are re-checked
                 every night and whenever their Gader or phone changes, so a change here can move people between tiers.
+                A real comment needs a verified phone, at least 3 different words, no filtered words, and must not copy the
+                member&apos;s earlier comments or other comments at that place.
             </p>
         </section>
     );

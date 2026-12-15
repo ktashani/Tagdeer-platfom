@@ -123,6 +123,7 @@ export default function ConsumerShell({ children }) {
                     type={voteModal.type}
                     isAnonymous={!user || !user?.tos_accepted_at}
                     lang={lang}
+                    user={user}
                 />
             )}
 

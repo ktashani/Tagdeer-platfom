@@ -7,6 +7,7 @@ import { useTagdeer } from '@/context/TagdeerContext';
 import { getDeviceFingerprint } from '@/lib/fingerprint';
 import { calculateVoteWeight } from '@/lib/trustEngine';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
+import { CommentBonusHint } from '@/components/consumer/CommentBonusHint';
 
 /**
  * InlineReviewBlock — Premium "Share Your Experience" voting component.
@@ -254,6 +255,7 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
                                 className="w-full p-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:outline-none focus:ring-2 resize-none h-24 text-sm dark:text-white placeholder-slate-400 transition-all"
                                 style={{ '--tw-ring-color': primaryColor }}
                             />
+                            <CommentBonusHint text={reasonText} user={user} lang={isRTL ? 'ar' : 'en'} />
 
                             {error && (
                                 <p className="text-rose-500 text-sm text-center">{error}</p>
