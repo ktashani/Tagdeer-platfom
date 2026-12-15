@@ -55,6 +55,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | G4 | Coupon level: Gader needed for pool coupons is an admin setting (Tier rules), 500 by default (was 200 in code); wallet says when the pool is empty; wallet text 1 to 4 a week by tier | **Built, PR into Staging** (2026-12-15) | | `docs/releases/2026-12-15-coupon-level.md`. Migration `20261225000100` tested locally only |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
+| L1a | Swipeable stamp card wallet: one card in view, business initial, stamp dots, Migdar bar, days left, dots to jump | **In review** (PR into Staging) | `claude/loyalty-stamp-wallet` | Owner asked for a swipe wallet and said "Start building" 2026-12-15. `docs/releases/2026-12-15-stamp-card-wallet-l1a.md`. No DB |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -65,7 +66,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
-| Claude (loyalty best-practice thread) | L1a swipeable stamp card wallet | `claude/loyalty-stamp-wallet` | 2026-12-15 | `src/components/profile/StampCardsSection.jsx` (+ test), `src/lib/loyaltyMechanics.js` (new helper only). No DB |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -119,6 +119,9 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (L1a stamp card wallet) · Claude (loyalty best-practice thread):**
+  - Stamp cards in the wallet became a swipe row (`StampCardsSection.jsx`), keeping the old test ids and texts. Logo upload and add-a-card-before-visiting need DB changes and come in a later phase 1 PR.
 
 - **2026-12-15 (S3 any-language search) · Claude (search pages thread):**
   - Owner asked for the site to be searchable by people writing in Turkish or other languages, and chose "Any-language search".

@@ -187,3 +187,16 @@ export function stampProgress(card) {
     const count = Math.min(required, Math.max(0, Number(card?.stamps_count) || 0));
     return { count, required, remaining: required - count, percent: Math.round((count / required) * 100) };
 }
+
+/**
+ * Whole days left on a stamp card before it ends (0 on its last day),
+ * or null when the card has no end date or is not active.
+ */
+export function stampCardDaysLeft(card, now = new Date()) {
+    if (!card?.expires_at || (card.status && card.status !== 'active')) return null;
+    const end = new Date(card.expires_at).getTime();
+    if (Number.isNaN(end)) return null;
+    const ms = end - now.getTime();
+    if (ms <= 0) return 0;
+    return Math.floor(ms / 86400000);
+}
