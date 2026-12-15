@@ -55,6 +55,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | G4 | Coupon level: Gader needed for pool coupons is an admin setting (Tier rules), 500 by default (was 200 in code); wallet says when the pool is empty; wallet text 1 to 4 a week by tier | **Built, PR into Staging** (2026-12-15) | | `docs/releases/2026-12-15-coupon-level.md`. Migration `20261225000100` tested locally only |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
+| L1g | One-scan counter list: after a Gader Pass scan the scanner lists every walk-in offer for this visit (ready first, done, or greyed with the reason) and staff apply several without the window closing | **In review** | `claude/loyalty-counter-list` | Toolkit phase 1. Stacked on L1b (#94). Migration `20270103000100` (read-only staff RPC `counter_offers_for_visit`). Release note `docs/releases/2026-12-15-counter-list-l1g.md`. Combined visit notification and 2-hour rating ask not built |
 | L1b | Loyalty phase 1: welcome offer (first visit only) and quiet-hours offer (Libya-time window) for walk-in promotions and Buy X get Y | **In review** (PR into Staging, 2026-12-15) | | `docs/releases/2026-12-15-welcome-quiet-hours-l1b.md`. Migration `20261230000100` tested locally only |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
@@ -65,7 +66,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
-| Claude (loyalty best-practice thread) | L1g one-scan counter list (everything a member gets on this visit after one scan) | `claude/loyalty-counter-list` (stacked on L1b #94) | 2026-12-15 | new migration (read-only staff RPC `counter_offers_for_visit`), `src/components/merchant/ScannerModal.jsx` |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
@@ -121,6 +121,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (L1g one-scan counter list) · Claude (loyalty best-practice thread):** `ScannerModal` now calls `counter_offers_for_visit` after a pass scan and shows one list; the old "Give walk-in offer" picker and its `merchant_coupons` query are gone. The RPC mirrors `apply_walk_in_offer` (L1b version) and `grant_direct_coupon`; if either changes its checks, change the list too. Migration not applied anywhere yet.
 - **2026-12-15 (L1b welcome and quiet-hours offers) · Claude (loyalty task thread):**
   - Owner said "Start building" loyalty phases 0 and 1. This PR: walk-in promotions and Buy X get Y can be first-visit-only (welcome) and/or run only between two hours, Libya time.
   - Rules live in `merchant_coupons.rules`: `first_visit_only` (boolean) and `hours` `{from,to}` (0–23, end not included, may pass midnight). Checked in `apply_walk_in_offer`; validated in `_validate_program_mechanic` and `validateProgram`. Helpers in `src/lib/loyaltyMechanics.js` (`offerOpenNow`, `offerHoursLabel`, `buildTimingRules`).
