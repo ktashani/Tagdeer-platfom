@@ -217,7 +217,7 @@ describe('useVoteSubmission — RPC-based submission', () => {
     it('shows diminishing returns notification for past_vote_count > 0', async () => {
         const sbMock = createSupabaseMock({
             success: true, weight: 0.5, log_id: 'test-uuid', created_at: new Date().toISOString(),
-            earned_points: 5, new_gader_total: 25, past_vote_count: 1,
+            earned_points: 5, new_gader_total: 25, past_vote_count: 1, gader_awarded: 3, member_tier: 'Bronze',
             profile_id: 'uuid-123', fingerprint: null, interaction_type: 'recommend',
         });
         const showToast = vi.fn();
@@ -238,7 +238,8 @@ describe('useVoteSubmission — RPC-based submission', () => {
             await result.current.submitVote('biz-1', 'recommend', '', true);
         });
 
-        expect(showToast).toHaveBeenCalledWith(expect.stringContaining('reduced'));
+        expect(showToast).toHaveBeenCalledWith(expect.stringContaining('+3 Gader'));
+        expect(showToast).toHaveBeenCalledWith(expect.stringContaining('earns less'));
     });
 
     it('for anonymous users: increments localStorage counter', async () => {

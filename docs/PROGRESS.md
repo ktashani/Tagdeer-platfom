@@ -46,6 +46,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P4 | New mechanics: promotions, buy X get Y, stamp cards, tier perks | **Done, live** | PR #44 | `docs/releases/2026-12-14-loyalty-p4.md`. DB applied to staging and production 2026-12-14 |
 | G1 | Gader ledger (append-only, asset GADER), earning caps per 24 h / 7 days, stop switch, audited admin adjustments, opening balances | **Done, live on both** (2026-12-15) | PR #54, #59 | `docs/releases/2026-12-15-gader-ledger.md`. Migration `20261219000100` applied to Staging and Production (39/39 checks OK, 0 mismatches) |
 | G2 | Terms section 12 "Gader and Coupons" (AR/EN, v1.3), Wallet renamed My coupons / كوبوناتي, last "نقاط" strings fixed, glossary guard test | **Done, live on both** (2026-12-15) | PR #55, #59 | `docs/releases/2026-12-15-terms-and-naming.md`. No database change |
+| G3 | Tier rules: gates (phone, account age, places rated), VIP at 30,000, vote Gader by tier and repeat, tier caps, pool coupons a week by tier, 24 h first look for Gold/VIP, profile shows what is missing, admin Tier rules panel | **Built, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-tier-rules.md`. Migration `20261220000100` tested locally only |
 | P5 | Imported codes done right: per-code inventory, strike-back import, stop when codes run out | Planned | | P1 creates the inventory table |
 | P6 | Odoo 17+ connector (Mode A pre-generated, then Mode B on-demand), Enterprise | Planned | | Anonymous codes only |
 | P7 | Measure and tune: funnels by channel, pacing, alerts | Planned | | |
@@ -86,6 +87,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-16 | 2026-12-13 | Branch rule: one branch per item from `Staging`, PRs into `Staging`, owner-approved release `Staging` → `main`. The `refactor-nextjs-phase2` rule is retired (answer to Q-03). |
 | D-17 | 2026-12-13 | Confirmed fraud also takes back the Gader the account earned from Tagdeer and pool redemptions; reversing gives it back (answer to Q-05). |
 | D-18 | 2026-12-14 | Gader stays non-cash and non-transferable: never bought, sold, exchanged for money or moved between accounts. Build now: Gader ledger with caps (G1) and terms + naming (G2). |
+| D-19 | 2026-12-15 | Make tiers harder and worth more: Silver needs a verified phone, 14 days and 5 places; VIP at 30,000 Gader; higher tiers get higher caps, more pool coupons a week and a first look. All tier rules are admin settings. |
 
 ## 5. Open questions for the owner
 

@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { Search, UserX, UserMinus, ShieldAlert, Award, AlertCircle, TrendingUp, TrendingDown, History, Loader2, Settings, UserCheck, Edit3, Store, Users, User, AlertTriangle, Ban, ArrowLeft, X } from 'lucide-react'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { usePlatformConfig } from '@/hooks/usePlatformConfig'
+import { DEFAULT_VIP_THRESHOLDS, normalizeTier, tierFromGader } from '@/context/helpers/gamification'
 import { formatDistanceToNow } from 'date-fns'
 import Pagination from '@/components/ui/PaginationNav'
 import { SkeletonTable } from '@/components/ui/SkeletonLoaders'
@@ -139,16 +140,12 @@ export default function UsersPage() {
             if (error) throw error
 
             if (data) {
-                const th = platformConfig?.vipThresholds || { guest: 0, bronze: 20, silver: 1000, gold: 5000, vip: 20000 };
+                const th = { ...DEFAULT_VIP_THRESHOLDS, ...(platformConfig?.vipThresholds || {}) };
 
                 const mapped = data.map(dbUser => {
                     const pts = dbUser.gader_points || 0;
-                    let tier = 'Guest';
-                    if (pts >= (th.vip || 20000)) tier = 'VIP';
-                    else if (pts >= th.gold) tier = 'Gold';
-                    else if (pts >= th.silver) tier = 'Silver';
-                    else if (pts >= th.bronze) tier = 'Bronze';
-                    else tier = 'Guest';
+                    // The database keeps the real tier (Gader plus its gate, G3).
+                    const tier = normalizeTier(dbUser.vip_tier) || tierFromGader(pts, th);
 
                     return {
                         id: dbUser.id,

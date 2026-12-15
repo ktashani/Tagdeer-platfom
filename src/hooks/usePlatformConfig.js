@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSupabase } from './useSupabase';
+import { DEFAULT_VIP_THRESHOLDS } from '@/context/helpers/gamification';
 
 export function usePlatformConfig() {
     const { supabase } = useSupabase();
@@ -10,7 +11,7 @@ export function usePlatformConfig() {
         regions: [],
         shieldPricing: { trust: 20, fatora: 50 },
         tierPricing: [],
-        vipThresholds: { guest: 0, bronze: 20, silver: 1000, gold: 5000, vip: 20000 },
+        vipThresholds: DEFAULT_VIP_THRESHOLDS,
         adminRoles: ['super_admin', 'admin', 'assistant_admin', 'support_agent'],
         loading: true,
         error: null

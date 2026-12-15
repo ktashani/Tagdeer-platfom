@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { usePlatformConfig } from '@/hooks/usePlatformConfig';
+import { DEFAULT_VIP_THRESHOLDS, TIER_ORDER, normalizeTier, tierFromGader } from '@/context/helpers/gamification';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Mail, User, ShieldCheck, Phone, AlertTriangle, Target, Lock, Bell } from 'lucide-react';
@@ -223,43 +224,24 @@ export default function ProfilePage() {
         return Math.abs(ageDate.getUTCFullYear() - 1970);
     };
 
-    // Helper: Gamification Progress matching dynamic thresholds
-    const getProgressInfo = (points) => {
-        const th = platformConfig?.vipThresholds || { guest: 0, bronze: 20, silver: 1000, gold: 5000, vip: 20000 };
-        let currentTier = "Guest";
-        let nextTier = "Bronze";
-        let maxPoints = th.bronze;
-        let p = points || 0;
+    // Helper: progress toward the next tier. The tier itself comes from the
+    // database (vip_tier), which also checks each tier's gate (G3).
+    const getProgressInfo = (points, vipTier) => {
+        const th = { ...DEFAULT_VIP_THRESHOLDS, ...(platformConfig?.vipThresholds || {}) };
+        const p = Number(points) || 0;
+        const currentTier = normalizeTier(vipTier) || tierFromGader(p, th);
+        const nextTier = TIER_ORDER[TIER_ORDER.indexOf(currentTier) + 1] || 'Max';
 
-        if (p < th.bronze) {
-            currentTier = "Guest";
-            nextTier = "Bronze";
-            maxPoints = th.bronze;
-        } else if (p >= th.bronze && p < th.silver) {
-            currentTier = "Bronze";
-            nextTier = "Silver";
-            maxPoints = th.silver;
-        } else if (p >= th.silver && p < th.gold) {
-            currentTier = "Silver";
-            nextTier = "Gold";
-            maxPoints = th.gold;
-        } else if (p >= th.gold && p < th.vip) {
-            currentTier = "Gold";
-            nextTier = "VIP";
-            maxPoints = th.vip;
-        } else if (p >= th.vip) {
-            currentTier = "VIP";
-            nextTier = "Max";
-            maxPoints = p; // already at max
+        if (nextTier === 'Max') {
+            return { percentage: 100, pointsNeeded: 0, currentTier, nextTier, thresholds: th };
         }
-
-        const percentage = currentTier === "VIP" ? 100 : Math.min(((p) / maxPoints) * 100, 100);
-        const pointsNeeded = maxPoints - p;
-
-        return { percentage, pointsNeeded: pointsNeeded > 0 ? pointsNeeded : 0, nextTier, thresholds: th };
+        const maxPoints = th[nextTier.toLowerCase()] || 1;
+        const percentage = Math.min((p / maxPoints) * 100, 100);
+        const pointsNeeded = Math.max(maxPoints - p, 0);
+        return { percentage, pointsNeeded, currentTier, nextTier, thresholds: th };
     };
 
-    const progressInfo = getProgressInfo(user.gader);
+    const progressInfo = getProgressInfo(user.gader, user.vipTier);
 
     // Barrier progress for reward eligibility
     const minGaderForRewards = platformConfig?.minGaderForRewards || 200;
