@@ -60,11 +60,11 @@ describe('parseSearchQuery', () => {
     it('understands Libyan dialect words', () => {
         const cases = [
             ['كوشة طرابلس', 'restaurants', 'Tripoli'],
-            ['سبيطار بنغازي', 'healthcare', 'Benghazi'],
+            ['مصحة بنغازي', 'healthcare', 'Benghazi'],
             ['حانوت مصراتة', 'shopping', 'Misrata'],
-            ['كاوتشو طرابلس', 'automotive', 'Tripoli'],
+            ['ميكانيكي طرابلس', 'automotive', 'Tripoli'],
             ['كروت شحن طرابلس', 'telecom', 'Tripoli'],
-            ['كراء سيارات بنغازي', 'car-rental', 'Benghazi'],
+            ['ايجار سيارات بنغازي', 'car-rental', 'Benghazi'],
             ['صالة أفراح مصراتة', 'wedding-halls', 'Misrata'],
             ['دليفري طرابلس', 'shipping', 'Tripoli'],
         ];
@@ -75,6 +75,12 @@ describe('parseSearchQuery', () => {
         }
         expect([...parseSearchQuery('سوق الذهب').categories]).toEqual(['gold-jewelry']);
         expect([...parseSearchQuery('ليلة الحنة').categories]).toEqual(['wedding-halls']);
+    });
+
+    it('keeps Tunisian, Egyptian and Algerian words out of the Libyan word list', () => {
+        for (const w of ['قهاوي', 'حلواني', 'سبيطار', 'اوتيل', 'دكان', 'كاوتش', 'كاوتشو', 'سمكري', 'بنشر', 'كراء']) {
+            expect(parseSearchQuery(w).categories.size, w).toBe(0);
+        }
     });
 
     it('prefers the longer phrase ("düğün salonu" is a wedding hall, not a beauty salon)', () => {

@@ -6,7 +6,8 @@
  *   1. normalizes text (Arabic letter variants, accents, Turkish letters),
  *   2. understands category and city words in those languages and in the
  *      Libyan dialect ("Trablus restoran", "pharmacie Benghazi", "كوشة طرابلس",
- *      "سبيطار", "حانوت", "كاوتشو"),
+ *      "مصحة", "حانوت", "كروت شحن"; Libyan words only, not Tunisian,
+ *      Egyptian or Algerian ones),
  *   3. matches business names across scripts with a rough consonant skeleton
  *      ("al aalam" finds "العالم").
  *
@@ -57,13 +58,13 @@ const CATEGORY_WORDS = {
         'cafe', 'kafe', 'coffee', 'kahve', 'kahveci', 'caffe', 'kaffee', 'cafeteria', 'coffee shop',
         'bakery', 'fırın', 'pastane', 'patisserie', 'boulangerie', 'panetteria', 'bäckerei', 'panaderia',
         'sweets', 'tatlı', 'tatlıcı', 'dessert', 'food', 'yemek', 'essen', 'cibo', 'comida', 'nourriture',
-        'مطعم', 'مطاعم', 'كوشة', 'كوش', 'قهاوي', 'شاورما', 'سفنز', 'بازين', 'كسكسي', 'حلواني', 'فطاير', 'فطائر', 'مشروبات', 'مقهى', 'مقاهي', 'كافيه', 'كافي', 'قهوة', 'حلويات', 'حلوى', 'مخبز', 'مخابز', 'اكل', 'أكل',
+        'مطعم', 'مطاعم', 'كوشة', 'كوش', 'شاورما', 'سفنز', 'بازين', 'كسكسي', 'فطائر', 'مشروبات', 'مقهى', 'مقاهي', 'كافيه', 'كافي', 'قهوة', 'حلويات', 'حلوى', 'مخبز', 'مخابز', 'اكل', 'أكل',
     ],
     healthcare: [
         'hospital', 'hastane', 'hôpital', 'ospedale', 'krankenhaus', 'clinic', 'klinik', 'clinique', 'clinica',
         'doctor', 'doktor', 'médecin', 'arzt', 'medico', 'dentist', 'dişçi', 'diş hekimi', 'dentiste', 'zahnarzt', 'dentista',
         'pharmacy', 'eczane', 'pharmacie', 'farmacia', 'apotheke', 'sağlık', 'health', 'santé', 'laboratory', 'laboratuvar', 'lab',
-        'مستشفى', 'مستشفيات', 'سبيطار', 'سبيطارات', 'سبيتار', 'طبيب اسنان', 'دكتور اسنان', 'تحليل', 'مصحة', 'مصحات', 'عيادة', 'عيادات', 'صيدلية', 'صيدليات', 'طبيب', 'دكتور', 'اسنان', 'أسنان', 'مختبر', 'تحاليل',
+        'مستشفى', 'مستشفيات', 'طبيب اسنان', 'دكتور اسنان', 'تحليل', 'مصحة', 'مصحات', 'عيادة', 'عيادات', 'صيدلية', 'صيدليات', 'طبيب', 'دكتور', 'اسنان', 'أسنان', 'مختبر', 'تحاليل',
     ],
     telecom: [
         'telecom', 'telekom', 'internet', 'fiber', 'fibre', 'mobile', 'mobil', 'sim card', 'sim kart', 'gsm', 'wifi', 'data package', 'paket',
@@ -80,18 +81,18 @@ const CATEGORY_WORDS = {
     travel: [
         'hotel', 'hotels', 'otel', 'albergo', 'hôtel', 'airline', 'airlines', 'havayolu', 'flight', 'flights', 'uçuş', 'uçak bileti', 'volo', 'flug', 'vuelo',
         'travel', 'seyahat', 'voyage', 'viaggio', 'reise', 'viaje', 'travel agency', 'seyahat acentesi', 'agence de voyage',
-        'فندق', 'فنادق', 'اوتيل', 'أوتيل', 'طيران', 'سفر', 'رحلات', 'تذاكر', 'تيكت', 'تكت', 'حجز طيران', 'مكتب سفر', 'مكاتب سفر', 'سياحة وسفر',
+        'فندق', 'فنادق', 'طيران', 'سفر', 'رحلات', 'تذاكر', 'حجز طيران', 'مكتب سفر', 'مكاتب سفر', 'سياحة وسفر',
     ],
     shopping: [
         'mall', 'avm', 'alışveriş merkezi', 'shopping', 'alışveriş', 'store', 'shop', 'mağaza', 'boutique', 'negozio', 'geschäft', 'tienda',
         'supermarket', 'süpermarket', 'market', 'supermarché', 'supermercato', 'supermercado',
         'electronics', 'elektronik', 'électronique', 'elettronica', 'clothes', 'giyim', 'vêtements', 'abbigliamento', 'kleidung', 'ropa', 'fashion', 'moda',
-        'مول', 'مولات', 'متجر', 'متاجر', 'محل', 'محلات', 'حانوت', 'حوانيت', 'دكان', 'دكاكين', 'ماركت', 'سوبر ماركت', 'بوتيك', 'سوق', 'سوبرماركت', 'ملابس', 'الكترونيات', 'إلكترونيات', 'تسوق',
+        'مول', 'مولات', 'متجر', 'متاجر', 'محل', 'محلات', 'حانوت', 'حوانيت', 'ماركت', 'سوبر ماركت', 'بوتيك', 'سوق', 'سوبرماركت', 'ملابس', 'الكترونيات', 'إلكترونيات', 'تسوق',
     ],
     automotive: [
         'car repair', 'mechanic', 'garage', 'garaj', 'oto tamir', 'oto servis', 'tamirci', 'sanayi', 'mécanicien', 'meccanico', 'werkstatt', 'taller',
         'tyre', 'tire', 'tires', 'lastik', 'pneu', 'car wash', 'oto yıkama',
-        'ميكانيكي', 'ميكانيك', 'ميكانيكا', 'صيانة سيارات', 'ورشة', 'ورش', 'كاوتشو', 'كوتشو', 'كاوتش', 'بنشر', 'بنشري', 'سمكري', 'دهان سيارات', 'كهرباء سيارات', 'اطارات', 'إطارات', 'غسيل سيارات',
+        'ميكانيكي', 'ميكانيك', 'ميكانيكا', 'صيانة سيارات', 'ورشة', 'ورش', 'دهان سيارات', 'كهرباء سيارات', 'اطارات', 'إطارات', 'غسيل سيارات',
     ],
     education: [
         'school', 'schools', 'okul', 'école', 'scuola', 'schule', 'escuela', 'university', 'üniversite', 'université', 'università', 'universität', 'universidad',
@@ -119,7 +120,7 @@ const CATEGORY_WORDS = {
     'car-rental': [
         'car rental', 'rent a car', 'rental car', 'araba kiralama', 'araç kiralama', 'oto kiralama', 'kiralık araba', 'location de voiture', 'location voiture',
         'autonoleggio', 'noleggio auto', 'autovermietung', 'mietwagen', 'alquiler de coches', 'alquiler de autos',
-        'تأجير سيارات', 'ايجار سيارات', 'إيجار سيارات', 'تاجير', 'كراء سيارات', 'كراء', 'سيارات للايجار', 'سيارات ايجار',
+        'تأجير سيارات', 'ايجار سيارات', 'إيجار سيارات', 'تاجير', 'سيارات للايجار', 'سيارات ايجار',
     ],
     'wedding-halls': [
         'wedding', 'wedding hall', 'düğün', 'düğün salonu', 'nikah salonu', 'mariage', 'salle des fêtes', 'salle de mariage', 'matrimonio', 'sala ricevimenti',
