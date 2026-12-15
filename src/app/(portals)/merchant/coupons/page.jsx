@@ -474,7 +474,7 @@ export default function CouponCommandCenter() {
             console.error("Failed to archive campaign:", error);
             showToast(error.message || "Failed to archive campaign", "error");
         } else {
-            showToast("Campaign archived. Coupons already issued stay valid in customers' wallets.");
+            showToast("Campaign archived. Coupons already issued stay valid for customers.");
         }
         fetchCampaigns(currentPage);
     };
@@ -628,7 +628,7 @@ export default function CouponCommandCenter() {
                                                     <Input type="date" value={newCoupon.expiryDate} onChange={(e) => setNewCoupon({ ...newCoupon, expiryDate: e.target.value })} />
                                                 </div>
                                                 <div className="space-y-2">
-                                                    <Label>{isRTL ? 'صلاحية الكوبون في المحفظة (أيام)' : 'Coupon validity in wallet (days)'}</Label>
+                                                    <Label>{isRTL ? 'صلاحية الكوبون بعد إصداره (أيام)' : 'Coupon validity after issue (days)'}</Label>
                                                     <Input type="number" min={3} max={90} value={newCoupon.validityDays} onChange={(e) => setNewCoupon({ ...newCoupon, validityDays: e.target.value })} />
                                                 </div>
                                             </div>
@@ -761,7 +761,7 @@ export default function CouponCommandCenter() {
                                             <p className="text-xs text-slate-500">When does this campaign end?</p>
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="validity-days">{isRTL ? 'صلاحية الكوبون في المحفظة (أيام)' : 'Coupon validity in wallet (days)'}</Label>
+                                            <Label htmlFor="validity-days">{isRTL ? 'صلاحية الكوبون بعد إصداره (أيام)' : 'Coupon validity after issue (days)'}</Label>
                                             <Input id="validity-days" type="number" min={3} max={90} value={newCoupon.validityDays} onChange={(e) => setNewCoupon({ ...newCoupon, validityDays: e.target.value })} />
                                             <p className="text-xs text-slate-500">{isRTL ? 'من 3 إلى 90 يوماً من تاريخ استلام الزبون للكوبون. ينتهي الكوبون أبكر إذا انتهت الحملة.' : '3 to 90 days from when the customer receives it. Ends earlier if the campaign ends first.'}</p>
                                         </div>
@@ -807,7 +807,7 @@ export default function CouponCommandCenter() {
                                                     <p className="text-sm text-slate-500 mt-1">
                                                         {isRTL
                                                             ? 'احتفظ بها لمنحها مباشرة لعملائك داخل الفرع عند مسح بطاقة القَدْر الرقمية الخاصة بهم كمكافأة ولاء.'
-                                                            : 'Manually award directly to a customer’s wallet when you scan their Digital Gader Card in-store to reward loyal repeat visits.'}
+                                                            : 'Manually award a coupon directly to a customer when you scan their Digital Gader Card in-store to reward loyal repeat visits.'}
                                                     </p>
                                                 </div>
                                             </div>}

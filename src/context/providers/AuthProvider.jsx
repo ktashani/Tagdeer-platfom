@@ -330,7 +330,7 @@ export function AuthProvider({ children }) {
                 id: 'mock-uuid'
             });
             setShowLoginModal(false);
-            showToast(lang === 'ar' ? 'مرحباً بك في تقدير! حصلت على +20 نقطة' : 'Welcome to Tagdeer! You earned +20 points!');
+            showToast(lang === 'ar' ? 'مرحباً بك في تقدير! حصلت على +20 قَدْر' : 'Welcome to Tagdeer! You earned +20 Gader!');
             return;
         }
 

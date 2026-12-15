@@ -89,8 +89,8 @@ export function CouponAwardModal({ isOpen, onClose, data, t, isRTL, showToast })
 
                     <p className="text-sm text-slate-500 dark:text-slate-400 text-center mt-6 font-medium leading-relaxed">
                         {isRTL
-                            ? `هذه القسيمة متوفرة الآن في محفظتك. يمكنك استخدامها عند زيارتك لـ ${data.business}.`
-                            : `This coupon is now available in your wallet. Show it on your next visit to ${data.business}.`}
+                            ? `هذه القسيمة متوفرة الآن في كوبوناتك. يمكنك استخدامها عند زيارتك لـ ${data.business}.`
+                            : `This coupon is now in My coupons. Show it on your next visit to ${data.business}.`}
                     </p>
 
                     <FirstCouponPushCard className="mt-5" />

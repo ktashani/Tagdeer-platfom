@@ -11,16 +11,15 @@ function isAdminContext() {
 }
 
 /**
- * Registers the shared service worker (/sw.js) for public and merchant apps,
- * and syncs any browser-initiated push subscription renewals back to Supabase.
- * Skipped on the admin portal until admin PWA is in scope.
+ * Registers the shared service worker (/sw.js) for public, merchant, and admin
+ * PWAs (so all three subdomains are installable and get offline fallback), and
+ * syncs browser-initiated push subscription renewals for public & merchant apps.
  */
 export default function ServiceWorkerRegister({ app = 'public' }) {
     const { supabase, user } = useTagdeer();
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
-        if (app === 'admin' || isAdminContext()) return;
         if (!('serviceWorker' in navigator)) return;
 
         let cancelled = false;

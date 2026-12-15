@@ -164,7 +164,7 @@ export default function VerifyUserPage() {
             setGrantSuccess(data);
             toast.success(isAr
                 ? `🎟️ تم إرسال الكوبون إلى ${data.user_name}`
-                : `🎟️ Coupon sent to ${data.user_name}'s wallet!`);
+                : `🎟️ Coupon sent to ${data.user_name}'s coupons!`);
         } catch (err) {
             toast.error(err.message || 'Failed to grant coupon');
         } finally {

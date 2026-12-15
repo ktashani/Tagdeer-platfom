@@ -227,12 +227,12 @@ export function WalletTab() {
                             <Lock className="w-10 h-10 text-slate-400" />
                         </div>
                         <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
-                            {lang === 'ar' ? 'المحفظة مقفلة' : 'Wallet Locked'}
+                            {lang === 'ar' ? 'كوبوناتك مقفلة' : 'Coupons Locked'}
                         </h1>
                         <p className="text-slate-500">
                             {lang === 'ar'
-                                ? 'لفتح المحفظة، تحتاج إلى استيفاء شرطين:'
-                                : 'To unlock your wallet, you need to meet two requirements:'}
+                                ? 'لفتح كوبوناتك، تحتاج إلى استيفاء شرطين:'
+                                : 'To unlock your coupons, you need to meet two requirements:'}
                         </p>
 
                         {/* Gate checklist */}
@@ -289,7 +289,7 @@ export function WalletTab() {
                                 </li>
                                 <li>
                                     {lang === 'ar'
-                                        ? 'عند 200 قَدْر + هاتف موثّق: تُفتح محفظتك لاستقبال كوبونات من صندوق اكتشاف المجتمع (حتى مكافأتين أسبوعياً حسب توفر عروض الشركاء، ولا تُمنح أبداً مقابل تقييم نشاط معيّن).'
+                                        ? 'عند 200 قَدْر + هاتف موثّق: تُفتح كوبوناتك لاستقبال كوبونات من صندوق اكتشاف المجتمع (حتى مكافأتين أسبوعياً حسب توفر عروض الشركاء، ولا تُمنح أبداً مقابل تقييم نشاط معيّن).'
                                         : 'At 200 Gader + verified phone: unlocks neutral Community Discovery Pool drops (up to 2 rewards/week, subject to active partner availability — never tied to reviewing a specific store).'}
                                 </li>
                             </ul>
@@ -366,7 +366,7 @@ export function WalletTab() {
                         </div>
                         <div>
                             <h1 className="text-3xl font-black text-slate-900 dark:text-white">
-                                {lang === 'ar' ? 'محفظة المكافآت' : 'My Wallet'}
+                                {lang === 'ar' ? 'كوبوناتي' : 'My coupons'}
                             </h1>
                             <p className="text-slate-500 font-medium mt-1">
                                 {lang === 'ar' ? 'استخدم تصاريح الخصم الخاصة بك قبل انتهائها.' : 'Redeem your acquired coupons before they expire.'}
@@ -415,12 +415,12 @@ export function WalletTab() {
                                 ? (lang === 'ar' ? 'لا توجد كوبونات مستخدمة بعد' : 'No redeemed coupons yet')
                                 : walletTab === 'EXPIRED'
                                     ? (lang === 'ar' ? 'لا توجد كوبونات منتهية' : 'No expired coupons')
-                                    : (lang === 'ar' ? 'محفظتك فارغة' : 'Your wallet is empty')}
+                                    : (lang === 'ar' ? 'لا توجد كوبونات بعد' : 'No coupons yet')}
                         </h3>
                         <p className="text-slate-500 max-w-md mx-auto mb-6 text-sm leading-relaxed">
                             {lang === 'ar'
-                                ? 'محفظتك مفتوحة وجاهزة! استمر في مشاركة تقديرك الصادق — يوزّع صندوق اكتشاف المجتمع كوبونات الشركاء تلقائياً (حتى مكافأتين أسبوعياً حسب توفر العروض النشطة) لأماكن لم تزرها من قبل.'
-                                : 'Your wallet is unlocked and ready! Keep sharing honest Tagdeer — our neutral Community Discovery Pool automatically drops partner coupons (up to 2 rewards/week, subject to active partner availability) for places you haven’t tried yet.'}
+                                ? 'كوبوناتك مفتوحة وجاهزة! استمر في مشاركة تقديرك الصادق — يوزّع صندوق اكتشاف المجتمع كوبونات الشركاء تلقائياً (حتى مكافأتين أسبوعياً حسب توفر العروض النشطة) لأماكن لم تزرها من قبل.'
+                                : 'Your coupons are unlocked and ready! Keep sharing honest Tagdeer — our neutral Community Discovery Pool automatically drops partner coupons (up to 2 rewards/week, subject to active partner availability) for places you haven’t tried yet.'}
                         </p>
                         <Button onClick={() => router.push('/discover')} className="rounded-full px-8">
                             {lang === 'ar' ? 'استكشف لتربح' : 'Discover & Earn'}

@@ -54,7 +54,7 @@ describe('BottomTabBar (U1)', () => {
     it('shows the clean wallet and account tabs without a floating Gader badge when signed in', () => {
         mockContext = { user: { id: 'u1', gader: 120 }, lang: 'en', setShowLoginModal };
         render(<BottomTabBar />);
-        expect(screen.getByRole('link', { name: 'Wallet' })).toHaveAttribute('href', '/wallet');
+        expect(screen.getByRole('link', { name: 'My coupons' })).toHaveAttribute('href', '/wallet');
         expect(screen.getByRole('link', { name: 'Account' })).toHaveAttribute('href', '/profile');
         expect(screen.queryByText('120')).not.toBeInTheDocument();
     });

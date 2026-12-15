@@ -83,7 +83,7 @@ export function ProfileHeader({ user, displayLogs, progressInfo, isRTL, t, lang,
                 </div>
                 <Progress value={progressInfo.percentage} className="h-3 bg-slate-200" indicatorcolor="bg-indigo-600" />
                 <p className="text-sm text-slate-500 mt-2 font-medium">
-                    {t('points_to_next_tier')?.replace('{points}', progressInfo.pointsNeeded).replace('{tier}', progressInfo.nextTier) || `Only ${progressInfo.pointsNeeded} more Gader Points to reach ${progressInfo.nextTier} Tier!`}
+                    {t('points_to_next_tier')?.replace('{points}', progressInfo.pointsNeeded).replace('{tier}', progressInfo.nextTier) || `Only ${progressInfo.pointsNeeded} more Gader to reach ${progressInfo.nextTier} Tier!`}
                 </p>
             </div>
         </div>

@@ -135,7 +135,20 @@ WITH checks(check_name, ok) AS (
     ('W1b: admin_broadcasts table + RLS on + anon/authenticated locked out',
         COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.admin_broadcasts')), false)
         AND NOT has_table_privilege('anon', 'public.admin_broadcasts', 'SELECT')
-        AND NOT has_table_privilege('authenticated', 'public.admin_broadcasts', 'SELECT'))
+        AND NOT has_table_privilege('authenticated', 'public.admin_broadcasts', 'SELECT')),
+    ('G1: Gader ledger present, append-only, RLS on, trigger on profiles, config keys',
+        COALESCE((SELECT relrowsecurity FROM pg_class WHERE oid = to_regclass('public.gader_ledger')), false)
+        AND NOT has_table_privilege('anon', 'public.gader_ledger', 'SELECT')
+        AND NOT has_table_privilege('authenticated', 'public.gader_ledger', 'INSERT')
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.gader_ledger'::regclass
+                      AND tgname = 'trg_gader_ledger_append_only' AND NOT tgisinternal)
+        AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgrelid = 'public.profiles'::regclass
+                      AND tgname = 'zz_gader_ledger' AND NOT tgisinternal)
+        AND (SELECT count(*) = 3 FROM public.platform_config
+             WHERE key IN ('gader_daily_earn_cap', 'gader_weekly_earn_cap', 'gader_earning_paused'))),
+    ('G1: every Gader balance equals its ledger sum',
+        to_regprocedure('public.gader_ledger_mismatches()') IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM public.gader_ledger_mismatches()))
 )
 SELECT check_name, CASE WHEN ok THEN 'OK' ELSE 'FAIL' END AS status
 FROM checks

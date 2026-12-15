@@ -58,7 +58,7 @@ export default function StampCardsSection({ supabase, userId, lang = 'ar' }) {
                             </div>
                             <p className="mt-2 text-xs text-slate-500">
                                 {card.status === 'completed'
-                                    ? (isAr ? 'اكتملت البطاقة! المكافأة في محفظتك.' : 'Card full! Your reward is in your wallet.')
+                                    ? (isAr ? 'اكتملت البطاقة! المكافأة في كوبوناتك.' : 'Card full! Your reward is in My coupons.')
                                     : card.status === 'expired'
                                         ? (isAr ? 'انتهت صلاحية هذه البطاقة.' : 'This card has expired.')
                                         : (isAr
