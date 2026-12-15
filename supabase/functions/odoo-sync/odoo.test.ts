@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { OdooClient, OdooError, countAvailable, isExpired, normalizeOdooUrl, type FetchLike } from './odoo.ts';
-import { syncIntegration, type SyncDb } from './sync.ts';
+import { looksLikeScheduleToken, syncIntegration, type SyncDb } from './sync.ts';
 
 const CONN = { base_url: 'https://shop.odoo.com', db_name: 'shop', login: 'api@shop.ly', api_key: 'secret-key' };
 
@@ -194,5 +194,15 @@ describe('syncIntegration', () => {
         const db = fakeDb({ target: vi.fn(async () => ({ integration_id: 'i1', ...CONN, odoo_program_id: null, campaign_id: null })) });
         const out = await syncIntegration(db, 'i1', 'manual', vi.fn() as unknown as FetchLike);
         expect(out.error).toBe('Pick an Odoo coupon program first.');
+    });
+});
+
+describe('looksLikeScheduleToken', () => {
+    it('accepts a long random token and refuses sign-ins and short strings', () => {
+        expect(looksLikeScheduleToken('a1'.repeat(32))).toBe(true);
+        expect(looksLikeScheduleToken('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJlLXNpZ25hdHVyZQ')).toBe(false);
+        expect(looksLikeScheduleToken('short')).toBe(false);
+        expect(looksLikeScheduleToken('')).toBe(false);
+        expect(looksLikeScheduleToken('x'.repeat(600))).toBe(false);
     });
 });

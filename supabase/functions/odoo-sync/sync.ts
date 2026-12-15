@@ -98,3 +98,9 @@ export async function syncIntegration(
         error: pushError,
     };
 }
+
+// The schedule's token is a long random string with no dots; a user sign-in
+// (JWT) always has dots, so only plausible tokens cost a database check.
+export function looksLikeScheduleToken(token: string): boolean {
+    return token.length >= 32 && token.length <= 512 && !token.includes(".");
+}
