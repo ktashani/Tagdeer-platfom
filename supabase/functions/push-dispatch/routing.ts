@@ -86,6 +86,11 @@ const ROUTES: Record<string, { apps: PushApp[]; urls: Partial<Record<PushApp, st
         urls: { merchant: '/coupons' },
         ttl: SHORT_TTL_SECONDS,
     },
+    codes_low_stock: {
+        apps: ['merchant'],
+        urls: { merchant: '/coupons' },
+        ttl: DEFAULT_TTL_SECONDS,
+    },
     system_announcement: {
         apps: ['public', 'merchant'],
         urls: { public: '/notifications', merchant: '/dashboard' },
