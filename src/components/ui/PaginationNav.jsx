@@ -72,7 +72,7 @@ export default function Pagination({ currentPage, totalItems, pageSize = 10, onP
                                 className={`min-w-[40px] h-10 rounded-lg text-sm font-medium transition-colors ${p === currentPage
                                         ? isDark
                                             ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                            : 'bg-blue-50 text-blue-600 border border-blue-200'
+                                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                         : isDark
                                             ? 'text-slate-400 hover:bg-slate-700'
                                             : 'text-slate-500 hover:bg-slate-100'

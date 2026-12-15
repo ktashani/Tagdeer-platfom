@@ -65,7 +65,7 @@ export default function AdminAnalytics() {
     if (loading) {
         return (
             <div className="flex justify-center py-10">
-                <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-500 border-t-transparent" />
+                <div className="animate-spin rounded-full h-6 w-6 border-2 border-emerald-500 border-t-transparent" />
             </div>
         );
     }
@@ -90,7 +90,7 @@ export default function AdminAnalytics() {
             {/* KPI Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                    { label: 'New Users', value: data.totalSignups, emoji: '👤', bg: 'bg-blue-500/20 border-blue-500/30' },
+                    { label: 'New Users', value: data.totalSignups, emoji: '👤', bg: 'bg-emerald-500/20 border-emerald-500/30' },
                     { label: 'Total Votes', value: data.totalVotes, emoji: '📝', bg: 'bg-emerald-500/20 border-emerald-500/30' },
                     { label: 'Revenue (LYD)', value: data.totalRevenue.toLocaleString(), emoji: '💰', bg: 'bg-amber-500/20 border-amber-500/30' },
                     { label: 'Pending Payments', value: data.pendingTx, emoji: '⏳', bg: 'bg-purple-500/20 border-purple-500/30' },
@@ -106,7 +106,7 @@ export default function AdminAnalytics() {
             {/* Signup Trend Chart */}
             <div className="bg-slate-700/50 rounded-xl p-4 border border-slate-600">
                 <h4 className="text-sm font-bold text-slate-300 mb-3">📈 Signup Trend</h4>
-                <BarChart data={data.signupsByDay} color="bg-blue-500" />
+                <BarChart data={data.signupsByDay} color="bg-emerald-500" />
             </div>
 
             {/* Vote Activity Chart */}

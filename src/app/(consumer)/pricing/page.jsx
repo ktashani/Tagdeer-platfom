@@ -42,7 +42,7 @@ export default function PricingPage() {
 
     const benefits = [
         {
-            icon: <TrendingUp className="w-6 h-6 text-blue-600" />,
+            icon: <TrendingUp className="w-6 h-6 text-emerald-700" />,
             title: lang === 'ar' ? 'نمو مبني على البيانات' : 'Data-Driven Growth',
             desc: lang === 'ar' ? 'احصل على تحليلات دقيقة لزوار ملفك التجاري وتفاعلهم لزيادة مبيعاتك.' : 'Get accurate analytics on your profile visitors and interactions to boost sales.'
         },
@@ -105,19 +105,19 @@ export default function PricingPage() {
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
 
             {/* Hero */}
-            <section className="bg-gradient-to-br from-indigo-900 via-blue-900 to-slate-900 pt-16 pb-20 sm:pt-28 sm:pb-24 px-4 relative overflow-hidden">
+            <section className="bg-gradient-to-br from-indigo-900 via-emerald-900 to-slate-900 pt-16 pb-20 sm:pt-28 sm:pb-24 px-4 relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.18),transparent_55%)] pointer-events-none"></div>
                 <div className="max-w-4xl mx-auto text-center relative z-10">
                     <h1 className="text-3xl sm:text-4xl md:text-6xl font-black text-white mb-5 sm:mb-6 leading-tight">
                         {lang === 'ar' ? 'تحكم في سمعة نشاطك التجاري.' : 'Take Control of Your Business Reputation.'}
                     </h1>
-                    <p className="text-base sm:text-xl md:text-2xl text-blue-200 mb-8 sm:mb-10 max-w-3xl mx-auto leading-relaxed">
+                    <p className="text-base sm:text-xl md:text-2xl text-emerald-200 mb-8 sm:mb-10 max-w-3xl mx-auto leading-relaxed">
                         {lang === 'ar'
                             ? 'انضم إلى منصة تقدير للشركاء. تفاعل مع العملاء، امنع التقييمات الوهمية، وزد من مبيعاتك من خلال أدوات مبنية خصيصاً لنجاحك.'
                             : 'Join the Tagdeer Merchant Platform. Engage customers, block fake reviews, and boost sales with tools built for your success.'}
                     </p>
                     <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
-                        <Button asChild size="lg" className="h-14 px-8 text-base sm:text-lg font-bold bg-white text-blue-900 hover:bg-slate-100 shadow-xl rounded-full w-full sm:w-auto">
+                        <Button asChild size="lg" className="h-14 px-8 text-base sm:text-lg font-bold bg-white text-emerald-900 hover:bg-slate-100 shadow-xl rounded-full w-full sm:w-auto">
                             <Link href="/merchant/login">
                                 {lang === 'ar' ? 'سجل كشريك الآن' : 'Sign up as a Merchant'}
                             </Link>
@@ -304,19 +304,19 @@ export default function PricingPage() {
                         </div>
 
                         {/* Fatora Shield */}
-                        <div className="flex flex-col gap-4 p-8 rounded-3xl bg-blue-50/50 dark:bg-blue-950/20 border-2 border-blue-100 dark:border-blue-900">
+                        <div className="flex flex-col gap-4 p-8 rounded-3xl bg-emerald-50/50 dark:bg-emerald-950/20 border-2 border-emerald-100 dark:border-emerald-900">
                             <div className="flex justify-between items-start">
-                                <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900 text-blue-600 rounded-2xl flex items-center justify-center shrink-0">
+                                <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900 text-emerald-700 rounded-2xl flex items-center justify-center shrink-0">
                                     <ShieldAlert className="w-8 h-8" />
                                 </div>
                                 <div className={isRTL ? 'text-left' : 'text-right'}>
-                                    <div className="text-2xl font-black text-blue-600">{shieldPricing.fatora} {lang === 'ar' ? 'د.ل' : 'LYD'}</div>
+                                    <div className="text-2xl font-black text-emerald-700">{shieldPricing.fatora} {lang === 'ar' ? 'د.ل' : 'LYD'}</div>
                                     <div className="text-sm font-medium text-slate-500">{lang === 'ar' ? '/ شهرياً لكل فرع' : '/mo per branch'}</div>
                                 </div>
                             </div>
                             <div>
                                 <h4 className="text-xl font-bold text-slate-900 dark:text-white mt-4 mb-2 flex items-center gap-2">
-                                    {lang === 'ar' ? 'درع الفاتورة' : 'Tagdeer Fatora Shield'} <span className="text-xs bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-400 px-2 py-0.5 rounded-full font-bold border-0">{lang === 'ar' ? 'المستوى ٢' : 'Level 2'}</span>
+                                    {lang === 'ar' ? 'درع الفاتورة' : 'Tagdeer Fatora Shield'} <span className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold border-0">{lang === 'ar' ? 'المستوى ٢' : 'Level 2'}</span>
                                 </h4>
                                 <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                                     {lang === 'ar'
@@ -347,11 +347,11 @@ export default function PricingPage() {
                                 className={`w-full px-6 py-5 ${isRTL ? 'text-right' : 'text-left'} flex justify-between items-center focus:outline-none`}
                                 onClick={() => toggleFaq(index)}
                             >
-                                <span className={`font-semibold text-slate-800 dark:text-slate-200 ${openFaqIndex === index ? 'text-blue-600 dark:text-blue-400' : ''}`}>
+                                <span className={`font-semibold text-slate-800 dark:text-slate-200 ${openFaqIndex === index ? 'text-emerald-700 dark:text-emerald-400' : ''}`}>
                                     {faq.q}
                                 </span>
                                 {openFaqIndex === index ? (
-                                    <ChevronUp className="w-5 h-5 text-blue-600 shrink-0" />
+                                    <ChevronUp className="w-5 h-5 text-emerald-700 shrink-0" />
                                 ) : (
                                     <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" />
                                 )}
@@ -367,14 +367,14 @@ export default function PricingPage() {
                 </div>
 
                 {/* CTA Bottom */}
-                <div className="mt-16 text-center bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900 p-8 rounded-3xl">
+                <div className="mt-16 text-center bg-emerald-50 dark:bg-emerald-900/10 border border-emerald-100 dark:border-emerald-900 p-8 rounded-3xl">
                     <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
                         {lang === 'ar' ? 'مستعد لتحويل الزبائن إلى سفراء علامتك التجارية؟' : 'Ready to turn customers into brand ambassadors?'}
                     </h3>
                     <p className="text-slate-600 dark:text-slate-400 mb-6">
                         {lang === 'ar' ? 'أنشئ حسابك الشريك الآن، وأثبت ملكية نشاطك لتبدأ في بضع دقائق.' : 'Create your merchant account now, verify your business ownership, and get started in minutes.'}
                     </p>
-                    <Button asChild size="lg" className="bg-blue-600 hover:bg-blue-700 text-white rounded-full px-10">
+                    <Button asChild size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full px-10">
                         <Link href="/merchant/login">
                             {lang === 'ar' ? 'ابدأ كشريك بحساب مجاني' : 'Sign up for a Tagdeer Account'} <ArrowRight className={`${isRTL ? 'rotate-180 me-2' : 'ms-2'} w-4 h-4`} />
                         </Link>

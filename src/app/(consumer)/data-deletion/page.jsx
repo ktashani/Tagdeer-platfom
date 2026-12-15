@@ -115,8 +115,8 @@ function DataDeletionContent() {
                         <h2 className="text-xl font-bold text-slate-900 mb-4">How to Request Data Deletion</h2>
                         <div className="space-y-4">
                             <div className="flex items-start gap-4">
-                                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
-                                    <span className="text-blue-600 font-bold text-sm">1</span>
+                                <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center shrink-0">
+                                    <span className="text-emerald-700 font-bold text-sm">1</span>
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-slate-900">Via Facebook</h3>
@@ -128,18 +128,18 @@ function DataDeletionContent() {
                                 </div>
                             </div>
                             <div className="flex items-start gap-4">
-                                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
-                                    <span className="text-blue-600 font-bold text-sm">2</span>
+                                <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center shrink-0">
+                                    <span className="text-emerald-700 font-bold text-sm">2</span>
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-slate-900">Via Email</h3>
                                     <p className="text-sm text-slate-600">
                                         Send a data deletion request to{' '}
-                                        <a href="mailto:privacy@tagdeer.app" className="text-blue-600 font-semibold hover:underline">
+                                        <a href="mailto:privacy@tagdeer.app" className="text-emerald-700 font-semibold hover:underline">
                                             privacy@tagdeer.app
                                         </a>{' '}
                                         or{' '}
-                                        <a href="mailto:k.tashani94@gmail.com" className="text-blue-600 font-semibold hover:underline">
+                                        <a href="mailto:k.tashani94@gmail.com" className="text-emerald-700 font-semibold hover:underline">
                                             k.tashani94@gmail.com
                                         </a>{' '}
                                         with the subject line "Data Deletion Request" and your account email address.
@@ -147,8 +147,8 @@ function DataDeletionContent() {
                                 </div>
                             </div>
                             <div className="flex items-start gap-4">
-                                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center shrink-0">
-                                    <span className="text-blue-600 font-bold text-sm">3</span>
+                                <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center shrink-0">
+                                    <span className="text-emerald-700 font-bold text-sm">3</span>
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-slate-900">Processing Time</h3>
@@ -162,9 +162,9 @@ function DataDeletionContent() {
                     </div>
 
                     {/* Contact */}
-                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-100">
+                    <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-6 border border-emerald-100">
                         <div className="flex items-start gap-4">
-                            <Mail className="w-6 h-6 text-blue-600 shrink-0 mt-1" />
+                            <Mail className="w-6 h-6 text-emerald-700 shrink-0 mt-1" />
                             <div>
                                 <h2 className="text-lg font-bold text-slate-900 mb-1">Contact Us</h2>
                                 <p className="text-sm text-slate-600 mb-3">
@@ -173,13 +173,13 @@ function DataDeletionContent() {
                                 <div className="space-y-1">
                                     <p className="text-sm">
                                         <span className="text-slate-500">Email: </span>
-                                        <a href="mailto:k.tashani94@gmail.com" className="text-blue-600 font-semibold hover:underline">
+                                        <a href="mailto:k.tashani94@gmail.com" className="text-emerald-700 font-semibold hover:underline">
                                             k.tashani94@gmail.com
                                         </a>
                                     </p>
                                     <p className="text-sm">
                                         <span className="text-slate-500">Platform: </span>
-                                        <a href="https://tagdeer.app" className="text-blue-600 font-semibold hover:underline">
+                                        <a href="https://tagdeer.app" className="text-emerald-700 font-semibold hover:underline">
                                             tagdeer.app
                                         </a>
                                     </p>

@@ -463,7 +463,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                         href={mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors"
                     >
                         <NavigationIcon className="w-4 h-4" aria-hidden="true" />
                         <span>{t.directions}</span>
@@ -529,12 +529,12 @@ export default async function PublicStorefront({ params, searchParams }) {
                             {isRTL ? (
                                 <>
                                     منصة تقدير وسيط تقني محايد مخصّص للأنشطة التجارية والمؤسسات فقط (يُمنع إدراج الأشخاص الطبيعيين)، وتحتفظ بالحق في إزالة أي سجل مخالف أو تشهيري فور الإبلاغ عنه. التقديرات المعروضة تمثل آراء أصحابها وحدهم ويتحمل كاتبها كامل المسؤولية القانونية وفقاً{' '}
-                                    <Link href="/terms" className="text-blue-600 dark:text-blue-400 underline font-semibold">لشروط الاستخدام وسياسة منع التشهير</Link>.
+                                    <Link href="/terms" className="text-emerald-700 dark:text-emerald-400 underline font-semibold">لشروط الاستخدام وسياسة منع التشهير</Link>.
                                 </>
                             ) : (
                                 <>
                                     Tagdeer is a neutral technical intermediary strictly for commercial businesses and institutions (never real persons) and reserves the right to remove any violating or defamatory record upon reporting. Displayed evaluations represent sole user opinions under the author&apos;s exclusive legal responsibility per our{' '}
-                                    <Link href="/terms" className="text-blue-600 dark:text-blue-400 underline font-semibold">Terms of Service &amp; Anti-Defamation Policy</Link>.
+                                    <Link href="/terms" className="text-emerald-700 dark:text-emerald-400 underline font-semibold">Terms of Service &amp; Anti-Defamation Policy</Link>.
                                 </>
                             )}
                         </span>

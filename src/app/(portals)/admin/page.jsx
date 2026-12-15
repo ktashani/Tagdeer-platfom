@@ -147,7 +147,7 @@ export default function AdminDashboard() {
                 <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-4 md:p-6 rounded-2xl hover:bg-slate-800 transition-all group">
                     <div className="flex items-center justify-between mb-2 md:mb-4">
                         <h3 className="text-xs md:text-sm font-medium text-slate-400">Coupons Redeemed</h3>
-                        <Activity className="w-4 h-4 md:w-5 md:h-5 text-blue-400 opacity-80 group-hover:opacity-100 transition-opacity shrink-0" />
+                        <Activity className="w-4 h-4 md:w-5 md:h-5 text-emerald-500 opacity-80 group-hover:opacity-100 transition-opacity shrink-0" />
                     </div>
                     <div className="text-2xl md:text-3xl font-bold text-white">{stats.couponsRedeemed} <span className="text-sm md:text-lg text-slate-500">total</span></div>
                     {stats.couponsRedeemed > 0 && <div className="mt-2 text-xs font-medium text-amber-400 bg-amber-400/10 inline-block px-2 py-0.5 rounded-md">Active usage</div>}

@@ -62,7 +62,7 @@ export async function generateMetadata({ params, searchParams }) {
 const HERO_ACCENT = {
     amber: 'from-amber-600 via-orange-600 to-slate-900',
     emerald: 'from-emerald-700 via-teal-700 to-slate-900',
-    blue: 'from-blue-700 via-indigo-800 to-slate-900',
+    blue: 'from-emerald-700 via-teal-800 to-slate-900',
     teal: 'from-teal-700 via-cyan-800 to-slate-900',
     rose: 'from-rose-700 via-pink-800 to-slate-900',
     orange: 'from-orange-700 via-red-800 to-slate-900',
@@ -420,7 +420,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                                         </span>
                                                     )}
                                                     {place.isClaimed && (
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-100 text-xs font-bold">
+                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100 text-xs font-bold">
                                                             <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                                                             {isRTL ? 'موثّق' : 'Verified'}
                                                         </span>
@@ -550,7 +550,7 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                                                         href={place.mapsUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="py-2 px-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold text-xs text-center transition-colors flex items-center justify-center gap-1"
+                                                        className="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-xs text-center transition-colors flex items-center justify-center gap-1"
                                                     >
                                                         <NavigationIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                                                         <span className="truncate">{isRTL ? 'الاتجاهات' : 'Directions'}</span>
@@ -630,13 +630,13 @@ export default async function LibyaGuideDetailPage({ params, searchParams }) {
                         {isRTL ? (
                             <>
                                 هذا الدليل جزء من دليل الثقة المجتمعي للأنشطة التجارية في ليبيا ولا يمثّل إعلاناً مدفوعاً أو شراكة مع الأماكن المدرجة. جميع التقديرات تعكس تجارب أصحابها بحسن نية وفق{' '}
-                                <Link href="/terms" className="text-blue-600 underline font-semibold">شروط الاستخدام وسياسة منع التشهير</Link>. هل تدير أحد هذه الأماكن؟{' '}
+                                <Link href="/terms" className="text-emerald-700 underline font-semibold">شروط الاستخدام وسياسة منع التشهير</Link>. هل تدير أحد هذه الأماكن؟{' '}
                                 <Link href="/merchant/login" className="text-emerald-700 underline font-semibold">وثّق صفحتك مجاناً عبر بوابة التاجر</Link>.
                             </>
                         ) : (
                             <>
                                 This guide is part of Tagdeer’s public commercial directory and does not represent paid ads or endorsements. Evaluations reflect good-faith community experiences under our{' '}
-                                <Link href="/terms" className="text-blue-600 underline font-semibold">Terms of Service &amp; Anti-Defamation Policy</Link>. Own one of these venues?{' '}
+                                <Link href="/terms" className="text-emerald-700 underline font-semibold">Terms of Service &amp; Anti-Defamation Policy</Link>. Own one of these venues?{' '}
                                 <Link href="/merchant/login" className="text-emerald-700 underline font-semibold">Claim your page for free</Link>.
                             </>
                         )}

@@ -70,7 +70,7 @@ export default function ResetPasswordPage() {
     return (
         <div className="flex items-center justify-center min-h-[80vh] px-4 animate-in fade-in duration-500">
             <Card className="w-full max-w-md border-slate-200 dark:border-slate-800 shadow-xl rounded-3xl overflow-hidden relative">
-                <div className="h-2 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 absolute top-0 left-0"></div>
+                <div className="h-2 w-full bg-gradient-to-r from-emerald-600 via-teal-600 to-purple-600 absolute top-0 left-0"></div>
 
                 <CardHeader className="pt-10 pb-6 text-center">
                     <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 border bg-indigo-50 dark:bg-indigo-900/40 text-indigo-600 border-indigo-100 dark:border-indigo-800">

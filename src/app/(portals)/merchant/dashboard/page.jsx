@@ -391,7 +391,7 @@ export default function MerchantDashboard() {
                     <div className="space-y-4">
                         <div className="flex justify-between items-center text-sm">
                             <span className="text-slate-500">Verification Documents</span>
-                            <Badge variant="outline" className={`border-0 ${pendingClaim === 'missing_docs' ? 'bg-red-50 text-red-700' : 'bg-blue-50 text-blue-700'}`}>
+                            <Badge variant="outline" className={`border-0 ${pendingClaim === 'missing_docs' ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'}`}>
                                 {pendingClaim === 'missing_docs' ? 'Missing/Invalid' : 'In Review'}
                             </Badge>
                         </div>
@@ -564,7 +564,7 @@ export default function MerchantDashboard() {
     if (currentMockState === MOCK_STATES.NO_BUSINESS) {
         return (
             <div className="min-h-[80vh] flex flex-col items-center justify-center p-4 text-center">
-                <div className="w-24 h-24 bg-blue-50 dark:bg-blue-900/40 text-blue-600 rounded-full flex items-center justify-center mb-8 border-4 border-white dark:border-slate-950 shadow-xl">
+                <div className="w-24 h-24 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 rounded-full flex items-center justify-center mb-8 border-4 border-white dark:border-slate-950 shadow-xl">
                     <Store className="w-10 h-10" />
                 </div>
                 <h2 className="text-4xl font-black text-slate-900 dark:text-white mb-4">Welcome to Tagdeer!</h2>
@@ -572,7 +572,7 @@ export default function MerchantDashboard() {
                     You don't have a business on the platform yet. Claim or register your business to unlock the full merchant dashboard.
                 </p>
                 <Link href={trialCampaign ? `/merchant/onboarding?trial_campaign=${trialCampaign}` : '/merchant/onboarding'}>
-                    <Button size="lg" className="bg-blue-600 hover:bg-blue-700 text-white rounded-full h-14 px-10 text-lg shadow-lg shadow-blue-600/20 font-bold">
+                    <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full h-14 px-10 text-lg shadow-lg shadow-emerald-600/20 font-bold">
                         Start Your Business Claim Process <ArrowUpRight className="w-5 h-5 ml-2" />
                     </Button>
                 </Link>
@@ -596,12 +596,12 @@ export default function MerchantDashboard() {
                         ? 'bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800'
                         : dashboardSubscription.status === 'Grace Period'
                         ? 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-800'
-                        : 'bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800'
+                        : 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800'
                 }`}>
                     <div className="flex items-center gap-3">
                         <AlertTriangle className={`w-5 h-5 ${
                             dashboardSubscription.status === 'Expiring Soon' ? 'text-amber-500' :
-                            dashboardSubscription.status === 'Grace Period' ? 'text-red-500' : 'text-blue-500'
+                            dashboardSubscription.status === 'Grace Period' ? 'text-red-500' : 'text-emerald-600'
                         }`} />
                         <div>
                             <p className="font-bold text-sm">
@@ -615,7 +615,7 @@ export default function MerchantDashboard() {
                         </div>
                     </div>
                     {dashboardSubscription.status !== 'Pending' && (
-                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white rounded-full" onClick={() => router.push('/merchant/settings')}>
+                        <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full" onClick={() => router.push('/merchant/settings')}>
                             Renew Now
                         </Button>
                     )}
@@ -626,7 +626,7 @@ export default function MerchantDashboard() {
             <div className="flex flex-col md:flex-row justify-between items-center gap-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
                 <div className="w-full md:w-1/3">
                     <h1 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                        Good Morning, <span className="text-blue-600 truncate max-w-[200px]">{myBusiness ? myBusiness.name : 'Merchant'}</span>
+                        Good Morning, <span className="text-emerald-700 truncate max-w-[200px]">{myBusiness ? myBusiness.name : 'Merchant'}</span>
                     </h1>
                     <div className="flex items-center gap-2 mt-2">
                         {activeFeatures.includes('shield') && (
@@ -668,7 +668,7 @@ export default function MerchantDashboard() {
 
             {/* 1b. Post-Claim Starter Loyalty Campaign Growth Banner (shown when merchant has 0 active campaigns) */}
             {myBusiness && activeCampaigns.length === 0 && (
-                <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-700 text-white p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-start gap-3.5">
                         <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
                             <Ticket className="w-6 h-6 text-amber-300" aria-hidden="true" />
@@ -702,7 +702,7 @@ export default function MerchantDashboard() {
                     <div className="absolute top-0 right-0 p-3">
                     </div>
                     <CardContent className="p-5 pt-8">
-                        <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-500 flex items-center justify-center mb-4">
+                        <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
                             <ThumbsUp className="w-5 h-5" />
                         </div>
                         <div className="text-3xl font-bold text-slate-800 mb-1">{metrics.recommendations}</div>
@@ -756,7 +756,7 @@ export default function MerchantDashboard() {
                                 <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Speed
                             </div>
                             <div className="font-bold text-slate-800 flex items-center gap-1 mt-1 text-sm">
-                                <span className="w-2 h-2 rounded-full bg-blue-500"></span> Quality
+                                <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Quality
                             </div>
                         </div>
                         <div className="w-1/2 h-28 relative">
@@ -917,7 +917,7 @@ export default function MerchantDashboard() {
                         {activeCampaigns.map((camp, i) => (
                             <div key={i} className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/50 hover:border-slate-200 transition-colors">
                                 <div className="flex items-center gap-3">
-                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${camp.status === 'Active' ? 'bg-blue-50 text-blue-500' : 'bg-slate-100 text-slate-400'}`}>
+                                    <div className={`w-8 h-8 rounded-full flex items-center justify-center ${camp.status === 'Active' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
                                         <Ticket className="w-4 h-4" />
                                     </div>
                                     <div>

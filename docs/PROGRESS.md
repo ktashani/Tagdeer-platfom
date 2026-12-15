@@ -116,6 +116,11 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (Readex Pro font + one brand green) · Claude (UI/UX thread):**
+  - Owner picked Readex Pro (variable, about 22 KB Arabic for every weight) after a side-by-side comparison. Loaded with `next/font/google` in the root layout (self-hosted at build, `display: swap`, subsets arabic + latin) and set as the first Tailwind `sans` font through `--font-readex`.
+  - Main actions now use one brand green: `--primary`/`--ring` set to #059669, and Tailwind `blue-*` classes changed to `emerald-*` across src (plain light-mode text one shade darker so it stays readable; blue-to-indigo button gradients now green-to-teal).
+  - Kept blue on purpose: Facebook links, the Google search preview in the storefront builder, the admin-picked "blue" ribbon, and indigo-to-blue VIP/progress gradients (later pass). Test: `src/lib/brandLook.test.js`.
+
 - **2026-12-15 (No sideways scroll on phones) · Claude (UI/UX thread):**
   - Owner's iPhone app showed the home page shrunk and cut at the edge (iOS zooms out when anything is wider than the screen; likely carried over from the unstyled stale page).
   - Root layout now sets `overflow-x: hidden` on `<html>` and `overflow-x: clip` on `<body>` inline (holds even if CSS fails). `clip` on body keeps the sticky header working.

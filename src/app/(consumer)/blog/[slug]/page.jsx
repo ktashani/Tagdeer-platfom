@@ -373,7 +373,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                                                         href={p.mapsUrl}
                                                                         target="_blank"
                                                                         rel="noopener noreferrer"
-                                                                        className="py-1.5 px-2.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs inline-flex items-center gap-1 transition-colors"
+                                                                        className="py-1.5 px-2.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs inline-flex items-center gap-1 transition-colors"
                                                                     >
                                                                         <NavigationIcon className="w-3 h-3" aria-hidden="true" />
                                                                         <span>{isRTL ? 'خريطة' : 'Maps'}</span>
@@ -415,7 +415,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                                             {isRTL ? place.name : (place.englishName || place.name)}
                                                         </Link>
                                                         {place.isClaimed && (
-                                                            <BadgeCheck className="w-4 h-4 text-blue-600 shrink-0" aria-hidden="true" />
+                                                            <BadgeCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
                                                         )}
                                                     </h3>
                                                     {(isRTL ? place.englishName : (place.englishName && place.englishName !== place.name ? place.name : null)) && (
@@ -467,7 +467,7 @@ export default async function LibyaBlogArticlePage({ params, searchParams }) {
                                                     target="_blank"
                                                     rel="noopener noreferrer"
                                                     aria-label={isRTL ? 'الاتجاهات' : 'Directions'}
-                                                    className="p-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 transition-colors"
+                                                    className="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors"
                                                 >
                                                     <NavigationIcon className="w-3.5 h-3.5" aria-hidden="true" />
                                                 </a>

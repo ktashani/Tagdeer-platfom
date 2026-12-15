@@ -172,10 +172,10 @@ export default function AddBusinessRoute() {
 
             <div className="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
                 <div className="text-center mb-8">
-                    <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
-                        <Globe className="h-8 w-8 text-blue-700" aria-hidden="true" />
+                    <div className="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                        <Globe className="h-8 w-8 text-emerald-700" aria-hidden="true" />
                     </div>
-                    <h1 className="text-3xl font-bold text-blue-900 mb-2">{t('add_page_title')}</h1>
+                    <h1 className="text-3xl font-bold text-emerald-900 mb-2">{t('add_page_title')}</h1>
                     <p className="text-slate-500 text-sm max-w-md mx-auto">
                         {isAr
                             ? 'أضف نشاطًا تجاريًا أو مؤسسة للدليل المجتمعي ليتمكن الآخرون من مشاركة تقديرهم'
@@ -185,9 +185,9 @@ export default function AddBusinessRoute() {
 
                 <div className="space-y-5 max-w-lg mx-auto">
                     {/* Duplicate Check Reminder */}
-                    <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 flex items-start gap-2.5">
-                        <Search className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" aria-hidden="true" />
-                        <p className="text-xs text-blue-700 leading-relaxed">
+                    <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3 flex items-start gap-2.5">
+                        <Search className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                        <p className="text-xs text-emerald-700 leading-relaxed">
                             {isAr
                                 ? 'يرجى التأكد من عدم وجود النشاط مسبقًا قبل الإضافة (بالعربية أو الإنجليزية). اكتب الاسم أدناه وسنبحث لك تلقائيًا.'
                                 : "Please check if the business already exists before adding it (in Arabic or English). Type the name below and we'll search automatically."}
@@ -210,11 +210,11 @@ export default function AddBusinessRoute() {
                                 className={`w-full px-12 py-4 rounded-xl border outline-none bg-slate-50 focus:ring-2 transition-all text-base ${
                                     !liveValidation.valid
                                         ? 'border-rose-400 focus:ring-rose-400 focus:border-rose-500'
-                                        : 'border-slate-300 focus:ring-blue-500 focus:border-blue-500'
+                                        : 'border-slate-300 focus:ring-emerald-500 focus:border-emerald-500'
                                 }`}
                             />
                             {isSearching && (
-                                <Loader2 className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} w-5 h-5 text-blue-500 animate-spin`} aria-hidden="true" />
+                                <Loader2 className={`absolute top-4 ${isRTL ? 'left-4' : 'right-4'} w-5 h-5 text-emerald-600 animate-spin`} aria-hidden="true" />
                             )}
                         </div>
                         {!liveValidation.valid ? (
@@ -255,7 +255,7 @@ export default function AddBusinessRoute() {
                                                     </div>
                                                     <Link
                                                         href={targetHref}
-                                                        className="text-xs text-blue-600 hover:underline font-semibold px-3 py-1.5 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                                                        className="text-xs text-emerald-700 hover:underline font-semibold px-3 py-1.5 bg-emerald-50 rounded-lg hover:bg-emerald-100 transition-colors"
                                                     >
                                                         {isAr ? 'عرض' : 'View'}
                                                     </Link>
@@ -283,7 +283,7 @@ export default function AddBusinessRoute() {
                                 id="business-region-select"
                                 value={newBizRegion}
                                 onChange={(e) => setNewBizRegion(e.target.value)}
-                                className="w-full px-4 py-4 rounded-xl border border-slate-300 bg-white appearance-none focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                                className="w-full px-4 py-4 rounded-xl border border-slate-300 bg-white appearance-none focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
                             >
                                 {regions.map((r) => {
                                     const val = typeof r === 'string' ? r : r.name;
@@ -299,7 +299,7 @@ export default function AddBusinessRoute() {
                                 id="business-category-select"
                                 value={newBizCategory}
                                 onChange={(e) => setNewBizCategory(e.target.value)}
-                                className="w-full px-4 py-4 rounded-xl border border-slate-300 bg-white appearance-none focus:ring-2 focus:ring-blue-500 outline-none text-sm"
+                                className="w-full px-4 py-4 rounded-xl border border-slate-300 bg-white appearance-none focus:ring-2 focus:ring-emerald-500 outline-none text-sm"
                             >
                                 {categories.map((c) => {
                                     const val = typeof c === 'string' ? c : c.name;
@@ -322,7 +322,7 @@ export default function AddBusinessRoute() {
                             value={newBizNeighborhood}
                             onChange={(e) => setNewBizNeighborhood(e.target.value)}
                             placeholder={isAr ? 'مثال: حي الأندلس، بن عاشور، شارع الزاوية، فينيسيا...' : 'e.g., Hay Al-Andalus, Ben Ashour, Venezia Street...'}
-                            className="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none text-sm transition-colors"
+                            className="w-full px-4 py-3.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 outline-none text-sm transition-colors"
                         />
                     </div>
 
@@ -332,18 +332,18 @@ export default function AddBusinessRoute() {
                             type="checkbox"
                             checked={agreedToTerms}
                             onChange={(e) => setAgreedToTerms(e.target.checked)}
-                            className="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                            className="mt-0.5 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500 shrink-0"
                         />
                         <span className="leading-relaxed">
                             {isAr ? (
                                 <>
                                     أقرّ بأنني أضيف <strong className="text-slate-800">نشاطاً تجارياً أو مؤسسة (وليس شخصاً طبيعياً)</strong>، وأتفهم أنني أنشئ قائمة مجتمعية لا تمنحني ملكية، وأن <strong className="text-rose-700">لمنصة تقدير الحق الكامل في إزالة أي سجل يخص أشخاصاً طبيعيين فور الإبلاغ عنه</strong>. أوافق على{' '}
-                                    <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">شروط الاستخدام</Link>.
+                                    <Link href="/terms" className="text-emerald-700 hover:underline font-semibold" target="_blank">شروط الاستخدام</Link>.
                                 </>
                             ) : (
                                 <>
                                     I confirm that I am listing a <strong className="text-slate-800">commercial business or institution (not a real person)</strong>, understand this is a community listing without ownership rights, and acknowledge that <strong className="text-rose-700">Tagdeer reserves the full right to remove any person-based record upon reporting</strong>. I agree to the{' '}
-                                    <Link href="/terms" className="text-blue-600 hover:underline font-semibold" target="_blank">Terms of Use</Link>.
+                                    <Link href="/terms" className="text-emerald-700 hover:underline font-semibold" target="_blank">Terms of Use</Link>.
                                 </>
                             )}
                         </span>
@@ -366,7 +366,7 @@ export default function AddBusinessRoute() {
                         disabled={isSubmitting || !agreedToTerms || !newBizInput.trim() || !liveValidation.valid}
                         className={`w-full py-4 rounded-xl font-bold text-base transition-all flex items-center justify-center gap-2 ${
                             agreedToTerms && newBizInput.trim() && liveValidation.valid
-                                ? 'bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-500/20 active:scale-[0.98]'
+                                ? 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-lg shadow-emerald-500/20 active:scale-[0.98]'
                                 : 'bg-slate-300 text-slate-500 cursor-not-allowed'
                         }`}
                     >

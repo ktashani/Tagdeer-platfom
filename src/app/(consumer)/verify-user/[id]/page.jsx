@@ -188,7 +188,7 @@ export default function VerifyUserPage() {
                             ? 'يمكن لفريق النشاط التجاري فقط فتح هذه البطاقة. سجّل الدخول بحساب التاجر أو امسحها من لوحة التاجر.'
                             : 'Only a business team can open this pass. Sign in with your business account, or scan it from your merchant dashboard.'}
                     </p>
-                    <Link href="/discover" className="inline-flex items-center gap-2 bg-blue-700 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-800 transition-colors">
+                    <Link href="/discover" className="inline-flex items-center gap-2 bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-800 transition-colors">
                         {isAr ? 'العودة للاستكشاف' : 'Back to Discover'}
                     </Link>
                 </div>
@@ -222,7 +222,7 @@ export default function VerifyUserPage() {
         return (
             <div className="flex justify-center items-center min-h-[70vh]">
                 <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+                    <Loader2 className="w-10 h-10 text-emerald-700 animate-spin" />
                     <p className="text-slate-500 font-medium">{lang === 'ar' ? 'جارِ التحميل...' : 'Loading...'}</p>
                 </div>
             </div>
@@ -250,7 +250,7 @@ export default function VerifyUserPage() {
                                     ? 'يبدو أن هذا الرابط غير صالح أو أن المستخدم لم يعد موجوداً.'
                                     : 'This link appears to be invalid or the user no longer exists.')}
                     </p>
-                    <Link href="/discover" className="inline-flex items-center gap-2 bg-blue-700 text-white px-6 py-3 rounded-xl font-bold hover:bg-blue-800 transition-colors">
+                    <Link href="/discover" className="inline-flex items-center gap-2 bg-emerald-700 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-800 transition-colors">
                         {lang === 'ar' ? 'العودة للاستكشاف' : 'Back to Discover'}
                     </Link>
                 </div>
@@ -479,7 +479,7 @@ export default function VerifyUserPage() {
 
             {/* Powered by Tagdeer */}
             <div className="text-center mt-8">
-                <Link href="/" className="text-sm text-slate-400 hover:text-blue-600 font-medium transition-colors">
+                <Link href="/" className="text-sm text-slate-400 hover:text-emerald-700 font-medium transition-colors">
                     {lang === 'ar' ? 'مدعوم من تقدير 🦌' : 'Powered by Tagdeer 🦌'}
                 </Link>
             </div>

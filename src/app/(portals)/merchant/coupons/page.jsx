@@ -202,7 +202,7 @@ export default function CouponCommandCenter() {
     const getRuleIcon = (rule) => {
         switch (rule) {
             case 'PUBLIC_POOL': return <Sparkles className="w-4 h-4 text-indigo-500" />;
-            case 'VIP_SCAN': return <QrCode className="w-4 h-4 text-blue-500" />;
+            case 'VIP_SCAN': return <QrCode className="w-4 h-4 text-emerald-600" />;
             case 'RESOLUTION_ONLY': return <MessageCircle className="w-4 h-4 text-emerald-500" />;
             default: return <Gift className="w-4 h-4" />;
         }
@@ -523,7 +523,7 @@ export default function CouponCommandCenter() {
                 {/* Header Setup */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4" dir={isRTL ? 'rtl' : 'ltr'}>
                     <div>
-                        <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                        <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
                             {isRTL ? 'حملات وكوبونات الولاء' : 'Loyalty Campaigns & Coupons'}
                         </h1>
                         <p className="text-slate-500 mt-1">
@@ -604,9 +604,9 @@ export default function CouponCommandCenter() {
                                             <div className="space-y-3">
                                                 <Label className="text-base font-semibold">2. Offer Details</Label>
                                                 <div className="grid grid-cols-3 gap-3">
-                                                    <div onClick={() => setNewCoupon({ ...newCoupon, offerType: 'percentage' })} className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'percentage' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' : 'border-slate-200 dark:border-slate-800'}`}>% Discount</div>
-                                                    <div onClick={() => setNewCoupon({ ...newCoupon, offerType: 'fixed' })} className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'fixed' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' : 'border-slate-200 dark:border-slate-800'}`}>Fixed Amount</div>
-                                                    <div onClick={() => setNewCoupon({ ...newCoupon, offerType: 'free_item' })} className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'free_item' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' : 'border-slate-200 dark:border-slate-800'}`}>Free Item</div>
+                                                    <div onClick={() => setNewCoupon({ ...newCoupon, offerType: 'percentage' })} className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'percentage' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-800'}`}>% Discount</div>
+                                                    <div onClick={() => setNewCoupon({ ...newCoupon, offerType: 'fixed' })} className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'fixed' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-800'}`}>Fixed Amount</div>
+                                                    <div onClick={() => setNewCoupon({ ...newCoupon, offerType: 'free_item' })} className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'free_item' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-800'}`}>Free Item</div>
                                                 </div>
                                             </div>
 
@@ -645,7 +645,7 @@ export default function CouponCommandCenter() {
                         {/* Create Coupon Modal */}
                         <Dialog open={isCreateOpen} onOpenChange={openForm(setIsCreateOpen)}>
                             <DialogTrigger asChild>
-                                <Button className="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 shadow-md">
+                                <Button className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 shadow-md">
                                     <Plus className="w-5 h-5 mr-2" />
                                     Create Campaign
                                 </Button>
@@ -696,19 +696,19 @@ export default function CouponCommandCenter() {
                                         <div className="grid grid-cols-3 gap-3">
                                             <div
                                                 onClick={() => setNewCoupon({ ...newCoupon, offerType: 'percentage' })}
-                                                className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'percentage' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' : 'border-slate-200 dark:border-slate-800'}`}
+                                                className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'percentage' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-800'}`}
                                             >
                                                 % Discount
                                             </div>
                                             <div
                                                 onClick={() => setNewCoupon({ ...newCoupon, offerType: 'fixed' })}
-                                                className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'fixed' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' : 'border-slate-200 dark:border-slate-800'}`}
+                                                className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'fixed' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-800'}`}
                                             >
                                                 Fixed Amount
                                             </div>
                                             <div
                                                 onClick={() => setNewCoupon({ ...newCoupon, offerType: 'free_item' })}
-                                                className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'free_item' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' : 'border-slate-200 dark:border-slate-800'}`}
+                                                className={`p-3 text-center rounded-lg border-2 cursor-pointer transition-all ${newCoupon.offerType === 'free_item' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400' : 'border-slate-200 dark:border-slate-800'}`}
                                             >
                                                 Free Item
                                             </div>
@@ -795,9 +795,9 @@ export default function CouponCommandCenter() {
                                             {allowedRules.includes('VIP_SCAN') && <div
                                                 data-testid="channel-option-VIP_SCAN"
                                                 onClick={() => setNewCoupon({ ...newCoupon, distributionRule: 'VIP_SCAN' })}
-                                                className={`flex gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'VIP_SCAN' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-blue-300'}`}
+                                                className={`flex gap-4 p-4 rounded-xl border-2 cursor-pointer transition-all ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'VIP_SCAN' ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-200 dark:border-slate-800 hover:border-emerald-300'}`}
                                             >
-                                                <div className={`p-2 rounded-full shrink-0 ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'VIP_SCAN' ? 'bg-blue-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
+                                                <div className={`p-2 rounded-full shrink-0 ${ruleWithinFamily(newCoupon.distributionRule, activeTab) === 'VIP_SCAN' ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
                                                     <QrCode className="w-6 h-6" />
                                                 </div>
                                                 <div>
@@ -890,7 +890,7 @@ export default function CouponCommandCenter() {
 
                             <div className="p-6 pb-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
                                 <div className="w-12 h-12 bg-white dark:bg-slate-950 rounded-xl shadow-sm border border-slate-200 dark:border-slate-800 flex items-center justify-center mb-4">
-                                    <Gift className="w-6 h-6 text-blue-600" />
+                                    <Gift className="w-6 h-6 text-emerald-700" />
                                 </div>
                                 <h3 className="text-xl font-bold text-slate-800 dark:text-white mb-1">
                                     {formatOfferTitle(campaign)}
@@ -917,7 +917,7 @@ export default function CouponCommandCenter() {
                                         <div
                                             className={`h-full rounded-full transition-all ${campaign.status === 'exhausted' ? 'bg-red-500' :
                                                 campaign.rule === 'PUBLIC_POOL' ? 'bg-indigo-500' :
-                                                    campaign.rule === 'VIP_SCAN' ? 'bg-blue-500' : 'bg-emerald-500'
+                                                    campaign.rule === 'VIP_SCAN' ? 'bg-emerald-500' : 'bg-emerald-500'
                                                 }`}
                                             style={{ width: `${(campaign.claimed / campaign.total) * 100}%` }}
                                         />
@@ -935,7 +935,7 @@ export default function CouponCommandCenter() {
                                 </div>
 
                                 <div className="grid grid-cols-3 border-t border-slate-100 dark:border-slate-800">
-                                    <button onClick={() => { setEditingCampaign({ ...campaign, originalRule: campaign.rule }); setIsEditOpen(true); }} className="flex items-center justify-center py-3 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors border-r border-slate-100 dark:border-slate-800">
+                                    <button onClick={() => { setEditingCampaign({ ...campaign, originalRule: campaign.rule }); setIsEditOpen(true); }} className="flex items-center justify-center py-3 text-sm font-medium text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors border-r border-slate-100 dark:border-slate-800">
                                         <Edit className="w-4 h-4 mr-2" /> Edit
                                     </button>
                                     <button onClick={() => toggleStatus(campaign.id, campaign.status)} disabled={campaign.status === 'exhausted' || campaign.status === 'expired' || campaign.status === 'archived'} className="flex items-center justify-center py-3 text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors border-r border-slate-100 dark:border-slate-800 disabled:opacity-50">
@@ -962,7 +962,7 @@ export default function CouponCommandCenter() {
                     {/* Empty State Card */}
                     <button
                         onClick={() => openForm(setIsCreateOpen)(true)}
-                        className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl flex flex-col items-center justify-center text-slate-500 hover:text-blue-600 hover:border-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 transition-all min-h-[300px]"
+                        className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl flex flex-col items-center justify-center text-slate-500 hover:text-emerald-700 hover:border-emerald-400 hover:bg-emerald-50/50 dark:hover:bg-emerald-900/20 transition-all min-h-[300px]"
                     >
                         <div className="w-14 h-14 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-4 text-inherit">
                             <Plus className="w-6 h-6" />

@@ -387,7 +387,7 @@ export default function UsersPage() {
     const getRoleBadge = (role) => {
         switch (role) {
             case 'merchant':
-                return <span className="bg-blue-500/10 text-blue-400 text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider font-bold border border-blue-500/20">Merchant</span>
+                return <span className="bg-emerald-500/10 text-emerald-500 text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider font-bold border border-emerald-500/20">Merchant</span>
             case 'super_admin':
                 return <span className="bg-rose-500/10 text-rose-400 text-[10px] px-1.5 py-0.5 rounded uppercase tracking-wider font-bold border border-rose-500/20">Super Admin</span>
             case 'admin':
@@ -419,7 +419,7 @@ export default function UsersPage() {
             case 'restricted':
                 return <span className="bg-amber-500/10 text-amber-400 text-[10px] px-1.5 py-0.5 rounded font-bold">Restricted</span>
             case 'pending_review':
-                return <span className="bg-blue-500/10 text-blue-400 text-[10px] px-1.5 py-0.5 rounded font-bold">Pending Review</span>
+                return <span className="bg-emerald-500/10 text-emerald-500 text-[10px] px-1.5 py-0.5 rounded font-bold">Pending Review</span>
             default:
                 return <span className="bg-emerald-500/10 text-emerald-400 text-[10px] px-1.5 py-0.5 rounded font-bold">Published</span>
         }
@@ -496,8 +496,8 @@ export default function UsersPage() {
                 <button
                     onClick={() => { setActiveTab('merchants'); setSelectedUser(null) }}
                     className={`hidden md:flex px-4 py-2 rounded-lg text-sm font-medium transition-colors items-center gap-2 ${activeTab === 'merchants'
-                        ? 'bg-blue-500/10 text-blue-400 shadow-sm border border-blue-500/30'
-                        : 'bg-slate-800/50 text-slate-400 hover:text-blue-300 border border-slate-700/50'}`}
+                        ? 'bg-emerald-500/10 text-emerald-500 shadow-sm border border-emerald-500/30'
+                        : 'bg-slate-800/50 text-slate-400 hover:text-emerald-300 border border-slate-700/50'}`}
                 >
                     <Store className="w-4 h-4" /> Merchants
                     <span className="text-[10px] bg-slate-600/50 px-1.5 py-0.5 rounded-full">{stats.merchants}</span>
@@ -619,7 +619,7 @@ export default function UsersPage() {
                         <div className="p-4 md:p-6 border-b border-slate-700/50 bg-slate-800 shrink-0">
                             <div className="flex justify-between items-start gap-2">
                                 <div className="flex gap-3 md:gap-4 items-center min-w-0">
-                                    <div className={`h-12 w-12 md:h-16 md:w-16 rounded-full border-2 flex items-center justify-center text-lg md:text-xl font-bold text-white shadow-inner shrink-0 ${selectedUser.role === 'merchant' ? 'bg-blue-900/50 border-blue-500/50' : 'bg-slate-700 border-slate-600'}`}>
+                                    <div className={`h-12 w-12 md:h-16 md:w-16 rounded-full border-2 flex items-center justify-center text-lg md:text-xl font-bold text-white shadow-inner shrink-0 ${selectedUser.role === 'merchant' ? 'bg-emerald-900/50 border-emerald-500/50' : 'bg-slate-700 border-slate-600'}`}>
                                         {selectedUser.name.charAt(0)}
                                     </div>
                                     <div className="min-w-0">
@@ -833,7 +833,7 @@ export default function UsersPage() {
                             {selectedUser.role === 'merchant' && (
                                 <div className="mb-8">
                                     <h3 className="font-semibold text-white mb-4 border-b border-slate-700 pb-2 flex items-center gap-2">
-                                        <Store className="w-4 h-4 text-blue-400" /> Claimed Businesses
+                                        <Store className="w-4 h-4 text-emerald-500" /> Claimed Businesses
                                     </h3>
                                     {isLoadingBusinesses ? (
                                         <div className="py-4 flex justify-center text-slate-400">
@@ -926,7 +926,7 @@ export default function UsersPage() {
                                                                 log.interaction_type === 'complain' ? 'Complaint' : log.interaction_type}
                                                     </span>
                                                     <div className="flex items-center gap-2">
-                                                        <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${log.source === 'interaction' ? 'bg-blue-500/10 text-blue-400' : 'bg-slate-600/30 text-slate-400'}`}>
+                                                        <span className={`text-[9px] px-1.5 py-0.5 rounded font-medium ${log.source === 'interaction' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-slate-600/30 text-slate-400'}`}>
                                                             {log.source === 'interaction' ? 'Interaction' : 'Log'}
                                                         </span>
                                                         <span className="text-xs text-slate-500">

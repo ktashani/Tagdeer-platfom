@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabaseClient';
 
 const ROLES = [
     { value: 'consumer', label: 'Consumer', color: 'bg-slate-100 text-slate-700' },
-    { value: 'merchant', label: 'Merchant', color: 'bg-blue-100 text-blue-700' },
+    { value: 'merchant', label: 'Merchant', color: 'bg-emerald-100 text-emerald-700' },
     { value: 'admin', label: 'Admin', color: 'bg-purple-100 text-purple-700' },
     { value: 'super_admin', label: 'Super Admin', color: 'bg-red-100 text-red-700' },
     { value: 'support_agent', label: 'Support', color: 'bg-teal-100 text-teal-700' },
@@ -94,7 +94,7 @@ export default function UserManagement() {
                         value={search}
                         onChange={(e) => { setSearch(e.target.value); setPage(0); }}
                         placeholder="Search name, phone, email..."
-                        className="flex-1 sm:w-64 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-blue-500"
+                        className="flex-1 sm:w-64 px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm outline-none focus:ring-2 focus:ring-emerald-500"
                     />
                     <select
                         value={roleFilter}
@@ -112,7 +112,7 @@ export default function UserManagement() {
             {/* Loading */}
             {loading && (
                 <div className="flex justify-center py-8">
-                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-blue-600 border-t-transparent" />
+                    <div className="animate-spin rounded-full h-6 w-6 border-2 border-emerald-600 border-t-transparent" />
                 </div>
             )}
 
@@ -151,7 +151,7 @@ export default function UserManagement() {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span className="font-bold text-blue-700">{user.gader || 0}</span>
+                                                <span className="font-bold text-emerald-700">{user.gader || 0}</span>
                                             </td>
                                             <td className="px-4 py-3">
                                                 {user.is_banned ? (

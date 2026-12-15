@@ -42,7 +42,7 @@ function LeaderCard({ business, type, lang, isRTL }) {
                     </div>
                 )}
                 <div className="min-w-0 flex-1">
-                    <h3 className="font-bold text-sm text-slate-800 truncate group-hover:text-blue-600 transition-colors">{business.name}</h3>
+                    <h3 className="font-bold text-sm text-slate-800 truncate group-hover:text-emerald-700 transition-colors">{business.name}</h3>
                     <div className="flex items-center gap-1 text-xs text-slate-400 truncate">
                         <MapPin className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span className="truncate">{location.fullLabel}</span>
@@ -71,7 +71,7 @@ function LeaderCard({ business, type, lang, isRTL }) {
             )}
 
             {/* CTA */}
-            <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-blue-600 group-hover:text-blue-700">
+            <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-semibold text-emerald-700 group-hover:text-emerald-700">
                 {hasStorefront && <Store className="w-3.5 h-3.5" />}
                 {hasStorefront
                     ? (lang === 'ar' ? 'زيارة صفحة النشاط' : 'Visit Storefront')

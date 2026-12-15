@@ -186,7 +186,7 @@ function LogEntryCard({ log, user, supabase, showToast, isRTL, theme, t, lang })
                 <div className="flex-1 min-w-0">
                     <p className="font-bold text-slate-900 dark:text-white text-sm truncate flex items-center gap-1">
                         {authorName}
-                        {isVerifiedAuthor && <BadgeCheck className="w-3.5 h-3.5 text-blue-500 shrink-0" />}
+                        {isVerifiedAuthor && <BadgeCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
                     </p>
                     <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">
                         {new Date(log.created_at).toLocaleDateString(isRTL ? 'ar-LY' : 'en-US', { month: 'short', day: 'numeric' })}

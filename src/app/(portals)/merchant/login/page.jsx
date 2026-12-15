@@ -47,23 +47,23 @@ export default function MerchantLogin() {
                 required
                 checked={termsAccepted}
                 onChange={(e) => setTermsAccepted(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 shrink-0"
+                className="mt-0.5 w-4 h-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-500 shrink-0"
             />
             <span className="leading-relaxed">
                 {lang === 'ar' ? (
                     <>
                         أقرّ بالموافقة على{' '}
-                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">شروط الاستخدام</a>
+                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline font-bold">شروط الاستخدام</a>
                         {' '}و{' '}
-                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">سياسة الخصوصية</a>
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline font-bold">سياسة الخصوصية</a>
                         {' '}لإتمام التسجيل. <span className="text-red-500 font-bold">*</span>
                     </>
                 ) : (
                     <>
                         I agree to Tagdeer&apos;s{' '}
-                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">Terms of Service</a>
+                        <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline font-bold">Terms of Service</a>
                         {' '}and{' '}
-                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-bold">Privacy Policy</a>
+                        <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-emerald-700 hover:underline font-bold">Privacy Policy</a>
                         {' '}to finalize signup. <span className="text-red-500 font-bold">*</span>
                     </>
                 )}
@@ -321,7 +321,7 @@ export default function MerchantLogin() {
         return (
             <div className="min-h-screen flex items-center justify-center bg-[#F8F9FB]">
                 <div className="text-center">
-                    <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-3" />
+                    <Loader2 className="w-8 h-8 animate-spin text-emerald-700 mx-auto mb-3" />
                     <p className="text-slate-500 text-sm">{L('جارٍ الانتقال إلى لوحة التحكم...', 'Redirecting to dashboard...')}</p>
                 </div>
             </div>
@@ -383,7 +383,7 @@ export default function MerchantLogin() {
         <div className="min-h-screen flex items-center justify-center bg-[#F8F9FB] p-4">
             <div className="w-full max-w-md">
                 <div className="text-center mb-8">
-                    <div className="inline-flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-full text-sm font-semibold mb-6 shadow-lg">
+                    <div className="inline-flex items-center gap-2 bg-emerald-600 text-white px-4 py-2 rounded-full text-sm font-semibold mb-6 shadow-lg">
                         <Lock className="w-4 h-4" aria-hidden="true" />
                         {L('بوابة التجار', 'Merchant Portal')}
                     </div>
@@ -417,7 +417,7 @@ export default function MerchantLogin() {
                                 {renderConsentCheckbox('merchant-tos-email')}
                                 <Button
                                     type="submit"
-                                    className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl"
+                                    className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl"
                                     disabled={isCheckingPassword || !email || !termsAccepted}
                                 >
                                     {isCheckingPassword ? (
@@ -493,7 +493,7 @@ export default function MerchantLogin() {
                                         <button
                                             type="button"
                                             onClick={() => { setStep('email'); setPassword(''); }}
-                                            className="text-xs text-blue-600 hover:text-blue-700 font-semibold"
+                                            className="text-xs text-emerald-700 hover:text-emerald-700 font-semibold"
                                         >
                                             {L('تغيير', 'Change')}
                                         </button>
@@ -528,7 +528,7 @@ export default function MerchantLogin() {
                                     {renderConsentCheckbox('merchant-tos-password')}
                                     <Button
                                         type="submit"
-                                        className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl"
+                                        className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl"
                                         disabled={isLoading || !password || !termsAccepted}
                                     >
                                         {isLoading ? (
@@ -551,7 +551,7 @@ export default function MerchantLogin() {
                                     type="button"
                                     onClick={handleSendCode}
                                     disabled={isLoading}
-                                    className="w-full h-12 border-2 border-slate-200 hover:border-blue-300 hover:bg-blue-50 text-slate-700 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2"
+                                    className="w-full h-12 border-2 border-slate-200 hover:border-emerald-300 hover:bg-emerald-50 text-slate-700 font-semibold text-sm rounded-xl transition-all flex items-center justify-center gap-2"
                                 >
                                     {isLoading ? (
                                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -610,7 +610,7 @@ export default function MerchantLogin() {
 
                                 <Button
                                     type="submit"
-                                    className="w-full h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold text-base rounded-xl"
+                                    className="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base rounded-xl"
                                     disabled={isLoading || otp.join('').length < 6 || !termsAccepted}
                                 >
                                     {isLoading ? (
@@ -625,7 +625,7 @@ export default function MerchantLogin() {
                                         type="button"
                                         onClick={handleSendCode}
                                         disabled={isLoading}
-                                        className="text-sm text-blue-600 hover:text-blue-700 font-semibold"
+                                        className="text-sm text-emerald-700 hover:text-emerald-700 font-semibold"
                                     >
                                         {L('إعادة إرسال الرمز', 'Resend code')}
                                     </button>
@@ -662,14 +662,14 @@ export default function MerchantLogin() {
                 <div className="text-center mt-6 space-y-3">
                     <p className="text-xs text-slate-500">
                         {lang === 'ar' 
-                            ? <>بتسجيل الدخول، فإنك توافق على <a href="/terms" target="_blank" className="text-blue-600 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" className="text-blue-600 hover:underline font-semibold">سياسة الخصوصية</a>.</>
-                            : <>By signing in, you agree to Tagdeer's <a href="/terms" target="_blank" className="text-blue-600 hover:underline font-semibold">Terms of Service</a> and <a href="/privacy" target="_blank" className="text-blue-600 hover:underline font-semibold">Privacy Policy</a>.</>
+                            ? <>بتسجيل الدخول، فإنك توافق على <a href="/terms" target="_blank" className="text-emerald-700 hover:underline font-semibold">شروط الاستخدام</a> و <a href="/privacy" target="_blank" className="text-emerald-700 hover:underline font-semibold">سياسة الخصوصية</a>.</>
+                            : <>By signing in, you agree to Tagdeer's <a href="/terms" target="_blank" className="text-emerald-700 hover:underline font-semibold">Terms of Service</a> and <a href="/privacy" target="_blank" className="text-emerald-700 hover:underline font-semibold">Privacy Policy</a>.</>
                         }
                     </p>
                     {step === 'email' && (
                         <p className="text-sm text-slate-500">
                             {L('لست تاجراً؟', 'Not a merchant?')}{' '}
-                            <a href="/" className="text-blue-600 hover:text-blue-700 font-semibold">
+                            <a href="/" className="text-emerald-700 hover:text-emerald-700 font-semibold">
                                 {L('انتقل إلى منصة المستخدمين', 'Go to Consumer Platform')}
                             </a>
                         </p>
