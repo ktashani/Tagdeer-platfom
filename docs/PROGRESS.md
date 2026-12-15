@@ -114,6 +114,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
+- **2026-12-15 (stale page guard) · Claude (Tagdeer channel thread, UI/UX task):** installed app on iPhone showed an old, unstyled home page after a release (old stylesheet gone). Added `src/lib/staleCssGuard.js` (inline script in root layout, reload once when the `--tg-css-ok` marker from `globals.css` is missing; skips offline, no loop) + tests. Release note `docs/releases/2026-12-15-stale-page-guard.md`. Branch `claude/pwa-stale-page-guard`.
 - **2026-12-15 (Production Release PR #59: W2 + G1 + G2 + U2) · Antigravity (`5694cc32`):**
   - On owner's go-ahead: rehearsed (rolled back: `opening_rows = 3`, `mismatches = 0`) then applied `20261219000100_g1_gader_ledger.sql` to Production (`fhxbildxtfmbcwggvxtk`), verified **39/39 post-deploy checks OK** and **0 advisor ERRORs**.
   - Merged Release PR #59 (`Staging` → `main`, `f6dcaa7`) shipping W2 (Admin & Merchant Mobile PWA), G1 (Gader ledger + caps), G2 (Terms v1.3 + My coupons naming), and U2 (fast home page).

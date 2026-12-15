@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    /* Marker read by src/lib/staleCssGuard.js to tell that this stylesheet loaded. */
+    --tg-css-ok: 1;
     --background: 210 40% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
