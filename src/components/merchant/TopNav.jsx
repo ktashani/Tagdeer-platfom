@@ -135,7 +135,7 @@ export default function TopNav() {
     ];
 
     return (
-        <nav className="bg-[#1A1C23] border-b border-[#2C2E3E] text-slate-300 p-2 lg:px-6 flex justify-between items-center sticky top-0 z-50">
+        <nav className="bg-[#1A1C23] border-b border-[#2C2E3E] text-slate-300 px-2 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] lg:px-6 flex justify-between items-center sticky top-0 z-50">
             {/* Logo area */}
             <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-xl leading-none">

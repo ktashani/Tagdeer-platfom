@@ -92,7 +92,7 @@ export function Navigation({
 
   return (
     <>
-    <header className="bg-white shadow-md sticky top-0 z-50">
+    <header className="bg-white shadow-md sticky top-0 z-50 pt-[env(safe-area-inset-top,0px)]">
       <nav aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary Navigation'} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 sm:h-20">
           <Link
@@ -204,7 +204,7 @@ export function Navigation({
       {isMobileMenuOpen && (
         <div
           id="mobile-primary-menu"
-          className="md:hidden bg-white border-t border-slate-100 px-3 pt-2 pb-5 space-y-1 shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto"
+          className="md:hidden bg-white border-t border-slate-100 px-3 pt-2 pb-5 space-y-1 shadow-lg max-h-[calc(100dvh-4rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] overflow-y-auto"
         >
           <ul className="space-y-1 list-none m-0 p-0">
             {navItems.map(item => {

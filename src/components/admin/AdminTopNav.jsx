@@ -54,7 +54,7 @@ export default function AdminTopNav() {
 
     return (
         <>
-            <nav className="border-b border-slate-800 bg-slate-950/95 backdrop-blur-md px-3 md:px-6 py-2.5 flex justify-between items-center gap-3 sticky top-0 z-50">
+            <nav className="border-b border-slate-800 bg-slate-950/95 backdrop-blur-md px-3 md:px-6 pt-[calc(0.625rem+env(safe-area-inset-top,0px))] pb-2.5 flex justify-between items-center gap-3 sticky top-0 z-50">
                 <div className="flex items-center gap-2.5 md:gap-6 min-w-0 flex-1">
                     {/* Hamburger Menu Button (Mobile & Tablet) */}
                     <button
@@ -164,7 +164,7 @@ export default function AdminTopNav() {
                         role="dialog"
                         aria-modal="true"
                         aria-label="Admin menu"
-                        className="xl:hidden fixed top-0 start-0 w-72 max-w-[85vw] h-full bg-slate-950 border-e border-slate-800 z-50 animate-in slide-in-from-left duration-200 flex flex-col"
+                        className="xl:hidden fixed top-0 start-0 w-72 max-w-[85vw] h-full pt-[env(safe-area-inset-top,0px)] bg-slate-950 border-e border-slate-800 z-50 animate-in slide-in-from-left duration-200 flex flex-col"
                     >
                         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
                             <span className="font-bold text-lg text-emerald-400">
