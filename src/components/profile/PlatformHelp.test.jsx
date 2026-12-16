@@ -131,7 +131,7 @@ describe('PlatformHelp Component', () => {
 
         // Receipt checks info
         expect(screen.getByText('فحص الفواتير والرد على الزبائن')).toBeDefined();
-        expect(screen.getByText(/عند قيام زبون موثق بتقديم شكوى سلبية/)).toBeDefined();
+        expect(screen.getByText(/القاعدة نفسها تنطبق على المدح والشكوى/)).toBeDefined();
     });
 
     it('hides the tab switcher and shows only the Consumer Guide when role="consumer"', () => {
