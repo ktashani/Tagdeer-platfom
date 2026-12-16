@@ -173,6 +173,33 @@ describe('Coupon command center', () => {
         });
     });
 
+    it('creates a walk-in gift voucher on the Free plan, valid 60 days', async () => {
+        const rpc = vi.fn().mockResolvedValue({ data: { success: true }, error: null });
+        stableCtx.supabase.rpc = rpc;
+        queryMock = createQueryMock({ merchant_coupons: byChannel([]), subscriptions: null });
+        render(<CouponCommandCenter />);
+
+        fireEvent.click(await screen.findByRole('tab', { name: /Counter & disputes/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Create Campaign/ }));
+        await screen.findByTestId('mechanic-option-coupon');
+        expect(screen.queryByTestId('gift-voucher-toggle')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByText('Fixed Amount'));
+        fireEvent.change(screen.getByPlaceholderText('e.g. 15'), { target: { value: '50' } });
+        fireEvent.click(screen.getByTestId('gift-voucher-toggle'));
+        expect(screen.getByText('Gift voucher value (LYD)')).toBeInTheDocument();
+        expect(screen.getByLabelText(/valid/i, { selector: '#validity-days' })).toHaveValue(60);
+
+        fireEvent.click(screen.getByText('Launch Campaign'));
+        await waitFor(() => {
+            const insert = queryMock.calls('merchant_coupons').find(c => c[0] === 'insert');
+            expect(insert?.[1]?.[0]).toMatchObject({
+                mechanic: 'coupon', offer_type: 'fixed', discount_value: 50,
+                rules: { gift_voucher: true }, validity_days: 60, distribution_rule: 'VIP_SCAN',
+            });
+        });
+    });
+
     it('locks Pro mechanics on the Free plan and keeps pool programs to pool mechanics', async () => {
         queryMock = createQueryMock({ merchant_coupons: byChannel([]), subscriptions: null });
         render(<CouponCommandCenter />);

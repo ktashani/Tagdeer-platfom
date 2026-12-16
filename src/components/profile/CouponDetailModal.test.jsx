@@ -44,4 +44,14 @@ describe('CouponDetailModal', () => {
         render(<CouponDetailModal coupon={tagdeerCoupon} user={{ id: 'u1' }} lang="ar" onClose={() => {}} />);
         expect(screen.getByText('أظهر بطاقة القَدْر عند الكاشير')).toBeInTheDocument();
     });
+
+    it('shows a gift voucher with its one-visit terms, in Arabic too', () => {
+        const gift = { ...tagdeerCoupon, id: 'uc-3', merchant_coupons: { offer_type: 'fixed', discount_value: 50, rules: { gift_voucher: true }, businesses: { name: 'Cafe One' } } };
+        const { unmount } = render(<CouponDetailModal coupon={gift} user={{ id: 'u1' }} lang="en" onClose={() => {}} />);
+        expect(screen.getByText('50 LYD gift voucher')).toBeInTheDocument();
+        expect(screen.getByTestId('gift-voucher-terms')).toHaveTextContent('One visit only. No change or cash back.');
+        unmount();
+        render(<CouponDetailModal coupon={gift} user={{ id: 'u1' }} lang="ar" onClose={() => {}} />);
+        expect(screen.getByText('قسيمة هدية بقيمة 50 د.ل')).toBeInTheDocument();
+    });
 });
