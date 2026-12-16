@@ -67,6 +67,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 
 | L1e | Merchant studio templates by category (cafe, restaurant, salon, gym, shop, car wash, wedding hall, general) that fill the create form, grouped by goal, Pro programs shown locked on Free; cost line before launch | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-category-templates-l1e.md`. No database change. Merge after L1b (#94) and L1c (#95): their rules (first visit, hours, starter stamps) are only saved once those are in |
 
+| L1f | Loyalty push limits: one loyalty push a day, none 22:00 to 09:00 Libya time (held ones go out after 09:00), counter receipts never limited | **In review** | `claude/loyalty-notify-limits` | Toolkit phase 1. Migration `20270102000100` (gate trigger, `release_held_loyalty_pushes` cron every 10 min, redefines W1 `_push_on_notification`), admin setting `platform_config.loyalty_push_rules`. Release note `docs/releases/2026-12-15-loyalty-push-limits-l1f.md`. No edge-function change |
+
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
 ## 3. Active work (claims)
@@ -169,6 +171,8 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
   - `src/lib/programTemplates.js` holds the templates (from the toolkit doc's "Templates by category" table) and `campaignCostLine`. `ProgramTemplatePicker.jsx` sits at the top of the create form and only fills form fields; the usual plan, channel and rule checks still run.
   - Category comes from `businesses.category` via `resolveCategoryByDbName`, with keyword fallbacks (wedding hall, salon, gym, car wash) for names the SEO list doesn't know yet.
   - Templates use L1b and L1c rule keys (`first_visit_only`, `hours_*`, `starter_stamps`). On Staging today `buildRules` drops them, so merge #94 and #95 first.
+
+- **2026-12-15 (L1f loyalty push limits) · Claude (loyalty best-practice thread):** new BEFORE INSERT gate on `notifications` limits loyalty pushes to one a day and holds them at night; held ones are released by pg_cron every 10 min. W1's `_push_on_notification` is redefined (HTTP call moved to `_dispatch_push`). Admins tune `platform_config.loyalty_push_rules`. The DB text of `coupon_granted` still says "محفظة الكوبونات" (not changed here). Migration not applied anywhere yet.
 - **2026-12-15 (S3 any-language search) · Claude (search pages thread):**
   - Owner asked for the site to be searchable by people writing in Turkish or other languages, and chose "Any-language search".
   - New `src/lib/multilingualSearch.js`: normalizes Arabic letter variants, accents and Turkish letters; reads category words (by `seoTaxonomy` slug) and city spellings (Trablus, Bingazi, Misurata...) in 7 languages; matches names across scripts with a per-word consonant skeleton ("al aalam" finds "حلويات العالم"). Discover uses it and shows "Searching for: <category> · <city>" under the box.
