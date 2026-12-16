@@ -63,6 +63,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 
 | L1b | Loyalty phase 1: welcome offer (first visit only) and quiet-hours offer (Libya-time window) for walk-in promotions and Buy X get Y | **In review** (PR into Staging, 2026-12-15) | | `docs/releases/2026-12-15-welcome-quiet-hours-l1b.md`. Migration `20261230000100` tested locally only |
 
+| L1d | Rewards hub on /wallet: Near me (counter offers in your city, with their rules and whether you can use them now), My coupons (unchanged), My level (coupon and next-level Migdar bars, level table from Tier rules) | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-rewards-hub-l1d.md`. Migration `20270101000100` (read-only `get_offers_near_me`) tested locally only. Missions tab waits for phase 2 |
+
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
 ## 3. Active work (claims)
@@ -154,6 +156,11 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
   - Rules live in `merchant_coupons.rules`: `first_visit_only` (boolean) and `hours` `{from,to}` (0–23, end not included, may pass midnight). Checked in `apply_walk_in_offer`; validated in `_validate_program_mechanic` and `validateProgram`. Helpers in `src/lib/loyaltyMechanics.js` (`offerOpenNow`, `offerHoursLabel`, `buildTimingRules`).
   - "Returning" = an earlier scanned walk-in there or a redeemed coupon of that business (`_is_returning_customer`, service role only). Pool promotions can't take these rules, since only the counter checks them.
 
+- **2026-12-15 (L1d Rewards hub) · Claude (loyalty thread):**
+  - Owner said "Start building" phases 0 and 1 of the loyalty toolkit. This is the Rewards hub from phase 1.
+  - `/wallet` renders `RewardsHub` (tabs Near me / My coupons / My level). `WalletTab` is untouched so phase 0 (PR #90) merges cleanly.
+  - New `get_offers_near_me` (read only), `src/lib/rewardsHub.js`, `NearMeOffers.jsx`, `LevelTab.jsx`. Level numbers come from `platform_config` Tier rules keys, with the G3 defaults as fallback.
+  - The menu label stays "My coupons" / كوبوناتي (glossary guard); renaming it to "My rewards" / مكافآتي is the owner's call.
 - **2026-12-15 (S3 any-language search) · Claude (search pages thread):**
   - Owner asked for the site to be searchable by people writing in Turkish or other languages, and chose "Any-language search".
   - New `src/lib/multilingualSearch.js`: normalizes Arabic letter variants, accents and Turkish letters; reads category words (by `seoTaxonomy` slug) and city spellings (Trablus, Bingazi, Misurata...) in 7 languages; matches names across scripts with a per-word consonant skeleton ("al aalam" finds "حلويات العالم"). Discover uses it and shows "Searching for: <category> · <city>" under the box.

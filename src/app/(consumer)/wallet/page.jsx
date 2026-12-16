@@ -1,8 +1,8 @@
 "use client";
 
 import { useTagdeer } from "@/context/TagdeerContext";
-import { useEffect } from "react";
-import { WalletTab } from "@/components/profile/WalletTab";
+import { Suspense, useEffect } from "react";
+import RewardsHub from "@/components/profile/RewardsHub";
 import { Wallet } from "lucide-react";
 
 export default function WalletPage() {
@@ -40,7 +40,10 @@ export default function WalletPage() {
 
     return (
         <div className="container max-w-4xl mx-auto py-8 px-4">
-            <WalletTab />
+            {/* useSearchParams needs a Suspense boundary in the App Router. */}
+            <Suspense fallback={null}>
+                <RewardsHub />
+            </Suspense>
         </div>
     );
 }
