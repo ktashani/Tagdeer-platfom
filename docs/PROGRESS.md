@@ -71,6 +71,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 
 | L0 | Loyalty fixes (phase 0 of the loyalty toolkit): stamp cards for every member, profile milestones actually paid (`claim_profile_milestones`, ledger reason `milestone`), streaks removed, merchant dashboard counts real used coupons, live numbers for weekly pool coupons / coupon level / member-since | **In review** (PR into Staging) | `claude/loyalty-phase0` | Owner said "Start building" 2026-12-15. `docs/releases/2026-12-15-loyalty-fixes-l0.md`. Migration `20261229000100` tested locally only; no DB applied |
 
+| F1 | Business Follow: Follow button and bell on the business page, Places you follow in Near me, follower count for the merchant (count only), one push to followers when a walk-in promotion, Buy X get Y or stamp card goes live (counts toward the L1f daily limit) | **In review** (PR into Staging, 2026-12-16) | `claude/business-follow` | `docs/releases/2026-12-16-business-follow-f1.md`. Migration `20270104000100` tested locally only. `push-dispatch` needs a deploy for the routing change |
+
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
 ## 3. Active work (claims)
@@ -81,7 +83,6 @@ One row per agent/person currently working. Remove your row when you finish or s
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 | Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
-| Claude (loyalty best-practice thread) | F1 business Follow + push on publish | `claude/business-follow` | 2026-12-16 | `supabase/migrations/20270104000100_business_follow.sql`, `src/components/consumer/FollowButton.jsx`, `src/components/profile/FollowingList.jsx`, `src/app/(consumer)/b/[slug]/page.jsx`, `src/lib/pushRouting.js`, `supabase/functions/push-dispatch/routing.ts` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -108,6 +109,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-17 | 2026-12-13 | Confirmed fraud also takes back the Gader the account earned from Tagdeer and pool redemptions; reversing gives it back (answer to Q-05). |
 | D-18 | 2026-12-14 | Gader stays non-cash and non-transferable: never bought, sold, exchanged for money or moved between accounts. Build now: Gader ledger with caps (G1) and terms + naming (G2). |
 | D-19 | 2026-12-15 | Make tiers harder and worth more: Silver needs a verified phone, 14 days and 5 places; VIP at 30,000 Gader; higher tiers get higher caps, more pool coupons a week and a first look. All tier rules are admin settings. |
+| D-20 | 2026-12-16 | Members can follow a business and get told when it publishes a counter offer (owner: "So are we adding business follow? For followers to receive promotions when published?", then "Construct the whole thing"). Opt-in by the member, so it is not the "my customers" audience D-01 rules out; pool coupons still never go to followers. |
 
 ## 5. Open questions for the owner
 
@@ -135,6 +137,8 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-16 (F1 business Follow) · Claude (loyalty best-practice thread):** new `business_follows` table + RPCs, Follow button on `/b/[slug]`, Places you follow in Near me, follower count on the merchant dashboard. A trigger on `merchant_coupons` notifies followers once per walk-in promotion / Buy X get Y / stamp card (`followers_notified_at`). New notification type `loyalty_offer` (the L1f gate already treated it as limited, but the type check didn't allow it until now). Routing change needs a `push-dispatch` deploy. Migration not applied anywhere yet.
 
 - **2026-12-15 (L1g one-scan counter list) · Claude (loyalty best-practice thread):** `ScannerModal` now calls `counter_offers_for_visit` after a pass scan and shows one list; the old "Give walk-in offer" picker and its `merchant_coupons` query are gone. The RPC mirrors `apply_walk_in_offer` (L1b version) and `grant_direct_coupon`; if either changes its checks, change the list too. Migration not applied anywhere yet.
 

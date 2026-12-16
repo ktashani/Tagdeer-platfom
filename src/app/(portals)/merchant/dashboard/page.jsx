@@ -23,6 +23,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
+import FollowerCountNote from '@/components/merchant/FollowerCountNote';
 
 // Define the 4 Possible Mock States
 const MOCK_STATES = {
@@ -710,6 +711,9 @@ export default function MerchantDashboard() {
                     </Link>
                 </div>
             )}
+
+            {/* F1: followers (count only) */}
+            {myBusiness?.id && <FollowerCountNote businessId={myBusiness.id} lang={lang} />}
 
             {/* 2. Pulse Cards (5 Column Grid) */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
