@@ -47,4 +47,15 @@ describe('LoyaltyCouponsPlaybook Component', () => {
         render(<LoyaltyCouponsPlaybook lang="en" tier="Free" poolCount={1} walkInCount={0} />);
         expect(screen.getByText(/Pool 1\/1 • Walk-in 0\/1 • Apology offers not counted/)).toBeInTheDocument();
     });
+
+    it('shows the coupon level from the admin setting, not a fixed 200', () => {
+        render(<LoyaltyCouponsPlaybook lang="en" tier="Pro" minGader={750} />);
+        expect(screen.getByText(/750\+ Gader & verified phone/)).toBeInTheDocument();
+        expect(screen.queryByText(/200\+ Gader/)).not.toBeInTheDocument();
+    });
+
+    it('falls back to 500 when no level is passed', () => {
+        render(<LoyaltyCouponsPlaybook lang="ar" tier="Pro" />);
+        expect(screen.getByText(/500\+ قَدْر وهاتف موثّق/)).toBeInTheDocument();
+    });
 });

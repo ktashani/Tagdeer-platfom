@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     MECHANICS, rulesForMechanic, mechanicsForRule, mechanicsForPlan, isMechanicAllowedOnPlan,
-    isCounterMechanic, buildRules, validateProgram, describeRules, stampProgress, mechanicLabel,
+    isCounterMechanic, buildRules, validateProgram, describeRules, stampProgress, mechanicLabel, stampCardDaysLeft,
     supportsTimingRules, buildTimingRules, offerHoursLabel, offerOpenNow, libyaHour,
 } from './loyaltyMechanics';
 
@@ -97,4 +97,14 @@ describe('loyaltyMechanics', () => {
         expect(stampProgress({ stamps_count: 3, stamps_required: 10 })).toEqual({ count: 3, required: 10, remaining: 7, percent: 30 });
         expect(stampProgress({ stamps_count: 12, stamps_required: 10 }).percent).toBe(100);
     });
+
+    it('counts whole days left on an active stamp card', () => {
+        const now = new Date('2026-12-15T10:00:00Z');
+        expect(stampCardDaysLeft({ status: 'active', expires_at: '2026-12-20T09:00:00Z' }, now)).toBe(4);
+        expect(stampCardDaysLeft({ status: 'active', expires_at: '2026-12-15T20:00:00Z' }, now)).toBe(0);
+        expect(stampCardDaysLeft({ status: 'active', expires_at: '2026-12-14T20:00:00Z' }, now)).toBe(0);
+        expect(stampCardDaysLeft({ status: 'completed', expires_at: '2026-12-20T09:00:00Z' }, now)).toBeNull();
+        expect(stampCardDaysLeft({ status: 'active' }, now)).toBeNull();
+    });
 });
+
