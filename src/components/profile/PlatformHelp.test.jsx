@@ -127,7 +127,7 @@ describe('PlatformHelp Component', () => {
         expect(screen.getByText('الميزة / القدرة')).toBeDefined();
         expect(screen.getByText('الباقة المجانية')).toBeDefined();
         expect(screen.getByText('باقة برو')).toBeDefined();
-        expect(screen.getByText('باقة المؤسسة')).toBeDefined();
+        expect(screen.getByText('باقة أعمال')).toBeDefined();
 
         // Receipt checks info
         expect(screen.getByText('فحص الفواتير والرد على الزبائن')).toBeDefined();
