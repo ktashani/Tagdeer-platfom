@@ -66,6 +66,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
+| Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -119,6 +120,12 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (Push state per account on a shared phone) · Claude (Tagdeer channel thread, PWA task):**
+  - Owner reported: a second account signed in on the same phone showed notifications as on and "+25 Gader active", though that account never turned them on. Production check: the second account had no push row and no bonus; the phone's row still belonged to the first account, so the first account's alerts kept arriving while the second was signed in (the sign-out cleanup had not finished).
+  - Cause: `detectPushState()` only looked at the browser's subscription and permission, which every account on the phone shares, and the profile badge showed "earned" whenever that was on.
+  - Fix (client only, no database change): `detectPushState({ supabase })` asks `push_subscriptions` (own rows only, by RLS) whether the endpoint is this account's; not this account's reads as off. The badge uses `push_gader_awarded_amount` only. `ServiceWorkerRegister` calls `releaseForeignDeviceSubscription()` on sign-in, which stops another account's subscription in the browser (never on a failed check); push-dispatch then drops the dead row on its next send and the old account's bonus follows the existing reconcile rule. `unsubscribeCurrentDevice()` now runs the browser unsubscribe and the row delete side by side so a slow sign-out still stops the browser.
+  - The bonus logic itself was already per account (`_reconcile_push_gader`, one row per endpoint, moved by `save_push_subscription`). No overlap with PR #90 (L0 loyalty), which leaves the push milestone to the subscription.
 
 - **2026-12-15 (S3 any-language search) · Claude (search pages thread):**
   - Owner asked for the site to be searchable by people writing in Turkish or other languages, and chose "Any-language search".
