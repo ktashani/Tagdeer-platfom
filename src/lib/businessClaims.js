@@ -14,6 +14,10 @@ const MESSAGES = {
     BUSINESS_NOT_FOUND: { en: 'We could not find this business.', ar: 'لم نجد هذا النشاط.' },
     ALREADY_CLAIMED: { en: 'This business already has a confirmed owner. If you are the owner, contact us.', ar: 'لهذا النشاط مالك مؤكد بالفعل. إذا كنت المالك، تواصل معنا.' },
     ALREADY_OWNER: { en: 'You already own this business.', ar: 'أنت مالك هذا النشاط بالفعل.' },
+    INVITE_NOT_FOUND: { en: 'This claim link is not valid.', ar: 'رابط التوثيق هذا غير صالح.' },
+    INVITE_USED: { en: 'This claim link was already used.', ar: 'تم استخدام رابط التوثيق هذا من قبل.' },
+    INVITE_CANCELLED: { en: 'This claim link was cancelled. Ask the Tagdeer team for a new one.', ar: 'تم إلغاء رابط التوثيق هذا. اطلب رابطاً جديداً من فريق تقدير.' },
+    INVITE_EXPIRED: { en: 'This claim link has expired. Ask the Tagdeer team for a new one.', ar: 'انتهت صلاحية رابط التوثيق. اطلب رابطاً جديداً من فريق تقدير.' },
     PHONE_NOT_VERIFIED: { en: 'Verify your phone number on WhatsApp first.', ar: 'يرجى تأكيد رقم هاتفك عبر واتساب أولاً.' },
     PROOF_TYPE: { en: 'Choose a licence photo or a shop-front photo.', ar: 'اختر صورة الرخصة أو صورة واجهة المحل.' },
     QUOTA_EXCEEDED: { en: 'You have reached your plan\'s number of locations. Upgrade your plan to claim more businesses.', ar: 'لقد وصلت إلى الحد الأقصى لعدد المواقع في باقتك. قم بترقية باقتك للمطالبة بمواقع أكثر.' },
@@ -149,4 +153,92 @@ export function proofLabel(proofType, lang = 'en') {
     const ar = lang === 'ar';
     if (proofType === 'shop_front') return ar ? 'صورة واجهة المحل مع الرمز' : 'Shop-front photo with code';
     return ar ? 'صورة الرخصة أو السجل التجاري' : 'Licence or register photo';
+}
+
+// ── Claim invite links (step C) ─────────────────────────────────────────────
+
+const INVITE_INTENT_KEY = 'tagdeer_claim_invite';
+const INVITE_TOKEN_RE = /^[0-9a-f]{40}$/;
+
+export function isInviteToken(value) {
+    return typeof value === 'string' && INVITE_TOKEN_RE.test(value);
+}
+
+/** Keep an invite token across the sign-in (one week). */
+export function saveInviteIntent(token, storage = globalThis.localStorage) {
+    if (!isInviteToken(token) || !storage) return false;
+    try {
+        storage.setItem(INVITE_INTENT_KEY, JSON.stringify({ token, at: Date.now() }));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function readInviteIntent(storage = globalThis.localStorage, now = Date.now()) {
+    if (!storage) return null;
+    try {
+        const raw = storage.getItem(INVITE_INTENT_KEY);
+        if (!raw) return null;
+        const { token, at } = JSON.parse(raw);
+        if (!isInviteToken(token) || typeof at !== 'number' || now - at > 7 * 24 * 60 * 60 * 1000) return null;
+        return token;
+    } catch {
+        return null;
+    }
+}
+
+export function clearInviteIntent(storage = globalThis.localStorage) {
+    try {
+        storage?.removeItem(INVITE_INTENT_KEY);
+    } catch {
+        // nothing to clear when storage is blocked
+    }
+}
+
+/**
+ * The public address of an invite link, built from the admin portal's host:
+ * admin.tagdeer.app gives https://tagdeer.app, admin.localhost:3000 gives
+ * http://localhost:3000.
+ */
+export function claimInviteLink(adminHost, token) {
+    const host = String(adminHost || 'tagdeer.app').toLowerCase().replace(/^admin\./, '');
+    const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
+    return `${local ? 'http' : 'https'}://${host}/claim/invite/${token}`;
+}
+
+/** The WhatsApp message an admin sends with a link. */
+export function claimInviteMessage({ businessName, link, mode, lang = 'ar' }) {
+    if (lang === 'en') {
+        return mode === 'in_person'
+            ? `Here is your link to claim ${businessName} on Tagdeer. Open it, sign in and verify your phone, and the page is yours: ${link}`
+            : `Here is your link to claim ${businessName} on Tagdeer. Open it, sign in, verify your phone and send a photo of your licence or shop front: ${link}`;
+    }
+    return mode === 'in_person'
+        ? `هذا رابط توثيق ${businessName} على تقدير. افتحه، سجّل الدخول وأكّد رقم هاتفك، وتصبح الصفحة لك: ${link}`
+        : `هذا رابط توثيق ${businessName} على تقدير. افتحه، سجّل الدخول، أكّد رقم هاتفك وأرسل صورة الرخصة أو واجهة المحل: ${link}`;
+}
+
+/** Shape an admin invite row for the list. */
+export function inviteStatus(invite, now = Date.now()) {
+    if (!invite) return 'unknown';
+    if (invite.used_at) return 'used';
+    if (invite.cancelled_at) return 'cancelled';
+    if (invite.expires_at && new Date(invite.expires_at).getTime() <= now) return 'expired';
+    if (invite.business_claimed) return 'claimed';
+    if (invite.first_opened_at) return 'opened';
+    return 'sent';
+}
+
+/** Counts for the funnel: made, opened, used. */
+export function inviteFunnel(invites = [], now = Date.now()) {
+    const out = { made: 0, opened: 0, used: 0, open: 0 };
+    for (const i of invites || []) {
+        out.made += 1;
+        if (i.first_opened_at || i.used_at) out.opened += 1;
+        if (i.used_at) out.used += 1;
+        const st = inviteStatus(i, now);
+        if (st === 'sent' || st === 'opened') out.open += 1;
+    }
+    return out;
 }

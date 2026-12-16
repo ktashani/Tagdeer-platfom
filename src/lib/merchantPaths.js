@@ -25,3 +25,24 @@ export function merchantClaimStartUrl(host, businessId) {
     }
     return `/merchant/login?claim=${id}`;
 }
+
+/**
+ * Where "Continue" sends someone from a claim link's public page (/claim/invite/<token>).
+ * Same rule as merchantClaimStartUrl: the live site uses the merchant subdomain.
+ */
+export function merchantInviteStartUrl(host, token) {
+    const safe = encodeURIComponent(token || '');
+    const bare = String(host || '').toLowerCase().split(':')[0];
+    if (bare === 'tagdeer.app' || bare === 'www.tagdeer.app') {
+        return `https://merchant.tagdeer.app/login?invite=${safe}`;
+    }
+    return `/merchant/login?invite=${safe}`;
+}
+
+// Link previews (WhatsApp, Telegram, Facebook and the like) and crawlers fetch a
+// link before a person opens it, so they must not count as an open.
+const PREVIEW_AGENT_RE = /bot|crawl|spider|preview|whatsapp|telegram|facebookexternalhit|facebot|slack|discord|skype|embedly|vkshare|pinterest|linkedin|quora|outbrain|google-inspectiontool|headless/i;
+
+export function isLinkPreviewAgent(userAgent) {
+    return !userAgent || PREVIEW_AGENT_RE.test(String(userAgent));
+}

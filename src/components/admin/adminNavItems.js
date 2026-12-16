@@ -11,6 +11,7 @@ import {
     ShieldAlert,
     Send,
     Activity,
+    Link2,
 } from 'lucide-react';
 
 export const ADMIN_NAV_GROUPS = [
@@ -27,6 +28,7 @@ export const ADMIN_NAV_GROUPS = [
         label: 'Review & Moderation',
         items: [
             { name: 'Requests', shortLabel: 'Claims', href: '/admin/requests', icon: ClipboardList, countKey: 'pendingClaims' },
+            { name: 'Claim links', shortLabel: 'Links', href: '/admin/claim-links', icon: Link2 },
             { name: 'Disputes', shortLabel: 'Disputes', href: '/admin/disputes', icon: AlertTriangle, countKey: 'openDisputes' },
             { name: 'Vote audit', shortLabel: 'Audit', href: '/admin/vote-audit', icon: ShieldAlert, countKey: 'openAuditCases' },
         ],

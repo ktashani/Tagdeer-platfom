@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { PlatformHelp } from '@/components/profile/PlatformHelp';
 import { getPresignedUploadUrl } from '@/app/actions/storage';
-import { claimErrorMessage, readClaimIntent, clearClaimIntent, OPEN_CLAIM_STATUSES } from '@/lib/businessClaims';
+import { claimErrorMessage, readClaimIntent, clearClaimIntent, readInviteIntent, OPEN_CLAIM_STATUSES } from '@/lib/businessClaims';
 import {
     Dialog,
     DialogContent,
@@ -107,6 +107,12 @@ export default function MerchantDashboard() {
     // claim form, unless they already have a claim open.
     useEffect(() => {
         if (!supabase || !user?.id || isLoadingBusinesses || myBusiness) return;
+        // An admin's claim link wins: onboarding opens it in its own panel.
+        const invite = readInviteIntent();
+        if (invite) {
+            router.replace(`/merchant/onboarding?invite=${invite}`);
+            return;
+        }
         const intended = readClaimIntent();
         if (!intended) return;
         let cancelled = false;

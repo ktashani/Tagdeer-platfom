@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Mail, KeyRound, Lock, ArrowRight, Loader2, Eye, EyeOff, Info, Facebook } from 'lucide-react';
 import { toast } from 'sonner';
 import SetPasswordPrompt from '@/components/merchant/SetPasswordPrompt';
-import { saveClaimIntent } from '@/lib/businessClaims';
+import { saveClaimIntent, saveInviteIntent } from '@/lib/businessClaims';
 import { merchantDashboardPath } from '@/lib/merchantPaths';
 
 export default function MerchantLogin() {
@@ -82,6 +82,7 @@ export default function MerchantLogin() {
     // so onboarding opens with it chosen.
     useEffect(() => {
         saveClaimIntent(searchParams.get('claim'));
+        saveInviteIntent(searchParams.get('invite'));
     }, [searchParams]);
 
     const navigateForward = (path) => {

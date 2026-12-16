@@ -12,7 +12,8 @@ import { Switch } from "@/components/ui/switch";
 import { Store, UploadCloud, AlertCircle, Clock, Check, Crown, ShieldAlert, ShieldCheck, CreditCard, CheckCircle2, User, FileText, Search, MapPin, Lock, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { getPresignedUploadUrl } from '@/app/actions/storage';
-import { claimErrorMessage, readClaimIntent, clearClaimIntent, isBusinessId } from '@/lib/businessClaims';
+import { claimErrorMessage, readClaimIntent, clearClaimIntent, isBusinessId, isInviteToken, saveInviteIntent, readInviteIntent } from '@/lib/businessClaims';
+import ClaimInvitePanel from '@/components/merchant/ClaimInvitePanel';
 import { parseSearchQuery, businessMatchesQuery } from '@/lib/multilingualSearch';
 import { PhoneVerifyPrompt } from '@/components/Auth/PhoneVerifyPrompt';
 
@@ -36,8 +37,8 @@ export default function MerchantOnboarding() {
 
     // Block admin accounts from onboarding — they should never claim via this flow
     const ADMIN_ROLES = ['super_admin', 'admin', 'assistant_admin', 'support_agent'];
-    if (!loading && user && ADMIN_ROLES.includes(user.role)) {
-        return (
+    const adminBlocked = !loading && user && ADMIN_ROLES.includes(user.role);
+    const adminView = (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
                 <div className="max-w-md text-center">
                     <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -50,8 +51,7 @@ export default function MerchantOnboarding() {
                     </button>
                 </div>
             </div>
-        );
-    }
+    );
 
     // Quota Check State
     const [hasQuota, setHasQuota] = useState(true);
@@ -79,8 +79,8 @@ export default function MerchantOnboarding() {
     }, [user, supabase]);
 
     // Block if quota exceeded
-    if (quotaData && !hasQuota) {
-        return (
+    const quotaBlocked = quotaData && !hasQuota;
+    const quotaView = (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
                 <div className="max-w-md text-center">
                     <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -96,8 +96,7 @@ export default function MerchantOnboarding() {
                     </button>
                 </div>
             </div>
-        );
-    }
+    );
 
     // Wizard State
     const [step, setStep] = useState(1);
@@ -112,6 +111,17 @@ export default function MerchantOnboarding() {
     const [claimCode, setClaimCode] = useState('');
     const [phoneVerified, setPhoneVerified] = useState(null); // null while loading
     const [showPhoneVerify, setShowPhoneVerify] = useState(false);
+    // Claim review step C: an admin's claim link opens its own panel.
+    const [inviteToken, setInviteToken] = useState(null);
+    useEffect(() => {
+        const fromLink = searchParams.get('invite');
+        if (isInviteToken(fromLink)) {
+            saveInviteIntent(fromLink);
+            setInviteToken(fromLink);
+        } else {
+            setInviteToken(readInviteIntent());
+        }
+    }, [searchParams]);
 
     useEffect(() => {
         if (!user?.id || !supabase) return;
@@ -447,6 +457,12 @@ export default function MerchantOnboarding() {
             setIsSubmitting(false);
         }
     };
+
+    // Every hook above runs on every render; the blocked screens are chosen
+    // only here, so React never sees a different number of hooks.
+    if (adminBlocked) return adminView;
+    if (inviteToken) return <ClaimInvitePanel token={inviteToken} onDone={() => setInviteToken(null)} />;
+    if (quotaBlocked && step !== 4) return quotaView;
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center pt-8 pb-20 px-4" dir={isRTL ? 'rtl' : 'ltr'}>
