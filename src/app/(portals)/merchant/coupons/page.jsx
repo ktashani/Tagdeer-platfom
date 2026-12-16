@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Gift, QrCode, Sparkles, MessageCircle, Play, Pause, Trash2, Edit, Upload, FileUp, Archive } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { useTagdeer } from '@/context/TagdeerContext';
+import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { useEffect } from 'react';
 import Pagination from '@/components/ui/PaginationNav';
@@ -29,6 +30,7 @@ import { callOdooSync, isEnterprise } from '@/lib/odooConnection';
 
 export default function CouponCommandCenter() {
     const { user, supabase, showToast, lang } = useTagdeer();
+    const { minGaderForRewards } = usePlatformConfig();
     const isRTL = lang === 'ar';
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
@@ -265,7 +267,7 @@ export default function CouponCommandCenter() {
         const discountVal = parseFloat(newCoupon.value) || null;
         const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
         const mechanic = mechanicsForRule(rule).includes(newCoupon.mechanic) ? newCoupon.mechanic : 'coupon';
-        const programRules = buildRules(mechanic, newCoupon.rules);
+        const programRules = buildRules(mechanic, newCoupon.rules, { walkIn: rule === 'VIP_SCAN' });
         const programTier = mechanic === 'tier_perk' && !PERK_TIERS.includes(effectiveTier) ? 'GOLD_ONLY' : effectiveTier;
 
         const problem = validateProgram({ mechanic, distributionRule: rule, rules: programRules, targetTier: programTier, expiryDate: newCoupon.expiryDate });
@@ -1050,6 +1052,7 @@ export default function CouponCommandCenter() {
                 {/* Bilingual Merchant Loyalty Coupons Playbook & Anti-Bias Explainer */}
                 <LoyaltyCouponsPlaybook
                     lang={lang || 'ar'}
+                    minGader={minGaderForRewards}
                     tier={merchantTier}
                     activeCampaignCount={activeCampaignCount}
                     poolCount={channelCounts.pool}
