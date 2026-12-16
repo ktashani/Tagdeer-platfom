@@ -13,6 +13,7 @@ import { PlatformHelp } from './PlatformHelp';
 import StampCardsSection from './StampCardsSection';
 import CouponDetailModal from './CouponDetailModal';
 import FirstCouponPushCard from '@/components/pwa/FirstCouponPushCard';
+import { isGiftVoucher, giftVoucherLabel, giftVoucherTerms } from '@/lib/giftVouchers';
 
 export function WalletTab() {
     const { user, supabase, loading, lang, t, isRTL } = useTagdeer();
@@ -62,7 +63,7 @@ export function WalletTab() {
                         .select(`
                             id, serial_code, code_inventory_id, generated_at, valid_until, redeemed_at, merchant_verified_at, redemption_metadata, status, source,
                             merchant_coupons:campaign_id (
-                                id, title, offer_type, discount_value, item_name,
+                                id, title, offer_type, discount_value, item_name, rules,
                                 businesses:business_id ( name, region, category )
                             )
                         `)
@@ -108,7 +109,11 @@ export function WalletTab() {
         const mc = coupon.merchant_coupons;
         if (!mc) return null;
         const biz = mc.businesses;
-        const couponName = mc.offer_type === 'free_item'
+        const isGift = isGiftVoucher(mc);
+        const giftUse = isGift && coupon.redemption_metadata?.gift_voucher ? coupon.redemption_metadata : null;
+        const couponName = isGift
+            ? giftVoucherLabel(mc.discount_value, lang === 'ar' ? 'ar' : 'en')
+            : mc.offer_type === 'free_item'
             ? (mc.item_name || mc.title || (lang === 'ar' ? 'هدية مجانية' : 'Free Item'))
             : `${mc.discount_value}${mc.offer_type === 'percentage' ? '%' : ' LYD'} Off`;
 
@@ -176,6 +181,15 @@ export function WalletTab() {
                             <p className="text-emerald-100 flex items-center gap-1 text-sm font-medium">
                                 <Store className="w-4 h-4" /> {biz?.name}
                             </p>
+                            {isGift && (
+                                <p className="text-emerald-100 text-xs mt-1" data-testid={`gift-terms-${coupon.id}`}>
+                                    {giftUse
+                                        ? (lang === 'ar'
+                                            ? `استُخدم ${giftUse.value_used} د.ل من ${giftUse.voucher_value} د.ل`
+                                            : `Used ${giftUse.value_used} of ${giftUse.voucher_value} LYD`)
+                                        : giftVoucherTerms(lang === 'ar' ? 'ar' : 'en')}
+                                </p>
+                            )}
                         </div>
                         <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-md">
                             <Ticket className="w-6 h-6 text-white" />

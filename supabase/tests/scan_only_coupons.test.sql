@@ -87,7 +87,7 @@ INSERT INTO public.user_coupons (id, campaign_id, user_id, serial_code, source, 
 -- ── 1. Who can call what ────────────────────────────────────────────────────
 SELECT tests_c.ok(public.coupon_scan_only_enabled(), 'the switch reads on');
 SELECT tests_c.ok(has_function_privilege('anon', 'public.coupon_scan_only_enabled()', 'EXECUTE'), 'anyone can read the switch');
-SELECT tests_c.ok(NOT has_function_privilege('anon', 'public.redeem_wallet_coupon(uuid, uuid, uuid, boolean)', 'EXECUTE')
+SELECT tests_c.ok(NOT has_function_privilege('anon', 'public.redeem_wallet_coupon(uuid, uuid, uuid, boolean, numeric)', 'EXECUTE')
    AND NOT has_function_privilege('authenticated', 'public._pass_scanned_recently(uuid, uuid)', 'EXECUTE'),
   'visitors cannot use coupons and members cannot call the scan helper');
 
