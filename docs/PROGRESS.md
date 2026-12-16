@@ -95,6 +95,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 | Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
 | Claude (Tagdeer channel thread, business logic task) | V1 business gift vouchers | `claude/business-gift-vouchers` | 2026-12-16 | `redeem_coupon`, `redeem_wallet_coupon`, `merchant_coupons` check; `ScannerModal`, merchant coupons page, `WalletTab`, `CouponDetailModal`, `src/lib/giftVouchers.js` |
+| Claude (Tagdeer channel thread, business claim task) | Plans one list (Free / Pro / Business), add-ons, yearly price | `claude/plans-one-list` | 2026-12-16 | `platform_config.tier_pricing`, `subscription_tiers`, `subscriptions` quotas, `admin_confirm_payment`, quota triggers; merchant settings/billing, `UpgradeRequestForm`, admin settings, pricing page |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
