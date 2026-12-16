@@ -59,6 +59,9 @@ INSERT INTO public.profiles (id, full_name, role, phone, status) VALUES
   ('00000000-0000-0000-0000-00000000c1a3', 'SC Three', 'user', '+218910081003', 'Active'),
   ('00000000-0000-0000-0000-00000000c1ad', 'SC Admin', 'admin', '+218910081004', 'Active'),
   ('00000000-0000-0000-0000-00000000c1a0', 'SC Owner', 'merchant', '+218910081005', 'Active');
+-- Claims need a verified phone (20270109000100_claim_proof).
+UPDATE public.profiles SET phone_verified = true WHERE id IN ('00000000-0000-0000-0000-00000000c1a1',
+    '00000000-0000-0000-0000-00000000c1a2', '00000000-0000-0000-0000-00000000c1a3');
 
 INSERT INTO public.businesses (id, name, region, category, claimed_by) VALUES
   ('00000000-0000-0000-0000-00000000c1b1', 'SC Bakery', 'Tripoli', 'Bakery', NULL),

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import { CheckCircle2, XCircle, FileImage, Search, ArrowLeft, Users } from 'lucide-react'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { SkeletonList } from '@/components/ui/SkeletonLoaders'
-import { mapAdminClaims, CLOSED_CLAIM_STATUSES } from '@/lib/businessClaims'
+import { mapAdminClaims, CLOSED_CLAIM_STATUSES, proofLabel } from '@/lib/businessClaims'
 import ClaimVerdict from '@/components/admin/ClaimVerdict'
 
 export default function RequestsPage() {
@@ -283,15 +283,29 @@ export default function RequestsPage() {
                                 <div className="flex flex-col gap-1 text-sm text-slate-400">
                                     <p>Requested by: <span className="text-slate-300">{selectedRequest.requester}</span></p>
                                     <p>Email: <span className="text-slate-300">{selectedRequest.email}</span></p>
-                                    <p>Phone: <span className="text-slate-300">{selectedRequest.phone}</span></p>
+                                    <p>
+                                        Phone: <span className="text-slate-300">{selectedRequest.phone}</span>{' '}
+                                        {selectedRequest.phoneVerified ? (
+                                            <span className="text-emerald-400 text-xs">(verified on WhatsApp)</span>
+                                        ) : (
+                                            <span className="text-amber-300 text-xs">(not verified)</span>
+                                        )}
+                                    </p>
                                     <p>Submitted: <span className="text-slate-300">{selectedRequest.date}</span></p>
                                 </div>
                             </div>
 
                             <div className="mb-8">
                                 <h4 className="text-sm font-medium text-slate-300 mb-3 flex items-center gap-2">
-                                    <FileImage className="w-4 h-4" /> Commercial License
+                                    <FileImage className="w-4 h-4" /> {proofLabel(selectedRequest.proofType)}
                                 </h4>
+                                {selectedRequest.proofType === 'shop_front' && (
+                                    <p className="text-xs text-slate-400 mb-3">
+                                        The photo should show the shop front and a paper with the code{' '}
+                                        <span dir="ltr" className="font-mono text-base text-amber-300 tracking-widest">{selectedRequest.claimCode || '—'}</span>
+                                        . Reject or ask again if the code or the shop does not match.
+                                    </p>
+                                )}
                                 {selectedRequest.documentUrl ? (
                                     <div className="bg-slate-900 border border-slate-700 rounded-lg p-2 overflow-hidden">
                                         {selectedRequest.mimeType?.startsWith('image/') || selectedRequest.documentUrl.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (

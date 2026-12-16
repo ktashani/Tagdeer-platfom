@@ -11,6 +11,7 @@ import { formatGaderPercent } from '@/lib/gaderScore';
 import { CommentBonusHint } from './CommentBonusHint';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
 import { ux } from '@/i18n/uxStrings';
+import { claimHref } from '@/lib/businessClaims';
 
 function BusinessCard({
     business,
@@ -438,7 +439,7 @@ function BusinessCard({
                                 )}
                             </p>
                         </div>
-                        <a href="/merchant/login" className="w-full sm:w-auto text-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg whitespace-nowrap transition-colors">
+                        <a href={claimHref(business)} rel="nofollow" className="w-full sm:w-auto text-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg whitespace-nowrap transition-colors">
                             {lang === 'ar' ? 'وثّق نشاطك الآن' : 'Claim Now'}
                         </a>
                     </div>

@@ -17,7 +17,7 @@ import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { PlatformHelp } from '@/components/profile/PlatformHelp';
 import { getPresignedUploadUrl } from '@/app/actions/storage';
-import { claimErrorMessage } from '@/lib/businessClaims';
+import { claimErrorMessage, readClaimIntent, clearClaimIntent, OPEN_CLAIM_STATUSES } from '@/lib/businessClaims';
 import {
     Dialog,
     DialogContent,
@@ -86,6 +86,7 @@ export default function MerchantDashboard() {
     const [pendingClaimId, setPendingClaimId] = useState(null); // Keep track of the claim ID for updates
     const [pendingClaimBusinessId, setPendingClaimBusinessId] = useState(null);
     const [claimNote, setClaimNote] = useState('');
+    const [claimProof, setClaimProof] = useState({ type: 'licence', code: '' });
 
     // File upload state for missing_docs re-upload
     const [selectedDoc, setSelectedDoc] = useState(null);
@@ -101,6 +102,26 @@ export default function MerchantDashboard() {
             router.replace(`/merchant/settings?trial_campaign=${trialCampaign}`);
         }
     }, [trialCampaign, myBusiness, router]);
+
+    // Someone who signed in from a business's claim page goes straight to the
+    // claim form, unless they already have a claim open.
+    useEffect(() => {
+        if (!supabase || !user?.id || isLoadingBusinesses || myBusiness) return;
+        const intended = readClaimIntent();
+        if (!intended) return;
+        let cancelled = false;
+        supabase.from('business_claims').select('business_id, status').eq('user_id', user.id)
+            .in('status', OPEN_CLAIM_STATUSES)
+            .then(({ data }) => {
+                if (cancelled) return;
+                if ((data || []).length === 0) {
+                    router.replace(`/merchant/onboarding?claim=${intended}`);
+                } else if (data.some((c) => c.business_id === intended)) {
+                    clearClaimIntent();
+                }
+            });
+        return () => { cancelled = true; };
+    }, [supabase, user?.id, isLoadingBusinesses, myBusiness, router]);
 
     // ==========================================
     // FETCH REAL DATA
@@ -126,7 +147,7 @@ export default function MerchantDashboard() {
                 // approval UI still renders correctly for first-time merchants.
                 let claimQuery = supabase
                     .from('business_claims')
-                    .select('id, business_id, status, claim_status, decision_note')
+                    .select('id, business_id, status, claim_status, decision_note, proof_type, claim_code')
                     .eq('user_id', user.id);
 
                 if (myBusiness?.id) {
@@ -149,6 +170,7 @@ export default function MerchantDashboard() {
                         setPendingClaimId(claimData.id); // store ID to update later
                         setPendingClaimBusinessId(claimData.business_id);
                         setClaimNote(status === 'missing_docs' ? (claimData.decision_note || '') : '');
+                        setClaimProof({ type: claimData.proof_type || 'licence', code: claimData.claim_code || '' });
                     }
                 }
 
@@ -369,7 +391,8 @@ export default function MerchantDashboard() {
                 p_business_id: pendingClaimBusinessId,
                 p_document_url: uploadInit.objectKey,
                 p_file_size: selectedDoc.size,
-                p_mime_type: selectedDoc.type || 'application/octet-stream'
+                p_mime_type: selectedDoc.type || 'application/octet-stream',
+                p_proof_type: claimProof.type
             });
 
             if (updateError) {
@@ -434,8 +457,16 @@ export default function MerchantDashboard() {
                             <UploadCloud className="w-5 h-5" /> Submit New Document
                         </h3>
                         <p className="text-sm text-red-600/80 dark:text-red-400/80 mb-4">
-                            Please upload a clear, legible copy of your commercial license. Supported formats: JPG, PNG, PDF. Max size: 10MB.
+                            {claimProof.type === 'shop_front'
+                                ? 'Please upload a new photo of the shop front, with your code written clearly on a paper. Supported formats: JPG, PNG. Max size: 10MB.'
+                                : 'Please upload a clear, legible copy of your commercial license. Supported formats: JPG, PNG, PDF. Max size: 10MB.'}
                         </p>
+                        {claimProof.type === 'shop_front' && claimProof.code && (
+                            <p className="mb-4 text-center">
+                                <span className="text-xs text-red-700/80 block">Your code</span>
+                                <span dir="ltr" className="font-mono text-2xl font-black tracking-[0.3em] text-slate-900 dark:text-white">{claimProof.code}</span>
+                            </p>
+                        )}
 
                         <div className="mb-4">
                             <div className="flex items-center justify-center w-full">

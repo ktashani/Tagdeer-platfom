@@ -61,7 +61,7 @@ export async function GET() {
         if (userIds.length > 0) {
             const { data } = await supabaseAdmin
                 .from('profiles')
-                .select('id, phone, email, full_name')
+                .select('id, phone, email, full_name, phone_verified')
                 .in('id', userIds);
             profiles = data || [];
         }

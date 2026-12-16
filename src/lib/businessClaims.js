@@ -14,6 +14,8 @@ const MESSAGES = {
     BUSINESS_NOT_FOUND: { en: 'We could not find this business.', ar: 'لم نجد هذا النشاط.' },
     ALREADY_CLAIMED: { en: 'This business already has a confirmed owner. If you are the owner, contact us.', ar: 'لهذا النشاط مالك مؤكد بالفعل. إذا كنت المالك، تواصل معنا.' },
     ALREADY_OWNER: { en: 'You already own this business.', ar: 'أنت مالك هذا النشاط بالفعل.' },
+    PHONE_NOT_VERIFIED: { en: 'Verify your phone number on WhatsApp first.', ar: 'يرجى تأكيد رقم هاتفك عبر واتساب أولاً.' },
+    PROOF_TYPE: { en: 'Choose a licence photo or a shop-front photo.', ar: 'اختر صورة الرخصة أو صورة واجهة المحل.' },
     QUOTA_EXCEEDED: { en: 'You have reached your plan\'s number of locations. Upgrade your plan to claim more businesses.', ar: 'لقد وصلت إلى الحد الأقصى لعدد المواقع في باقتك. قم بترقية باقتك للمطالبة بمواقع أكثر.' },
 };
 
@@ -65,6 +67,10 @@ export function mapAdminClaims(claims = [], profiles = [], businesses = []) {
             date: c.created_at ? new Date(c.created_at).toLocaleDateString() : '',
             documentUrl: c.document_url || null,
             mimeType: c.mime_type || '',
+            proofType: c.proof_type || 'licence',
+            claimCode: c.claim_code || '',
+            phoneVerified: profile?.phone_verified === true,
+            source: c.source || 'self',
             note: c.decision_note || '',
             reviewer: reviewer?.full_name || (c.reviewed_by ? 'Admin' : ''),
             reviewedAt: c.reviewed_at ? new Date(c.reviewed_at).toLocaleDateString() : '',
@@ -79,4 +85,68 @@ export function allowedDecisions(status) {
     if (status === 'pending') return ['approved', 'missing_docs', 'rejected'];
     if (status === 'missing_docs') return ['approved', 'rejected'];
     return [];
+}
+
+// ── Claim links (step B) ────────────────────────────────────────────────────
+
+export const PROOF_TYPES = ['licence', 'shop_front'];
+const CLAIM_INTENT_KEY = 'tagdeer_claim_business';
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isBusinessId(value) {
+    return typeof value === 'string' && UUID_RE.test(value);
+}
+
+/**
+ * Where the "claim this business" button on a public page goes.
+ * The claim page lives on the main site under /claim/<storefront slug>; a
+ * business with no storefront falls back to the merchant sign-in with its id.
+ */
+export function claimHref(business) {
+    const storefront = business?.storefront;
+    const published = !storefront?.status || storefront.status === 'published';
+    const slug = (published && storefront?.slug) || business?.slug;
+    if (slug) return `/claim/${encodeURIComponent(slug)}`;
+    if (isBusinessId(business?.id)) return `/merchant/login?claim=${business.id}`;
+    return '/merchant/login';
+}
+
+/** Remember which business someone came to claim, across the sign-in. */
+export function saveClaimIntent(businessId, storage = globalThis.localStorage) {
+    if (!isBusinessId(businessId) || !storage) return false;
+    try {
+        storage.setItem(CLAIM_INTENT_KEY, JSON.stringify({ id: businessId, at: Date.now() }));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+/** The business id saved by saveClaimIntent, if it is less than a week old. */
+export function readClaimIntent(storage = globalThis.localStorage, now = Date.now()) {
+    if (!storage) return null;
+    try {
+        const raw = storage.getItem(CLAIM_INTENT_KEY);
+        if (!raw) return null;
+        const { id, at } = JSON.parse(raw);
+        if (!isBusinessId(id) || typeof at !== 'number' || now - at > 7 * 24 * 60 * 60 * 1000) return null;
+        return id;
+    } catch {
+        return null;
+    }
+}
+
+export function clearClaimIntent(storage = globalThis.localStorage) {
+    try {
+        storage?.removeItem(CLAIM_INTENT_KEY);
+    } catch {
+        // storage can be blocked in private browsing; nothing to clear then
+    }
+}
+
+/** Words for the admin about how the claimant proved ownership. */
+export function proofLabel(proofType, lang = 'en') {
+    const ar = lang === 'ar';
+    if (proofType === 'shop_front') return ar ? 'صورة واجهة المحل مع الرمز' : 'Shop-front photo with code';
+    return ar ? 'صورة الرخصة أو السجل التجاري' : 'Licence or register photo';
 }

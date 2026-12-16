@@ -9,6 +9,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Mail, KeyRound, Lock, ArrowRight, Loader2, Eye, EyeOff, Info, Facebook } from 'lucide-react';
 import { toast } from 'sonner';
 import SetPasswordPrompt from '@/components/merchant/SetPasswordPrompt';
+import { saveClaimIntent } from '@/lib/businessClaims';
+import { merchantDashboardPath } from '@/lib/merchantPaths';
 
 export default function MerchantLogin() {
     // Steps: 'email' → 'password' | 'otp' → 'set-password'
@@ -76,6 +78,12 @@ export default function MerchantLogin() {
     // Capture any trial campaign parameter to persist it through the onboarding flow
     const trialCampaign = searchParams.get('trial_campaign');
 
+    // Someone who came to claim a business: keep which one across the sign-in,
+    // so onboarding opens with it chosen.
+    useEffect(() => {
+        saveClaimIntent(searchParams.get('claim'));
+    }, [searchParams]);
+
     const navigateForward = (path) => {
         if (trialCampaign) {
             router.push(`${path}?trial_campaign=${trialCampaign}`);
@@ -94,7 +102,7 @@ export default function MerchantLogin() {
         if (!loading && user && user.role === 'merchant') {
             if (step === 'set-password') return;
             setIsRedirecting(true);
-            const dashPath = trialCampaign ? `/dashboard?trial_campaign=${trialCampaign}` : '/dashboard';
+            const dashPath = merchantDashboardPath(trialCampaign);
             window.location.href = dashPath;
         }
     }, [user, loading, step, trialCampaign, isRedirecting]);
@@ -307,12 +315,12 @@ export default function MerchantLogin() {
         // setMerchantPassword may throw — SetPasswordPrompt catches it
         await setMerchantPassword(newPassword);
         // On success, use hard redirect to sync auth cookies + middleware
-        const dashPath = trialCampaign ? `/dashboard?trial_campaign=${trialCampaign}` : '/dashboard';
+        const dashPath = merchantDashboardPath(trialCampaign);
         window.location.href = dashPath;
     };
 
     const handleSkipPassword = () => {
-        const dashPath = trialCampaign ? `/dashboard?trial_campaign=${trialCampaign}` : '/dashboard';
+        const dashPath = merchantDashboardPath(trialCampaign);
         window.location.href = dashPath;
     };
 
