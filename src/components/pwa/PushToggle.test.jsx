@@ -85,6 +85,27 @@ describe('PushToggle states and interactions', () => {
         expect(mockShowToast).toHaveBeenCalledWith(translations.en.push_enabled_toast);
     });
 
+    it('checks the state for the signed-in account, not just the phone', async () => {
+        mockDetectPushState.mockResolvedValue({ state: 'off', subscription: null, linkedElsewhere: true });
+
+        render(<PushToggle app="public" />);
+
+        const container = await screen.findByTestId('push-state-off');
+        expect(mockDetectPushState).toHaveBeenCalledWith(expect.objectContaining({ supabase: mockSupabase }));
+        expect(container).toHaveTextContent(translations.en.push_gader_earn_badge);
+        expect(screen.getByRole('switch', { name: translations.en.push_toggle_label })).toHaveAttribute('data-state', 'unchecked');
+    });
+
+    it('does not show the bonus as earned when the account was never paid it', async () => {
+        mockDetectPushState.mockResolvedValue({ state: 'on', subscription: { endpoint: 'https://push.example/1' } });
+
+        render(<PushToggle app="public" />);
+
+        const container = await screen.findByTestId('push-state-on');
+        expect(container).toHaveTextContent(translations.en.push_gader_earn_badge);
+        expect(container).not.toHaveTextContent(translations.en.push_gader_earned_badge);
+    });
+
     it('renders the on state with category mute toggles and unsubscribes on toggle off', async () => {
         mockDetectPushState.mockResolvedValue({ state: 'on', subscription: { endpoint: 'https://push.example/1' } });
         mockUnsubscribeCurrentDevice.mockResolvedValue({ ok: true });

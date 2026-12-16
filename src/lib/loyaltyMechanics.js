@@ -90,10 +90,10 @@ function wholeBetween(value, min, max) {
  * Builds the `rules` object stored on the program from form values.
  * Numbers are coerced; text is trimmed; empty optional text is dropped.
  */
-export function buildRules(mechanic, values = {}) {
+export function buildRules(mechanic, values = {}, { walkIn = false } = {}) {
     switch (mechanic) {
         case 'promotion':
-            return { per_person_limit: Number(values.per_person_limit ?? 1) };
+            return { per_person_limit: Number(values.per_person_limit ?? 1), ...(walkIn ? buildTimingRules(values) : {}) };
         case 'buy_x_get_y': {
             const rules = {
                 buy_quantity: Number(values.buy_quantity),
@@ -102,7 +102,7 @@ export function buildRules(mechanic, values = {}) {
             };
             const getItem = String(values.get_item ?? '').trim();
             if (getItem) rules.get_item = getItem;
-            return rules;
+            return { ...rules, ...(walkIn ? buildTimingRules(values) : {}) };
         }
         case 'stamp_card': {
             const rules = {
@@ -119,6 +119,74 @@ export function buildRules(mechanic, values = {}) {
     }
 }
 
+/** Mechanics that can take the welcome (first visit) and offer-hours rules. */
+export const TIMED_MECHANICS = ['promotion', 'buy_x_get_y'];
+
+export function supportsTimingRules(mechanic, distributionRule) {
+    return TIMED_MECHANICS.includes(mechanic) && distributionRule === 'VIP_SCAN';
+}
+
+/**
+ * L1b: optional walk-in rules from form values.
+ * first_visit_only: the offer is only for a customer's first visit here.
+ * hours: { from, to } whole hours 0–23, Libya time; "to" is not included
+ * and the window may pass midnight (22 → 2).
+ */
+export function buildTimingRules(values = {}) {
+    const rules = {};
+    if (values.first_visit_only === true) rules.first_visit_only = true;
+    if (values.hours_enabled) {
+        rules.hours = { from: Number(values.hours_from), to: Number(values.hours_to) };
+    }
+    return rules;
+}
+
+function timingRulesError(mechanic, distributionRule, rules) {
+    const hasTiming = rules.first_visit_only !== undefined || rules.hours !== undefined;
+    if (!hasTiming) return null;
+    if (!supportsTimingRules(mechanic, distributionRule)) {
+        return 'Welcome and quiet-hours rules are for walk-in promotions and Buy X get Y.';
+    }
+    if (rules.first_visit_only !== undefined && typeof rules.first_visit_only !== 'boolean') {
+        return 'First visit only must be yes or no.';
+    }
+    if (rules.hours !== undefined) {
+        const h = rules.hours;
+        if (!h || typeof h !== 'object' || !wholeBetween(h.from, 0, 23) || !wholeBetween(h.to, 0, 23) || Number(h.from) === Number(h.to)) {
+            return 'Offer hours need a start and an end hour from 0 to 23, and they can\'t be the same.';
+        }
+    }
+    return null;
+}
+
+function pad2(n) {
+    return String(n).padStart(2, '0');
+}
+
+/** "14:00–17:00", or null when the program has no hours rule. */
+export function offerHoursLabel(rules = {}) {
+    const h = rules?.hours;
+    if (!h || h.from === undefined || h.to === undefined) return null;
+    return `${pad2(h.from)}:00–${pad2(h.to)}:00`;
+}
+
+/** The hour now in Libya (Africa/Tripoli), 0–23. */
+export function libyaHour(now = new Date()) {
+    const hour = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Africa/Tripoli' }).format(now);
+    return Number(hour) % 24;
+}
+
+/** Mirrors _offer_hours_open: true when there is no hours rule or Libya time is inside it. */
+export function offerOpenNow(rules = {}, now = new Date()) {
+    const h = rules?.hours;
+    if (!h || h.from === undefined || h.to === undefined) return true;
+    const from = Number(h.from);
+    const to = Number(h.to);
+    if (from === to) return true;
+    const hour = libyaHour(now);
+    return from < to ? hour >= from && hour < to : hour >= from || hour < to;
+}
+
 /**
  * Returns a message for the merchant, or null when the program is valid.
  * Mirrors _validate_program_mechanic in the database.
@@ -129,6 +197,8 @@ export function validateProgram({ mechanic = 'coupon', distributionRule, rules =
         if (mechanic === 'stamp_card' || mechanic === 'tier_perk') return 'Stamp cards and tier perks are walk-in programs.';
         return 'Promotions and Buy X get Y run in the community pool or at walk-in, not as apology coupons.';
     }
+    const timingError = timingRulesError(mechanic, distributionRule, rules);
+    if (timingError) return timingError;
     switch (mechanic) {
         case 'promotion':
             if (!expiryDate) return 'A promotion needs an end date.';
@@ -162,6 +232,15 @@ export function validateProgram({ mechanic = 'coupon', distributionRule, rules =
 
 /** One plain line describing a program's rules, for cards and the scanner. */
 export function describeRules(mechanic, rules = {}, targetTier) {
+    const base = describeMechanicRules(mechanic, rules, targetTier);
+    const extras = [];
+    if (rules?.first_visit_only === true) extras.push('First visit only');
+    const hours = offerHoursLabel(rules);
+    if (hours) extras.push(`${hours} Libya time`);
+    return [base, ...extras].filter(Boolean).join(' · ');
+}
+
+function describeMechanicRules(mechanic, rules = {}, targetTier) {
     switch (mechanic) {
         case 'promotion': {
             const n = Number(rules.per_person_limit || 1);

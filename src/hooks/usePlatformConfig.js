@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useSupabase } from './useSupabase';
 import { DEFAULT_VIP_THRESHOLDS } from '@/context/helpers/gamification';
-import { DEFAULT_MIN_GADER_FOR_REWARDS } from '@/lib/couponEngine';
+import { DEFAULT_MIN_GADER_FOR_REWARDS, DEFAULT_POOL_COUPONS_PER_WEEK, parsePoolCouponsPerWeek } from '@/lib/couponEngine';
 import { DEFAULT_COMMENT_BONUS, parseCommentBonus } from '@/lib/commentBonus';
 
 /** platform_config.min_gader_for_rewards as a whole number, or the default. */
@@ -21,6 +21,7 @@ export function usePlatformConfig() {
         tierPricing: [],
         vipThresholds: DEFAULT_VIP_THRESHOLDS,
         minGaderForRewards: DEFAULT_MIN_GADER_FOR_REWARDS,
+        poolCouponsPerWeekByTier: DEFAULT_POOL_COUPONS_PER_WEEK,
         commentBonus: DEFAULT_COMMENT_BONUS,
         adminRoles: ['super_admin', 'admin', 'assistant_admin', 'support_agent'],
         loading: true,
@@ -54,6 +55,7 @@ export function usePlatformConfig() {
                         if (row.key === 'regions') acc.regions = row.value;
                         if (row.key === 'admin_roles') acc.adminRoles = row.value;
                         if (row.key === 'min_gader_for_rewards') acc.minGaderForRewards = parseMinGader(row.value);
+                        if (row.key === 'pool_coupons_per_week_by_tier') acc.poolCouponsPerWeekByTier = parsePoolCouponsPerWeek(row.value);
                         if (row.key === 'comment_bonus') acc.commentBonus = parseCommentBonus(row.value);
                         return acc;
                     }, {});

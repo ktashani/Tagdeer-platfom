@@ -27,6 +27,9 @@ export default function PushToggle({
     const [busy, setBusy] = useState(false);
     const [mutedTypes, setMutedTypes] = useState([]);
     const [savingMute, setSavingMute] = useState(null);
+    // The opt-in bonus belongs to the account, not the phone: read it from the
+    // profile (refreshed after each toggle), never from the browser's state.
+    const [serverAwarded, setServerAwarded] = useState(null);
 
     const syncProfileGader = useCallback(async () => {
         if (!supabase || !user?.id || typeof setUser !== 'function') return null;
@@ -38,6 +41,7 @@ export default function PushToggle({
             if (!chain || typeof chain.maybeSingle !== 'function') return null;
             const { data } = await chain.maybeSingle();
             if (data) {
+                setServerAwarded(Number(data.push_gader_awarded_amount) || 0);
                 setUser((prev) =>
                     prev
                         ? {
@@ -57,13 +61,20 @@ export default function PushToggle({
     }, [supabase, user?.id, setUser]);
 
     const refreshState = useCallback(async () => {
-        const result = await detectPushState();
+        // Passing supabase makes the check per account: a phone that another
+        // account turned notifications on for reads as "off" for this one.
+        const result = await detectPushState({ supabase });
         setStatus(result.state);
-    }, []);
+    }, [supabase]);
 
     useEffect(() => {
+        setServerAwarded(null);
+    }, [user?.id]);
+
+    // Re-check whenever the signed-in account changes on this phone.
+    useEffect(() => {
         refreshState();
-    }, [refreshState]);
+    }, [refreshState, user?.id]);
 
     useEffect(() => {
         if (!supabase || !user?.id || !showTypeMutes || compact) return;
@@ -234,6 +245,8 @@ export default function PushToggle({
     }
 
     const isEnabled = status === 'on';
+    const awardedAmount = serverAwarded ?? (Number(user?.push_gader_awarded_amount) || 0);
+    const bonusEarned = awardedAmount > 0;
 
     if (compact) {
         return (
@@ -288,12 +301,12 @@ export default function PushToggle({
                             {app === 'public' && (
                                 <span
                                     className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                        (user?.push_gader_awarded_amount || 0) > 0 || isEnabled
+                                        bonusEarned
                                             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                                             : 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300'
                                     }`}
                                 >
-                                    {(user?.push_gader_awarded_amount || 0) > 0 || isEnabled
+                                    {bonusEarned
                                         ? t('push_gader_earned_badge')
                                         : t('push_gader_earn_badge')}
                                 </span>
