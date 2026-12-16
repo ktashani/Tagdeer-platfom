@@ -137,8 +137,8 @@ describe('pushRouting notification type-to-app table', () => {
         expect(route.ttl).toBe(DEFAULT_TTL_SECONDS);
     });
 
-    it('covers all 15 notification types routed for push (codes_low_stock added in P5)', () => {
-        expect(Object.keys(NOTIFICATION_PUSH_ROUTES)).toHaveLength(15);
+    it('covers all 16 notification types routed for push (loyalty_offer added in F1)', () => {
+        expect(Object.keys(NOTIFICATION_PUSH_ROUTES)).toHaveLength(16);
     });
 
     it('replaces alerts for the same item with deterministic tag', () => {
