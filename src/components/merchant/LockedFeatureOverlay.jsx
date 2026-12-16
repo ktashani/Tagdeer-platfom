@@ -1,14 +1,13 @@
 "use client";
 
 import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Lock, Search, AlertCircle, ShieldAlert, Zap, Megaphone, Send } from "lucide-react";
+import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 
 export default function LockedFeatureOverlay({
     title = "Unlock Tagdeer Pro",
-    description = "This feature is only available for Pro and Enterprise merchants.",
+    description = "This feature is available on the Pro and Business plans.",
     icon: Icon = Lock
 }) {
     const router = useRouter();
@@ -30,40 +29,3 @@ export default function LockedFeatureOverlay({
         </div>
     );
 }
-
-// Example usage components to be composed in the dashboard
-
-export const DisputeButtonLocked = () => (
-    <Button disabled variant="outline" className="opacity-50 cursor-not-allowed relative overflow-hidden group">
-        <Lock className="w-4 h-4 mr-2 text-amber-500" />
-        Dispute Receipt
-    </Button>
-);
-
-export const MessageUserButtonLocked = () => (
-    <Button disabled variant="secondary" className="opacity-50 cursor-not-allowed relative overflow-hidden w-full group">
-        <Lock className="w-4 h-4 mr-2 text-amber-500" />
-        Message User to Resolve
-    </Button>
-);
-
-export const ProShieldToggle = ({ title, description, level }) => (
-    <Card className="relative overflow-hidden group opacity-80 border-slate-200 dark:border-slate-800">
-        <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <div className="space-y-1">
-                <CardTitle className="text-base flex items-center gap-2">
-                    {level === 1 ? <ShieldAlert className="w-5 h-5 text-slate-400" /> : <ShieldAlert className="w-5 h-5 text-amber-400" />}
-                    {title}
-                </CardTitle>
-                <CardDescription>{description}</CardDescription>
-            </div>
-            <div className="w-10 h-6 bg-slate-200 dark:bg-slate-800 rounded-full relative cursor-not-allowed">
-                <div className="w-4 h-4 bg-slate-400 rounded-full absolute left-1 top-1"></div>
-            </div>
-        </CardHeader>
-        <LockedFeatureOverlay
-            title="Shields Locked"
-            description="Upgrade to Pro to filter reviews and protect your business score."
-        />
-    </Card>
-);

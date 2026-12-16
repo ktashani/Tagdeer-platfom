@@ -48,11 +48,11 @@ const dict = {
     featureName: "الميزة / القدرة",
     freeTierName: "الباقة المجانية",
     proTierName: "باقة برو",
-    enterpriseTierName: "باقة المؤسسة",
+    enterpriseTierName: "باقة أعمال",
     
     tierListings: "مواقع الفروع",
     tierListingsFree: "فرع واحد فقط",
-    tierListingsPro: "فروع غير محدودة",
+    tierListingsPro: "حتى 3 فروع",
     tierListingsEnterprise: "فروع غير محدودة",
     
     tierCampaigns: "الحملات النشطة",
@@ -75,10 +75,10 @@ const dict = {
     tierMandatoryRewardPro: "غير متاح",
     tierMandatoryRewardEnterprise: "متاح (كوبون فوري تلقائي)",
     
-    tierShield: "درع الحماية وصندوق الحلول",
-    tierShieldFree: "غير متاح",
-    tierShieldPro: "غير متاح",
-    tierShieldEnterprise: "متاح بالكامل (تأخير النقد السلبي)",
+    tierShield: "التحقق بالفاتورة (نفس القاعدة للمديح والشكاوى)",
+    tierShieldFree: "مجاناً",
+    tierShieldPro: "مجاناً",
+    tierShieldEnterprise: "مجاناً",
     
     merchantShieldTitle: "درع الحماية وصندوق الحلول (Trust Shield)",
     merchantShieldDesc: "متاح حصرياً لمشتركي باقة المؤسسة. عند قيام زبون موثق بتقديم شكوى سلبية، يقوم درع الحماية بحجزها في صندوق الحلول الخاص بك بشكل سري. يمنحك النظام فرصة للتواصل الخاص مع الزبون وإرضائه بكوبون تعويضي لحل المشكلة ودياً قبل تأثير الشكوى على مؤشر القدر العام لمحلك."
@@ -118,13 +118,13 @@ const dict = {
     
     merchantTiersTitle: "Subscription Tiers & Capabilities",
     featureName: "Feature / Capability",
-    freeTierName: "Free Tier",
-    proTierName: "Pro Tier",
-    enterpriseTierName: "Enterprise Tier",
+    freeTierName: "Free",
+    proTierName: "Pro",
+    enterpriseTierName: "Business",
     
     tierListings: "Listings Locations",
     tierListingsFree: "1 branch only",
-    tierListingsPro: "Unlimited branches",
+    tierListingsPro: "Up to 3 branches",
     tierListingsEnterprise: "Unlimited branches",
     
     tierCampaigns: "Active Campaigns",
@@ -147,10 +147,10 @@ const dict = {
     tierMandatoryRewardPro: "Disabled",
     tierMandatoryRewardEnterprise: "Enabled (Instant coupon drop)",
     
-    tierShield: "Trust Shield & Resolution Inbox",
-    tierShieldFree: "Disabled",
-    tierShieldPro: "Disabled",
-    tierShieldEnterprise: "Fully Enabled (Intercept negative logs)",
+    tierShield: "Receipt checks (same rule for praise and complaints)",
+    tierShieldFree: "Free",
+    tierShieldPro: "Free",
+    tierShieldEnterprise: "Free",
     
     merchantShieldTitle: "Trust Shield & The Resolution Inbox",
     merchantShieldDesc: "Exclusively on the Enterprise subscription. If a verified user submits a negative complaint, the Trust Shield intercepts it and puts it into your private Resolution Inbox. This grants you a grace period to chat privately with the customer and resolve the issue with a special coupon before it affects your public Gader Index!"

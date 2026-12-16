@@ -10,7 +10,6 @@ import { SkeletonStats, SkeletonCardGrid } from '@/components/ui/SkeletonLoaders
 import { Badge } from '@/components/ui/badge';
 import { Search, ThumbsUp, ThumbsDown, Activity, Ticket, ArrowUpRight, ArrowDownRight, QrCode, MessageSquare, Flag, Play, Pause, AlertCircle, Clock, ShieldAlert, ShieldCheck, Store, AlertTriangle, Crown, Check, UploadCloud, File as FileIcon, Loader2, Printer } from 'lucide-react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip } from 'recharts';
-import { DisputeButtonLocked, MessageUserButtonLocked } from '@/components/merchant/LockedFeatureOverlay';
 import ScannerModal from '@/components/merchant/ScannerModal';
 import PrintableQrKitModal from '@/components/merchant/PrintableQrKitModal';
 import Link from 'next/link';

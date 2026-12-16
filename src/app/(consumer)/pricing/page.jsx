@@ -6,7 +6,6 @@ import Link from 'next/link';
 import {
     Check,
     Crown,
-    ShieldAlert,
     ShieldCheck,
     ArrowRight,
     TrendingUp,
@@ -18,9 +17,10 @@ import {
     Store
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { planLabel, yearlyPrice } from '@/lib/plans';
 
 export default function PricingPage() {
-    const { t, lang, isRTL, shieldPricing = { trust: 20, fatora: 50 }, tierPricing = [] } = useTagdeer();
+    const { t, lang, isRTL, tierPricing = [] } = useTagdeer();
     const [openFaqIndex, setOpenFaqIndex] = useState(null);
 
     const toggleFaq = (index) => {
@@ -63,15 +63,15 @@ export default function PricingPage() {
     const faqs = [
         {
             q: lang === 'ar' ? 'هل يمكنني الترقية أو الإلغاء في أي وقت؟' : 'Can I upgrade or cancel at any time?',
-            a: lang === 'ar' ? 'نعم، اشتراكاتنا شهرية بدون التزامات طويلة الأمد. يمكنك ترقية باقتك أو إلغائها من لوحة التحكم في أي وقت.' : 'Yes, our subscriptions are monthly with no long-term commitments. You can upgrade or cancel from your dashboard anytime.'
+            a: lang === 'ar' ? 'نعم. تدفع شهرياً أو سنوياً (12 شهراً بسعر 10) بدون التزامات طويلة. عند انتهاء الاشتراك تعود إلى الباقة المجانية ولا يُحذف شيء من بياناتك.' : 'Yes. Pay monthly or yearly (12 months for the price of 10) with no long-term commitment. When a plan ends you move to Free and nothing of yours is deleted.'
         },
         {
-            q: lang === 'ar' ? 'كيف تعمل إضافات الحماية (Shields)؟' : 'How do the Security Shield add-ons work?',
-            a: lang === 'ar' ? 'تُطبق إضافات الحماية على كل فرع بشكل مستقل. درع الثقة يمنع التقييمات من الحسابات غير الموثقة برقم هاتف، بينما درع الفاتورة يجبر المشتكين على إرفاق إيصال الشراء لمنع الشكاوى الكيدية.' : 'Shield add-ons apply per-location. The Trust Shield blocks reviews from non-SMS verified accounts, while the Fatora Shield forces complainants to attach a purchase receipt to prevent malicious reviews.'
+            q: lang === 'ar' ? 'هل يمكنني شراء حماية من الشكاوى؟' : 'Can I pay to be protected from complaints?',
+            a: lang === 'ar' ? 'لا. التحقق بالفاتورة مجاني لكل محل، ويُطبَّق بنفس الطريقة على المديح والشكاوى، حتى تبقى التقديرات عادلة. الباقات المدفوعة تبيع أدوات النمو فقط.' : 'No. Receipt checks are free for every shop and apply the same way to praise and complaints, so reviews stay fair. Paid plans sell growth tools only.'
         },
         {
             q: lang === 'ar' ? 'لدي سلسلة مطاعم، ما هي الباقة الأنسب لي؟' : 'I own a restaurant chain. Which plan is best for me?',
-            a: lang === 'ar' ? 'باقة (برو) هي الخيار الأمثل لك. تتيح لك إدارة فروع غير محدودة من حساب واحد، وإضافة مدراء الفروع كأعضاء فريق لإدارة كل فرع على حدة.' : 'The Pro plan is perfect for you. It allows you to manage unlimited locations from one account and invite branch managers as team members to handle specific locations.'
+            a: lang === 'ar' ? 'باقة برو تكفي حتى 3 فروع مع أعضاء فريق. للسلاسل الأكبر اختر باقة أعمال: فروع وحملات غير محدودة وربط أودو. ويمكنك إضافة فرع واحد إضافي لأي باقة.' : 'Pro covers up to 3 branches with team members. For larger chains, Business gives unlimited branches and campaigns plus the Odoo connector. Any plan can also add an extra branch.'
         },
         {
             q: lang === 'ar' ? 'هل يشمل الحساب المجاني حملة كوبونات ولاء لجذب الزوار؟' : 'Does the free account include loyalty coupons to attract visitors?',
@@ -198,7 +198,7 @@ export default function PricingPage() {
 
                                 <div className="mb-6">
                                     <h3 className={`text-2xl font-bold mb-2 ${isPopular ? 'text-white' : 'text-slate-900 dark:text-white'}`}>
-                                        {lang === 'ar' && tier.name_ar ? tier.name_ar : tier.name}
+                                        {planLabel(tier, lang)}
                                     </h3>
                                     <p className={`${isPopular ? 'text-indigo-200' : 'text-slate-500 dark:text-slate-400'} text-sm`}>
                                         {getTierDescription(tier, idx)}
@@ -232,6 +232,13 @@ export default function PricingPage() {
                                                     ? (lang === 'ar' ? ' سنوياً' : ' yr')
                                                     : (lang === 'ar' ? ' شهرياً' : ' mo')}
                                             </span>
+                                            {tier.duration !== 'yearly' && yearlyPrice(tier) > 0 && (
+                                                <p className={`mt-2 text-sm ${isPopular ? 'text-indigo-200' : 'text-slate-500'}`}>
+                                                    {lang === 'ar'
+                                                        ? `أو ${yearlyPrice(tier)} د.ل سنوياً (شهران مجاناً)`
+                                                        : `or ${yearlyPrice(tier)} LYD a year (2 months free)`}
+                                                </p>
+                                            )}
                                         </>
                                     )}
                                 </div>
@@ -256,7 +263,7 @@ export default function PricingPage() {
                                     <Link href="/merchant/login">
                                         {lang === 'ar'
                                             ? (isFree ? 'سجل مجاناً' : 'ابدأ الآن')
-                                            : (isFree ? 'Get Started Free' : `Go ${tier.name}`)}
+                                            : (isFree ? 'Get Started Free' : `Go ${planLabel(tier, 'en')}`)}
                                     </Link>
                                 </Button>
                             </div>
@@ -265,65 +272,35 @@ export default function PricingPage() {
                 </div>
 
                 {/* ═══════════════════════════════
-                    SHIELD ADD-ONS — Dynamic Pricing
+                    FAIR FOR EVERYONE + ADD-ONS
                 ═══════════════════════════════ */}
                 <div className="max-w-4xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-8 md:p-12 shadow-sm">
-                    <div className="text-center mb-12">
-                        <h3 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white mb-4">
-                            {lang === 'ar' ? 'تحصين الفروع: إضافات درع الحماية' : 'Location Armor: Security Shield Add-ons'}
-                        </h3>
-                        <p className="text-lg text-slate-500 dark:text-slate-400 max-w-2xl mx-auto">
-                            {lang === 'ar'
-                                ? 'احمِ سمعة فروعك بآليات متقدمة لمكافحة الاحتيال. تُضاف رسوم الدروع كاشتراك شهري لكل فرع تود تحصينه.'
-                                : 'Protect your branch reputation with advanced anti-fraud mechanics. Shield fees are applied monthly per-location.'}
-                        </p>
-                    </div>
-
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        {/* Trust Shield */}
-                        <div className="flex flex-col gap-4 p-8 rounded-3xl bg-amber-50/50 dark:bg-amber-950/20 border-2 border-amber-100 dark:border-amber-900">
-                            <div className="flex justify-between items-start">
-                                <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900 text-amber-600 rounded-2xl flex items-center justify-center shrink-0">
-                                    <ShieldCheck className="w-8 h-8" />
-                                </div>
-                                <div className={isRTL ? 'text-left' : 'text-right'}>
-                                    <div className="text-2xl font-black text-slate-900 dark:text-white">{shieldPricing.trust} {lang === 'ar' ? 'د.ل' : 'LYD'}</div>
-                                    <div className="text-sm font-medium text-slate-500">{lang === 'ar' ? '/ شهرياً لكل فرع' : '/mo per branch'}</div>
-                                </div>
-                            </div>
-                            <div>
-                                <h4 className="text-xl font-bold text-slate-900 dark:text-white mt-4 mb-2 flex items-center gap-2">
-                                    {lang === 'ar' ? 'درع الثقة' : 'Tagdeer Trust Shield'} <span className="text-xs bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-400 px-2 py-0.5 rounded-full font-bold">{lang === 'ar' ? 'المستوى ١' : 'Level 1'}</span>
-                                </h4>
-                                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                                    {lang === 'ar'
-                                        ? 'يحمي فرعك عبر إلزام جميع التفاعلات والتقييمات الواردة بأن تصدر فقط من حسابات تقدير الموثقة برقم هاتف، مما يمنع الحسابات الوهمية والبوتات.'
-                                        : 'Secures your branch by forcing all incoming interactions and reviews to originate strictly from SMS-verified Tagdeer user accounts, eliminating bot spam.'}
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Fatora Shield */}
                         <div className="flex flex-col gap-4 p-8 rounded-3xl bg-emerald-50/50 dark:bg-emerald-950/20 border-2 border-emerald-100 dark:border-emerald-900">
-                            <div className="flex justify-between items-start">
-                                <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900 text-emerald-700 rounded-2xl flex items-center justify-center shrink-0">
-                                    <ShieldAlert className="w-8 h-8" />
-                                </div>
-                                <div className={isRTL ? 'text-left' : 'text-right'}>
-                                    <div className="text-2xl font-black text-emerald-700">{shieldPricing.fatora} {lang === 'ar' ? 'د.ل' : 'LYD'}</div>
-                                    <div className="text-sm font-medium text-slate-500">{lang === 'ar' ? '/ شهرياً لكل فرع' : '/mo per branch'}</div>
-                                </div>
+                            <div className="w-16 h-16 bg-emerald-100 dark:bg-emerald-900 text-emerald-700 rounded-2xl flex items-center justify-center shrink-0">
+                                <ShieldCheck className="w-8 h-8" />
                             </div>
-                            <div>
-                                <h4 className="text-xl font-bold text-slate-900 dark:text-white mt-4 mb-2 flex items-center gap-2">
-                                    {lang === 'ar' ? 'درع الفاتورة' : 'Tagdeer Fatora Shield'} <span className="text-xs bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-400 px-2 py-0.5 rounded-full font-bold border-0">{lang === 'ar' ? 'المستوى ٢' : 'Level 2'}</span>
-                                </h4>
-                                <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                                    {lang === 'ar'
-                                        ? 'الحماية القصوى. يُلزم المشتكين بتحميل صورة إيصال الشراء لتقديم شكوى سلبية. يفتح لك بوابة مدير النزاعات المتقدمة للطعن في التقييمات الكيدية مباشرة.'
-                                        : 'The ultimate protection. Requires physical receipt photo uploads for users to submit negative complaints. Unlocks the advanced Dispute Manager portal to challenge fake reviews directly.'}
-                                </p>
+                            <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                                {lang === 'ar' ? 'تحقق بالفاتورة، مجاناً لكل محل' : 'Receipt checks, free for every shop'}
+                            </h3>
+                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                                {lang === 'ar'
+                                    ? 'يمكنك طلب رقم هاتف موثّق أو صورة فاتورة لكل تقدير على محلك. القاعدة نفسها تُطبَّق على المديح والشكاوى، ولا تُباع الحماية من الشكاوى في أي باقة.'
+                                    : 'You can ask for a verified phone or a receipt photo on every review of your shop. The same rule applies to praise and complaints, and no plan sells protection from complaints.'}
+                            </p>
+                        </div>
+                        <div className="flex flex-col gap-4 p-8 rounded-3xl bg-indigo-50/50 dark:bg-indigo-950/20 border-2 border-indigo-100 dark:border-indigo-900">
+                            <div className="w-16 h-16 bg-indigo-100 dark:bg-indigo-900 text-indigo-700 rounded-2xl flex items-center justify-center shrink-0">
+                                <Sparkles className="w-8 h-8" />
                             </div>
+                            <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                                {lang === 'ar' ? 'إضافات عند الحاجة' : 'Add-ons when you need them'}
+                            </h3>
+                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                                {lang === 'ar'
+                                    ? 'أضف فرعاً أو حملة أو شريطاً إلى باقتك دون الترقية. اطلبها من صفحة الفوترة وسيتواصل معك فريق تقدير.'
+                                    : 'Add a branch, a campaign or a ribbon to your plan without upgrading. Ask from your billing page and the Tagdeer team will contact you.'}
+                            </p>
                         </div>
                     </div>
                 </div>

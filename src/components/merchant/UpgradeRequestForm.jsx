@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { CheckCircle2, Loader2, Sparkles, AlertCircle, PhoneCall } from 'lucide-react';
 import { supabase as defaultSupabase } from '@/lib/supabaseClient';
+import { planLabel, planRequest, upgradeOptions, yearlyPrice } from '@/lib/plans';
 
 /**
  * UpgradeRequestForm — Request-Only subscription onboarding.
@@ -23,6 +24,7 @@ export default function UpgradeRequestForm({
 
     const [tiers, setTiers] = useState([]);
     const [selectedTier, setSelectedTier] = useState(null);
+    const [cycle, setCycle] = useState('monthly');
     const [contactNote, setContactNote] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const [showForm, setShowForm] = useState(defaultOpen);
@@ -35,20 +37,15 @@ export default function UpgradeRequestForm({
 
         const fetchTiers = async () => {
             try {
+                // One plan list: platform_config.tier_pricing (admin settings).
                 const { data } = await supabase
-                    .from('subscription_tiers')
-                    .select('id, name, name_ar, price, description, description_ar, allocations, is_active')
-                    .order('price', { ascending: true });
+                    .from('platform_config')
+                    .select('value')
+                    .eq('key', 'tier_pricing')
+                    .maybeSingle();
 
                 if (cancelled) return;
-
-                const activeTiers = (data || []).filter(
-                    (t) =>
-                        t.is_active !== false &&
-                        t.name.toLowerCase() !== (currentTier || '').toLowerCase() &&
-                        Number(t.price || 0) > 0
-                );
-                setTiers(activeTiers);
+                setTiers(upgradeOptions(Array.isArray(data?.value) ? data.value : [], currentTier));
             } catch (err) {
                 console.error('[UpgradeRequestForm] tier load error:', err);
             }
@@ -82,12 +79,10 @@ export default function UpgradeRequestForm({
                 {
                     owner_id: user.id,
                     business_id: businessId,
-                    requested_tier: selectedTier.name,
+                    ...planRequest(selectedTier, cycle),
                     upgrade_from_tier: currentTier || 'Free',
-                    amount: Number(selectedTier.price || 0),
                     currency: 'LYD',
                     exchange_rate: null,
-                    duration: '1_month',
                     payment_method: 'contact_request',
                     payment_gateway: 'contact_sales',
                     gateway_reference: contactNote.trim() || null,
@@ -162,6 +157,23 @@ export default function UpgradeRequestForm({
                 </div>
             )}
 
+            {/* Monthly or yearly (yearly = 12 months for the price of 10) */}
+            <div className="flex gap-2 bg-slate-800/60 p-1 rounded-xl" role="group" aria-label={isAr ? 'مدة الدفع' : 'Billing period'}>
+                {['monthly', 'yearly'].map((c) => (
+                    <button
+                        type="button"
+                        key={c}
+                        onClick={() => setCycle(c)}
+                        aria-pressed={cycle === c}
+                        className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${cycle === c ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:text-white'}`}
+                    >
+                        {c === 'monthly'
+                            ? (isAr ? 'شهري' : 'Monthly')
+                            : (isAr ? 'سنوي (شهران مجاناً)' : 'Yearly (2 months free)')}
+                    </button>
+                ))}
+            </div>
+
             {/* Step 1: Tier Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {tiers.map((tier) => (
@@ -176,12 +188,12 @@ export default function UpgradeRequestForm({
                         }`}
                     >
                         <div className="font-bold text-white text-sm">
-                            {isAr && tier.name_ar ? tier.name_ar : tier.name}
+                            {planLabel(tier, isAr ? 'ar' : 'en')}
                         </div>
                         <div className="text-indigo-400 font-bold mt-1">
-                            {tier.price} LYD
+                            {cycle === 'yearly' ? yearlyPrice(tier) : tier.price} LYD
                             <span className="text-xs text-slate-400">
-                                {isAr ? '/شهر' : '/mo'}
+                                {cycle === 'yearly' ? (isAr ? '/سنة' : '/yr') : (isAr ? '/شهر' : '/mo')}
                             </span>
                         </div>
                         {(tier.description_ar || tier.description) && (
@@ -206,8 +218,8 @@ export default function UpgradeRequestForm({
                             </p>
                             <p className="text-sky-100/80 leading-relaxed">
                                 {isAr
-                                    ? `سيتم تسجيل طلب اشتراكك في باقة ${selectedTier.name_ar || selectedTier.name} (${selectedTier.price} د.ل/شهر) دون الحاجة لإدخال وسيلة دفع أو رفع إيصال. سيتواصل معك فريق تقدير مباشرة لإتمام الإجراءات والتفعيل.`
-                                    : `Your request for ${selectedTier.name} (${selectedTier.price} LYD/mo) will be logged with no payment method or receipt required. Our team will reach out directly to finalize activation.`}
+                                    ? `سيتم تسجيل طلب اشتراكك في باقة ${planLabel(selectedTier, 'ar')} (${cycle === 'yearly' ? `${yearlyPrice(selectedTier)} د.ل/سنة` : `${selectedTier.price} د.ل/شهر`}) دون الحاجة لإدخال وسيلة دفع أو رفع إيصال. سيتواصل معك فريق تقدير مباشرة لإتمام الإجراءات والتفعيل.`
+                                    : `Your request for ${planLabel(selectedTier, 'en')} (${cycle === 'yearly' ? `${yearlyPrice(selectedTier)} LYD/yr` : `${selectedTier.price} LYD/mo`}) will be logged with no payment method or receipt required. Our team will reach out directly to finalize activation.`}
                             </p>
                         </div>
                     </div>
