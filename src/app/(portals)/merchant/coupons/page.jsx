@@ -267,7 +267,7 @@ export default function CouponCommandCenter() {
         const discountVal = parseFloat(newCoupon.value) || null;
         const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
         const mechanic = mechanicsForRule(rule).includes(newCoupon.mechanic) ? newCoupon.mechanic : 'coupon';
-        const programRules = buildRules(mechanic, newCoupon.rules);
+        const programRules = buildRules(mechanic, newCoupon.rules, { walkIn: rule === 'VIP_SCAN' });
         const programTier = mechanic === 'tier_perk' && !PERK_TIERS.includes(effectiveTier) ? 'GOLD_ONLY' : effectiveTier;
 
         const problem = validateProgram({ mechanic, distributionRule: rule, rules: programRules, targetTier: programTier, expiryDate: newCoupon.expiryDate });
