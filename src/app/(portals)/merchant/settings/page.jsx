@@ -15,6 +15,7 @@ import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Globe, Bell } from 'lucide-react';
 import PushToggle from '@/components/pwa/PushToggle';
+import { planLabel, planRequest, yearlyPrice } from '@/lib/plans';
 
 export default function MerchantSettings() {
     const { user, businesses, supabase, showToast, setUser, tierPricing = [], lang = 'en' } = useTagdeer();
@@ -283,54 +284,8 @@ export default function MerchantSettings() {
     };
 
     const handleTierUpgrade = async (tier) => {
-        if (tier.isFreebie) {
-            // Bypass payment — create subscription directly
-            try {
-                const { error } = await supabase.from('subscriptions').upsert({
-                    profile_id: user.id,
-                    tier: tier.name,
-                    status: 'Active',
-                    quotas: tier.allocations || {},
-                    is_trial: false,
-                    started_at: new Date().toISOString(),
-                    expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
-                }, { onConflict: 'profile_id' });
-
-                if (error) {
-                    console.error('Tier upgrade upsert error:', error);
-                    showToast(
-                        lang === 'ar'
-                            ? 'فشل تفعيل الباقة. تواصل مع الدعم.'
-                            : `Failed to activate tier: ${error.message}`,
-                        'error'
-                    );
-                    return;
-                }
-
-                // Update local state directly instead of reload to avoid MerchantGuard race
-                setAccountTier(tier.name);
-                setSubscription(prev => ({
-                    ...prev,
-                    tier: tier.name,
-                    status: 'Active',
-                    quotas: tier.allocations || {},
-                }));
-                showToast(
-                    lang === 'ar'
-                        ? 'تم تفعيل الباقة! استمتع بخدماتك المجانية. 🎁'
-                        : 'Tier activated! Enjoy your free access. 🎁'
-                );
-            } catch (err) {
-                console.error('Tier upgrade exception:', err);
-                showToast(
-                    lang === 'ar'
-                        ? 'حدث خطأ غير متوقع. حاول مرة أخرى.'
-                        : 'An unexpected error occurred. Please try again.',
-                    'error'
-                );
-            }
-            return;
-        }
+        // Free plans are given through offer links, never self-activated here.
+        if (!tier || Number(tier.price || 0) <= 0) return;
 
         // Paid tier upgrade — create pending transaction for admin review
         if (!myBusiness) {
@@ -342,12 +297,10 @@ export default function MerchantSettings() {
             const { error } = await supabase.from('transactions').insert([{
                 owner_id: user.id,
                 business_id: myBusiness.id,
-                amount: tier.price || 0,
+                ...planRequest(tier, 'monthly'),
                 status: 'pending',
                 payment_method: 'contact_request',
-                requested_tier: tier.name,
                 upgrade_from_tier: accountTier || 'Free',
-                duration: '1 Month',
                 currency: 'LYD',
                 payment_gateway: 'contact_sales'
             }]);
@@ -356,8 +309,8 @@ export default function MerchantSettings() {
             setPendingUpgrade({ id: null, tier: tier.name, date: new Date().toLocaleDateString() });
             showToast(
                 lang === 'ar'
-                    ? `تم استلام طلب الاشتراك في باقة ${tier.name_ar || tier.name}! لا يُطلب دفع حالياً — سيتواصل معك فريق تقدير قريباً لإتمام التفعيل.`
-                    : `Subscription request for ${tier.name} received! No upfront payment required — our team will contact you shortly to complete activation.`,
+                    ? `تم استلام طلب الاشتراك في باقة ${planLabel(tier, 'ar')}. لا يُطلب دفع حالياً، وسيتواصل معك فريق تقدير لإتمام التفعيل.`
+                    : `Request for the ${planLabel(tier, 'en')} plan received. No payment is needed now; the Tagdeer team will contact you to finish activation.`,
                 'success'
             );
         } catch (err) {
@@ -704,9 +657,9 @@ export default function MerchantSettings() {
                     <div>
                         <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent flex items-center gap-3">
                             Platform Settings
-                            {accountTier === 'Free' && <Badge variant="secondary" className="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Free Tier</Badge>}
-                            {accountTier === 'Pro' && <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300 border-none shadow-sm"><CheckCircle2 className="w-3 h-3 mr-1" /> Pro Tier</Badge>}
-                            {accountTier === 'Enterprise' && <Badge className="bg-gradient-to-r from-purple-600 to-indigo-600 border-none text-white shadow-md shadow-purple-500/20"><Crown className="w-3 h-3 mr-1" /> Enterprise Tier</Badge>}
+                            {accountTier === 'Free' && <Badge variant="secondary" className="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{planLabel('Free', lang, tierPricing)}</Badge>}
+                            {accountTier === 'Pro' && <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300 border-none shadow-sm"><CheckCircle2 className="w-3 h-3 mr-1" /> {planLabel('Pro', lang, tierPricing)}</Badge>}
+                            {accountTier === 'Enterprise' && <Badge className="bg-gradient-to-r from-purple-600 to-indigo-600 border-none text-white shadow-md shadow-purple-500/20"><Crown className="w-3 h-3 mr-1" /> {planLabel('Enterprise', lang, tierPricing)}</Badge>}
                         </h1>
                         <p className="text-slate-500 mt-1">Manage your personal account, business features, and team access.</p>
                     </div>
@@ -809,8 +762,8 @@ export default function MerchantSettings() {
                                                     </p>
                                                     <p className="text-sm text-amber-600 dark:text-amber-400">
                                                         {lang === 'ar'
-                                                            ? `تم طلب الترقية إلى ${pendingUpgrade.tier} بتاريخ ${pendingUpgrade.date}. بانتظار تأكيد الدفع.`
-                                                            : `Requested ${pendingUpgrade.tier} on ${pendingUpgrade.date}. Awaiting payment confirmation.`
+                                                            ? `تم طلب الترقية إلى ${planLabel(pendingUpgrade.tier, 'ar', tierPricing)} بتاريخ ${pendingUpgrade.date}. بانتظار تأكيد الدفع.`
+                                                            : `Requested ${planLabel(pendingUpgrade.tier, 'en', tierPricing)} on ${pendingUpgrade.date}. Awaiting payment confirmation.`
                                                         }
                                                     </p>
                                                 </div>
@@ -850,17 +803,16 @@ export default function MerchantSettings() {
                                                         <div>
                                                             <h3 className="font-bold flex items-center gap-2">
                                                                 {isEnterprise && <Crown className="w-4 h-4 text-purple-500" />}
-                                                                {lang === 'ar' && tier.name_ar ? tier.name_ar : tier.name}
+                                                                {planLabel(tier, lang)}
                                                             </h3>
-                                                            {tier.isFreebie ? (
-                                                                <div className="flex items-baseline gap-2">
-                                                                    <span className="text-lg line-through text-slate-400">{tier.originalPrice || tier.price} LYD</span>
-                                                                    <span className="text-2xl font-black text-emerald-600">Free</span>
-                                                                    <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-0 text-xs">🎁 LIMITED OFFER</Badge>
-                                                                </div>
-                                                            ) : (
-                                                                <p className={`text-sm font-semibold ${isEnterprise ? 'text-purple-600' : isPro ? 'text-emerald-700' : 'text-slate-500'}`}>
-                                                                    {tier.price} {lang === 'ar' ? 'د.ل / شهرياً' : 'LYD / month'}
+                                                            <p className={`text-sm font-semibold ${isEnterprise ? 'text-purple-600' : isPro ? 'text-emerald-700' : 'text-slate-500'}`}>
+                                                                {Number(tier.price || 0) > 0
+                                                                    ? `${tier.price} ${lang === 'ar' ? 'د.ل / شهرياً' : 'LYD / month'}`
+                                                                    : (lang === 'ar' ? 'مجاناً' : 'Free')}
+                                                            </p>
+                                                            {yearlyPrice(tier) > 0 && (
+                                                                <p className="text-xs text-slate-500">
+                                                                    {lang === 'ar' ? `أو ${yearlyPrice(tier)} د.ل سنوياً` : `or ${yearlyPrice(tier)} LYD a year`}
                                                                 </p>
                                                             )}
                                                         </div>
@@ -873,7 +825,7 @@ export default function MerchantSettings() {
                                                             </li>
                                                         ))}
                                                     </ul>
-                                                    {!isActiveTier && (
+                                                    {!isActiveTier && Number(tier.price || 0) > 0 && (
                                                         <Button
                                                             onClick={() => handleTierUpgrade(tier)}
                                                             disabled={pendingUpgrade?.tier === tier.name}
@@ -889,7 +841,7 @@ export default function MerchantSettings() {
                                                         >
                                                             {pendingUpgrade?.tier === tier.name
                                                                 ? (lang === 'ar' ? '⏳ بانتظار التأكيد' : '⏳ Awaiting Confirmation')
-                                                                : `${lang === 'ar' ? 'ترقية إلى' : 'Upgrade to'} ${lang === 'ar' && tier.name_ar ? tier.name_ar : tier.name}`
+                                                                : `${lang === 'ar' ? 'ترقية إلى' : 'Upgrade to'} ${planLabel(tier, lang)}`
                                                             }
                                                         </Button>
                                                     )}
@@ -923,18 +875,21 @@ export default function MerchantSettings() {
                                             <p className="text-xs text-slate-500">Upgrade your tier to manage more business branches.</p>
                                         </div>
 
-                                        {/* Shields Quota */}
+                                        {/* Ribbons Quota */}
                                         <div className="space-y-3 p-5 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
                                             <div className="flex justify-between items-center">
                                                 <div className="flex items-center gap-2 font-semibold">
-                                                    <ShieldCheck className="w-5 h-5 text-emerald-500" /> Trust Shields
+                                                    <Tag className="w-5 h-5 text-amber-500" /> {lang === 'ar' ? 'الأشرطة' : 'Ribbons'}
                                                 </div>
                                                 <span className="text-sm font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
-                                                    {subscription?.quotas?.max_shields === -1 ? 'Unlimited' : `${quotaUsage.shieldsAssigned} / ${subscription?.quotas?.max_shields || 0}`}
+                                                    {subscription?.quotas?.max_ribbons === -1 ? (lang === 'ar' ? 'غير محدود' : 'Unlimited') : (subscription?.quotas?.max_ribbons || 0)}
                                                 </span>
                                             </div>
-                                            <Progress value={subscription?.quotas?.max_shields === -1 ? 100 : subscription?.quotas?.max_shields ? (quotaUsage.shieldsAssigned / subscription.quotas.max_shields) * 100 : 0} className="h-2 bg-slate-100" indicatorClassName={subscription?.quotas?.max_shields === -1 ? 'bg-emerald-500' : quotaUsage.shieldsAssigned >= (subscription?.quotas?.max_shields || 0) ? 'bg-amber-500' : 'bg-emerald-500'} />
-                                            <p className="text-xs text-slate-500">Allocate shields to your branches globally.</p>
+                                            <p className="text-xs text-slate-500">
+                                                {lang === 'ar'
+                                                    ? 'عدد الأشرطة الإعلانية التي يمكنك عرضها على فروعك. أضف المزيد كإضافة.'
+                                                    : 'Advert ribbons you can show on your branches. Add more as an add-on.'}
+                                            </p>
                                         </div>
 
                                         {/* Storefronts Quota */}

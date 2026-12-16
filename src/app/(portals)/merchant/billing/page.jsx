@@ -14,6 +14,7 @@ import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import UpgradeRequestForm from '@/components/merchant/UpgradeRequestForm';
 import { resolveReceiptHref } from '@/lib/paymentGateways';
+import { planLabel } from '@/lib/plans';
 
 const STATUS_CONFIG = {
     pending:   { label: 'Request Received', labelAr: 'تم استلام الطلب', color: 'bg-amber-500/10 text-amber-600 border-amber-500/20', icon: Clock },
@@ -31,7 +32,7 @@ const GATEWAY_LABELS = {
 };
 
 export default function MerchantBilling() {
-    const { user, supabase, showToast, lang = 'en' } = useTagdeer();
+    const { user, supabase, showToast, lang = 'en', tierPricing = [] } = useTagdeer();
     const { activeBusiness } = useActiveBusiness();
     const isAr = lang === 'ar';
 
@@ -97,8 +98,8 @@ export default function MerchantBilling() {
                         if (t.status === 'completed') {
                             showToast?.(
                                 isAr
-                                    ? `تمت الموافقة على طلب الترقية إلى ${t.requested_tier}! 🎉`
-                                    : `Your upgrade to ${t.requested_tier} was approved! 🎉`
+                                    ? `تمت الموافقة على طلب ${planLabel(t.requested_tier, 'ar')}! 🎉`
+                                    : `Your request for ${planLabel(t.requested_tier, 'en')} was approved! 🎉`
                             );
                         } else if (t.status === 'rejected') {
                             showToast?.(
@@ -125,7 +126,6 @@ export default function MerchantBilling() {
 
     const quotas = subscription?.quotas || {};
     const maxLocations = quotas.max_locations ?? 1;
-    const maxShields = quotas.max_shields ?? 0;
     const maxStorefronts = quotas.max_storefronts ?? 0;
 
     if (isLoading) {
@@ -188,11 +188,11 @@ export default function MerchantBilling() {
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div>
                                     <h3 className="text-2xl font-bold text-slate-800">
-                                        {subscription.tier}
+                                        {planLabel(subscription.tier, lang, tierPricing)}
                                     </h3>
                                     <p className="text-sm text-slate-500 mt-1">
-                                        {subscription.status === 'Active' && subscription.expires_at
-                                            ? `${isAr ? 'ينتهي في' : 'Expires'} ${new Date(subscription.expires_at).toLocaleDateString()}`
+                                        {['Active', 'Expiring Soon', 'Grace Period'].includes(subscription.status) && subscription.expires_at
+                                            ? `${isAr ? 'ينتهي في' : 'Ends on'} ${new Date(subscription.expires_at).toLocaleDateString()}`
                                             : subscription.status}
                                     </p>
                                 </div>
@@ -209,18 +209,12 @@ export default function MerchantBilling() {
                                 </Badge>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <QuotaBar
                                     icon={Store}
                                     label={isAr ? 'المواقع' : 'Locations'}
                                     used={quotaUsage.locationsUsed}
                                     max={maxLocations}
-                                />
-                                <QuotaBar
-                                    icon={ShieldCheck}
-                                    label={isAr ? 'الدروع' : 'Shields'}
-                                    used={quotaUsage.shieldsAssigned}
-                                    max={maxShields}
                                 />
                                 <QuotaBar
                                     icon={Store}
@@ -240,8 +234,8 @@ export default function MerchantBilling() {
                             </p>
                             <p className="text-sm text-slate-400 mt-1">
                                 {isAr
-                                    ? 'قم بترقية باقتك للحصول على الدروع وواجهات العرض الموثقة'
-                                    : 'Upgrade your plan to unlock Trust Shields and verified storefronts.'}
+                                    ? 'رقِّ باقتك لتحصل على فروع وحملات أكثر وواجهة عرض وأشرطة إعلانية.'
+                                    : 'Upgrade for more branches and campaigns, a storefront and advert ribbons.'}
                             </p>
                         </div>
                     )}
@@ -296,7 +290,7 @@ export default function MerchantBilling() {
                                                             {txn.upgrade_from_tier} →{' '}
                                                         </span>
                                                     )}
-                                                    {txn.requested_tier}
+                                                    {planLabel(txn.requested_tier, lang, tierPricing)}
                                                 </p>
                                                 <p className="text-xs text-slate-400 mt-0.5">
                                                     {new Date(txn.created_at).toLocaleDateString()} • {txn.duration} •{' '}
