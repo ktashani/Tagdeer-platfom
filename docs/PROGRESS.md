@@ -56,6 +56,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | G4 | Coupon level: Gader needed for pool coupons is an admin setting (Tier rules), 500 by default (was 200 in code); wallet says when the pool is empty; wallet text 1 to 4 a week by tier | **Built, PR into Staging** (2026-12-15) | | `docs/releases/2026-12-15-coupon-level.md`. Migration `20261225000100` tested locally only |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
+| L0 | Loyalty fixes (phase 0 of the loyalty toolkit): stamp cards for every member, profile milestones actually paid (`claim_profile_milestones`, ledger reason `milestone`), streaks removed, merchant dashboard counts real used coupons, live numbers for weekly pool coupons / coupon level / member-since | **In review** (PR into Staging) | `claude/loyalty-phase0` | Owner said "Start building" 2026-12-15. `docs/releases/2026-12-15-loyalty-fixes-l0.md`. Migration `20261229000100` tested locally only; no DB applied |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -120,6 +121,13 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (L0 loyalty fixes) · Claude (loyalty best-practice thread):**
+  - Owner asked for a best-practice check of the loyalty program, then a toolkit, then said "Start building" phases 0 and 1. This is phase 0, one PR into Staging; phase 1 follows in smaller PRs.
+  - Profile milestones were promised but never paid (only push +25 was real). New `claim_profile_milestones()` pays phone +25, profile +10, places 5/15/30 +5/+10/+15 once each (amounts in `platform_config.profile_milestone_bonuses`), outside the earning caps like the push bonus, held by the stop switch. Streak items dropped (no streak tracking exists; `longest_streak`, `milestones_completed`, `unique_businesses_count` columns exist on hosted profiles but nothing writes them).
+  - Merchant dashboard: `lang` was undefined (the no-campaign banner threw). Used-coupon count now from `redemption_events`.
+  - Wallet weekly number reads `pool_coupons_per_week_by_tier` through `usePlatformConfig().poolCouponsPerWeekByTier`.
+  - No vote/score files touched. No DB applied anywhere.
 
 - **2026-12-15 (Push state per account on a shared phone) · Claude (Tagdeer channel thread, PWA task):**
   - Owner reported: a second account signed in on the same phone showed notifications as on and "+25 Gader active", though that account never turned them on. Production check: the second account had no push row and no bonus; the phone's row still belonged to the first account, so the first account's alerts kept arriving while the second was signed in (the sign-out cleanup had not finished).

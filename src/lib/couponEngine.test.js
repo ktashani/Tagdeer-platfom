@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isEligibleForCoupon, getBarrierProgress, calculateLogThreshold } from './couponEngine';
+import { isEligibleForCoupon, getBarrierProgress, calculateLogThreshold, parsePoolCouponsPerWeek, poolCouponsPerWeekFor, DEFAULT_POOL_COUPONS_PER_WEEK } from './couponEngine';
 
 describe('couponEngine – isEligibleForCoupon (Barrier + Phone Gate)', () => {
     it('returns false for null user', () => {
@@ -84,5 +84,27 @@ describe('couponEngine – calculateLogThreshold (difficulty escalation)', () =>
     it('defaults to difficulty 1 if not provided', () => {
         expect(calculateLogThreshold(undefined)).toBe(4);
         expect(calculateLogThreshold(null)).toBe(4);
+    });
+});
+
+describe('couponEngine – pool coupons a week by tier', () => {
+    it('reads the admin setting and keeps defaults for missing tiers', () => {
+        const map = parsePoolCouponsPerWeek({ Bronze: 2, Gold: '5', VIP: -1 });
+        expect(map.Bronze).toBe(2);
+        expect(map.Gold).toBe(5);
+        expect(map.VIP).toBe(DEFAULT_POOL_COUPONS_PER_WEEK.VIP);
+        expect(map.Silver).toBe(DEFAULT_POOL_COUPONS_PER_WEEK.Silver);
+    });
+
+    it('accepts the setting as a JSON string and falls back on junk', () => {
+        expect(parsePoolCouponsPerWeek('{"Silver": 3}').Silver).toBe(3);
+        expect(parsePoolCouponsPerWeek('not json')).toEqual({ ...DEFAULT_POOL_COUPONS_PER_WEEK });
+        expect(parsePoolCouponsPerWeek(null)).toEqual({ ...DEFAULT_POOL_COUPONS_PER_WEEK });
+    });
+
+    it('gives the number for a tier, Bronze for unknown tiers', () => {
+        expect(poolCouponsPerWeekFor(DEFAULT_POOL_COUPONS_PER_WEEK, 'Gold')).toBe(3);
+        expect(poolCouponsPerWeekFor(DEFAULT_POOL_COUPONS_PER_WEEK, 'Nope')).toBe(1);
+        expect(poolCouponsPerWeekFor(undefined, 'VIP')).toBe(4);
     });
 });
