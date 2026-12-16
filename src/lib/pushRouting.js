@@ -10,6 +10,7 @@
  *  - campaign_expired                 -> merchant -> /campaigns
  *  - coupon_redeemed                  -> merchant -> /coupons (TTL 1h)
  *  - codes_low_stock                  -> merchant -> /coupons (imported codes running low or out)
+ *  - loyalty_offer                    -> customer (public) -> metadata.url (business page) or /wallet?tab=near
  *  - system_announcement              -> both (public -> /notifications, merchant -> /dashboard)
  *  - unknown / future types           -> fallback public -> /notifications
  */
@@ -88,6 +89,11 @@ export const NOTIFICATION_PUSH_ROUTES = Object.freeze({
         urls: { merchant: '/coupons' },
         ttl: DEFAULT_TTL_SECONDS,
     },
+    loyalty_offer: {
+        apps: ['public'],
+        urls: { public: '/wallet?tab=near' },
+        ttl: DEFAULT_TTL_SECONDS,
+    },
     system_announcement: {
         apps: ['public', 'merchant'],
         urls: { public: '/notifications', merchant: '/dashboard' },
@@ -108,6 +114,7 @@ export const MUTABLE_TYPES_BY_APP = Object.freeze({
     public: [
         { type: 'coupon_granted', labelKey: 'push_type_coupon_granted' },
         { type: 'coupon_expiring', labelKey: 'push_type_coupon_expiring' },
+        { type: 'loyalty_offer', labelKey: 'push_type_loyalty_offer' },
         { type: 'system_announcement', labelKey: 'push_type_system_announcement' },
     ],
     merchant: [
@@ -152,6 +159,12 @@ export function resolvePushRoute(notification) {
 
     // Allow admin-sent system_announcement broadcasts to open a specific safe internal route
     // and optionally restrict push delivery to a single app ('public' or 'merchant').
+    // F1: a follower push opens the business page it names.
+    if (type === 'loyalty_offer') {
+        const customUrl = sanitizeRelativeUrl(notification?.metadata?.url);
+        if (customUrl) urls.public = customUrl;
+    }
+
     if (type === 'system_announcement') {
         const targetApp = notification?.metadata?.target_app;
         if (targetApp === 'public' || targetApp === 'merchant') {

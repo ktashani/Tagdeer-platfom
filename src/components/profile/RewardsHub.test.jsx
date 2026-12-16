@@ -18,6 +18,7 @@ vi.mock('@/context/TagdeerContext', () => ({
 
 vi.mock('./WalletTab', () => ({ WalletTab: () => <div data-testid="wallet-tab" /> }));
 vi.mock('./NearMeOffers', () => ({ default: () => <div data-testid="near-me-offers" /> }));
+vi.mock('./FollowingList', () => ({ default: () => <div data-testid="following-list" /> }));
 vi.mock('./LevelTab', () => ({ default: () => <div data-testid="level-tab" /> }));
 
 import RewardsHub from './RewardsHub';
