@@ -295,6 +295,38 @@ describe('ScannerModal', () => {
             expect(calls).toBe(2);
         });
 
+        it('asks for the bill before using a gift voucher and shows the split', async () => {
+            mockRpc.mockImplementation((fn, args) => {
+                if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 0, customer }, error: null });
+                if (fn === 'counter_offers_for_visit') return Promise.resolve({ data: { success: true, offers: [] }, error: null });
+                if (fn === 'wallet_coupons_for_visit') return Promise.resolve({ data: { success: true, coupons: [
+                    { id: 'uc-g', title: 'Thank you', offer_type: 'fixed', discount_value: 50, mechanic: 'coupon', rules: { gift_voucher: true }, source: 'DIRECT' },
+                ] }, error: null });
+                if (fn === 'redeem_wallet_coupon') return Promise.resolve({ data: {
+                    success: true, gift_voucher: true, value_used: args.p_bill_amount, value_unused: 50 - args.p_bill_amount,
+                }, error: null });
+                return Promise.resolve({ data: null, error: null });
+            });
+            openManual();
+            fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
+            fireEvent.click(screen.getByText('Verify Code'));
+
+            await waitFor(() => expect(screen.getByTestId('wallet-coupon-uc-g')).toHaveTextContent('50 LYD gift voucher'));
+            fireEvent.click(screen.getByTestId('wallet-use-uc-g'));
+            // No call yet: staff must enter the bill first.
+            expect(mockRpc).not.toHaveBeenCalledWith('redeem_wallet_coupon', expect.anything());
+            expect(screen.getByTestId('bill-check')).toHaveTextContent('No change or cash back');
+            expect(screen.getByTestId('bill-confirm')).toBeDisabled();
+
+            fireEvent.change(screen.getByTestId('bill-amount'), { target: { value: '35' } });
+            expect(screen.getByTestId('bill-split')).toHaveTextContent('35 LYD off. Customer pays 0 LYD. 15 LYD of the voucher is lost.');
+            fireEvent.click(screen.getByTestId('bill-confirm'));
+            await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('redeem_wallet_coupon', {
+                p_business_id: 'biz-1', p_customer_id: 'cust-1', p_coupon_id: 'uc-g', p_bill_amount: 35,
+            }));
+            await waitFor(() => expect(screen.queryByTestId('bill-check')).not.toBeInTheDocument());
+        });
+
         it('shows no coupon list when the customer has none or it cannot load', async () => {
             mockRpc.mockImplementation((fn) => {
                 if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer }, error: null });
