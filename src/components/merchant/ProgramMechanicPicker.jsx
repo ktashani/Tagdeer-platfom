@@ -12,6 +12,12 @@ import {
     tierName,
     supportsTimingRules,
 } from '@/lib/loyaltyMechanics';
+import {
+    canHavePublicCode,
+    generatePromotionCode,
+    normalizePromotionCode,
+    promotionCodeProblem,
+} from '@/lib/promotionCodes';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const hourText = (h) => `${String(h).padStart(2, '0')}:00`;
@@ -31,6 +37,8 @@ export default function ProgramMechanicPicker({
     targetTier = 'ALL',
     merchantTier = 'Free',
     lang = 'en',
+    publicCode = '',
+    businessName = '',
     onChange,
 }) {
     const isRTL = lang === 'ar';
@@ -80,6 +88,57 @@ export default function ProgramMechanicPicker({
                         value={rules.per_person_limit ?? 1}
                         onChange={(e) => setRule('per_person_limit', e.target.value)} />
                     <p className="text-xs text-slate-500">{isRTL ? 'ينتهي العرض في تاريخ الانتهاء أعلاه.' : 'The promotion ends on the expiry date above.'}</p>
+
+                    {canHavePublicCode(mechanic, distributionRule) && (
+                        <div className="mt-3 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-2" data-testid="public-code-section">
+                            <label className="flex items-center gap-2 text-sm font-medium">
+                                <input
+                                    type="checkbox"
+                                    data-testid="public-code-toggle"
+                                    checked={publicCode !== ''}
+                                    disabled={!!rules.first_visit_only || targetTier !== 'ALL'}
+                                    onChange={(e) => onChange({ publicCode: e.target.checked ? generatePromotionCode(businessName) : '' })}
+                                />
+                                {isRTL ? 'رمز يمكن لأي شخص رؤيته' : 'A code anyone can see'}
+                            </label>
+                            <p className="text-xs text-slate-500">
+                                {isRTL
+                                    ? 'شارك الرمز على صفحتك أو في منشوراتك. يظهر لأعضاء تقدير المسجلين، ويكتبه الكاشير في الماسح. كل استخدام يُحسب من العدد الكلي.'
+                                    : 'Share it on your page or in your posts. Signed-in Tagdeer members see it, and the cashier types it into the scanner. Every use counts toward the total.'}
+                            </p>
+                            {(rules.first_visit_only || targetTier !== 'ALL') && (
+                                <p className="text-[11px] text-amber-700">
+                                    {isRTL
+                                        ? 'عروض الترحيب والعروض المخصصة لمستوى واحد تعمل ببطاقة القَدْر فقط.'
+                                        : 'Welcome offers and offers for one member level work with the Gader Pass only.'}
+                                </p>
+                            )}
+                            {publicCode !== '' && (
+                                <div className="flex gap-2">
+                                    <Input
+                                        aria-label={isRTL ? 'الرمز' : 'Code'}
+                                        data-testid="public-code-input"
+                                        maxLength={20}
+                                        dir="ltr"
+                                        value={publicCode}
+                                        onChange={(e) => onChange({ publicCode: normalizePromotionCode(e.target.value) })}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="px-3 text-xs rounded-md border border-slate-200 dark:border-slate-700 whitespace-nowrap"
+                                        onClick={() => onChange({ publicCode: generatePromotionCode(businessName) })}
+                                    >
+                                        {isRTL ? 'رمز جديد' : 'New code'}
+                                    </button>
+                                </div>
+                            )}
+                            {publicCode !== '' && promotionCodeProblem(publicCode, { firstVisitOnly: !!rules.first_visit_only, targetTier, lang }) && (
+                                <p className="text-xs text-red-600" role="alert">
+                                    {promotionCodeProblem(publicCode, { firstVisitOnly: !!rules.first_visit_only, targetTier, lang })}
+                                </p>
+                            )}
+                        </div>
+                    )}
                 </div>
             )}
 

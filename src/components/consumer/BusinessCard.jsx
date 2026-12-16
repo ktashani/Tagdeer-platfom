@@ -4,7 +4,7 @@ import React, { useState, memo } from 'react';
 import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { calculateBusinessScore } from '@/lib/mathEngine';
-import { Phone, Globe, Instagram, Facebook, MessageCircle, Navigation, Share2, BadgeCheck, MessageSquare, ChevronUp, ChevronDown, ThumbsUp, ThumbsDown, Zap, Store, MapPin } from 'lucide-react';
+import { Phone, Globe, Instagram, Facebook, MessageCircle, Navigation, Share2, BadgeCheck, Megaphone, MessageSquare, ChevronUp, ChevronDown, ThumbsUp, ThumbsDown, Zap, Store, MapPin } from 'lucide-react';
 import LogItem from './LogItem';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
 import { formatGaderPercent } from '@/lib/gaderScore';
@@ -169,6 +169,14 @@ function BusinessCard({
                             <span className="flex items-center gap-1 text-emerald-700 text-xs font-semibold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
                                 <BadgeCheck className="w-3.5 h-3.5" aria-hidden="true" />
                                 {lang === 'ar' ? 'موثّق' : 'Verified'}
+                            </span>
+                        )}
+
+                        {/* F2: a public promotion is running here */}
+                        {business.hasPromotion && (
+                            <span className="flex items-center gap-1 text-amber-800 text-xs font-semibold bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200" data-testid="promotion-badge">
+                                <Megaphone className="w-3.5 h-3.5" aria-hidden="true" />
+                                {lang === 'ar' ? 'عرض جارٍ' : 'Promotion running'}
                             </span>
                         )}
                     </div>
