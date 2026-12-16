@@ -31,6 +31,10 @@ vi.mock('@/context/TagdeerContext', () => ({
     useTagdeer: () => stableCtx,
 }));
 
+vi.mock('@/hooks/usePlatformConfig', () => ({
+    usePlatformConfig: () => ({ minGaderForRewards: 500 }),
+}));
+
 vi.mock('@/context/providers/ActiveBusinessProvider', () => ({
     useActiveBusiness: () => stableBusiness,
 }));

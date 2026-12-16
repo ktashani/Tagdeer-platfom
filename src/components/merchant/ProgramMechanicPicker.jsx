@@ -10,7 +10,11 @@ import {
     mechanicsForRule,
     isMechanicAllowedOnPlan,
     tierName,
+    supportsTimingRules,
 } from '@/lib/loyaltyMechanics';
+
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+const hourText = (h) => `${String(h).padStart(2, '0')}:00`;
 
 /**
  * P4: picks how a loyalty program works (coupon, promotion, Buy X get Y,
@@ -111,7 +115,75 @@ export default function ProgramMechanicPicker({
                         <Label htmlFor="card-validity">{isRTL ? 'مدة البطاقة (أيام)' : 'Card lasts (days)'}</Label>
                         <Input id="card-validity" type="number" min={14} max={365} value={rules.card_validity_days ?? ''} onChange={(e) => setRule('card_validity_days', e.target.value)} />
                     </div>
+                    <div className="space-y-2 col-span-2">
+                        <Label htmlFor="starter-stamps">{isRTL ? 'أختام هدية عند البدء' : 'Free starter stamps'}</Label>
+                        <select id="starter-stamps" data-testid="starter-stamps"
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            value={rules.starter_stamps ?? 0}
+                            onChange={(e) => setRule('starter_stamps', Number(e.target.value))}>
+                            {[0, 1, 2].map((n) => (
+                                <option key={n} value={n}>
+                                    {isRTL ? (n === 0 ? 'بدون' : n === 1 ? 'ختم واحد' : 'ختمان') : (n === 0 ? 'None' : n === 1 ? '1 stamp' : '2 stamps')}
+                                </option>
+                            ))}
+                        </select>
+                        <p className="text-xs text-slate-500">{isRTL ? 'بطاقة تبدأ بختم مجاني تُكمَل أكثر من بطاقة فارغة. يُحتسب الختم ضمن العدد أعلاه.' : 'Cards that start with a free stamp get finished more often than empty ones. Starter stamps count toward the total above.'}</p>
+                    </div>
                     <p className="text-xs text-slate-500 col-span-2">{isRTL ? 'كل مسح لبطاقة القَدْر يضيف ختماً واحداً في اليوم. المكافأة هي العرض أعلاه، وتصل إلى كوبونات الزبون عند اكتمال البطاقة.' : 'Each Gader Pass scan adds one stamp a day. The reward is the offer above, sent to the customer’s coupons when the card is full. Quantity is the number of rewards.'}</p>
+                </div>
+            )}
+
+            {supportsTimingRules(mechanic, distributionRule) && (
+                <div className="space-y-3 rounded-lg border border-slate-200 dark:border-slate-800 p-3" data-testid="timing-rules">
+                    <label className="flex items-start gap-2 text-sm cursor-pointer">
+                        <input
+                            type="checkbox"
+                            className="mt-1"
+                            data-testid="first-visit-only"
+                            checked={rules.first_visit_only === true}
+                            onChange={(e) => setRule('first_visit_only', e.target.checked)}
+                        />
+                        <span>
+                            <span className="font-medium block">{isRTL ? 'عرض ترحيبي: لأول زيارة فقط' : 'Welcome offer: first visit only'}</span>
+                            <span className="text-xs text-slate-500">{isRTL ? 'يُطبَّق فقط على زبون يزورك لأول مرة.' : 'Applied only to a customer visiting you for the first time.'}</span>
+                        </span>
+                    </label>
+                    <label className="flex items-start gap-2 text-sm cursor-pointer">
+                        <input
+                            type="checkbox"
+                            className="mt-1"
+                            data-testid="hours-enabled"
+                            checked={!!rules.hours_enabled}
+                            onChange={(e) => onChange({ rules: {
+                                ...rules,
+                                hours_enabled: e.target.checked,
+                                hours_from: rules.hours_from ?? 14,
+                                hours_to: rules.hours_to ?? 17,
+                            } })}
+                        />
+                        <span>
+                            <span className="font-medium block">{isRTL ? 'في ساعات معيّنة فقط (الأوقات الهادئة)' : 'Only at set hours (quiet hours)'}</span>
+                            <span className="text-xs text-slate-500">{isRTL ? 'يجذب الزبائن في الأوقات التي يقلّ فيها الإقبال. بتوقيت ليبيا.' : 'Brings customers in when you are quiet. Libya time.'}</span>
+                        </span>
+                    </label>
+                    {rules.hours_enabled && (
+                        <div className="grid grid-cols-2 gap-3">
+                            <div className="space-y-1">
+                                <Label htmlFor="hours-from">{isRTL ? 'من' : 'From'}</Label>
+                                <select id="hours-from" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    value={rules.hours_from ?? 14} onChange={(e) => setRule('hours_from', Number(e.target.value))}>
+                                    {HOURS.map((h) => <option key={h} value={h}>{hourText(h)}</option>)}
+                                </select>
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="hours-to">{isRTL ? 'إلى' : 'Until'}</Label>
+                                <select id="hours-to" className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                                    value={rules.hours_to ?? 17} onChange={(e) => setRule('hours_to', Number(e.target.value))}>
+                                    {HOURS.map((h) => <option key={h} value={h}>{hourText(h)}</option>)}
+                                </select>
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
 

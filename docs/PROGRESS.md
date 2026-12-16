@@ -58,6 +58,15 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
 | L1e | Merchant studio templates by category (cafe, restaurant, salon, gym, shop, car wash, wedding hall, general) that fill the create form, grouped by goal, Pro programs shown locked on Free; cost line before launch | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-category-templates-l1e.md`. No database change. Merge after L1b (#94) and L1c (#95): their rules (first visit, hours, starter stamps) are only saved once those are in |
 
+| L1d | Rewards hub on /wallet: Near me (counter offers in your city, with their rules and whether you can use them now), My coupons (unchanged), My level (coupon and next-level Migdar bars, level table from Tier rules) | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-rewards-hub-l1d.md`. Migration `20270101000100` (read-only `get_offers_near_me`) tested locally only. Missions tab waits for phase 2 |
+
+| L1b | Loyalty phase 1: welcome offer (first visit only) and quiet-hours offer (Libya-time window) for walk-in promotions and Buy X get Y | **In review** (PR into Staging, 2026-12-15) | | `docs/releases/2026-12-15-welcome-quiet-hours-l1b.md`. Migration `20261230000100` tested locally only |
+
+| L1a | Swipeable stamp card wallet: one card in view, business initial, stamp dots, Migdar bar, days left, dots to jump | **In review** (PR into Staging) | `claude/loyalty-stamp-wallet` | Owner asked for a swipe wallet and said "Start building" 2026-12-15. `docs/releases/2026-12-15-stamp-card-wallet-l1a.md`. No DB |
+| L1c | Loyalty phase 1: members save a business's stamp card from its page before visiting; starter stamps (0-2); business logo on wallet cards | **In review** (PR into Staging, stacked on L1a, 2026-12-15) | | `docs/releases/2026-12-15-collect-stamp-cards-l1c.md`. Migration `20261231000100` tested locally only |
+
+| L0 | Loyalty fixes (phase 0 of the loyalty toolkit): stamp cards for every member, profile milestones actually paid (`claim_profile_milestones`, ledger reason `milestone`), streaks removed, merchant dashboard counts real used coupons, live numbers for weekly pool coupons / coupon level / member-since | **In review** (PR into Staging) | `claude/loyalty-phase0` | Owner said "Start building" 2026-12-15. `docs/releases/2026-12-15-loyalty-fixes-l0.md`. Migration `20261229000100` tested locally only; no DB applied |
+
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
 ## 3. Active work (claims)
@@ -67,6 +76,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
+| Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -126,6 +136,40 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
   - `src/lib/programTemplates.js` holds the templates (from the toolkit doc's "Templates by category" table) and `campaignCostLine`. `ProgramTemplatePicker.jsx` sits at the top of the create form and only fills form fields; the usual plan, channel and rule checks still run.
   - Category comes from `businesses.category` via `resolveCategoryByDbName`, with keyword fallbacks (wedding hall, salon, gym, car wash) for names the SEO list doesn't know yet.
   - Templates use L1b and L1c rule keys (`first_visit_only`, `hours_*`, `starter_stamps`). On Staging today `buildRules` drops them, so merge #94 and #95 first.
+
+- **2026-12-15 (L1d Rewards hub) · Claude (loyalty thread):**
+  - Owner said "Start building" phases 0 and 1 of the loyalty toolkit. This is the Rewards hub from phase 1.
+  - `/wallet` renders `RewardsHub` (tabs Near me / My coupons / My level). `WalletTab` is untouched so phase 0 (PR #90) merges cleanly.
+  - New `get_offers_near_me` (read only), `src/lib/rewardsHub.js`, `NearMeOffers.jsx`, `LevelTab.jsx`. Level numbers come from `platform_config` Tier rules keys, with the G3 defaults as fallback.
+  - The menu label stays "My coupons" / كوبوناتي (glossary guard); renaming it to "My rewards" / مكافآتي is the owner's call.
+
+- **2026-12-15 (L1c collect stamp cards) · Claude (loyalty task thread):**
+  - Members can save a stamp card from `/b/<slug>` (`StampCardOffer`) before visiting. Saving writes `saved_stamp_programs` only; the first Gader Pass scan starts the real card and reserves the reward, as before, then deletes the saved row.
+  - `rules.starter_stamps` (0-2, at least 2 left to earn) is checked by its own trigger `trg_validate_stamp_starter`, not in `_validate_program_mechanic`, so it does not clash with L1b's replacement of that function.
+  - `get_my_stamp_cards` now returns `business_logo_url` (from `storefronts.logo_url`), `starter_stamps` and saved cards (`status: 'saved'`, `id: 'saved-<program_id>'`); `id` is text now.
+  - Branch is stacked on L1a (#91): merge #91 first.
+
+- **2026-12-15 (L1b welcome and quiet-hours offers) · Claude (loyalty task thread):**
+  - Owner said "Start building" loyalty phases 0 and 1. This PR: walk-in promotions and Buy X get Y can be first-visit-only (welcome) and/or run only between two hours, Libya time.
+  - Rules live in `merchant_coupons.rules`: `first_visit_only` (boolean) and `hours` `{from,to}` (0–23, end not included, may pass midnight). Checked in `apply_walk_in_offer`; validated in `_validate_program_mechanic` and `validateProgram`. Helpers in `src/lib/loyaltyMechanics.js` (`offerOpenNow`, `offerHoursLabel`, `buildTimingRules`).
+  - "Returning" = an earlier scanned walk-in there or a redeemed coupon of that business (`_is_returning_customer`, service role only). Pool promotions can't take these rules, since only the counter checks them.
+
+- **2026-12-15 (L1a stamp card wallet) · Claude (loyalty best-practice thread):**
+  - Stamp cards in the wallet became a swipe row (`StampCardsSection.jsx`), keeping the old test ids and texts. Logo upload and add-a-card-before-visiting need DB changes and come in a later phase 1 PR.
+
+- **2026-12-15 (L0 loyalty fixes) · Claude (loyalty best-practice thread):**
+  - Owner asked for a best-practice check of the loyalty program, then a toolkit, then said "Start building" phases 0 and 1. This is phase 0, one PR into Staging; phase 1 follows in smaller PRs.
+  - Profile milestones were promised but never paid (only push +25 was real). New `claim_profile_milestones()` pays phone +25, profile +10, places 5/15/30 +5/+10/+15 once each (amounts in `platform_config.profile_milestone_bonuses`), outside the earning caps like the push bonus, held by the stop switch. Streak items dropped (no streak tracking exists; `longest_streak`, `milestones_completed`, `unique_businesses_count` columns exist on hosted profiles but nothing writes them).
+  - Merchant dashboard: `lang` was undefined (the no-campaign banner threw). Used-coupon count now from `redemption_events`.
+  - Wallet weekly number reads `pool_coupons_per_week_by_tier` through `usePlatformConfig().poolCouponsPerWeekByTier`.
+  - No vote/score files touched. No DB applied anywhere.
+
+- **2026-12-15 (Push state per account on a shared phone) · Claude (Tagdeer channel thread, PWA task):**
+  - Owner reported: a second account signed in on the same phone showed notifications as on and "+25 Gader active", though that account never turned them on. Production check: the second account had no push row and no bonus; the phone's row still belonged to the first account, so the first account's alerts kept arriving while the second was signed in (the sign-out cleanup had not finished).
+  - Cause: `detectPushState()` only looked at the browser's subscription and permission, which every account on the phone shares, and the profile badge showed "earned" whenever that was on.
+  - Fix (client only, no database change): `detectPushState({ supabase })` asks `push_subscriptions` (own rows only, by RLS) whether the endpoint is this account's; not this account's reads as off. The badge uses `push_gader_awarded_amount` only. `ServiceWorkerRegister` calls `releaseForeignDeviceSubscription()` on sign-in, which stops another account's subscription in the browser (never on a failed check); push-dispatch then drops the dead row on its next send and the old account's bonus follows the existing reconcile rule. `unsubscribeCurrentDevice()` now runs the browser unsubscribe and the row delete side by side so a slow sign-out still stops the browser.
+  - The bonus logic itself was already per account (`_reconcile_push_gader`, one row per endpoint, moved by `save_push_subscription`). No overlap with PR #90 (L0 loyalty), which leaves the push milestone to the subscription.
+
 - **2026-12-15 (S3 any-language search) · Claude (search pages thread):**
   - Owner asked for the site to be searchable by people writing in Turkish or other languages, and chose "Any-language search".
   - New `src/lib/multilingualSearch.js`: normalizes Arabic letter variants, accents and Turkish letters; reads category words (by `seoTaxonomy` slug) and city spellings (Trablus, Bingazi, Misurata...) in 7 languages; matches names across scripts with a per-word consonant skeleton ("al aalam" finds "حلويات العالم"). Discover uses it and shows "Searching for: <category> · <city>" under the box.

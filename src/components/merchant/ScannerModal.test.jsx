@@ -30,6 +30,7 @@ vi.mock('sonner', () => ({
 }));
 
 import ScannerModal from './ScannerModal';
+import { libyaHour } from '@/lib/loyaltyMechanics';
 
 const customer = {
     id: 'cust-1', full_name: 'Salma', avatar_url: null, gader_points: 1200, vip_tier: 'Silver', phone_verified: true,
@@ -155,6 +156,31 @@ describe('ScannerModal', () => {
         await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('apply_walk_in_offer', {
             p_program_id: 'bxgy', p_customer_id: 'cust-1', p_basket_confirmed: true,
         }));
+    });
+
+    it('shows a quiet-hours offer outside its hours but does not let staff apply it', async () => {
+        const h = libyaHour();
+        queryMock = createQueryMock({
+            merchant_coupons: [
+                { id: 'quiet', title: 'Afternoon 10%', mechanic: 'promotion', rules: { per_person_limit: 1, hours: { from: (h + 1) % 24, to: (h + 2) % 24 } }, offer_type: 'percentage', discount_value: 10, remaining_quantity: 9, distribution_rule: 'VIP_SCAN' },
+                { id: 'welcome', title: 'Welcome 20%', mechanic: 'promotion', rules: { per_person_limit: 1, first_visit_only: true }, offer_type: 'percentage', discount_value: 20, remaining_quantity: 9, distribution_rule: 'VIP_SCAN' },
+            ],
+        });
+        mockRpc.mockImplementation((fn) => {
+            if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer }, error: null });
+            return Promise.resolve({ data: { success: true }, error: null });
+        });
+        openManual();
+        fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
+        fireEvent.click(screen.getByText('Verify Code'));
+        fireEvent.click(await screen.findByText('Give walk-in offer'));
+
+        expect(await screen.findByTestId('walk-in-quiet')).toBeDisabled();
+        expect(screen.getByTestId('walk-in-closed-quiet')).toHaveTextContent('Libya time');
+        expect(screen.getByTestId('walk-in-welcome')).toBeEnabled();
+        expect(screen.getByTestId('walk-in-welcome')).toHaveTextContent('First visit only');
+        fireEvent.click(screen.getByTestId('walk-in-quiet'));
+        expect(mockRpc).not.toHaveBeenCalledWith('apply_walk_in_offer', expect.anything());
     });
 
     it('asks for basket confirmation before redeeming a Buy X get Y coupon', async () => {
