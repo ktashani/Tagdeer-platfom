@@ -59,6 +59,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | L0 | Loyalty fixes (phase 0 of the loyalty toolkit): stamp cards for every member, profile milestones actually paid (`claim_profile_milestones`, ledger reason `milestone`), streaks removed, merchant dashboard counts real used coupons, live numbers for weekly pool coupons / coupon level / member-since | **In review** (PR into Staging) | `claude/loyalty-phase0` | Owner said "Start building" 2026-12-15. `docs/releases/2026-12-15-loyalty-fixes-l0.md`. Migration `20261229000100` tested locally only; no DB applied |
 
 | L1a | Swipeable stamp card wallet: one card in view, business initial, stamp dots, Migdar bar, days left, dots to jump | **In review** (PR into Staging) | `claude/loyalty-stamp-wallet` | Owner asked for a swipe wallet and said "Start building" 2026-12-15. `docs/releases/2026-12-15-stamp-card-wallet-l1a.md`. No DB |
+| L1c | Loyalty phase 1: members save a business's stamp card from its page before visiting; starter stamps (0-2); business logo on wallet cards | **In review** (PR into Staging, stacked on L1a, 2026-12-15) | | `docs/releases/2026-12-15-collect-stamp-cards-l1c.md`. Migration `20261231000100` tested locally only |
 
 | L1b | Loyalty phase 1: welcome offer (first visit only) and quiet-hours offer (Libya-time window) for walk-in promotions and Buy X get Y | **In review** (PR into Staging, 2026-12-15) | | `docs/releases/2026-12-15-welcome-quiet-hours-l1b.md`. Migration `20261230000100` tested locally only |
 
@@ -138,6 +139,12 @@ Append one entry per working session: date, who, what changed, where (PR/commit)
   - Cause: `detectPushState()` only looked at the browser's subscription and permission, which every account on the phone shares, and the profile badge showed "earned" whenever that was on.
   - Fix (client only, no database change): `detectPushState({ supabase })` asks `push_subscriptions` (own rows only, by RLS) whether the endpoint is this account's; not this account's reads as off. The badge uses `push_gader_awarded_amount` only. `ServiceWorkerRegister` calls `releaseForeignDeviceSubscription()` on sign-in, which stops another account's subscription in the browser (never on a failed check); push-dispatch then drops the dead row on its next send and the old account's bonus follows the existing reconcile rule. `unsubscribeCurrentDevice()` now runs the browser unsubscribe and the row delete side by side so a slow sign-out still stops the browser.
   - The bonus logic itself was already per account (`_reconcile_push_gader`, one row per endpoint, moved by `save_push_subscription`). No overlap with PR #90 (L0 loyalty), which leaves the push milestone to the subscription.
+
+- **2026-12-15 (L1c collect stamp cards) · Claude (loyalty task thread):**
+  - Members can save a stamp card from `/b/<slug>` (`StampCardOffer`) before visiting. Saving writes `saved_stamp_programs` only; the first Gader Pass scan starts the real card and reserves the reward, as before, then deletes the saved row.
+  - `rules.starter_stamps` (0-2, at least 2 left to earn) is checked by its own trigger `trg_validate_stamp_starter`, not in `_validate_program_mechanic`, so it does not clash with L1b's replacement of that function.
+  - `get_my_stamp_cards` now returns `business_logo_url` (from `storefronts.logo_url`), `starter_stamps` and saved cards (`status: 'saved'`, `id: 'saved-<program_id>'`); `id` is text now.
+  - Branch is stacked on L1a (#91): merge #91 first.
 
 - **2026-12-15 (L1a stamp card wallet) · Claude (loyalty best-practice thread):**
   - Stamp cards in the wallet became a swipe row (`StampCardsSection.jsx`), keeping the old test ids and texts. Logo upload and add-a-card-before-visiting need DB changes and come in a later phase 1 PR.
