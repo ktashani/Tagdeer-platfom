@@ -18,6 +18,7 @@ import WhatsAppShareButton from '@/components/consumer/WhatsAppShareButton';
 import ReportListingButton from '@/components/consumer/ReportListingButton';
 import StampCardOffer from '@/components/consumer/StampCardOffer';
 import PromotionOffers from '@/components/consumer/PromotionOffers';
+import FollowButton from '@/components/consumer/FollowButton';
 import {
     buildFaqJsonLd,
     buildStorefrontBreadcrumbJsonLd,
@@ -436,6 +437,7 @@ export default async function PublicStorefront({ params, searchParams }) {
 
                 {/* ─── Social CTA Bar ─────────────────────────── */}
                 <div className="flex gap-2 items-center flex-wrap mt-5">
+                    <FollowButton businessId={business.id} isRTL={isRTL} />
                     {contacts.phone && (
                         <a href={`tel:${contacts.phone}`} aria-label={t.callNow} className="p-2.5 rounded-full bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-emerald-600 hover:border-emerald-300 transition-all">
                             <Phone className="w-5 h-5" aria-hidden="true" />

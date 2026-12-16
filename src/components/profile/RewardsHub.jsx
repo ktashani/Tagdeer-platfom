@@ -6,6 +6,7 @@ import { useTagdeer } from '@/context/TagdeerContext';
 import { hubTabFromQuery } from '@/lib/rewardsHub';
 import { WalletTab } from './WalletTab';
 import NearMeOffers from './NearMeOffers';
+import FollowingList from './FollowingList';
 import LevelTab from './LevelTab';
 
 const TABS = [
@@ -66,7 +67,7 @@ export default function RewardsHub() {
             </div>
 
             <div role="tabpanel" id={`hub-panel-${tab}`} aria-labelledby={`hub-tab-${tab}`}>
-                {tab === 'near' && <NearMeOffers />}
+                {tab === 'near' && (<><FollowingList /><NearMeOffers /></>)}
                 {tab === 'coupons' && <WalletTab />}
                 {tab === 'level' && <LevelTab />}
             </div>

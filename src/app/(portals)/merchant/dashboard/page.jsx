@@ -23,6 +23,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
+import FollowerCountNote from '@/components/merchant/FollowerCountNote';
 
 // Define the 4 Possible Mock States
 const MOCK_STATES = {
@@ -670,8 +671,8 @@ export default function MerchantDashboard() {
                         disabled={!myBusiness}
                         className="w-full sm:w-auto border-emerald-200 text-emerald-700 hover:bg-emerald-50 rounded-full h-11 px-4"
                     >
-                        <Printer className="w-4 h-4 mr-2" />
-                        QR Standee Kit
+                        <Printer className="w-4 h-4 me-2" />
+                        {lang === 'ar' ? 'كود QR والمشاركة' : 'QR Kit & Sharing'}
                     </Button>
                     <Button
                         onClick={() => setIsScannerOpen(true)}
@@ -710,6 +711,9 @@ export default function MerchantDashboard() {
                     </Link>
                 </div>
             )}
+
+            {/* F1: followers (count only) */}
+            {myBusiness?.id && <FollowerCountNote businessId={myBusiness.id} lang={lang} />}
 
             {/* 2. Pulse Cards (5 Column Grid) */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
@@ -968,6 +972,7 @@ export default function MerchantDashboard() {
                 isOpen={isQrKitOpen}
                 onClose={() => setIsQrKitOpen(false)}
                 business={myBusiness}
+                lang={lang}
             />
 
         </div>
