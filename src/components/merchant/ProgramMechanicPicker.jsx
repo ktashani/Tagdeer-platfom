@@ -115,6 +115,20 @@ export default function ProgramMechanicPicker({
                         <Label htmlFor="card-validity">{isRTL ? 'مدة البطاقة (أيام)' : 'Card lasts (days)'}</Label>
                         <Input id="card-validity" type="number" min={14} max={365} value={rules.card_validity_days ?? ''} onChange={(e) => setRule('card_validity_days', e.target.value)} />
                     </div>
+                    <div className="space-y-2 col-span-2">
+                        <Label htmlFor="starter-stamps">{isRTL ? 'أختام هدية عند البدء' : 'Free starter stamps'}</Label>
+                        <select id="starter-stamps" data-testid="starter-stamps"
+                            className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            value={rules.starter_stamps ?? 0}
+                            onChange={(e) => setRule('starter_stamps', Number(e.target.value))}>
+                            {[0, 1, 2].map((n) => (
+                                <option key={n} value={n}>
+                                    {isRTL ? (n === 0 ? 'بدون' : n === 1 ? 'ختم واحد' : 'ختمان') : (n === 0 ? 'None' : n === 1 ? '1 stamp' : '2 stamps')}
+                                </option>
+                            ))}
+                        </select>
+                        <p className="text-xs text-slate-500">{isRTL ? 'بطاقة تبدأ بختم مجاني تُكمَل أكثر من بطاقة فارغة. يُحتسب الختم ضمن العدد أعلاه.' : 'Cards that start with a free stamp get finished more often than empty ones. Starter stamps count toward the total above.'}</p>
+                    </div>
                     <p className="text-xs text-slate-500 col-span-2">{isRTL ? 'كل مسح لبطاقة القَدْر يضيف ختماً واحداً في اليوم. المكافأة هي العرض أعلاه، وتصل إلى كوبونات الزبون عند اكتمال البطاقة.' : 'Each Gader Pass scan adds one stamp a day. The reward is the offer above, sent to the customer’s coupons when the card is full. Quantity is the number of rewards.'}</p>
                 </div>
             )}
