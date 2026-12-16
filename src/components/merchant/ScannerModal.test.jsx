@@ -30,7 +30,6 @@ vi.mock('sonner', () => ({
 }));
 
 import ScannerModal from './ScannerModal';
-import { libyaHour } from '@/lib/loyaltyMechanics';
 
 const customer = {
     id: 'cust-1', full_name: 'Salma', avatar_url: null, gader_points: 1200, vip_tier: 'Silver', phone_verified: true,
@@ -77,34 +76,51 @@ describe('ScannerModal', () => {
         await waitFor(() => expect(screen.getByText(/last 7 days/)).toBeInTheDocument());
     });
 
-    it('offers only walk-in campaigns and grants through grant_direct_coupon', async () => {
+    it('lists everything for this visit after one scan and gives a walk-in coupon from the list', async () => {
+        let given = false;
         mockRpc.mockImplementation((fn) => {
             if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer }, error: null });
-            if (fn === 'grant_direct_coupon') return Promise.resolve({ data: { success: true, user_name: 'Salma' }, error: null });
+            if (fn === 'counter_offers_for_visit') return Promise.resolve({ data: { success: true, offers: [
+                { id: 'camp-walk', mechanic: 'coupon', action: 'give', offer_type: 'percentage', discount_value: 10, state: given ? 'done' : 'ready' },
+                { id: 'gold', title: 'Gold 10%', mechanic: 'tier_perk', action: 'apply', offer_type: 'percentage', discount_value: 10, rules: {}, target_tier: 'GOLD_ONLY', state: 'blocked', reason_code: 'tier_not_met', reason: 'For Gold members and above.' },
+            ] }, error: null });
+            if (fn === 'grant_direct_coupon') { given = true; return Promise.resolve({ data: { success: true, user_name: 'Salma' }, error: null }); }
+            return Promise.resolve({ data: null, error: null });
+        });
+        const onClose = vi.fn();
+        render(<ScannerModal isOpen onClose={onClose} businessId="biz-1" />);
+        fireEvent.click(screen.getByText('Enter Code'));
+        fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
+        fireEvent.click(screen.getByText('Verify Code'));
+
+        await waitFor(() => expect(screen.getByTestId('counter-offer-camp-walk')).toBeInTheDocument());
+        expect(mockRpc).toHaveBeenCalledWith('counter_offers_for_visit', { p_business_id: 'biz-1', p_customer_id: 'cust-1' });
+        expect(screen.getByTestId('counter-ready-count')).toHaveTextContent('1 ready');
+        expect(screen.getByTestId('counter-reason-gold')).toHaveTextContent('For Gold members and above.');
+        expect(screen.queryByTestId('counter-act-gold')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByTestId('counter-act-camp-walk'));
+        await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('grant_direct_coupon', {
+            p_campaign_id: 'camp-walk', p_target_user_id: 'cust-1', p_merchant_id: 'owner-1',
+        }));
+        // The list stays open and shows the coupon as done, so staff can go on to the next offer.
+        await waitFor(() => expect(screen.getByTestId('counter-done-camp-walk')).toBeInTheDocument());
+        expect(onClose).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByTestId('counter-finish'));
+        expect(onClose).toHaveBeenCalled();
+    });
+
+    it('shows the server reason when the customer cannot get offers', async () => {
+        mockRpc.mockImplementation((fn) => {
+            if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer: { ...customer, phone_verified: false } }, error: null });
+            if (fn === 'counter_offers_for_visit') return Promise.resolve({ data: { success: false, error_code: 'not_verified', error: 'The customer needs a verified phone to receive offers.' }, error: null });
             return Promise.resolve({ data: null, error: null });
         });
         openManual();
         fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
         fireEvent.click(screen.getByText('Verify Code'));
-
-        await waitFor(() => screen.getByText('Give walk-in offer'));
-        fireEvent.click(screen.getByText('Give walk-in offer'));
-        await waitFor(() => screen.getByText('10% Off'));
-
-        expect(queryMock.calls('merchant_coupons')).toContainEqual(['eq', 'distribution_rule', 'VIP_SCAN']);
-
-        fireEvent.click(screen.getByText('10% Off'));
-        await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('grant_direct_coupon', {
-            p_campaign_id: 'camp-walk', p_target_user_id: 'cust-1', p_merchant_id: 'owner-1',
-        }));
-    });
-
-    it('disables the walk-in coupon for unverified customers', async () => {
-        mockRpc.mockResolvedValue({ data: { success: true, points_awarded: 5, customer: { ...customer, phone_verified: false } }, error: null });
-        openManual();
-        fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
-        fireEvent.click(screen.getByText('Verify Code'));
-        await waitFor(() => expect(screen.getByText('Give walk-in offer').closest('button')).toBeDisabled());
+        await waitFor(() => expect(screen.getByTestId('counter-error')).toHaveTextContent('verified phone'));
+        expect(screen.queryByText('Apply')).not.toBeInTheDocument();
     });
 
     it('redeems TAG- coupon serials', async () => {
@@ -114,7 +130,7 @@ describe('ScannerModal', () => {
         fireEvent.click(screen.getByText('Verify Code'));
         await waitFor(() => expect(screen.getByText('Coupon redeemed.')).toBeInTheDocument());
         expect(mockRpc).toHaveBeenCalledWith('redeem_coupon', { p_serial_code: 'TAG-CAF-123456', p_merchant_id: 'biz-1' });
-        expect(screen.queryByText('Give walk-in offer')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('counter-list')).not.toBeInTheDocument();
     });
 
     it('shows stamp card progress from the scan as Migdar bars', async () => {
@@ -130,25 +146,20 @@ describe('ScannerModal', () => {
         expect(screen.getByText('+1 stamp for this visit.')).toBeInTheDocument();
     });
 
-    it('applies a Buy X get Y counter offer only after the basket is confirmed, and hides stamp cards', async () => {
-        queryMock = createQueryMock({
-            merchant_coupons: [
-                { id: 'bxgy', title: 'Coffee deal', mechanic: 'buy_x_get_y', rules: { buy_quantity: 2, buy_item: 'coffee', get_quantity: 1 }, offer_type: 'free_item', item_name: 'Coffee', remaining_quantity: 9, distribution_rule: 'VIP_SCAN' },
-                { id: 'stamps', title: 'Coffee card', mechanic: 'stamp_card', rules: { stamps_required: 8, card_validity_days: 60 }, offer_type: 'free_item', item_name: 'Coffee', remaining_quantity: 9, distribution_rule: 'VIP_SCAN' },
-            ],
-        });
+    it('applies a Buy X get Y counter offer only after the basket is confirmed', async () => {
         mockRpc.mockImplementation((fn) => {
             if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer }, error: null });
+            if (fn === 'counter_offers_for_visit') return Promise.resolve({ data: { success: true, offers: [
+                { id: 'bxgy', title: 'Coffee deal', mechanic: 'buy_x_get_y', action: 'apply', rules: { buy_quantity: 2, buy_item: 'coffee', get_quantity: 1 }, offer_type: 'free_item', item_name: 'Coffee', state: 'ready' },
+            ] }, error: null });
             if (fn === 'apply_walk_in_offer') return Promise.resolve({ data: { success: true, mechanic: 'buy_x_get_y' }, error: null });
             return Promise.resolve({ data: null, error: null });
         });
         openManual();
         fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
         fireEvent.click(screen.getByText('Verify Code'));
-        fireEvent.click(await screen.findByText('Give walk-in offer'));
 
-        fireEvent.click(await screen.findByTestId('walk-in-bxgy'));
-        expect(screen.queryByTestId('walk-in-stamps')).not.toBeInTheDocument();
+        fireEvent.click(await screen.findByTestId('counter-act-bxgy'));
         expect(screen.getByTestId('basket-check')).toHaveTextContent('buys 2 × coffee');
         expect(mockRpc).not.toHaveBeenCalledWith('apply_walk_in_offer', expect.anything());
 
@@ -158,29 +169,23 @@ describe('ScannerModal', () => {
         }));
     });
 
-    it('shows a quiet-hours offer outside its hours but does not let staff apply it', async () => {
-        const h = libyaHour();
-        queryMock = createQueryMock({
-            merchant_coupons: [
-                { id: 'quiet', title: 'Afternoon 10%', mechanic: 'promotion', rules: { per_person_limit: 1, hours: { from: (h + 1) % 24, to: (h + 2) % 24 } }, offer_type: 'percentage', discount_value: 10, remaining_quantity: 9, distribution_rule: 'VIP_SCAN' },
-                { id: 'welcome', title: 'Welcome 20%', mechanic: 'promotion', rules: { per_person_limit: 1, first_visit_only: true }, offer_type: 'percentage', discount_value: 20, remaining_quantity: 9, distribution_rule: 'VIP_SCAN' },
-            ],
-        });
+    it('shows a quiet-hours offer outside its hours without an Apply button, and labels a welcome offer', async () => {
         mockRpc.mockImplementation((fn) => {
             if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer }, error: null });
+            if (fn === 'counter_offers_for_visit') return Promise.resolve({ data: { success: true, offers: [
+                { id: 'welcome', title: 'Welcome 20%', mechanic: 'promotion', action: 'apply', rules: { per_person_limit: 1, first_visit_only: true }, offer_type: 'percentage', discount_value: 20, state: 'ready' },
+                { id: 'quiet', title: 'Afternoon 10%', mechanic: 'promotion', action: 'apply', rules: { per_person_limit: 1, hours: { from: 14, to: 17 } }, offer_type: 'percentage', discount_value: 10, state: 'blocked', reason_code: 'outside_hours', reason: 'Runs 14:00 to 17:00 Libya time.' },
+            ] }, error: null });
             return Promise.resolve({ data: { success: true }, error: null });
         });
         openManual();
         fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
         fireEvent.click(screen.getByText('Verify Code'));
-        fireEvent.click(await screen.findByText('Give walk-in offer'));
 
-        expect(await screen.findByTestId('walk-in-quiet')).toBeDisabled();
-        expect(screen.getByTestId('walk-in-closed-quiet')).toHaveTextContent('Libya time');
-        expect(screen.getByTestId('walk-in-welcome')).toBeEnabled();
-        expect(screen.getByTestId('walk-in-welcome')).toHaveTextContent('First visit only');
-        fireEvent.click(screen.getByTestId('walk-in-quiet'));
-        expect(mockRpc).not.toHaveBeenCalledWith('apply_walk_in_offer', expect.anything());
+        expect(await screen.findByTestId('counter-reason-quiet')).toHaveTextContent('Libya time');
+        expect(screen.queryByTestId('counter-act-quiet')).not.toBeInTheDocument();
+        expect(screen.getByTestId('counter-act-welcome')).toBeEnabled();
+        expect(screen.getByTestId('counter-offer-welcome')).toHaveTextContent('First visit only');
     });
 
     it('asks for basket confirmation before redeeming a Buy X get Y coupon', async () => {
