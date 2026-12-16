@@ -4,11 +4,12 @@ import { useState, useEffect } from 'react'
 import { AlertTriangle, AlertCircle, ArrowRight, TrendingUp, Users, DollarSign, Activity, CheckCircle2, Loader2, Send, ShieldAlert, Settings, Building2 } from 'lucide-react'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { resolveAdminPath } from '@/components/admin/adminNavItems'
+import { findPlan } from '@/lib/plans'
 
 export default function AdminDashboard() {
     const {
         supabase, businesses,
-        shieldPricing = { trust: 20, fatora: 50 }
+        tierPricing = []
     } = useTagdeer()
     const [stats, setStats] = useState({
         mrr: 0,
@@ -33,6 +34,7 @@ export default function AdminDashboard() {
                     openThreadsRes,
                     redeemedRes,
                     bizScoresRes,
+                    subsRes,
                 ] = await Promise.all([
                     supabase
                         .from('profiles')
@@ -57,18 +59,20 @@ export default function AdminDashboard() {
                     supabase
                         .from('businesses')
                         .select('display_score, shadow_score'),
+                    supabase
+                        .from('subscriptions')
+                        .select('tier, status')
+                        .in('status', ['Active', 'Expiring Soon', 'Grace Period']),
                 ]);
 
-                // MRR Approximation based on Shield Config Prices
-                let calculatedMrr = 0;
+                // Monthly revenue estimate: active paid plans at their list price.
+                // Receipt checks are free (D-24), so they add nothing here.
+                const calculatedMrr = (subsRes?.data || []).reduce((acc, sub) => {
+                    const plan = findPlan(tierPricing, sub.tier);
+                    return acc + (Number(plan?.price) > 0 ? Number(plan.price) : 0);
+                }, 0);
                 let topApprovals = [];
                 if (businesses) {
-                    calculatedMrr = businesses.reduce((acc, curr) => {
-                        if (curr.shield_level === 2) return acc + shieldPricing.fatora;
-                        if (curr.shield_level === 1) return acc + shieldPricing.trust;
-                        return acc;
-                    }, 0);
-
                     topApprovals = [...businesses]
                         .filter(b => b.isClaimed)
                         .slice(0, 5);
@@ -102,7 +106,7 @@ export default function AdminDashboard() {
             }
         }
         loadStats()
-    }, [supabase, businesses])
+    }, [supabase, businesses, tierPricing])
 
     if (isLoading) {
         return <div className="min-h-[60vh] flex items-center justify-center text-slate-400 gap-3"><Loader2 className="w-6 h-6 animate-spin" /> Loading Pulse...</div>

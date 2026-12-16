@@ -22,7 +22,7 @@ export default function MerchantOnboarding() {
     const searchParams = useSearchParams();
     const {
         supabase, user, showToast, t, lang, isRTL, loading, businesses: knownBusinesses = [],
-        categories = [], regions = [], shieldPricing = { trust: 20, fatora: 50 }
+        categories = [], regions = []
     } = useTagdeer();
 
     const trialCampaign = searchParams.get('trial_campaign');
@@ -169,8 +169,8 @@ export default function MerchantOnboarding() {
     const [agreedToTerms, setAgreedToTerms] = useState(false);
 
     // Pricing Math
-    const shieldPrice = shieldLevel === 1 ? shieldPricing.trust : (shieldLevel === 2 ? shieldPricing.fatora : 0);
-    const total = shieldPrice;
+    // Receipt checks are free for every shop (D-24), so onboarding has nothing to pay.
+    const total = 0;
 
     useEffect(() => {
         if (!supabase) return;
@@ -369,6 +369,7 @@ export default function MerchantOnboarding() {
                         region: businessData.region,
                         // The business becomes the merchant's when an admin approves the claim below.
                         is_shielded: shieldLevel > 0,
+                        shield_level: shieldLevel,
                         source: 'Merchant Onboarding'
                     }])
                     .select('id')
@@ -390,53 +391,6 @@ export default function MerchantOnboarding() {
 
             if (claimError) {
                 throw new Error(claimErrorMessage(claimError, lang));
-            }
-
-            // 4. Record the requested Financial Upgrade (if applicable)
-            // Skip transaction creation entirely for zero-cost onboarding
-            if (total > 0 && shieldLevel > 0) {
-                const amount = shieldLevel === 1 ? shieldPricing.trust : shieldPricing.fatora;
-                const selectedGw = activeGateways.find(g => g.id === paymentMethod) || { id: 'manual_bank', currency: 'LYD', type: 'manual' };
-                const isCrypto = selectedGw.type === 'crypto';
-                const exchangeRate = isCrypto ? (selectedGw.config?.exchange_rate_lyd_per_usdt || 6.2) : null;
-
-                // Upload receipt if provided (bank transfer)
-                let receiptUrl = null;
-                if (receiptFile) {
-                    try {
-                        const receiptUpload = await getPresignedUploadUrl({
-                            folder: 'payment_receipts',
-                            filename: receiptFile.name,
-                            contentType: receiptFile.type || 'image/jpeg'
-                        });
-                        if (receiptUpload?.success && receiptUpload.uploadUrl) {
-                            await fetch(receiptUpload.uploadUrl, {
-                                method: 'PUT',
-                                body: receiptFile,
-                                headers: { 'Content-Type': receiptFile.type || 'image/jpeg' }
-                            });
-                            receiptUrl = receiptUpload.objectKey;
-                        }
-                    } catch (uploadErr) {
-                        console.error('Receipt upload error:', uploadErr);
-                        // Non-fatal: transaction still created, admin can request receipt later
-                    }
-                }
-
-                await supabase.from('transactions').insert([{
-                    business_id: businessId,
-                    owner_id: activeUser.id,
-                    amount: amount,
-                    status: 'pending', // All gateways start as pending for admin review
-                    payment_method: selectedGw.type,
-                    requested_tier: shieldLevel === 1 ? 'Trust Shield Addon' : 'Fatora Shield Addon',
-                    duration: '1 Month',
-                    currency: selectedGw.currency,
-                    payment_gateway: selectedGw.id,
-                    gateway_reference: isCrypto ? txHash : null,
-                    exchange_rate: exchangeRate,
-                    screenshot_url: receiptUrl
-                }]);
             }
 
             // NOTE: The owner link, publishing and the merchant role are set when an
@@ -736,7 +690,7 @@ export default function MerchantOnboarding() {
                                     </div>
                                     <div className="flex items-center gap-6 w-full sm:w-auto justify-between border-t border-amber-100 sm:border-0 pt-4 sm:pt-0">
                                         <div className={isRTL ? 'text-left' : 'text-right'}>
-                                            <div className="font-black text-xl text-slate-900 dark:text-white">{t('price_per_month').replace('{price}', shieldPricing.trust)}</div>
+                                            <div className="font-black text-xl text-slate-900 dark:text-white">{lang === 'ar' ? 'مجاني' : 'Free'}</div>
                                         </div>
                                         <Switch checked={shieldLevel >= 1} onCheckedChange={(c) => setShieldLevel(c ? (shieldLevel === 2 ? 2 : 1) : 0)} className="data-[state=checked]:bg-amber-500 scale-110" />
                                     </div>
@@ -752,7 +706,7 @@ export default function MerchantOnboarding() {
                                     </div>
                                     <div className="flex items-center gap-6 w-full sm:w-auto justify-between border-t border-emerald-100 sm:border-0 pt-4 sm:pt-0">
                                         <div className={isRTL ? 'text-left' : 'text-right'}>
-                                            <div className="font-black text-xl text-slate-900 dark:text-white">{t('price_per_month').replace('{price}', shieldPricing.fatora)}</div>
+                                            <div className="font-black text-xl text-slate-900 dark:text-white">{lang === 'ar' ? 'مجاني' : 'Free'}</div>
                                         </div>
                                         <Switch checked={shieldLevel === 2} onCheckedChange={(c) => setShieldLevel(c ? 2 : 1)} disabled={shieldLevel === 0} className="data-[state=checked]:bg-emerald-600 scale-110" />
                                     </div>
@@ -798,7 +752,7 @@ export default function MerchantOnboarding() {
                                             {shieldLevel > 0 && (
                                                 <div className="flex justify-between text-sm">
                                                     <span className="text-slate-500">{shieldLevel === 1 ? t('trust_shield') : t('fatora_shield')}</span>
-                                                    <span className="font-medium text-emerald-700">{shieldLevel === 1 ? '20' : '50'} LYD</span>
+                                                    <span className="font-medium text-emerald-700">{lang === 'ar' ? 'مجاني' : 'Free'}</span>
                                                 </div>
                                             )}
                                             <div className="flex justify-between items-center pt-4 border-t border-slate-200 dark:border-slate-700">

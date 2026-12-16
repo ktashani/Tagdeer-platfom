@@ -11,7 +11,6 @@ export default function SettingsPage() {
     const {
         categories: configCategories,
         regions: configRegions,
-        shieldPricing: configShieldPricing,
         tierPricing: configTierPricing,
         adminRoles: configAdminRoles,
         refreshConfig,
@@ -28,7 +27,6 @@ export default function SettingsPage() {
     // Local mutable state for editing
     const [categories, setCategories] = useState([])
     const [regions, setRegions] = useState([])
-    const [shieldPricing, setShieldPricing] = useState({ trust: 20, fatora: 50 })
     const [tierPricing, setTierPricing] = useState([])
     const [adminUsers, setAdminUsers] = useState([])
     const [paymentGateways, setPaymentGateways] = useState([])
@@ -73,9 +71,8 @@ export default function SettingsPage() {
         // The context now provides the raw objects from the DB.
         if (configCategories?.length > 0) setCategories(configCategories)
         if (configRegions?.length > 0) setRegions(configRegions)
-        if (configShieldPricing) setShieldPricing(configShieldPricing)
         if (configTierPricing?.length > 0) setTierPricing(configTierPricing)
-    }, [configCategories, configRegions, configShieldPricing, configTierPricing])
+    }, [configCategories, configRegions, configTierPricing])
 
     // Load Admins from profiles
     const ADMIN_ROLES_FALLBACK = ['super_admin', 'admin', 'assistant_admin', 'support_agent'];
@@ -160,10 +157,6 @@ export default function SettingsPage() {
     }
 
     // --- Pricing Handlers ---
-    const handleSaveShieldPricing = () => {
-        saveConfig('shield_pricing', shieldPricing)
-    }
-
     const handleTierChange = (id, field, value) => {
         const updated = tierPricing.map(t => {
             if (t.id === id) {
@@ -489,34 +482,9 @@ export default function SettingsPage() {
                             </div>
                             <div className="p-6 overflow-y-auto flex-1 space-y-8">
 
-                                {/* Shields */}
-                                <div className="bg-slate-900/50 border border-slate-700 rounded-xl p-6">
-                                    <h3 className="text-lg font-bold text-white mb-4 flex items-center justify-between">
-                                        Shield Upgrades (LYD)
-                                        <button onClick={handleSaveShieldPricing} disabled={isSaving} className="text-emerald-400 hover:text-emerald-300 text-sm flex items-center gap-1">
-                                            <Save className="w-4 h-4" /> Save Shields
-                                        </button>
-                                    </h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
-                                            <label className="text-sm text-slate-400 block mb-2">Trust Shield (Level 1)</label>
-                                            <input
-                                                type="number"
-                                                value={shieldPricing.trust}
-                                                onChange={e => setShieldPricing({ ...shieldPricing, trust: parseInt(e.target.value) || 0 })}
-                                                className="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white text-xl font-bold"
-                                            />
-                                        </div>
-                                        <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
-                                            <label className="text-sm text-slate-400 block mb-2">Fatora Shield (Level 2)</label>
-                                            <input
-                                                type="number"
-                                                value={shieldPricing.fatora}
-                                                onChange={e => setShieldPricing({ ...shieldPricing, fatora: parseInt(e.target.value) || 0 })}
-                                                className="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white text-xl font-bold"
-                                            />
-                                        </div>
-                                    </div>
+                                {/* Receipt checks are free for every shop (D-24): no shield prices. */}
+                                <div className="bg-slate-900/50 border border-slate-700 rounded-xl p-4 text-sm text-slate-300">
+                                    Receipt checks (verified phone, receipt photo) are free for every shop and apply to praise and complaints alike, so they have no price here.
                                 </div>
 
                                 {/* Tiers */}

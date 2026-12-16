@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
+import { receiptCheckLevel } from '@/lib/receiptChecks';
 import { Navigation } from '@/components/Navigation/Navigation';
 import { Toast } from '@/components/Toast';
 import { useRouter, usePathname } from 'next/navigation';
@@ -39,6 +40,7 @@ export default function ConsumerShell({ children }) {
     const [globalImpactBubble, setGlobalImpactBubble] = useState(null);
     const [awardModalData, setAwardModalData] = useState(null);
     const [showPhoneVerify, setShowPhoneVerify] = useState(false);
+    const [voteReceiptKey, setVoteReceiptKey] = useState(null);
 
     useEffect(() => {
         const handleVoteEvent = (e) => {
@@ -107,20 +109,24 @@ export default function ConsumerShell({ children }) {
             {voteModal.isOpen && (
                 <VoteModal
                     isOpen={voteModal.isOpen}
-                    onClose={() => setVoteModal({ isOpen: false, businessId: null, type: null })}
+                    onClose={() => { setVoteModal({ isOpen: false, businessId: null, type: null }); setVoteReceiptKey(null); }}
                     voteReason={voteReason}
                     setVoteReason={setVoteReason}
                     onSubmit={async () => {
                         const { businessId, type } = voteModal;
                         const targetBusiness = businesses.find(b => b.id === businessId);
-                        const result = await submitVote(businessId, type, voteReason, targetBusiness?.isClaimed);
+                        const result = await submitVote(businessId, type, voteReason, targetBusiness?.isClaimed, voteReceiptKey);
                         setVoteModal({ isOpen: false, businessId: null, type: null });
+                        setVoteReceiptKey(null);
                         if (result && result.error === 'phone_verification_required') {
                             setShowPhoneVerify(true);
                         }
                     }}
                     t={t}
                     type={voteModal.type}
+                    checkLevel={receiptCheckLevel(businesses.find(b => b.id === voteModal.businessId))}
+                    receiptKey={voteReceiptKey}
+                    setReceiptKey={setVoteReceiptKey}
                     isAnonymous={!user || !user?.tos_accepted_at}
                     lang={lang}
                     user={user}
