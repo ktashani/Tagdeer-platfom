@@ -20,7 +20,11 @@ const ALLOWED_FOLDERS = new Set([
     "storefront_products",
     "avatars",
     "documents",
+    "review_receipts",
 ]);
+
+// Receipt photos sent with reviews are private: only platform admins may view them.
+const ADMIN_ONLY_VIEW_FOLDERS = new Set(["review_receipts"]);
 
 function isSafeObjectKey(objectKey) {
     if (!objectKey || typeof objectKey !== "string") return false;
@@ -94,7 +98,10 @@ export async function getPresignedUploadUrl({ folder, filename, contentType }) {
 export async function getPresignedViewUrl({ objectKey }) {
     if (!bucketName) throw new Error("Missing R2_BUCKET_NAME configuration");
     if (!isSafeObjectKey(objectKey)) throw new Error("Invalid object key provided");
-    await requireAuthenticatedCaller();
+    const caller = await requireAuthenticatedCaller();
+    if (ADMIN_ONLY_VIEW_FOLDERS.has(objectKey.split("/")[0]) && !caller.isAdmin) {
+        throw new Error("Unauthorized: only admins can view review receipts.");
+    }
 
     try {
         const command = new GetObjectCommand({

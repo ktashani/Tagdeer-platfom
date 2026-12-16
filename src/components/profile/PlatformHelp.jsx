@@ -80,8 +80,8 @@ const dict = {
     tierShieldPro: "مجاناً",
     tierShieldEnterprise: "مجاناً",
     
-    merchantShieldTitle: "درع الحماية وصندوق الحلول (Trust Shield)",
-    merchantShieldDesc: "متاح حصرياً لمشتركي باقة المؤسسة. عند قيام زبون موثق بتقديم شكوى سلبية، يقوم درع الحماية بحجزها في صندوق الحلول الخاص بك بشكل سري. يمنحك النظام فرصة للتواصل الخاص مع الزبون وإرضائه بكوبون تعويضي لحل المشكلة ودياً قبل تأثير الشكوى على مؤشر القدر العام لمحلك."
+    merchantShieldTitle: "فحص الفواتير والرد على الزبائن",
+    merchantShieldDesc: "مجاني لكل المحلات. اختر من يمكنه تقييم محلك: رقم هاتف موثّق، أو رقم هاتف وصورة الفاتورة. القاعدة نفسها تنطبق على المدح والشكوى، ولا تُخفى أي شكوى مقابل اشتراك. يمكنك مراسلة الزبون بشكل خاص وحل المشكلة، وقد يعدّل الزبون تقديره بعد ذلك."
   },
   en: {
     title: "Tagdeer Guide | Platform Rules & Equity",
@@ -152,8 +152,8 @@ const dict = {
     tierShieldPro: "Free",
     tierShieldEnterprise: "Free",
     
-    merchantShieldTitle: "Trust Shield & The Resolution Inbox",
-    merchantShieldDesc: "Exclusively on the Enterprise subscription. If a verified user submits a negative complaint, the Trust Shield intercepts it and puts it into your private Resolution Inbox. This grants you a grace period to chat privately with the customer and resolve the issue with a special coupon before it affects your public Gader Index!"
+    merchantShieldTitle: "Receipt checks & talking to customers",
+    merchantShieldDesc: "Free for every shop. Choose who can review you: a verified phone, or a verified phone plus a receipt photo. The same rule applies to praise and complaints, and no plan hides a complaint. You can message the customer privately to put things right, and they may update their Tagdeer afterwards."
   }
 };
 
@@ -366,7 +366,7 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                             </div>
                         </div>
 
-                        {/* Trust Shield Highlight */}
+                        {/* Receipt checks highlight (free for all, D-24) */}
                         <div className="bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-200/70 dark:border-indigo-900/40 p-5 rounded-2xl space-y-2.5">
                             <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-400">
                                 <Shield className="w-4.5 h-4.5" />

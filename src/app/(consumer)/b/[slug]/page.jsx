@@ -399,7 +399,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                         <h1 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
                             <span>{displayPrimaryName}</span>
                             {hasTrustShield && (
-                                <span aria-label="Tagdeer Trust Shield Verified" className="inline-flex pt-1">
+                                <span aria-label="Receipt checks on: reviewers are verified" className="inline-flex pt-1">
                                     <ShieldCheck className="w-6 h-6 text-amber-500" aria-hidden="true" />
                                 </span>
                             )}

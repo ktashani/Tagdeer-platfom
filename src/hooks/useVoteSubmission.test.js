@@ -123,4 +123,24 @@ describe('useVoteSubmission', () => {
         expect(nextState[0].logs).toHaveLength(1);
         expect(nextState[0].logs[0].id).toBe(99);
     });
+
+    it('sends the receipt photo key with a praise vote at a shop that asks for one (PL-2)', async () => {
+        const supabase = {
+            rpc: vi.fn().mockResolvedValue({ data: { error: 'shield_requires_receipt' }, error: null }),
+        };
+        const { result } = renderHook(() =>
+            useVoteSubmission({
+                user: { id: 'u-1', role: 'user', phone_verified: true, tos_accepted_at: '2026-01-01' },
+                supabase, lang: 'en', anonInteractions: 0,
+                setAnonInteractions, setUser, showToast, setShowLimitModal, setBusinesses,
+            })
+        );
+        const key = 'review_receipts/0f0e0d0c-0b0a-0908-0706-050403020100.jpg';
+        await act(async () => {
+            await result.current.submitVote('biz-1', 'recommend', '', true, key);
+        });
+        const call = supabase.rpc.mock.calls.find((c) => c[0] === 'submit_vote');
+        expect(call[1].p_interaction_type).toBe('recommend');
+        expect(call[1].p_receipt_url).toBe(key);
+    });
 });

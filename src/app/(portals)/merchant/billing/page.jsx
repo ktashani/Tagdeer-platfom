@@ -368,8 +368,8 @@ export default function MerchantBilling() {
                             </div>
                             <p className="text-xs text-slate-500 leading-relaxed">
                                 {isAr
-                                    ? 'فور التأكيد يتم تفعيل دروع الثقة وواجهة العرض وحصص المواقع لحسابك مباشرة.'
-                                    : 'Once confirmed, your Trust Shields, Storefront Builder, and branch quotas are activated immediately.'}
+                                    ? 'فور التأكيد تُفعَّل باقتك وحدودها، مثل الفروع والحملات والأشرطة، مباشرة.'
+                                    : 'Once confirmed, your plan and its limits (branches, campaigns, ribbons) start right away.'}
                             </p>
                         </div>
                     </div>

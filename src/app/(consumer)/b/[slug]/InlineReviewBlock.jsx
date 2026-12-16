@@ -8,6 +8,8 @@ import { getDeviceFingerprint } from '@/lib/fingerprint';
 import { calculateVoteWeight } from '@/lib/trustEngine';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
 import { CommentBonusHint } from '@/components/consumer/CommentBonusHint';
+import { ReceiptField } from '@/components/consumer/ReceiptField';
+import { receiptCheckLevel, receiptCheckCopy } from '@/lib/receiptChecks';
 
 /**
  * InlineReviewBlock — Premium "Share Your Experience" voting component.
@@ -36,6 +38,7 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
     const [reasonText, setReasonText] = useState('');
     const [impactWeight, setImpactWeight] = useState(null);
     const [tosAccepted, setTosAccepted] = useState(false);
+    const [receiptKey, setReceiptKey] = useState(null);
     const voteSectionRef = useRef(null);
 
     // Smoothly focus the voting card when landing from an in-store QR Standee (?vote=true)
@@ -63,8 +66,8 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
         error: 'حدث خطأ. يرجى المحاولة مرة أخرى.',
         sending: 'جاري الإرسال...',
         cooldown: 'لقد قيّمت هذا النشاط مؤخرًا. يرجى الانتظار 24 ساعة.',
-        shieldRequired: 'يتطلب هذا النشاط تسجيل الدخول لإضافة شكوى.',
-        receiptRequired: 'يتطلب هذا النشاط رفع فاتورة لإضافة شكوى.',
+        shieldRequired: 'هذا المحل يطلب من كل مقيّم تسجيل الدخول برقم هاتف موثّق.',
+        receiptRequired: 'أرفق صورة الفاتورة لإرسال تقييمك.',
         impact: 'قوة تأثيرك'
     } : {
         title: 'Share Your Experience',
@@ -78,24 +81,19 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
         error: 'An error occurred. Please try again.',
         sending: 'Sending...',
         cooldown: 'You recently rated this business. Please wait 24 hours.',
-        shieldRequired: 'This business requires login to complain.',
-        receiptRequired: 'This business requires a receipt to complain.',
+        shieldRequired: 'This shop asks every reviewer to sign in with a verified phone.',
+        receiptRequired: 'Attach a receipt photo to send your review.',
         impact: 'Your Impact Power'
     };
 
+    // Receipt checks (D-24): the same rule for praise and complaints.
+    const checkLevel = receiptCheckLevel(business);
+
     const handleTypeSelect = async (type) => {
-        if (type === 'complain' && business) {
-            if (business.shield_level === 2) {
-                showToast(t.receiptRequired);
-                return;
-            }
-            if (business.shield_level === 1 || business.isShielded) {
-                if (!user) {
-                    showToast(t.shieldRequired);
-                    setShowLoginModal(true);
-                    return;
-                }
-            }
+        if (checkLevel >= 1 && !user) {
+            showToast(t.shieldRequired);
+            setShowLoginModal(true);
+            return;
         }
 
         if (!user) {
@@ -112,6 +110,10 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!selectedType || !supabase) return;
+        if (checkLevel === 2 && !receiptKey) {
+            setError(t.receiptRequired);
+            return;
+        }
         setLoading(true);
         setError('');
 
@@ -120,7 +122,8 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
                 businessId,
                 selectedType,
                 reasonText || '',
-                business?.isClaimed || false
+                business?.isClaimed || false,
+                checkLevel === 2 ? receiptKey : null
             );
 
             if (result) {
@@ -257,6 +260,13 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
                             />
                             <CommentBonusHint text={reasonText} user={user} lang={isRTL ? 'ar' : 'en'} />
 
+                            {checkLevel > 0 && (
+                                <p className="text-xs text-slate-500 dark:text-slate-400">{receiptCheckCopy(checkLevel, isRTL ? 'ar' : 'en')}</p>
+                            )}
+                            {checkLevel === 2 && (
+                                <ReceiptField value={receiptKey} onChange={setReceiptKey} lang={isRTL ? 'ar' : 'en'} />
+                            )}
+
                             {error && (
                                 <p className="text-rose-500 text-sm text-center">{error}</p>
                             )}
@@ -290,7 +300,7 @@ export function InlineReviewBlock({ businessId, business, isRTL, theme }) {
 
                             <button
                                 type="submit"
-                                disabled={loading || ((!user?.id || !user?.tos_accepted_at) && !tosAccepted)}
+                                disabled={loading || (checkLevel === 2 && !receiptKey) || ((!user?.id || !user?.tos_accepted_at) && !tosAccepted)}
                                 className="w-full py-4 rounded-2xl text-white font-bold text-base shadow-lg hover:shadow-xl disabled:opacity-50 transition-all duration-200 flex items-center justify-center gap-2.5 active:scale-[0.98]"
                                 style={{
                                     backgroundColor: ((user?.id && user?.tos_accepted_at) || tosAccepted) ? primaryColor : '#94a3b8',

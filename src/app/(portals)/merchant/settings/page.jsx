@@ -9,13 +9,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { ShieldAlert, ShieldCheck, Mail, Phone, Lock, UserPlus, Users, Store, Crown, Building, Trash2, CheckCircle2, ArrowUpRight, Loader2, Sparkles, Tag, Clock } from "lucide-react";
+import { ShieldCheck, Mail, Phone, Lock, UserPlus, Users, Store, Crown, Building, Trash2, CheckCircle2, ArrowUpRight, Loader2, Sparkles, Tag, Clock } from "lucide-react";
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Globe, Bell } from 'lucide-react';
 import PushToggle from '@/components/pwa/PushToggle';
 import { planLabel, planRequest, yearlyPrice } from '@/lib/plans';
+import { receiptCheckLevel } from "@/lib/receiptChecks";
+
+
+const RECEIPT_CHECK_OPTIONS = [
+    { level: 0, title: 'Open', text: 'Anyone can review, with the usual limits for visitors who are not signed in.' },
+    { level: 1, title: 'Verified phone', text: 'Every reviewer signs in with a verified phone number.' },
+    { level: 2, title: 'Verified phone and receipt photo', text: 'Every reviewer also attaches a photo of their receipt.' },
+];
 
 export default function MerchantSettings() {
     const { user, businesses, supabase, showToast, setUser, tierPricing = [], lang = 'en' } = useTagdeer();
@@ -45,7 +53,7 @@ export default function MerchantSettings() {
     const [accountTier, setAccountTier] = useState('Free'); // 'Free', 'Pro', 'Enterprise'
     const [subscription, setSubscription] = useState(null);
     const [pendingUpgrade, setPendingUpgrade] = useState(null);
-    const [quotaUsage, setQuotaUsage] = useState({ locationsUsed: 0, shieldsAssigned: 0, storefrontsAssigned: 0 });
+    const [quotaUsage, setQuotaUsage] = useState({ locationsUsed: 0, storefrontsAssigned: 0 });
     const [personalInfo, setPersonalInfo] = useState({
         name: '',
         email: '',
@@ -78,16 +86,14 @@ export default function MerchantSettings() {
                     .maybeSingle();
 
                 // Calculate Quota Usage and Addons
-                const [bizCountRes, shieldCountRes, storefrontCountRes, addonsRes] = await Promise.all([
+                const [bizCountRes, storefrontCountRes, addonsRes] = await Promise.all([
                     supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('claimed_by', user.id),
-                    supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'shield').eq('status', 'active'),
                     supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'storefront').eq('status', 'active'),
                     supabase.from('merchant_addons').select('addon_type, quantity').eq('profile_id', user.id).eq('status', 'active').or('expires_at.is.null,expires_at.gt.now()')
                 ]);
 
                 setQuotaUsage({
                     locationsUsed: bizCountRes.count || 0,
-                    shieldsAssigned: shieldCountRes.count || 0,
                     storefrontsAssigned: storefrontCountRes.count || 0
                 });
 
@@ -352,7 +358,9 @@ export default function MerchantSettings() {
     };
 
     // Business Level (Contextual)
-    const [businessShield, setBusinessShield] = useState(0); // 0 = None, 1 = Trust, 2 = Fatora
+    // Receipt checks (D-24): free for every shop, same rule for praise and complaints.
+    const [receiptLevel, setReceiptLevel] = useState(0); // 0 = open, 1 = verified phone, 2 = + receipt photo
+    const [savingReceiptLevel, setSavingReceiptLevel] = useState(false);
     const [businessStorefront, setBusinessStorefront] = useState(false);
 
     // Ribbon state
@@ -373,16 +381,13 @@ export default function MerchantSettings() {
     useEffect(() => {
         if (myBusiness && user) {
             const fetchBusinessState = async () => {
-                const { data: shieldData } = await supabase
-                    .from('feature_allocations')
-                    .select('id')
-                    .eq('business_id', myBusiness.id)
-                    .eq('profile_id', user.id)
-                    .eq('feature_type', 'shield')
-                    .eq('status', 'active')
+                const { data: checkData } = await supabase
+                    .from('businesses')
+                    .select('shield_level, is_shielded')
+                    .eq('id', myBusiness.id)
                     .maybeSingle();
 
-                setBusinessShield(shieldData ? 1 : 0);
+                setReceiptLevel(receiptCheckLevel({ shield_level: checkData?.shield_level, isShielded: checkData?.is_shielded }));
 
                 const { data: storefrontData } = await supabase
                     .from('feature_allocations')
@@ -411,52 +416,19 @@ export default function MerchantSettings() {
         }
     }, [myBusiness, user]);
 
-    const handleShieldToggle = async (level) => {
-        if (!myBusiness || !supabase || !user) return;
+    const handleReceiptLevel = async (level) => {
+        if (!myBusiness || !supabase || level === receiptLevel) return;
+        setSavingReceiptLevel(true);
         try {
-            const activating = level > 0;
-
-            if (activating) {
-                // Check quota
-                const maxShields = subscription?.quotas?.max_shields || 0;
-                if (maxShields !== -1 && quotaUsage.shieldsAssigned >= maxShields) {
-                    if (showToast) showToast(`You have reached your allocation limit of ${maxShields} Shields. Requesting Addon purchase...`, 'error');
-                    await requestAddonPurchase('Shield');
-                    return;
-                }
-
-                const { error } = await supabase
-                    .from('feature_allocations')
-                    .insert({
-                        profile_id: user.id,
-                        business_id: myBusiness.id,
-                        feature_type: 'shield',
-                        status: 'active'
-                    });
-                if (error) {
-                    if (error.code === '23505') {
-                        // Already exists, just make sure it's active
-                        await supabase.from('feature_allocations').update({ status: 'active' }).eq('business_id', myBusiness.id).eq('profile_id', user.id).eq('feature_type', 'shield');
-                    } else throw error;
-                }
-                setQuotaUsage(prev => ({ ...prev, shieldsAssigned: prev.shieldsAssigned + 1 }));
-            } else {
-                // Revoke
-                const { error } = await supabase
-                    .from('feature_allocations')
-                    .update({ status: 'revoked' })
-                    .eq('profile_id', user.id)
-                    .eq('business_id', myBusiness.id)
-                    .eq('feature_type', 'shield');
-                if (error) throw error;
-                setQuotaUsage(prev => ({ ...prev, shieldsAssigned: Math.max(0, prev.shieldsAssigned - 1) }));
-            }
-
-            setBusinessShield(level ? 1 : 0);
-            if (showToast) showToast(activating ? 'Trust Shield Allocated to this branch!' : 'Trust Shield Revoked.');
+            const { error } = await supabase.rpc('set_receipt_check', { p_business_id: myBusiness.id, p_level: level });
+            if (error) throw error;
+            setReceiptLevel(level);
+            if (showToast) showToast(level === 0 ? 'Receipt checks turned off.' : 'Receipt checks updated. They apply to praise and complaints alike.');
         } catch (err) {
             console.error(err);
-            if (showToast) showToast('Failed to update shield settings.', 'error');
+            if (showToast) showToast('Could not update receipt checks.', 'error');
+        } finally {
+            setSavingReceiptLevel(false);
         }
     };
 
@@ -1020,58 +992,30 @@ export default function MerchantSettings() {
                             <Card>
                                 <CardHeader>
                                     <div className="flex items-center gap-2">
-                                        <ShieldAlert className="w-5 h-5 text-indigo-600" />
-                                        <CardTitle>Shield Subscriptions (Per-Business)</CardTitle>
+                                        <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                                        <CardTitle>Receipt checks</CardTitle>
+                                        <Badge variant="outline" className="text-xs">Free</Badge>
                                     </div>
-                                    <CardDescription>Filter out fake reviews and enable the Dispute Manager for this specific location.</CardDescription>
+                                    <CardDescription>Choose who can review this branch. The same rule applies to praise and complaints, so the score stays fair.</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
-                                    {/* Shield 1 */}
-                                    <div className={`p-5 rounded-xl border-2 transition-all ${businessShield >= 1 ? 'border-amber-400 bg-amber-50/30 dark:bg-amber-900/10' : 'border-slate-200 dark:border-slate-800'}`}>
-                                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                                            <div className="flex gap-4 items-center">
-                                                <div className={`p-3 rounded-full ${businessShield >= 1 ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}`}>
-                                                    <ShieldCheck className="w-6 h-6" />
-                                                </div>
-                                                <div>
-                                                    <h3 className="font-bold flex items-center gap-2">
-                                                        Tagdeer Trust Shield
-                                                        <Badge variant="outline" className="text-xs">Level 1</Badge>
-                                                    </h3>
-                                                    <p className="text-sm text-slate-500 mt-1 max-w-md">Forces all incoming interactions to originate from SMS-verified accounts.</p>
-                                                </div>
+                                <CardContent className="space-y-3">
+                                    {RECEIPT_CHECK_OPTIONS.map((opt) => (
+                                        <button
+                                            key={opt.level}
+                                            type="button"
+                                            onClick={() => handleReceiptLevel(opt.level)}
+                                            disabled={savingReceiptLevel}
+                                            aria-pressed={receiptLevel === opt.level}
+                                            className={`w-full text-left p-4 rounded-xl border-2 transition-all disabled:opacity-60 ${receiptLevel === opt.level ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-900/10' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}
+                                        >
+                                            <div className="flex items-center justify-between gap-3">
+                                                <h3 className="font-bold">{opt.title}</h3>
+                                                {receiptLevel === opt.level && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
                                             </div>
-                                            <Switch
-                                                checked={businessShield >= 1}
-                                                onCheckedChange={(c) => handleShieldToggle(c ? (businessShield === 2 ? 2 : 1) : 0)}
-                                                className="data-[state=checked]:bg-amber-500 shrink-0"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Shield 2 */}
-                                    <div className={`p-5 rounded-xl border-2 transition-all ${businessShield === 2 ? 'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-900/10' : 'border-slate-200 dark:border-slate-800'}`}>
-                                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                                            <div className="flex gap-4 items-center">
-                                                <div className={`p-3 rounded-full ${businessShield === 2 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}`}>
-                                                    <ShieldAlert className="w-6 h-6" />
-                                                </div>
-                                                <div>
-                                                    <h3 className="font-bold flex items-center gap-2">
-                                                        Tagdeer Fatora Shield
-                                                        <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-0">Level 2</Badge>
-                                                    </h3>
-                                                    <p className="text-sm text-slate-500 mt-1 max-w-md">Requires physical receipt uploads for complaints. Unlocks the <strong className="text-slate-700 dark:text-slate-300">Dispute Manager</strong>.</p>
-                                                </div>
-                                            </div>
-                                            <Switch
-                                                checked={businessShield === 2}
-                                                onCheckedChange={(c) => handleShieldToggle(c ? 2 : 1)}
-                                                disabled={businessShield === 0}
-                                                className="data-[state=checked]:bg-emerald-600 shrink-0"
-                                            />
-                                        </div>
-                                    </div>
+                                            <p className="text-sm text-slate-500 mt-1">{opt.text}</p>
+                                        </button>
+                                    ))}
+                                    <p className="text-xs text-slate-500">Receipt photos are seen only by the Tagdeer team, never by you or the public.</p>
                                 </CardContent>
                             </Card>
 
