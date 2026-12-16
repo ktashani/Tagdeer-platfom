@@ -91,6 +91,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 | Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
 | Claude (Tagdeer channel thread, business logic task) | V1 business gift vouchers | `claude/business-gift-vouchers` | 2026-12-16 | `redeem_coupon`, `redeem_wallet_coupon`, `merchant_coupons` check; `ScannerModal`, merchant coupons page, `WalletTab`, `CouponDetailModal`, `src/lib/giftVouchers.js` |
+| Claude (Tagdeer channel thread, business claim task) | Claim step A: safe claiming (server-only claim writes, admin decide RPC, reject + notes, merchant role fix) | `claude/safe-claims` | 2026-12-16 | `business_claims` (grants, policies, columns), claim RPCs, `guard_role_change`, `init_merchant_role`, `/api/admin/claims/*`, admin requests page, merchant onboarding + dashboard claim parts |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
