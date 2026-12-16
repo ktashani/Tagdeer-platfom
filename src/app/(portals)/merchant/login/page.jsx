@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import SetPasswordPrompt from '@/components/merchant/SetPasswordPrompt';
 import { saveClaimIntent, saveInviteIntent } from '@/lib/businessClaims';
 import { merchantDashboardPath } from '@/lib/merchantPaths';
+import { isOfferToken, saveOfferIntent } from '@/lib/planOffers';
 
 export default function MerchantLogin() {
     // Steps: 'email' → 'password' | 'otp' → 'set-password'
@@ -75,19 +76,21 @@ export default function MerchantLogin() {
 
     // Detect if user was redirected here because they need a merchant account
     const merchantRequired = searchParams.get('reason') === 'merchant_required';
-    // Capture any trial campaign parameter to persist it through the onboarding flow
-    const trialCampaign = searchParams.get('trial_campaign');
+    // A free-plan offer link (PL-3) carries ?offer=<token>; keep it through the sign-in.
+    const offerParam = searchParams.get('offer');
+    const offerToken = isOfferToken(offerParam) ? offerParam : null;
 
     // Someone who came to claim a business: keep which one across the sign-in,
     // so onboarding opens with it chosen.
     useEffect(() => {
         saveClaimIntent(searchParams.get('claim'));
         saveInviteIntent(searchParams.get('invite'));
+        saveOfferIntent(searchParams.get('offer'));
     }, [searchParams]);
 
     const navigateForward = (path) => {
-        if (trialCampaign) {
-            router.push(`${path}?trial_campaign=${trialCampaign}`);
+        if (offerToken) {
+            router.push(`${path}?offer=${offerToken}`);
         } else {
             router.push(path);
         }
@@ -103,10 +106,10 @@ export default function MerchantLogin() {
         if (!loading && user && user.role === 'merchant') {
             if (step === 'set-password') return;
             setIsRedirecting(true);
-            const dashPath = merchantDashboardPath(trialCampaign);
+            const dashPath = merchantDashboardPath(offerToken);
             window.location.href = dashPath;
         }
-    }, [user, loading, step, trialCampaign, isRedirecting]);
+    }, [user, loading, step, offerToken, isRedirecting]);
 
     /**
      * Step 1: Email submit → check if merchant has a password set
@@ -157,7 +160,7 @@ export default function MerchantLogin() {
                     if (typeof window !== 'undefined') {
                         sessionStorage.setItem('tagdeer_tos_pending', '1');
                     }
-                    await loginWithEmail(email, 'merchant', trialCampaign, { tosAccepted: termsAccepted });
+                    await loginWithEmail(email, 'merchant', offerToken, { tosAccepted: termsAccepted });
                     setStep('otp');
                     toast.info(L('أرسلنا رمز تحقق إلى بريدك الإلكتروني. تفقد صندوق الوارد.', 'We sent a verification code to your email. Check your inbox.'));
                 } catch (otpErr) {
@@ -213,7 +216,7 @@ export default function MerchantLogin() {
             if (typeof window !== 'undefined') {
                 sessionStorage.setItem('tagdeer_tos_pending', '1');
             }
-            await loginWithEmail(email, 'merchant', trialCampaign, { tosAccepted: termsAccepted });
+            await loginWithEmail(email, 'merchant', offerToken, { tosAccepted: termsAccepted });
             setStep('otp');
             toast.info(L('أرسلنا رمز التحقق إلى بريدك الإلكتروني.', 'Verification code sent to your email.'));
         } catch (err) {
@@ -316,12 +319,12 @@ export default function MerchantLogin() {
         // setMerchantPassword may throw — SetPasswordPrompt catches it
         await setMerchantPassword(newPassword);
         // On success, use hard redirect to sync auth cookies + middleware
-        const dashPath = merchantDashboardPath(trialCampaign);
+        const dashPath = merchantDashboardPath(offerToken);
         window.location.href = dashPath;
     };
 
     const handleSkipPassword = () => {
-        const dashPath = merchantDashboardPath(trialCampaign);
+        const dashPath = merchantDashboardPath(offerToken);
         window.location.href = dashPath;
     };
 
@@ -459,7 +462,7 @@ export default function MerchantLogin() {
                                             if (typeof window !== 'undefined') {
                                                 sessionStorage.setItem('tagdeer_tos_pending', '1');
                                             }
-                                            const callbackUrl = `${redirectOrigin}/auth/callback?from=merchant${trialCampaign ? `&trial_campaign=${trialCampaign}` : ''}`;
+                                            const callbackUrl = `${redirectOrigin}/auth/callback?from=merchant${offerToken ? `&offer=${offerToken}` : ''}`;
                                             const { error: oauthErr } = await supabase.auth.signInWithOAuth({
                                                 provider: 'facebook',
                                                 options: {

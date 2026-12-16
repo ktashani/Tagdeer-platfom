@@ -7,9 +7,10 @@ export function merchantBase(pathname = globalThis.location?.pathname || '') {
     return /^\/merchant(\/|$)/.test(pathname) ? '/merchant' : '';
 }
 
-export function merchantDashboardPath(trialCampaign, pathname) {
+/** The dashboard, carrying a free-plan offer token (PL-3) when there is one. */
+export function merchantDashboardPath(offerToken, pathname) {
     const path = `${merchantBase(pathname)}/dashboard`;
-    return trialCampaign ? `${path}?trial_campaign=${encodeURIComponent(trialCampaign)}` : path;
+    return offerToken ? `${path}?offer=${encodeURIComponent(offerToken)}` : path;
 }
 
 /**

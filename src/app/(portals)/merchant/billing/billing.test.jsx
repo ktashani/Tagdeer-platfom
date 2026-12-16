@@ -91,6 +91,14 @@ function createMockSupabase() {
                     }),
                 };
             }
+            if (table === 'offer_redemptions') {
+                const row = { status: 'started', tier: 'Pro', ends_at: '2027-03-01T10:00:00Z', ended_at: null };
+                const chain = {
+                    select: () => chain, eq: () => chain, in: () => chain, order: () => chain, limit: () => chain,
+                    maybeSingle: () => Promise.resolve({ data: row, error: null }),
+                };
+                return chain;
+            }
             if (table === 'subscription_tiers') {
                 return {
                     select: () => ({
@@ -161,6 +169,14 @@ describe('MerchantBilling Page', () => {
             'href',
             'https://r2.dev/receipt-1.png'
         );
+    });
+
+    it('shows when a free plan from an offer ends', async () => {
+        render(<MerchantBilling />);
+
+        const note = await screen.findByTestId('offer-billing-note');
+        expect(note).toHaveTextContent('Free Pro until 1 March 2027');
+        expect(note).toHaveTextContent('Nothing is charged and nothing is deleted');
     });
 
     it('opens inline UpgradeRequestForm when clicking Request Upgrade', async () => {

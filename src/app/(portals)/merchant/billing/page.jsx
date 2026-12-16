@@ -15,6 +15,7 @@ import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import UpgradeRequestForm from '@/components/merchant/UpgradeRequestForm';
 import { resolveReceiptHref } from '@/lib/paymentGateways';
 import { planLabel } from '@/lib/plans';
+import { offerBillingNote } from '@/lib/planOffers';
 
 const STATUS_CONFIG = {
     pending:   { label: 'Request Received', labelAr: 'تم استلام الطلب', color: 'bg-amber-500/10 text-amber-600 border-amber-500/20', icon: Clock },
@@ -38,6 +39,7 @@ export default function MerchantBilling() {
 
     const [isLoading, setIsLoading] = useState(true);
     const [subscription, setSubscription] = useState(null);
+    const [offerRedemption, setOfferRedemption] = useState(null);
     const [transactions, setTransactions] = useState([]);
     const [quotaUsage, setQuotaUsage] = useState({ locationsUsed: 0, shieldsAssigned: 0, storefrontsAssigned: 0 });
     const [showUpgradePanel, setShowUpgradePanel] = useState(false);
@@ -50,7 +52,7 @@ export default function MerchantBilling() {
 
         setIsLoading(true);
         try {
-            const [subRes, txnRes, quotaRes] = await Promise.all([
+            const [subRes, txnRes, quotaRes, offerRes] = await Promise.all([
                 supabase
                     .from('subscriptions')
                     .select('*')
@@ -68,9 +70,18 @@ export default function MerchantBilling() {
                     supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'shield').eq('status', 'active'),
                     supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'storefront').eq('status', 'active'),
                 ]),
+                supabase
+                    .from('offer_redemptions')
+                    .select('status, tier, ends_at, ended_at')
+                    .eq('profile_id', user.id)
+                    .in('status', ['started', 'ended'])
+                    .order('started_at', { ascending: false })
+                    .limit(1)
+                    .maybeSingle(),
             ]);
 
             if (subRes.data) setSubscription(subRes.data);
+            setOfferRedemption(offerRes?.data || null);
             if (txnRes.data) setTransactions(txnRes.data);
 
             const [bizCount, shieldCount, storefrontCount] = quotaRes;
@@ -125,6 +136,7 @@ export default function MerchantBilling() {
     }, [fetchBillingData]);
 
     const quotas = subscription?.quotas || {};
+    const offerNote = offerRedemption ? offerBillingNote(offerRedemption, offerRedemption.tier, isAr ? 'ar' : 'en') : null;
     const maxLocations = quotas.max_locations ?? 1;
     const maxStorefronts = quotas.max_storefronts ?? 0;
 
@@ -195,6 +207,9 @@ export default function MerchantBilling() {
                                             ? `${isAr ? 'ينتهي في' : 'Ends on'} ${new Date(subscription.expires_at).toLocaleDateString()}`
                                             : subscription.status}
                                     </p>
+                                    {offerNote && (
+                                        <p className="text-sm text-indigo-700 mt-2 max-w-md" data-testid="offer-billing-note">{offerNote}</p>
+                                    )}
                                 </div>
                                 <Badge
                                     className={`text-sm px-3 py-1 ${
@@ -237,6 +252,9 @@ export default function MerchantBilling() {
                                     ? 'رقِّ باقتك لتحصل على فروع وحملات أكثر وواجهة عرض وأشرطة إعلانية.'
                                     : 'Upgrade for more branches and campaigns, a storefront and advert ribbons.'}
                             </p>
+                            {offerNote && (
+                                <p className="text-sm text-indigo-700 mt-3 max-w-md mx-auto" data-testid="offer-billing-note">{offerNote}</p>
+                            )}
                         </div>
                     )}
                 </CardContent>

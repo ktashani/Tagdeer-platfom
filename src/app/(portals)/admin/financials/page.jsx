@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, Fragment } from 'react'
-import { Wallet, CreditCard, Image as ImageIcon, CheckCircle2, TrendingUp, DollarSign, ExternalLink, ShieldCheck, Loader2, ChevronDown, Building, Tag, Store, XCircle, ScrollText, AlertTriangle, ArrowLeft } from 'lucide-react'
+import { Wallet, Image as ImageIcon, CheckCircle2, TrendingUp, DollarSign, ExternalLink, ShieldCheck, Loader2, ChevronDown, Building, Tag, Store, XCircle, ScrollText, AlertTriangle, ArrowLeft, Gift } from 'lucide-react'
 import {
     ResponsiveContainer,
     BarChart,
@@ -13,7 +13,7 @@ import {
 } from 'recharts'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { useTagdeer } from '@/context/TagdeerContext'
-import { Copy } from 'lucide-react'
+import Link from 'next/link'
 import Pagination from '@/components/ui/PaginationNav'
 import { SkeletonTable } from '@/components/ui/SkeletonLoaders'
 import { resolveReceiptHref } from '@/lib/paymentGateways'
@@ -33,14 +33,8 @@ export default function FinancialsPage() {
     const [trialForm, setTrialForm] = useState({ profileId: '', tier: 'Growth', months: 1 })
     const [isGrantingTrial, setIsGrantingTrial] = useState(false)
 
-    // New Trial Campaigns state
-    const [trialCampaigns, setTrialCampaigns] = useState([])
-    const [showCreateCampaignModal, setShowCreateCampaignModal] = useState(false)
-    const [campaignForm, setCampaignForm] = useState({ name: '', campaignType: 'tier_upgrade', addonType: 'storefront', addonQuantity: 1, tier: 'Growth', months: 3, maxRedemptions: 50, addons: [] })
-    const [isCreatingCampaign, setIsCreatingCampaign] = useState(false)
-
     const [selectedTxn, setSelectedTxn] = useState(null)
-    const [activeTab, setActiveTab] = useState('queue') // queue, subs, reports, trial_campaigns, audit
+    const [activeTab, setActiveTab] = useState('queue') // queue, subs, reports, audit
     const [isConfirming, setIsConfirming] = useState(false)
     const [gatewayFilter, setGatewayFilter] = useState('all')
 
@@ -69,13 +63,12 @@ export default function FinancialsPage() {
 
         const fetchData = async () => {
             setIsLoading(true)
-            const [txnData, allTxnData, profilesData, bizData, subsData, campaignsData, tiersData] = await Promise.all([
+            const [txnData, allTxnData, profilesData, bizData, subsData, tiersData] = await Promise.all([
                 supabase.from('transactions').select('*, businesses(name), owner:profiles!owner_id(email, full_name)').eq('status', 'pending').order('created_at', { ascending: false }),
                 supabase.from('transactions').select('id, amount, currency, exchange_rate, status, payment_gateway, requested_tier, created_at, confirmed_at').order('created_at', { ascending: true }).limit(2000),
                 supabase.from('profiles').select('id, full_name, email').eq('role', 'merchant'),
                 supabase.from('businesses').select('id, name, claimed_by').not('claimed_by', 'is', null).order('name', { ascending: true }),
                 supabase.from('subscriptions').select('*'),
-                supabase.from('trial_campaigns').select('*').order('created_at', { ascending: false }),
                 supabase.from('subscription_tiers').select('name, price, is_active').order('price', { ascending: true })
             ])
 
@@ -86,7 +79,6 @@ export default function FinancialsPage() {
                 if (paidNames.length > 0) {
                     setAvailableTiers(paidNames)
                     setTrialForm((prev) => ({ ...prev, tier: paidNames[0] }))
-                    setCampaignForm((prev) => ({ ...prev, tier: paidNames[0] }))
                 }
             }
 
@@ -166,9 +158,6 @@ export default function FinancialsPage() {
                     }
                 })
                 setSubscriptions(allSubsAndFree)
-            }
-            if (campaignsData.data) {
-                setTrialCampaigns(campaignsData.data)
             }
             setIsLoading(false)
         }
@@ -378,37 +367,6 @@ export default function FinancialsPage() {
         setIsActioning(false);
     };
 
-    const handleCreateCampaign = async () => {
-        if (!campaignForm.name) return showToast("Campaign name is required", "error")
-        setIsCreatingCampaign(true)
-
-        const { error } = await supabase.from('trial_campaigns').insert([{
-            name: campaignForm.name,
-            campaign_type: campaignForm.campaignType,
-            tier: campaignForm.campaignType === 'tier_upgrade' ? campaignForm.tier : 'Free',
-            trial_months: parseInt(campaignForm.months),
-            max_redemptions: parseInt(campaignForm.maxRedemptions),
-            addons: campaignForm.campaignType === 'addon_grant' ? [{ type: campaignForm.addonType, quantity: parseInt(campaignForm.addonQuantity) }] : []
-        }])
-
-        if (error) {
-            showToast(error.message || "Failed to create campaign", "error")
-        } else {
-            showToast("Trial Campaign created successfully!")
-            setShowCreateCampaignModal(false)
-            setCampaignForm({ name: '', campaignType: 'tier_upgrade', addonType: 'storefront', addonQuantity: 1, tier: 'Pro', months: 3, maxRedemptions: 50, addons: [] })
-            window.location.reload()
-        }
-        setIsCreatingCampaign(false)
-    }
-
-    const handleCopyLink = (campaignId) => {
-        const domain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'tagdeer.app';
-        const link = `https://${domain}/merchant/login?trial_campaign=${campaignId}`;
-        navigator.clipboard.writeText(link);
-        showToast("Campaign Link copied to clipboard!");
-    }
-
     // Lazy-load merchant detail on expand
     const toggleMerchantDetail = async (profileId) => {
         if (expandedMerchant === profileId) {
@@ -491,12 +449,12 @@ export default function FinancialsPage() {
                     >
                         <ShieldCheck className="w-4 h-4" /> Active Subscriptions
                     </button>
-                    <button
-                        onClick={() => setActiveTab('trial_campaigns')}
-                        className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'trial_campaigns' ? 'bg-indigo-500/10 text-indigo-400 shadow-sm border border-indigo-500/20' : 'text-slate-400 hover:text-slate-200'}`}
+                    <Link
+                        href="/admin/plan-offers"
+                        className="px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 text-slate-400 hover:text-slate-200"
                     >
-                        <CreditCard className="w-4 h-4" /> Trial Campaigns
-                    </button>
+                        <Gift className="w-4 h-4" /> Free-plan offers
+                    </Link>
                     <button
                         onClick={() => setActiveTab('reports')}
                         className={`px-3.5 py-2 rounded-lg transition-colors flex items-center gap-1.5 whitespace-nowrap shrink-0 ${activeTab === 'reports' ? 'bg-emerald-500/10 text-emerald-500 shadow-sm border border-emerald-500/20' : 'text-slate-400 hover:text-slate-200'}`}
@@ -910,64 +868,6 @@ export default function FinancialsPage() {
                     </div>
                 )}
 
-                {/* 2.5 Trial Campaigns */}
-                {activeTab === 'trial_campaigns' && (
-                    <div className="w-full bg-slate-800/30 border border-slate-700/50 rounded-2xl overflow-hidden flex flex-col">
-                        <div className="p-4 border-b border-slate-700/50 bg-slate-800/50 flex justify-between items-center shrink-0">
-                            <h3 className="font-semibold text-white">Trial Campaigns</h3>
-                            <button onClick={() => setShowCreateCampaignModal(true)} className="text-sm bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-1.5 rounded-lg transition-colors font-medium">Create Campaign</button>
-                        </div>
-                        <div className="flex-1 overflow-auto">
-                            <table className="w-full text-left text-sm text-slate-400 min-w-[600px]">
-                                <thead className="text-xs uppercase bg-slate-800/50 border-b border-slate-700/50 sticky top-0 z-10">
-                                    <tr>
-                                        <th scope="col" className="px-6 py-4 font-medium text-slate-300">Campaign Name</th>
-                                        <th scope="col" className="px-6 py-4 font-medium text-slate-300">Offer</th>
-                                        <th scope="col" className="px-6 py-4 font-medium text-slate-300">Redemptions</th>
-                                        <th scope="col" className="px-6 py-4 font-medium text-slate-300">Status</th>
-                                        <th scope="col" className="px-6 py-4 font-medium text-slate-300 text-right">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {isLoading ? (
-                                        <tr><td colSpan="5" className="p-0"><SkeletonTable rows={4} cols={5} variant="dark" /></td></tr>
-                                    ) : trialCampaigns.map(camp => (
-                                        <tr key={camp.id} className="border-b border-slate-700/50 hover:bg-slate-800/50 transition-colors">
-                                            <td className="px-6 py-4 font-medium text-white">{camp.name}</td>
-                                            <td className="px-6 py-4">
-                                                <div className="flex flex-col">
-                                                    <span className="font-bold text-indigo-400 capitalize">
-                                                        {camp.campaign_type === 'addon_grant' ? `+${camp.addons?.[0]?.quantity || 1} ${camp.addons?.[0]?.type || 'Addon'}s` : camp.tier}
-                                                    </span>
-                                                    <span className="text-[10px] text-slate-500 font-medium">
-                                                        {camp.campaign_type === 'addon_grant' ? 'Feature Addon Trial' : 'Tier Upgrade'} &bull; {camp.trial_months} Months
-                                                    </span>
-                                                </div>
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className="text-slate-300 font-bold">{camp.current_redemptions}</span> / {camp.max_redemptions}
-                                            </td>
-                                            <td className="px-6 py-4">
-                                                <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${camp.is_active ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-slate-500/10 text-slate-400 border border-slate-500/20'}`}>
-                                                    {camp.is_active ? 'Active' : 'Inactive'}
-                                                </span>
-                                            </td>
-                                            <td className="px-6 py-4 text-right">
-                                                <button onClick={() => handleCopyLink(camp.id)} className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors flex items-center justify-end gap-1 w-full">
-                                                    <Copy className="w-3 h-3" /> Copy Link
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))}
-                                    {!isLoading && trialCampaigns.length === 0 && (
-                                        <tr><td colSpan="5" className="px-6 py-8 text-center text-slate-500">No campaigns found.</td></tr>
-                                    )}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                )}
-
                 {/* 3. Revenue Reports */}
                 {activeTab === 'reports' && (
                     <div className="w-full space-y-6">
@@ -1242,77 +1142,6 @@ export default function FinancialsPage() {
                                     }`}
                             >
                                 {isActioning ? <Loader2 className="w-4 h-4 animate-spin" /> : `Confirm ${showActionModal.type.charAt(0).toUpperCase() + showActionModal.type.slice(1)}`}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Create Campaign Modal */}
-            {showCreateCampaignModal && (
-                <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center animate-in fade-in">
-                    <div className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-6 shadow-2xl">
-                        <h2 className="text-2xl font-bold text-white mb-2">Create Trial Campaign</h2>
-                        <p className="text-sm text-slate-400 mb-6">Generate a shareable link that grants new merchants a free trial of a specific tier upon registration.</p>
-
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-slate-300 mb-1">Campaign Name</label>
-                                <input placeholder="e.g. Summer Promo 2026" type="text" value={campaignForm.name} onChange={e => setCampaignForm({ ...campaignForm, name: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-indigo-500" />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-slate-300 mb-1">Campaign Type</label>
-                                <select value={campaignForm.campaignType} onChange={e => setCampaignForm({ ...campaignForm, campaignType: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-indigo-500 appearance-none">
-                                    <option value="tier_upgrade">Tier Upgrade (Pro/Enterprise)</option>
-                                    <option value="addon_grant">Feature Addon Grants</option>
-                                </select>
-                            </div>
-
-                            <div className="flex gap-4">
-                                {campaignForm.campaignType === 'tier_upgrade' ? (
-                                    <div className="flex-1">
-                                        <label className="block text-sm font-medium text-slate-300 mb-1">Offer Tier</label>
-                                        <select value={campaignForm.tier} onChange={e => setCampaignForm({ ...campaignForm, tier: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-indigo-500 appearance-none">
-                                            {availableTiers.map((tierName) => (
-                                                <option key={tierName} value={tierName}>{tierName}</option>
-                                            ))}
-                                        </select>
-                                    </div>
-                                ) : (
-                                    <>
-                                        <div className="flex-1">
-                                            <label className="block text-sm font-medium text-slate-300 mb-1">Addon Feature</label>
-                                            <select value={campaignForm.addonType} onChange={e => setCampaignForm({ ...campaignForm, addonType: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-indigo-500 appearance-none">
-                                                <option value="storefront">Digital Storefronts</option>
-                                                <option value="shield">Trust Shields</option>
-                                                <option value="location">Business Locations</option>
-                                                <option value="campaign">Coupon Campaigns</option>
-                                            </select>
-                                        </div>
-                                        <div className="w-24">
-                                            <label className="block text-sm font-medium text-slate-300 mb-1">Qty</label>
-                                            <input type="number" min="1" max="100" value={campaignForm.addonQuantity} onChange={e => setCampaignForm({ ...campaignForm, addonQuantity: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-indigo-500" />
-                                        </div>
-                                    </>
-                                )}
-                                <div className="flex-1">
-                                    <label className="block text-sm font-medium text-slate-300 mb-1">Duration (Months)</label>
-                                    <input type="number" min="1" max="12" value={campaignForm.months} onChange={e => setCampaignForm({ ...campaignForm, months: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-indigo-500" />
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-slate-300 mb-1">Max Redemptions limit</label>
-                                <input type="number" min="1" max="1000" value={campaignForm.maxRedemptions} onChange={e => setCampaignForm({ ...campaignForm, maxRedemptions: e.target.value })} className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 text-white outline-none focus:border-indigo-500" />
-                                <p className="text-xs text-slate-500 mt-1">Maximum number of merchants who can claim this link.</p>
-                            </div>
-                        </div>
-
-                        <div className="mt-8 flex gap-3">
-                            <button onClick={() => setShowCreateCampaignModal(false)} className="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-medium py-2 rounded-lg transition-colors border border-slate-700">Cancel</button>
-                            <button disabled={isCreatingCampaign} onClick={handleCreateCampaign} className="flex-1 bg-indigo-500 hover:bg-indigo-400 text-white font-medium py-2 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-[0_0_15px_rgba(99,102,241,0.2)] disabled:opacity-50">
-                                {isCreatingCampaign ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Generate Link'}
                             </button>
                         </div>
                     </div>

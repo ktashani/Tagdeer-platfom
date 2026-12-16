@@ -12,7 +12,7 @@ import { Progress } from "@/components/ui/progress";
 import { ShieldCheck, Mail, Phone, Lock, UserPlus, Users, Store, Crown, Building, Trash2, CheckCircle2, ArrowUpRight, Loader2, Sparkles, Tag, Clock } from "lucide-react";
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Globe, Bell } from 'lucide-react';
 import PushToggle from '@/components/pwa/PushToggle';
 import { planLabel, planRequest, yearlyPrice } from '@/lib/plans';
@@ -28,8 +28,6 @@ const RECEIPT_CHECK_OPTIONS = [
 export default function MerchantSettings() {
     const { user, businesses, supabase, showToast, setUser, tierPricing = [], lang = 'en' } = useTagdeer();
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const trialCampaignId = searchParams.get('trial_campaign');
 
     const { activeBusiness: myBusiness, claimStatuses } = useActiveBusiness();
 
@@ -184,70 +182,6 @@ export default function MerchantSettings() {
         }
     };
 
-    // --- Trial Campaign Logic ---
-    const [campaignData, setCampaignData] = useState(null);
-    const [isClaiming, setIsClaiming] = useState(false);
-
-    useEffect(() => {
-        if (trialCampaignId && supabase && myBusiness && accountTier === 'Free') {
-            const fetchCampaign = async () => {
-                const { data, error } = await supabase
-                    .from('trial_campaigns')
-                    .select('*')
-                    .eq('id', trialCampaignId)
-                    .single();
-
-                if (!error && data && data.is_active && data.current_redemptions < data.max_redemptions) {
-                    setCampaignData(data);
-                }
-            };
-            fetchCampaign();
-        }
-    }, [trialCampaignId, supabase, myBusiness, accountTier]);
-
-    const handleClaimTrial = async () => {
-        if (!campaignData || !myBusiness || !user) return;
-        setIsClaiming(true);
-        try {
-            const res = await fetch('/api/merchant/trial/claim', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    businessId: myBusiness.id,
-                    campaignId: campaignData.id,
-                    userId: user.id
-                })
-            });
-            const data = await res.json();
-
-            // The API returns { success, error, message }
-            if (!res.ok || (data && !data.success)) {
-                const errorMessage = data?.error || 'Failed to claim trial';
-
-                if (errorMessage.includes('already claimed') || errorMessage.includes('already redeemed')) {
-                    showToast("You have already claimed this trial campaign.", "error");
-                } else if (errorMessage.includes('not active') || errorMessage.includes('limit') || errorMessage.includes('expired')) {
-                    showToast("This campaign has expired or reached its limit.", "error");
-                } else if (errorMessage.includes('paid subscriptions')) {
-                    showToast("You already have an active paid subscription.", "error");
-                } else {
-                    showToast(errorMessage, "error");
-                }
-            } else {
-                showToast("Trial claimed successfully! Welcome to Premium!");
-                // Remove the URL parameter cleanly
-                router.replace('/merchant/settings');
-                // Force a page reload to resync context and subscriptions
-                setTimeout(() => window.location.reload(), 1500);
-            }
-        } catch (err) {
-            console.error(err);
-            showToast("Failed to claim trial.", "error");
-        } finally {
-            setIsClaiming(false);
-        }
-    };
-    // ----------------------------
 
     // Fetch business contact details when business is found
     useEffect(() => {
@@ -672,34 +606,6 @@ export default function MerchantSettings() {
                         ========================================== */}
                         <TabsContent value="account" className="space-y-6 m-0 animate-in fade-in duration-300 outline-none">
 
-                            {/* Trial Campaign Banner */}
-                            {campaignData && accountTier === 'Free' && (
-                                <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-1 shadow-xl animate-in zoom-in-95 duration-500">
-                                    <div className="bg-white dark:bg-slate-900 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
-                                        <div className="relative z-10 flex-1">
-                                            <div className="flex items-center gap-2 text-indigo-500 font-bold mb-2">
-                                                <Sparkles className="w-5 h-5" /> Special Invitation
-                                            </div>
-                                            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">
-                                                Claim your {campaignData.trial_months}-Month {campaignData.tier} Trial
-                                            </h2>
-                                            <p className="text-slate-500 dark:text-slate-400">
-                                                You've been invited via <strong>{campaignData.name}</strong> to experience the Tagdeer Platform risk-free. Hurry, only {campaignData.max_redemptions - campaignData.current_redemptions} spots left!
-                                            </p>
-                                        </div>
-                                        <Button
-                                            onClick={handleClaimTrial}
-                                            disabled={isClaiming}
-                                            size="lg"
-                                            className="w-full md:w-auto shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-14 px-8 rounded-xl shadow-lg shadow-indigo-500/30"
-                                        >
-                                            {isClaiming ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-                                            Claim {campaignData.tier} Trial Now
-                                        </Button>
-                                    </div>
-                                </div>
-                            )}
 
                             {/* Tier Subscription Card */}
                             <Card className={`overflow-hidden transition-colors ${accountTier === 'Enterprise' ? 'border-purple-500/50 bg-purple-50/30 dark:bg-purple-950/20' : ''}`}>

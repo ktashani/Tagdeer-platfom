@@ -48,6 +48,7 @@ describe('AdminBottomNav (W2)', () => {
         expect(dialog).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/admin/settings');
         expect(screen.getByRole('link', { name: 'Financials' })).toHaveAttribute('href', '/admin/financials');
+        expect(screen.getByRole('link', { name: 'Free-plan offers' })).toHaveAttribute('href', '/admin/plan-offers');
         expect(screen.getByRole('link', { name: 'Vote audit' })).toHaveAttribute('href', '/admin/vote-audit');
 
         fireEvent.click(screen.getByRole('button', { name: 'Close views sheet' }));
@@ -64,6 +65,7 @@ describe('AdminBottomNav (W2)', () => {
         fireEvent.click(screen.getByRole('button', { name: 'More' }));
         expect(screen.queryByRole('link', { name: 'Settings' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Financials' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Free-plan offers' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Broadcasts' })).not.toBeInTheDocument();
     });
 
