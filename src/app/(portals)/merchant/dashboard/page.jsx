@@ -17,6 +17,7 @@ import Link from 'next/link';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { PlatformHelp } from '@/components/profile/PlatformHelp';
 import { getPresignedUploadUrl } from '@/app/actions/storage';
+import { claimErrorMessage, readClaimIntent, clearClaimIntent, readInviteIntent, OPEN_CLAIM_STATUSES } from '@/lib/businessClaims';
 import {
     Dialog,
     DialogContent,
@@ -83,6 +84,9 @@ export default function MerchantDashboard() {
     const [couponsRedeemed, setCouponsRedeemed] = useState(0);
     const [pendingClaim, setPendingClaim] = useState(null);
     const [pendingClaimId, setPendingClaimId] = useState(null); // Keep track of the claim ID for updates
+    const [pendingClaimBusinessId, setPendingClaimBusinessId] = useState(null);
+    const [claimNote, setClaimNote] = useState('');
+    const [claimProof, setClaimProof] = useState({ type: 'licence', code: '' });
 
     // File upload state for missing_docs re-upload
     const [selectedDoc, setSelectedDoc] = useState(null);
@@ -99,6 +103,32 @@ export default function MerchantDashboard() {
         }
     }, [trialCampaign, myBusiness, router]);
 
+    // Someone who signed in from a business's claim page goes straight to the
+    // claim form, unless they already have a claim open.
+    useEffect(() => {
+        if (!supabase || !user?.id || isLoadingBusinesses || myBusiness) return;
+        // An admin's claim link wins: onboarding opens it in its own panel.
+        const invite = readInviteIntent();
+        if (invite) {
+            router.replace(`/merchant/onboarding?invite=${invite}`);
+            return;
+        }
+        const intended = readClaimIntent();
+        if (!intended) return;
+        let cancelled = false;
+        supabase.from('business_claims').select('business_id, status').eq('user_id', user.id)
+            .in('status', OPEN_CLAIM_STATUSES)
+            .then(({ data }) => {
+                if (cancelled) return;
+                if ((data || []).length === 0) {
+                    router.replace(`/merchant/onboarding?claim=${intended}`);
+                } else if (data.some((c) => c.business_id === intended)) {
+                    clearClaimIntent();
+                }
+            });
+        return () => { cancelled = true; };
+    }, [supabase, user?.id, isLoadingBusinesses, myBusiness, router]);
+
     // ==========================================
     // FETCH REAL DATA
     // ==========================================
@@ -109,6 +139,8 @@ export default function MerchantDashboard() {
             // Reset stale state from previous business selection
             setPendingClaim(null);
             setPendingClaimId(null);
+            setPendingClaimBusinessId(null);
+            setClaimNote('');
             setPendingDisputes([]);
             setActiveCampaigns([]);
             setCouponsRedeemed(0);
@@ -121,7 +153,7 @@ export default function MerchantDashboard() {
                 // approval UI still renders correctly for first-time merchants.
                 let claimQuery = supabase
                     .from('business_claims')
-                    .select('id, status, claim_status')
+                    .select('id, business_id, status, claim_status, decision_note, proof_type, claim_code')
                     .eq('user_id', user.id);
 
                 if (myBusiness?.id) {
@@ -142,6 +174,9 @@ export default function MerchantDashboard() {
                     if (status === 'pending' || status === 'missing_docs') {
                         setPendingClaim(status);
                         setPendingClaimId(claimData.id); // store ID to update later
+                        setPendingClaimBusinessId(claimData.business_id);
+                        setClaimNote(status === 'missing_docs' ? (claimData.decision_note || '') : '');
+                        setClaimProof({ type: claimData.proof_type || 'licence', code: claimData.claim_code || '' });
                     }
                 }
 
@@ -354,31 +389,25 @@ export default function MerchantDashboard() {
                 throw new Error("Failed to upload document to R2 storage");
             }
 
-            // 3. Update the claim in the database
-            // Fallback to update by user_id if pendingClaimId is somehow missing
-            let dbQuery = supabase
-                .from('business_claims')
-                .update({
-                    status: 'pending',
-                    document_url: uploadInit.objectKey,
-                    file_size: selectedDoc.size,
-                    mime_type: selectedDoc.type || 'application/octet-stream'
-                });
-
-            if (pendingClaimId) {
-                dbQuery = dbQuery.eq('id', pendingClaimId);
-            } else {
-                dbQuery = dbQuery.eq('user_id', user.id).eq('status', 'missing_docs');
+            // 3. Send the new document; the claim goes back under review.
+            if (!pendingClaimBusinessId) {
+                throw new Error("We could not find your claim. Please reload the page.");
             }
-
-            const { error: updateError } = await dbQuery;
+            const { error: updateError } = await supabase.rpc('submit_business_claim', {
+                p_business_id: pendingClaimBusinessId,
+                p_document_url: uploadInit.objectKey,
+                p_file_size: selectedDoc.size,
+                p_mime_type: selectedDoc.type || 'application/octet-stream',
+                p_proof_type: claimProof.type
+            });
 
             if (updateError) {
-                throw new Error("Failed to update claim record. " + updateError.message);
+                throw new Error(claimErrorMessage(updateError, 'en'));
             }
 
             // Success! Update local state
             setPendingClaim('pending');
+            setClaimNote('');
             setSelectedDoc(null);
             showToast("Document submitted successfully. Claim is back under review.");
         } catch (error) {
@@ -401,7 +430,7 @@ export default function MerchantDashboard() {
                 <h2 className="text-3xl font-black mb-4">{pendingClaim === 'missing_docs' ? 'Action Required' : 'Profile Under Review'}</h2>
                 <p className="text-slate-500 max-w-lg mx-auto text-lg mb-8">
                     {pendingClaim === 'missing_docs'
-                        ? 'Your submission is missing required documents or they were unreadable. Please check your email for details from the admin team on how to provide them.'
+                        ? 'We need another document before we can confirm you as the owner. Please upload it below.'
                         : 'Your business profile is currently being reviewed by our admin team. You will regain access to the platform once your profile meets our directory standards and is approved.'}
                 </p>
                 <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl w-full max-w-md shadow-sm text-left mb-6">
@@ -420,6 +449,13 @@ export default function MerchantDashboard() {
                     </div>
                 </div>
 
+                {pendingClaim === 'missing_docs' && claimNote && (
+                    <div className="bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/50 p-4 rounded-2xl w-full max-w-md shadow-sm text-left mb-6">
+                        <p className="text-xs font-bold uppercase tracking-wide text-red-600 mb-1">Note from the Tagdeer team</p>
+                        <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line">{claimNote}</p>
+                    </div>
+                )}
+
                 {/* Upload Form for Missing Docs */}
                 {pendingClaim === 'missing_docs' && (
                     <form onSubmit={handleReuploadDocument} className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 p-6 rounded-2xl w-full max-w-md shadow-sm text-left animate-in slide-in-from-bottom-4">
@@ -427,8 +463,16 @@ export default function MerchantDashboard() {
                             <UploadCloud className="w-5 h-5" /> Submit New Document
                         </h3>
                         <p className="text-sm text-red-600/80 dark:text-red-400/80 mb-4">
-                            Please upload a clear, legible copy of your commercial license. Supported formats: JPG, PNG, PDF. Max size: 10MB.
+                            {claimProof.type === 'shop_front'
+                                ? 'Please upload a new photo of the shop front, with your code written clearly on a paper. Supported formats: JPG, PNG. Max size: 10MB.'
+                                : 'Please upload a clear, legible copy of your commercial license. Supported formats: JPG, PNG, PDF. Max size: 10MB.'}
                         </p>
+                        {claimProof.type === 'shop_front' && claimProof.code && (
+                            <p className="mb-4 text-center">
+                                <span className="text-xs text-red-700/80 block">Your code</span>
+                                <span dir="ltr" className="font-mono text-2xl font-black tracking-[0.3em] text-slate-900 dark:text-white">{claimProof.code}</span>
+                            </p>
+                        )}
 
                         <div className="mb-4">
                             <div className="flex items-center justify-center w-full">

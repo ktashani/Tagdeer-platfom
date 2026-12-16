@@ -12,12 +12,16 @@ import { Switch } from "@/components/ui/switch";
 import { Store, UploadCloud, AlertCircle, Clock, Check, Crown, ShieldAlert, ShieldCheck, CreditCard, CheckCircle2, User, FileText, Search, MapPin, Lock, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { getPresignedUploadUrl } from '@/app/actions/storage';
+import { claimErrorMessage, readClaimIntent, clearClaimIntent, isBusinessId, isInviteToken, saveInviteIntent, readInviteIntent } from '@/lib/businessClaims';
+import ClaimInvitePanel from '@/components/merchant/ClaimInvitePanel';
+import { parseSearchQuery, businessMatchesQuery } from '@/lib/multilingualSearch';
+import { PhoneVerifyPrompt } from '@/components/Auth/PhoneVerifyPrompt';
 
 export default function MerchantOnboarding() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const {
-        supabase, user, showToast, t, lang, isRTL, loading,
+        supabase, user, showToast, t, lang, isRTL, loading, businesses: knownBusinesses = [],
         categories = [], regions = [], shieldPricing = { trust: 20, fatora: 50 }
     } = useTagdeer();
 
@@ -32,8 +36,9 @@ export default function MerchantOnboarding() {
     };
 
     // Block admin accounts from onboarding — they should never claim via this flow
-    if (!loading && user && user.role === 'admin') {
-        return (
+    const ADMIN_ROLES = ['super_admin', 'admin', 'assistant_admin', 'support_agent'];
+    const adminBlocked = !loading && user && ADMIN_ROLES.includes(user.role);
+    const adminView = (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
                 <div className="max-w-md text-center">
                     <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -46,8 +51,7 @@ export default function MerchantOnboarding() {
                     </button>
                 </div>
             </div>
-        );
-    }
+    );
 
     // Quota Check State
     const [hasQuota, setHasQuota] = useState(true);
@@ -60,7 +64,7 @@ export default function MerchantOnboarding() {
                 supabase.from('subscriptions').select('quotas').eq('profile_id', user.id).eq('status', 'Active').maybeSingle(),
                 supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('claimed_by', user.id),
                 supabase.from('business_claims').select('id', { count: 'exact', head: true })
-                    .eq('user_id', user.id).in('status', ['pending'])
+                    .eq('user_id', user.id).in('status', ['pending', 'missing_docs'])
             ]);
 
             const activeCount = bizCountRes.count || 0;
@@ -75,8 +79,8 @@ export default function MerchantOnboarding() {
     }, [user, supabase]);
 
     // Block if quota exceeded
-    if (quotaData && !hasQuota) {
-        return (
+    const quotaBlocked = quotaData && !hasQuota;
+    const quotaView = (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
                 <div className="max-w-md text-center">
                     <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -92,8 +96,7 @@ export default function MerchantOnboarding() {
                     </button>
                 </div>
             </div>
-        );
-    }
+    );
 
     // Wizard State
     const [step, setStep] = useState(1);
@@ -102,6 +105,41 @@ export default function MerchantOnboarding() {
     const [businessData, setBusinessData] = useState({ name: '', category: '', region: '' });
     const [documents, setDocuments] = useState(null);
     const [selectedExisting, setSelectedExisting] = useState(null); // existing business to claim
+    // How the claimant proves they own the shop: a licence/register photo, or a
+    // photo of the shop front with their claim code written on a paper.
+    const [proofType, setProofType] = useState('licence');
+    const [claimCode, setClaimCode] = useState('');
+    const [phoneVerified, setPhoneVerified] = useState(null); // null while loading
+    const [showPhoneVerify, setShowPhoneVerify] = useState(false);
+    // Claim review step C: an admin's claim link opens its own panel.
+    const [inviteToken, setInviteToken] = useState(null);
+    useEffect(() => {
+        const fromLink = searchParams.get('invite');
+        if (isInviteToken(fromLink)) {
+            saveInviteIntent(fromLink);
+            setInviteToken(fromLink);
+        } else {
+            setInviteToken(readInviteIntent());
+        }
+    }, [searchParams]);
+
+    useEffect(() => {
+        if (!user?.id || !supabase) return;
+        let cancelled = false;
+        supabase.from('profiles').select('phone_verified').eq('id', user.id).maybeSingle()
+            .then(({ data }) => { if (!cancelled) setPhoneVerified(data?.phone_verified === true); });
+        return () => { cancelled = true; };
+    }, [user?.id, supabase]);
+
+    // The claimant's code for the shop-front photo. It only exists for a
+    // business that is already listed.
+    useEffect(() => {
+        if (!selectedExisting?.id || !user?.id || !supabase) { setClaimCode(''); return; }
+        let cancelled = false;
+        supabase.rpc('claim_code_for', { p_business_id: selectedExisting.id })
+            .then(({ data }) => { if (!cancelled) setClaimCode(typeof data === 'string' ? data : ''); });
+        return () => { cancelled = true; };
+    }, [selectedExisting?.id, user?.id, supabase]);
 
     useEffect(() => {
         const regionNames = regions.map(r => typeof r === 'string' ? r : r.name);
@@ -164,6 +202,16 @@ export default function MerchantOnboarding() {
         }
         setIsSearching(true);
         try {
+            const parsed = parseSearchQuery(query);
+            const local = (knownBusinesses || [])
+                .filter((b) => businessMatchesQuery(b, parsed))
+                .slice(0, 10)
+                .map((b) => ({ id: b.id, name: b.name, category: b.category, region: b.region, claimed_by: b.owner_id || null }));
+            if (local.length > 0) {
+                setSearchResults(local);
+                return;
+            }
+
             const { data, error } = await supabase
                 .from('businesses')
                 .select('id, name, category, region, claimed_by')
@@ -178,7 +226,7 @@ export default function MerchantOnboarding() {
         } finally {
             setIsSearching(false);
         }
-    }, [supabase]);
+    }, [supabase, knownBusinesses]);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -189,23 +237,8 @@ export default function MerchantOnboarding() {
 
     const selectExistingBusiness = async (business) => {
         if (business.claimed_by) return; // Already claimed (approved)
-
-        // Check if ANY user has a pending/approved claim for this business
-        try {
-            const { count } = await supabase
-                .from('business_claims')
-                .select('id', { count: 'exact', head: true })
-                .eq('business_id', business.id)
-                .in('status', ['pending', 'approved']);
-
-            if ((count || 0) > 0) {
-                toast.error(lang === 'ar' ? 'هذا النشاط لديه طلب مطالبة معلق بالفعل.' : 'This business already has a pending claim.');
-                return;
-            }
-        } catch (err) {
-            console.warn('Claim conflict check failed:', err);
-            // Proceed anyway — DB trigger will catch it
-        }
+        // Other people's open claims are not a reason to stop: the admin sees
+        // every claim on a business side by side and confirms the real owner.
 
         setSelectedExisting(business);
         setBusinessData({
@@ -217,7 +250,29 @@ export default function MerchantOnboarding() {
         setSearchResults([]);
     };
 
+    // Someone who came from a business's claim page lands here with it chosen.
+    useEffect(() => {
+        if (!supabase || !user?.id || selectedExisting) return;
+        const fromLink = searchParams.get('claim');
+        const businessId = isBusinessId(fromLink) ? fromLink : readClaimIntent();
+        if (!businessId) return;
+        let cancelled = false;
+        supabase.from('businesses').select('id, name, category, region, claimed_by').eq('id', businessId).maybeSingle()
+            .then(({ data }) => {
+                if (cancelled || !data) return;
+                if (data.claimed_by) {
+                    clearClaimIntent();
+                    return;
+                }
+                selectExistingBusiness(data);
+            });
+        return () => { cancelled = true; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [supabase, user?.id]);
+
     const clearSelection = () => {
+        clearClaimIntent();
+        setProofType('licence');
         setSelectedExisting(null);
         setBusinessData({ name: '', category: categories[0] || '', region: regions[0] || '' });
     };
@@ -242,6 +297,14 @@ export default function MerchantOnboarding() {
                 // Fallback attempt to retrieve session if React context dropped
                 const { data: { session } } = await supabase.auth.getSession();
                 activeUser = session?.user;
+            }
+
+            // A claim needs a phone verified on WhatsApp. Check before anything is
+            // uploaded or created, so a refusal leaves nothing half-made.
+            if (phoneVerified === false) {
+                setShowPhoneVerify(true);
+                setIsSubmitting(false);
+                return;
             }
 
             if (activeUser && supabase && !activeUser.tos_accepted_at) {
@@ -294,13 +357,8 @@ export default function MerchantOnboarding() {
 
             if (selectedExisting) {
                 // Claiming an existing unclaimed business
+                // Nothing on the business changes until an admin approves the claim.
                 businessId = selectedExisting.id;
-                await supabase
-                    .from('businesses')
-                    .update({
-                        is_shielded: shieldLevel > 0,
-                    })
-                    .eq('id', businessId);
             } else {
                 // Creating a new business
                 const { data: businessObj, error: bError } = await supabase
@@ -320,30 +378,18 @@ export default function MerchantOnboarding() {
                 businessId = businessObj.id;
             }
 
-            // 3. Create or Update the Business Claim (Handles retries / duplicate clicks)
-            const { error: claimError } = await supabase
-                .from('business_claims')
-                .upsert([{
-                    business_id: businessId,
-                    user_id: activeUser.id,
-                    status: 'pending',
-                    document_url: documentUrl,
-                    file_size: fileMetadata.size,
-                    mime_type: fileMetadata.type
-                }], { onConflict: 'business_id,user_id' });
+            // 3. Submit (or resubmit) the claim. The database checks the
+            //    document, the owner and the plan's locations.
+            const { error: claimError } = await supabase.rpc('submit_business_claim', {
+                p_business_id: businessId,
+                p_document_url: documentUrl,
+                p_file_size: fileMetadata.size,
+                p_mime_type: fileMetadata.type,
+                p_proof_type: selectedExisting ? proofType : 'licence'
+            });
 
             if (claimError) {
-                if (claimError.message?.includes('CLAIM_CONFLICT')) {
-                    throw new Error(lang === 'ar'
-                        ? 'هذا النشاط لديه طلب مطالبة معلق بالفعل من تاجر آخر.'
-                        : 'This business already has a pending claim from another merchant.');
-                }
-                if (claimError.message?.includes('QUOTA_EXCEEDED')) {
-                    throw new Error(lang === 'ar'
-                        ? 'لقد وصلت إلى الحد الأقصى لعدد المواقع في باقتك. قم بترقية باقتك للمطالبة بمواقع أكثر.'
-                        : 'You have reached your tier limit. Upgrade your plan to claim more businesses.');
-                }
-                throw new Error("Claim submission failed: " + claimError.message);
+                throw new Error(claimErrorMessage(claimError, lang));
             }
 
             // 4. Record the requested Financial Upgrade (if applicable)
@@ -393,9 +439,10 @@ export default function MerchantOnboarding() {
                 }]);
             }
 
-            // NOTE: Role elevation to 'merchant' happens when admin approves
-            // the claim via admin_resolve_claim RPC — not here during onboarding.
+            // NOTE: The owner link, publishing and the merchant role are set when an
+            // admin approves the claim (admin_decide_claim), not here.
 
+            clearClaimIntent();
             setStep(4);
 
             // Optimistic UI lock — exhaust quota locally so re-entering onboarding is blocked
@@ -411,10 +458,38 @@ export default function MerchantOnboarding() {
         }
     };
 
+    // Every hook above runs on every render; the blocked screens are chosen
+    // only here, so React never sees a different number of hooks.
+    if (adminBlocked) return adminView;
+    if (inviteToken) return <ClaimInvitePanel token={inviteToken} onDone={() => setInviteToken(null)} />;
+    if (quotaBlocked && step !== 4) return quotaView;
+
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center pt-8 pb-20 px-4" dir={isRTL ? 'rtl' : 'ltr'}>
 
+            <PhoneVerifyPrompt
+                isOpen={showPhoneVerify}
+                onClose={() => setShowPhoneVerify(false)}
+                onVerified={() => {
+                    setPhoneVerified(true);
+                    setShowPhoneVerify(false);
+                    if (showToast) showToast(lang === 'ar' ? 'تم تأكيد رقم هاتفك.' : 'Your phone number is verified.');
+                }}
+            />
+
             <div className="w-full max-w-4xl">
+                {phoneVerified === false && step < 4 && (
+                    <div className="mb-6 p-4 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+                        <p className="text-sm text-amber-800 dark:text-amber-200">
+                            {lang === 'ar'
+                                ? 'للمطالبة بنشاط، نحتاج تأكيد رقم هاتفك عبر واتساب. يستغرق ذلك دقيقة.'
+                                : 'To claim a business, we need to verify your phone number on WhatsApp. It takes a minute.'}
+                        </p>
+                        <Button size="sm" onClick={() => setShowPhoneVerify(true)} className="rounded-full bg-emerald-600 shrink-0">
+                            {lang === 'ar' ? 'تأكيد الرقم' : 'Verify phone'}
+                        </Button>
+                    </div>
+                )}
                 {/* Header & Progress */}
                 <div className="mb-10 text-center">
                     <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent mb-4">
@@ -588,18 +663,53 @@ export default function MerchantOnboarding() {
 
                                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
                                     <Label className="mb-3 block">{t('verification_doc')}</Label>
+                                    {selectedExisting && (
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4" role="radiogroup" aria-label={lang === 'ar' ? 'طريقة إثبات الملكية' : 'How you prove ownership'}>
+                                            {[
+                                                {
+                                                    id: 'licence',
+                                                    title: lang === 'ar' ? 'صورة الرخصة أو السجل التجاري' : 'Licence or register photo',
+                                                    body: lang === 'ar' ? 'صورة واضحة للرخصة التجارية أو السجل باسم النشاط.' : 'A clear photo of the trade licence or register in the business name.',
+                                                },
+                                                {
+                                                    id: 'shop_front',
+                                                    title: lang === 'ar' ? 'صورة واجهة المحل مع رمزك' : 'Shop-front photo with your code',
+                                                    body: lang === 'ar' ? 'اكتب رمزك على ورقة وصوّرها أمام واجهة المحل.' : 'Write your code on a paper and photograph it in front of the shop.',
+                                                },
+                                            ].map((opt) => (
+                                                <button
+                                                    key={opt.id}
+                                                    type="button"
+                                                    role="radio"
+                                                    aria-checked={proofType === opt.id}
+                                                    onClick={() => { setProofType(opt.id); setDocuments(null); }}
+                                                    className={`text-start p-4 rounded-2xl border-2 transition-colors ${proofType === opt.id ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-900/20' : 'border-slate-200 dark:border-slate-700 hover:border-emerald-300'}`}
+                                                >
+                                                    <div className="font-bold text-sm text-slate-800 dark:text-slate-200">{opt.title}</div>
+                                                    <div className="text-xs text-slate-500 mt-1">{opt.body}</div>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                    {selectedExisting && proofType === 'shop_front' && (
+                                        <div className="mb-4 p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-center">
+                                            <div className="text-xs text-amber-700 dark:text-amber-300 mb-1">{lang === 'ar' ? 'رمزك لهذا النشاط' : 'Your code for this business'}</div>
+                                            <div dir="ltr" className="font-mono text-3xl font-black tracking-[0.3em] text-slate-900 dark:text-white">{claimCode || '······'}</div>
+                                            <div className="text-xs text-slate-500 mt-2">{lang === 'ar' ? 'يجب أن يظهر الرمز واسم المحل بوضوح في الصورة.' : 'The code and the shop sign must both be clear in the photo.'}</div>
+                                        </div>
+                                    )}
                                     <div className="border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-all group hover:border-emerald-400 relative">
-                                        <input type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileChange} />
+                                        <input type="file" accept={selectedExisting && proofType === 'shop_front' ? 'image/*' : 'image/*,application/pdf'} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handleFileChange} />
                                         <div className="w-16 h-16 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                                             <UploadCloud className="w-8 h-8" />
                                         </div>
                                         <span className="font-bold text-slate-700 dark:text-slate-300">{documents ? documents.name : t('click_to_upload')}</span>
-                                        <p className="text-xs text-slate-500 mt-2">PDF, JPG, PNG (Max 5MB)</p>
+                                        <p className="text-xs text-slate-500 mt-2">{selectedExisting && proofType === 'shop_front' ? 'JPG, PNG (Max 10MB)' : 'PDF, JPG, PNG (Max 10MB)'}</p>
                                     </div>
                                 </div>
 
                                 <div className="flex justify-end pt-6">
-                                    <Button size="lg" disabled={!businessData.name || !businessData.category || !documents} onClick={() => setStep(2)} className="rounded-full px-8 bg-emerald-600 shadow-lg shadow-emerald-500/20">
+                                    <Button size="lg" disabled={!businessData.name || !businessData.category || !documents} onClick={() => (phoneVerified === false ? setShowPhoneVerify(true) : setStep(2))} className="rounded-full px-8 bg-emerald-600 shadow-lg shadow-emerald-500/20">
                                         {t('continue_to_addons')} {isRTL ? <span className="mr-2">←</span> : <span className="ml-2">→</span>}
                                     </Button>
                                 </div>
