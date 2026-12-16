@@ -127,7 +127,7 @@ describe('PlatformHelp Component', () => {
         expect(screen.getByText('الميزة / القدرة')).toBeDefined();
         expect(screen.getByText('الباقة المجانية')).toBeDefined();
         expect(screen.getByText('باقة برو')).toBeDefined();
-        expect(screen.getByText('باقة المؤسسة')).toBeDefined();
+        expect(screen.getByText('باقة أعمال')).toBeDefined();
 
         // Trust Shield info
         expect(screen.getByText('درع الحماية وصندوق الحلول (Trust Shield)')).toBeDefined();
