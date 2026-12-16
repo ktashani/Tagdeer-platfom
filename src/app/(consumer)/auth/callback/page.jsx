@@ -14,7 +14,7 @@ function AuthCallbackInner() {
     // Detect if the user came from the merchant login flow
     const fromMerchant = searchParams.get('from') === 'merchant';
     const nextPath = searchParams.get('next');
-    const trialCampaign = searchParams.get('trial_campaign');
+    const offerToken = searchParams.get('offer');
 
     useEffect(() => {
         if (!supabase) return;
@@ -31,9 +31,9 @@ function AuthCallbackInner() {
             else if (role === 'merchant') basePath = '/merchant/dashboard';
             else if (fromMerchant) basePath = '/merchant/dashboard';
             else basePath = '/';
-            // Append trial_campaign if present
-            if (trialCampaign && basePath.startsWith('/merchant')) {
-                return `${basePath}?trial_campaign=${trialCampaign}`;
+            // Carry a free-plan offer token (PL-3) into the merchant portal
+            if (offerToken && /^[0-9a-f]{40}$/.test(offerToken) && basePath.startsWith('/merchant')) {
+                return `${basePath}?offer=${offerToken}`;
             }
             return basePath;
         };

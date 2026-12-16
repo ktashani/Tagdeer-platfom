@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { headers } from 'next/headers';
 import { isLinkPreviewAgent, merchantInviteStartUrl } from '@/lib/merchantPaths';
+import { offerClaimNote } from '@/lib/planOffers';
 
 // Public page for a claim link an admin made (claim review step C).
 // In person: the owner signs in, verifies their phone and the business is theirs.
@@ -119,6 +120,11 @@ export default async function ClaimInvitePage({ params, searchParams }) {
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-1">{t.title(invite.business_name)}</h1>
             {invite.region && <p className="text-sm text-slate-500 mb-4">{invite.region}</p>}
             <p className="text-slate-600 dark:text-slate-300 mb-8 leading-relaxed">{t.intro[mode]}</p>
+            {invite.offer && (
+                <p className="mb-8 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 text-sm text-indigo-800 dark:text-indigo-200 leading-relaxed">
+                    {offerClaimNote(invite.offer, lang)}
+                </p>
+            )}
 
             <ol className="space-y-4 mb-10">
                 {t.steps[mode].map(([title, body], i) => (

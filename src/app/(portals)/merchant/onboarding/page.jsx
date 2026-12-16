@@ -25,11 +25,11 @@ export default function MerchantOnboarding() {
         categories = [], regions = []
     } = useTagdeer();
 
-    const trialCampaign = searchParams.get('trial_campaign');
+    const offerToken = searchParams.get('offer');
 
     const navigateForward = (path) => {
-        if (trialCampaign) {
-            router.push(`${path}?trial_campaign=${trialCampaign}`);
+        if (offerToken) {
+            router.push(`${path}?offer=${encodeURIComponent(offerToken)}`);
         } else {
             router.push(path);
         }

@@ -71,7 +71,7 @@ export default function MerchantDashboard() {
     const { activeBusiness: myBusiness, isLoadingBusinesses } = useActiveBusiness();
     const router = useRouter();
     const searchParams = useSearchParams();
-    const trialCampaign = searchParams.get('trial_campaign');
+    const offerToken = searchParams.get('offer');
 
     const [isScannerOpen, setIsScannerOpen] = useState(false);
     const [isQrKitOpen, setIsQrKitOpen] = useState(false);
@@ -94,13 +94,6 @@ export default function MerchantDashboard() {
     // Feature State
     const [activeFeatures, setActiveFeatures] = useState([]);
     const [dashboardSubscription, setDashboardSubscription] = useState(null);
-
-    // Auto-redirect to settings if arriving via trial campaign link and already has a business
-    useEffect(() => {
-        if (trialCampaign && myBusiness) {
-            router.replace(`/merchant/settings?trial_campaign=${trialCampaign}`);
-        }
-    }, [trialCampaign, myBusiness, router]);
 
     // Someone who signed in from a business's claim page goes straight to the
     // claim form, unless they already have a claim open.
@@ -632,7 +625,7 @@ export default function MerchantDashboard() {
                 <p className="text-xl text-slate-500 dark:text-slate-400 max-w-lg mx-auto mb-10">
                     You don't have a business on the platform yet. Claim or register your business to unlock the full merchant dashboard.
                 </p>
-                <Link href={trialCampaign ? `/merchant/onboarding?trial_campaign=${trialCampaign}` : '/merchant/onboarding'}>
+                <Link href={offerToken ? `/merchant/onboarding?offer=${encodeURIComponent(offerToken)}` : '/merchant/onboarding'}>
                     <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full h-14 px-10 text-lg shadow-lg shadow-emerald-600/20 font-bold">
                         Start Your Business Claim Process <ArrowUpRight className="w-5 h-5 ml-2" />
                     </Button>

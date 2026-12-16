@@ -8,6 +8,7 @@ import { PhoneVerifyPrompt } from '@/components/Auth/PhoneVerifyPrompt';
 import { getPresignedUploadUrl } from '@/app/actions/storage';
 import { claimErrorMessage, clearInviteIntent } from '@/lib/businessClaims';
 import { merchantBase, merchantDashboardPath } from '@/lib/merchantPaths';
+import { offerClaimNote } from '@/lib/planOffers';
 
 /**
  * Claim a business with an invite link an admin made (claim review step C).
@@ -185,6 +186,12 @@ export default function ClaimInvitePanel({ token, onDone }) {
                     {info.region && <div className="text-xs text-slate-500">{info.region}</div>}
                 </div>
             </div>
+
+            {info.offer && (
+                <div className="mb-5 p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800 text-sm text-indigo-800 dark:text-indigo-200" data-testid="claim-offer-note">
+                    {offerClaimNote(info.offer, ar ? 'ar' : 'en')}
+                </div>
+            )}
 
             {phoneVerified === false && (
                 <div className="mb-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-sm text-amber-800 dark:text-amber-200">

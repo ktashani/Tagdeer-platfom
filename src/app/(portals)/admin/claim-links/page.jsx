@@ -5,6 +5,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { Link2, Search, Copy, Send, XCircle, Store, Loader2 } from 'lucide-react'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { inviteStatus, inviteFunnel } from '@/lib/businessClaims'
+import { offerSummary } from '@/lib/planOffers'
 
 const ADMIN_HEADERS = { 'Content-Type': 'application/json', 'X-Requested-With': 'TagdeerAdmin' }
 
@@ -43,6 +44,8 @@ export default function ClaimLinksPage() {
     const [making, setMaking] = useState(false)
     const [made, setMade] = useState(null)
     const [msgLang, setMsgLang] = useState('ar')
+    const [offers, setOffers] = useState([])
+    const [offerId, setOfferId] = useState('')
 
     const toast = useCallback((msg, kind) => { if (showToast) showToast(msg, kind) }, [showToast])
 
@@ -57,6 +60,15 @@ export default function ClaimLinksPage() {
     }, [])
 
     useEffect(() => { loadInvites() }, [loadInvites])
+
+    // Free-plan offers that still take shops (PL-3). Only admins see them.
+    useEffect(() => {
+        (async () => {
+            const res = await fetch('/api/admin/plan-offers')
+            const json = await res.json().catch(() => ({}))
+            if (res.ok) setOffers((json.offers || []).filter((o) => o.state === 'open'))
+        })()
+    }, [])
 
     useEffect(() => {
         const term = query.trim()
@@ -81,7 +93,7 @@ export default function ClaimLinksPage() {
             const res = await fetch('/api/admin/claim-invites', {
                 method: 'POST',
                 headers: ADMIN_HEADERS,
-                body: JSON.stringify({ businessId: business.id, mode, days }),
+                body: JSON.stringify({ businessId: business.id, mode, days, offerId: offerId || undefined }),
             })
             const json = await res.json().catch(() => ({}))
             if (!res.ok) throw new Error(json.error || 'Could not make the claim link')
@@ -218,6 +230,25 @@ export default function ClaimLinksPage() {
                         className="w-full mt-1 mb-5 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm"
                     />
 
+                    {offers.length > 0 && (
+                        <>
+                            <label htmlFor="claim-link-offer" className="text-xs text-slate-400">Free plan with this link (optional)</label>
+                            <select
+                                id="claim-link-offer"
+                                value={offerId}
+                                onChange={(e) => setOfferId(e.target.value)}
+                                className="w-full mt-1 mb-5 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm"
+                            >
+                                <option value="">No free plan</option>
+                                {offers.map((o) => (
+                                    <option key={o.id} value={o.id}>
+                                        {o.name}: {offerSummary(o, 'en')} ({o.max_uses - o.uses_count} places left)
+                                    </option>
+                                ))}
+                            </select>
+                        </>
+                    )}
+
                     <button
                         type="button"
                         onClick={makeLink}
@@ -235,6 +266,7 @@ export default function ClaimLinksPage() {
                             <h2 className="font-bold mb-1">{made.businessName}</h2>
                             <div className="text-xs text-slate-400 mb-4">
                                 {MODE_LABEL[made.mode]} link, valid until {fmtDate(made.expiresAt)}. This is the only time the link is shown, so share it now.
+                                {made.offer && <> It comes with {offerSummary(made.offer, 'en')}, starting when the claim is approved.</>}
                             </div>
                             <div className="bg-white p-4 rounded-2xl w-fit mx-auto mb-4">
                                 <QRCodeSVG value={made.link} size={200} level="M" />
@@ -288,6 +320,7 @@ export default function ClaimLinksPage() {
                                     <div className="text-xs text-slate-500">
                                         {MODE_LABEL[inv.mode]} · made {fmtDate(inv.created_at)} · until {fmtDate(inv.expires_at)}
                                         {inv.open_count > 0 ? ` · opened ${inv.open_count}×` : ''}
+                                        {inv.offer_id ? ' · with a free plan' : ''}
                                     </div>
                                 </div>
                                 <span className={`text-xs px-2 py-1 rounded-full whitespace-nowrap ${cls}`}>{label}</span>

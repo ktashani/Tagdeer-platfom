@@ -10,7 +10,7 @@ describe('merchant portal paths', () => {
     it('keeps the /merchant prefix on the main site', () => {
         expect(merchantBase('/merchant/login')).toBe('/merchant');
         expect(merchantBase('/merchantile')).toBe('');
-        expect(merchantDashboardPath('spring', '/merchant/login')).toBe('/merchant/dashboard?trial_campaign=spring');
+        expect(merchantDashboardPath('spring', '/merchant/login')).toBe('/merchant/dashboard?offer=spring');
     });
 });
 

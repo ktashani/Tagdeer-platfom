@@ -12,6 +12,7 @@ import {
     Send,
     Activity,
     Link2,
+    Gift,
 } from 'lucide-react';
 
 export const ADMIN_NAV_GROUPS = [
@@ -46,6 +47,7 @@ export const ADMIN_NAV_GROUPS = [
         label: 'Revenue & Growth',
         items: [
             { name: 'Financials', shortLabel: 'Treasury', href: '/admin/financials', icon: DollarSign, countKey: 'pendingTransfers' },
+            { name: 'Free-plan offers', shortLabel: 'Offers', href: '/admin/plan-offers', icon: Gift },
             { name: 'Campaigns', shortLabel: 'Coupons', href: '/admin/campaigns', icon: Megaphone },
             { name: 'Loyalty health', shortLabel: 'Health', href: '/admin/loyalty-health', icon: Activity },
             { name: 'Reports', shortLabel: 'Reports', href: '/admin/reports', icon: BarChart3 },
