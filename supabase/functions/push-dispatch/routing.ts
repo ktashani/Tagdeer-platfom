@@ -91,6 +91,11 @@ const ROUTES: Record<string, { apps: PushApp[]; urls: Partial<Record<PushApp, st
         urls: { merchant: '/coupons' },
         ttl: DEFAULT_TTL_SECONDS,
     },
+    loyalty_offer: {
+        apps: ['public'],
+        urls: { public: '/wallet?tab=near' },
+        ttl: DEFAULT_TTL_SECONDS,
+    },
     system_announcement: {
         apps: ['public', 'merchant'],
         urls: { public: '/notifications', merchant: '/dashboard' },
@@ -137,6 +142,12 @@ export function resolvePushRoute(notification: NotificationRow): ResolvedPushRou
     const route = ROUTES[type] || FALLBACK_ROUTE;
     const urls: Partial<Record<PushApp, string>> = { ...route.urls };
     let apps: PushApp[] = [...route.apps];
+
+    // F1: a follower push opens the business page it names.
+    if (type === 'loyalty_offer') {
+        const customUrl = sanitizeRelativeUrl(notification.metadata?.url);
+        if (customUrl) urls.public = customUrl;
+    }
 
     if (type === 'system_announcement') {
         const targetApp = notification.metadata?.target_app;

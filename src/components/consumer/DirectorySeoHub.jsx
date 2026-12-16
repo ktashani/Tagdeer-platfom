@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, MapPin, ShieldCheck, Store, PlusCircle, Sparkles, Globe } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MapPin, ShieldCheck, Store, PlusCircle, Sparkles, Globe, Trophy, Lightbulb, HelpCircle } from 'lucide-react';
 import { SEO_CATEGORIES, SEO_REGIONS, resolveCategoryByDbName, resolveRegionByDbName } from '@/lib/seoTaxonomy';
 import { buildHubItemListJsonLd, getSiteUrl, serializeJsonLd } from '@/lib/seo';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
 import { formatGaderPercent } from '@/lib/gaderScore';
+import { buildHubContent } from '@/lib/hubContent';
 
 export default function DirectorySeoHub({ region, category = null, storefronts = [], lang = 'ar' }) {
     const isRTL = lang !== 'en';
@@ -31,6 +32,8 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
         : isRTL
             ? region.introAr
             : region.introEn;
+
+    const content = buildHubContent({ region, category, storefronts, lang });
 
     const breadcrumbItems = [
         { '@type': 'ListItem', position: 1, name: isRTL ? 'الرئيسية — تقدير' : 'Tagdeer Libya', item: siteUrl },
@@ -185,6 +188,33 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                     </ul>
                 </section>
 
+                {/* Top rated (only once businesses have ratings) */}
+                {content.topRated.length > 0 && (
+                    <section aria-labelledby="hub-top-heading" className="bg-white rounded-2xl border border-emerald-200 p-5 md:p-6">
+                        <h2 id="hub-top-heading" className="text-lg font-black text-slate-900 flex items-center gap-2 mb-3">
+                            <Trophy className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden="true" />
+                            <span>{isRTL ? `الأعلى تقديراً ${region.arIn}` : `Highest rated ${region.enIn}`}</span>
+                        </h2>
+                        <ol className="space-y-2">
+                            {content.topRated.map((sf, idx) => {
+                                const b = sf.businesses;
+                                const votes = (b.recommends || 0) + (b.complains || 0);
+                                const score = formatGaderPercent(b.display_score, !!b.claimed_by);
+                                return (
+                                    <li key={sf.slug} className="flex items-center justify-between gap-3 text-sm">
+                                        <Link href={`/b/${sf.slug}${langSuffix}`} className="font-bold text-slate-800 hover:text-emerald-700 transition-colors">
+                                            {`${idx + 1}. ${b.name}`}
+                                        </Link>
+                                        <span className="shrink-0 text-xs font-bold text-emerald-700" dir={isRTL ? 'rtl' : 'ltr'}>
+                                            {isRTL ? `مؤشر القَدْر ${score} · ${votes} تقدير` : `Gader Index ${score} · ${votes} ratings`}
+                                        </span>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </section>
+                )}
+
                 {/* Business Directory Results */}
                 <section aria-labelledby="hub-results-heading">
                     <div className="flex items-center justify-between gap-3 mb-4">
@@ -325,6 +355,46 @@ export default function DirectorySeoHub({ region, category = null, storefronts =
                             })}
                         </ul>
                     )}
+                </section>
+
+                {/* About this hub, choosing tips and common questions (crawlable text) */}
+                <section aria-labelledby="hub-about-heading" className="bg-white rounded-2xl border border-slate-200 p-5 md:p-6 space-y-4">
+                    <h2 id="hub-about-heading" className="text-lg font-black text-slate-900">
+                        {isRTL ? `عن ${h1Text}` : `About ${h1Text.charAt(0).toLowerCase()}${h1Text.slice(1)}`}
+                    </h2>
+                    {content.paragraphs.map((text) => (
+                        <p key={text} className="text-sm md:text-base text-slate-700 leading-relaxed">
+                            {text}
+                        </p>
+                    ))}
+                    {content.tips.length > 0 && (
+                        <div className="pt-2">
+                            <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2 mb-2">
+                                <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" aria-hidden="true" />
+                                <span>{content.tipsHeading}</span>
+                            </h3>
+                            <ul className="list-disc ps-5 space-y-1.5 text-sm md:text-base text-slate-700 leading-relaxed">
+                                {content.tips.map((tip) => (
+                                    <li key={tip}>{tip}</li>
+                                ))}
+                            </ul>
+                        </div>
+                    )}
+                </section>
+
+                <section aria-labelledby="hub-faq-heading" className="space-y-3">
+                    <h2 id="hub-faq-heading" className="text-lg font-black text-slate-900 flex items-center gap-2">
+                        <HelpCircle className="w-5 h-5 text-emerald-600 shrink-0" aria-hidden="true" />
+                        <span>{isRTL ? 'أسئلة شائعة' : 'Common questions'}</span>
+                    </h2>
+                    <div className="space-y-3">
+                        {content.faqs.map((item) => (
+                            <div key={item.q} className="bg-white rounded-2xl border border-slate-200 p-4">
+                                <h3 className="text-sm md:text-base font-extrabold text-slate-900">{item.q}</h3>
+                                <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{item.a}</p>
+                            </div>
+                        ))}
+                    </div>
                 </section>
 
                 {/* Bottom Community & Merchant CTA */}

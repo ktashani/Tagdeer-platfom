@@ -531,6 +531,8 @@ export default function ProfilePage() {
                 user={user}
                 lang={lang}
                 barrierProgress={barrierProgress}
+                supabase={supabase}
+                setUser={setUser}
             />
 
             {/* ═══ Personal Details & Email Section ═══ */}

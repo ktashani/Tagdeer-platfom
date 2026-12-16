@@ -269,6 +269,14 @@ describe('BusinessCard — claim banner without the private score', () => {
         expect(screen.queryByText(/96%/)).toBeNull();
     });
 
+    it('marks a business with a public promotion running', () => {
+        const { unmount } = renderCard({ ...sampleBusiness, hasPromotion: true });
+        expect(screen.getByTestId('promotion-badge').textContent).toContain('Promotion running');
+        unmount();
+        renderCard({ ...sampleBusiness, hasPromotion: false });
+        expect(screen.queryByTestId('promotion-badge')).toBeNull();
+    });
+
     it('hides the claim banner below the cap and for claimed businesses', () => {
         const { unmount } = renderCard({ ...sampleBusiness, display_score: 58, recommends: 1, logs: votedLogs });
         expect(screen.queryByText(/may score higher than 70%/)).toBeNull();

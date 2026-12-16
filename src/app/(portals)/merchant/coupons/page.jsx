@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Gift, QrCode, Sparkles, MessageCircle, Play, Pause, Trash2, Edit, Upload, FileUp, Archive } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { useTagdeer } from '@/context/TagdeerContext';
+import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { useEffect } from 'react';
 import Pagination from '@/components/ui/PaginationNav';
@@ -18,7 +19,11 @@ import { clampValidityDays } from '@/lib/gaderPass';
 import { usePathname } from 'next/navigation';
 import CampaignChannelTabs from '@/components/merchant/CampaignChannelTabs';
 import ProgramMechanicPicker from '@/components/merchant/ProgramMechanicPicker';
+import PromotionCodeEditor from '@/components/merchant/PromotionCodeEditor';
+import ProgramTemplatePicker from '@/components/merchant/ProgramTemplatePicker';
+import { applyTemplate, campaignCostLine } from '@/lib/programTemplates';
 import { rulesForFamily, ruleWithinFamily, familyOfRule, summarizeRedemptions, totalRedemptions } from '@/lib/campaignChannels';
+import { canHavePublicCode, promotionCodeProblem, normalizePromotionCode } from '@/lib/promotionCodes';
 import { PERK_TIERS, DEFAULT_RULES, mechanicLabel, mechanicsForRule, buildRules, validateProgram, describeRules } from '@/lib/loyaltyMechanics';
 import { parseCodeFile, stockByProgram } from '@/lib/importedCodes';
 import ImportedCodesStock from '@/components/merchant/ImportedCodesStock';
@@ -29,6 +34,7 @@ import { callOdooSync, isEnterprise } from '@/lib/odooConnection';
 
 export default function CouponCommandCenter() {
     const { user, supabase, showToast, lang } = useTagdeer();
+    const { minGaderForRewards } = usePlatformConfig();
     const isRTL = lang === 'ar';
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
@@ -78,10 +84,15 @@ export default function CouponCommandCenter() {
         mechanic: 'coupon',
         rules: { ...DEFAULT_RULES.promotion, ...DEFAULT_RULES.buy_x_get_y, ...DEFAULT_RULES.stamp_card },
         validityDays: '14', // days a wallet coupon stays valid after it is issued (3–90)
+        publicCode: '', // F2: optional code anyone can see, walk-in promotions only
         expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString().split('T')[0]
     };
 
     const [newCoupon, setNewCoupon] = useState(initialCouponState);
+    // F2: public promotion code and its use count per program id.
+    const [promotionCodes, setPromotionCodes] = useState({});
+    // L1e: the template that last filled the create form, if any.
+    const [appliedTemplateId, setAppliedTemplateId] = useState(null);
     const [editingCampaign, setEditingCampaign] = useState(null);
 
     const [campaigns, setCampaigns] = useState([]);
@@ -127,6 +138,17 @@ export default function CouponCommandCenter() {
                 }));
                 setCampaigns(mapped);
                 setTotalCount(count || 0);
+
+                // F2: codes anyone can see, for walk-in promotions.
+                if (mapped.some(c => c.mechanic === 'promotion' && c.rule === 'VIP_SCAN')) {
+                    const res = await supabase.rpc('promotion_codes_for_business', { p_business_id: myBusiness.id });
+                    if (isStale()) return;
+                    const byProgram = {};
+                    (res?.data || []).forEach(r => { byProgram[r.program_id] = r; });
+                    setPromotionCodes(byProgram);
+                } else {
+                    setPromotionCodes({});
+                }
 
                 // P5: stock counts for campaigns of imported codes.
                 if (mapped.some(c => c.source === 'merchant_import')) {
@@ -207,6 +229,7 @@ export default function CouponCommandCenter() {
     const openForm = (setOpen) => (open) => {
         if (open) {
             setNewCoupon(prev => ({ ...prev, distributionRule: ruleWithinFamily(prev.distributionRule, activeTab) }));
+            setAppliedTemplateId(null);
         }
         setOpen(open);
     };
@@ -265,12 +288,20 @@ export default function CouponCommandCenter() {
         const discountVal = parseFloat(newCoupon.value) || null;
         const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
         const mechanic = mechanicsForRule(rule).includes(newCoupon.mechanic) ? newCoupon.mechanic : 'coupon';
-        const programRules = buildRules(mechanic, newCoupon.rules);
+        const programRules = buildRules(mechanic, newCoupon.rules, { walkIn: rule === 'VIP_SCAN' });
         const programTier = mechanic === 'tier_perk' && !PERK_TIERS.includes(effectiveTier) ? 'GOLD_ONLY' : effectiveTier;
 
         const problem = validateProgram({ mechanic, distributionRule: rule, rules: programRules, targetTier: programTier, expiryDate: newCoupon.expiryDate });
         if (problem) {
             showToast(problem);
+            return;
+        }
+
+        // F2: a code anyone can see, only on walk-in promotions.
+        const publicCode = canHavePublicCode(mechanic, rule) ? normalizePromotionCode(newCoupon.publicCode) : '';
+        const codeProblem = promotionCodeProblem(publicCode, { firstVisitOnly: programRules?.first_visit_only === true, targetTier: programTier, lang: isRTL ? 'ar' : 'en' });
+        if (codeProblem) {
+            showToast(codeProblem);
             return;
         }
 
@@ -318,6 +349,16 @@ export default function CouponCommandCenter() {
             return;
         }
 
+        if (data && publicCode) {
+            const { data: codeResult, error: codeError } = await supabase.rpc('set_promotion_code', { p_program_id: data.id, p_code: publicCode });
+            if (codeError || !codeResult?.success) {
+                const taken = codeResult?.error_code === 'code_taken';
+                showToast(isRTL
+                    ? (taken ? 'أُطلق العرض، لكن هذا الرمز مستخدم في عرض آخر لديك. أضف رمزاً آخر من بطاقة العرض.' : 'أُطلق العرض، لكن تعذر حفظ الرمز. أضفه من بطاقة العرض.')
+                    : (taken ? 'The promotion is live, but you already use that code on another promotion. Add another code from its card.' : 'The promotion is live, but the code could not be saved. Add it from its card.'));
+            }
+        }
+
         if (data) {
             setCurrentPage(1);
             fetchCampaigns(1);
@@ -326,6 +367,7 @@ export default function CouponCommandCenter() {
 
         setIsCreateOpen(false);
         setNewCoupon(initialCouponState);
+        setAppliedTemplateId(null);
     };
 
     const handleFileUpload = (e) => {
@@ -846,6 +888,18 @@ export default function CouponCommandCenter() {
                                 </DialogHeader>
 
                                 <form onSubmit={handleCreateCoupon} className="space-y-6 mt-4">
+                                    <ProgramTemplatePicker
+                                        category={myBusiness?.category}
+                                        family={activeTab}
+                                        merchantTier={merchantTier}
+                                        lang={lang || 'ar'}
+                                        appliedId={appliedTemplateId}
+                                        onApply={(template) => {
+                                            setNewCoupon(prev => ({ ...prev, ...applyTemplate(template, prev.rules, { lang: lang || 'ar' }) }));
+                                            setAppliedTemplateId(template.id);
+                                        }}
+                                    />
+
                                     {/* Basics */}
                                     <div className="space-y-3">
                                         <Label className="text-base font-semibold">1. Campaign Details</Label>
@@ -943,6 +997,11 @@ export default function CouponCommandCenter() {
                                                     ? (isRTL ? 'الحد الأقصى لحملة البداية المجانية: 25 كوبوناً.' : 'Free Starter limit: up to 25 coupons.')
                                                     : (isRTL ? 'كم عدد الكوبونات المتاحة في هذه الحملة؟' : 'How many coupons to offer in this campaign?')}
                                             </p>
+                                            {campaignCostLine(newCoupon, lang || 'ar') && (
+                                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300" data-testid="campaign-cost-line">
+                                                    {campaignCostLine(newCoupon, lang || 'ar')}
+                                                </p>
+                                            )}
                                         </div>
                                         <div className="space-y-2">
                                             <Label>Expiry Date</Label>
@@ -1031,6 +1090,8 @@ export default function CouponCommandCenter() {
                                         targetTier={newCoupon.targetTier}
                                         merchantTier={merchantTier}
                                         lang={lang || 'ar'}
+                                        publicCode={newCoupon.publicCode || ''}
+                                        businessName={myBusiness?.name || ''}
                                         onChange={(patch) => setNewCoupon(prev => ({ ...prev, ...patch }))}
                                     />
 
@@ -1050,6 +1111,7 @@ export default function CouponCommandCenter() {
                 {/* Bilingual Merchant Loyalty Coupons Playbook & Anti-Bias Explainer */}
                 <LoyaltyCouponsPlaybook
                     lang={lang || 'ar'}
+                    minGader={minGaderForRewards}
                     tier={merchantTier}
                     activeCampaignCount={activeCampaignCount}
                     poolCount={channelCounts.pool}
@@ -1092,6 +1154,18 @@ export default function CouponCommandCenter() {
                                         <Badge variant="secondary" className="text-[10px]">{mechanicLabel(campaign.mechanic, lang || 'ar')}</Badge>
                                         <span className="text-xs text-slate-500">{describeRules(campaign.mechanic, campaign.rules, campaign.targetTier)}</span>
                                     </div>
+                                )}
+                                {campaign.mechanic === 'promotion' && campaign.rule === 'VIP_SCAN' && !['archived', 'expired', 'exhausted'].includes(campaign.status) && (
+                                    <PromotionCodeEditor
+                                        programId={campaign.id}
+                                        code={promotionCodes[campaign.id]?.code || null}
+                                        codeUses={promotionCodes[campaign.id]?.code_uses || 0}
+                                        firstVisitOnly={campaign.rules?.first_visit_only === true}
+                                        targetTier={campaign.targetTier || 'ALL'}
+                                        businessName={myBusiness?.name || ''}
+                                        lang={lang || 'ar'}
+                                        onChanged={() => fetchCampaigns(currentPage, activeTab)}
+                                    />
                                 )}
                             </div>
 

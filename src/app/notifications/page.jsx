@@ -19,6 +19,7 @@ const TYPE_CONFIG = {
     coupon_expiring: { icon: Bell, color: 'bg-amber-100 text-amber-600', label: 'Reminder' },
     coupon_redeemed: { icon: Gift, color: 'bg-emerald-100 text-emerald-700', label: 'Coupon' },
     codes_low_stock: { icon: Bell, color: 'bg-amber-100 text-amber-600', label: 'Codes' },
+    loyalty_offer: { icon: Gift, color: 'bg-emerald-100 text-emerald-600', label: 'Offer' },
     vote_milestone: { icon: Bell, color: 'bg-amber-100 text-amber-600', label: 'Milestone' },
     system_announcement: { icon: Megaphone, color: 'bg-emerald-100 text-emerald-700', label: 'Announcement' },
     verification: { icon: ShieldCheck, color: 'bg-emerald-100 text-emerald-700', label: 'Verification' },

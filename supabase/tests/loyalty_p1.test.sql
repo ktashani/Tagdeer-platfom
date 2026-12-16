@@ -33,6 +33,10 @@ END $$;
 
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA tests_p1 TO authenticated, anon, service_role;
 
+-- C (20270106000100) needs a recent Gader Pass scan to use a coupon by its code; this file tests the rest of redemption.
+INSERT INTO public.platform_config (key, value) VALUES ('coupon_redeem_needs_pass', 'false'::jsonb)
+ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
+
 -- ── Fixtures: Pro owner, a customer, a stranger merchant ─────────────────────
 INSERT INTO auth.users (id, email) VALUES
   ('00000000-0000-0000-0000-0000000001a1', 'p1owner@t.test'),

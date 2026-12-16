@@ -19,8 +19,14 @@ let mockMinGader = 500;
 let stampCards = [];
 let poolStatus = { pool_open: true, min_gader: 500 };
 
+let mockPoolPerWeek = undefined;
+let mockScanOnly = true;
 vi.mock('@/hooks/usePlatformConfig', () => ({
-    usePlatformConfig: () => ({ minGaderForRewards: mockMinGader }),
+    usePlatformConfig: () => ({ minGaderForRewards: mockMinGader, poolCouponsPerWeekByTier: mockPoolPerWeek, couponScanOnly: mockScanOnly }),
+}));
+
+vi.mock('./GaderPassModal', () => ({
+    GaderPassModal: () => <div data-testid="gader-pass-modal" />,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -114,6 +120,8 @@ describe('WalletTab — Active, Used History & Direct Grants', () => {
         currentUserState = { ...mockUser };
         mockOrder.mockResolvedValue({ data: sampleCoupons, error: null });
         mockMinGader = 500;
+        mockPoolPerWeek = undefined;
+        mockScanOnly = true;
         stampCards = [];
         poolStatus = { pool_open: true, min_gader: 500 };
         mockRpc.mockImplementation((name) => Promise.resolve(
@@ -197,7 +205,40 @@ describe('WalletTab — Active, Used History & Direct Grants', () => {
 
         fireEvent.click(screen.getByText('15 LYD Off'));
         await waitFor(() => {
-            expect(screen.getByText('TAG-DIR-333333')).toBeInTheDocument();
+            expect(screen.getByTestId('coupon-scan-only')).toBeInTheDocument();
         });
+        // C: a Tagdeer coupon shows no code to copy; the member shows their Gader Pass.
+        expect(screen.queryByText('TAG-DIR-333333')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('qr-svg')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByTestId('open-gader-pass'));
+        expect(screen.getByTestId('gader-pass-modal')).toBeInTheDocument();
+    });
+
+    it('shows the code again when an admin turns scan-only off', async () => {
+        mockScanOnly = false;
+        currentUserState = { id: 'user-low', gader: 20, phone_verified: true, status: 'Active' };
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByText('15 LYD Off')).toBeInTheDocument());
+        fireEvent.click(screen.getByText('15 LYD Off'));
+        await waitFor(() => expect(screen.getByText('TAG-DIR-333333')).toBeInTheDocument());
+    });
+
+    it('shows stamp cards to members below the coupon level too', async () => {
+        currentUserState = { id: 'user-low', gader: 20, phone_verified: false, status: 'Active' };
+        stampCards = [
+            { id: 'card-9', business_name: 'Corner Cafe', offer_type: 'free_item', item_name: 'Free tea', stamps_count: 1, stamps_required: 6, status: 'active' },
+        ];
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByTestId('stamp-cards')).toBeInTheDocument());
+        expect(screen.getByTestId('stamp-card-card-9')).toHaveTextContent('5 more visits to go');
+    });
+
+    it('says how many pool coupons a week the member can get at their tier', async () => {
+        mockOrder.mockResolvedValue({ data: [], error: null });
+        currentUserState = { ...mockUser, vipTier: 'Gold' };
+        mockPoolPerWeek = { Guest: 1, Bronze: 1, Silver: 2, Gold: 3, VIP: 4 };
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByText(/up to 3 a week at your level/)).toBeInTheDocument());
+        expect(screen.queryByText(/2 rewards\/week/)).not.toBeInTheDocument();
     });
 });

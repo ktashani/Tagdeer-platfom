@@ -31,6 +31,10 @@ vi.mock('@/context/TagdeerContext', () => ({
     useTagdeer: () => stableCtx,
 }));
 
+vi.mock('@/hooks/usePlatformConfig', () => ({
+    usePlatformConfig: () => ({ minGaderForRewards: 500 }),
+}));
+
 vi.mock('@/context/providers/ActiveBusinessProvider', () => ({
     useActiveBusiness: () => stableBusiness,
 }));
@@ -118,6 +122,32 @@ describe('Coupon command center', () => {
         await waitFor(() => {
             const insert = queryMock.calls('merchant_coupons').find(c => c[0] === 'insert');
             expect(insert?.[1]?.[0]?.distribution_rule).toBe('VIP_SCAN');
+        });
+    });
+
+    it('fills the form from a category template and shows the cost before launch', async () => {
+        const rpc = vi.fn().mockResolvedValue({ data: { success: true }, error: null });
+        stableCtx.supabase.rpc = rpc;
+        queryMock = createQueryMock({ merchant_coupons: byChannel([]), subscriptions: { tier: 'Pro' } });
+        render(<CouponCommandCenter />);
+
+        fireEvent.click(await screen.findByRole('tab', { name: /Counter & disputes/ }));
+        fireEvent.click(screen.getByRole('button', { name: /Create Campaign/ }));
+        // A business with no known category gets the general set; the Counter tab hides the pool coupon.
+        expect(await screen.findByTestId('template-welcome_offer')).toBeInTheDocument();
+        expect(screen.queryByTestId('template-pool_coupon')).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByTestId('template-use-apology_coupon'));
+        expect(screen.getByDisplayValue('Apology coupon')).toBeInTheDocument();
+        expect(screen.getByTestId('campaign-cost-line')).toHaveTextContent('10 coupons at 20% off.');
+
+        fireEvent.click(screen.getByText('Launch Campaign'));
+        await waitFor(() => {
+            const insert = queryMock.calls('merchant_coupons').find(c => c[0] === 'insert');
+            expect(insert?.[1]?.[0]).toMatchObject({
+                title: 'Apology coupon', distribution_rule: 'RESOLUTION_ONLY', mechanic: 'coupon',
+                offer_type: 'percentage', discount_value: 20, initial_quantity: 10,
+            });
         });
     });
 

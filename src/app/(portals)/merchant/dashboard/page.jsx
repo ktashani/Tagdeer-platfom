@@ -23,6 +23,7 @@ import {
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
+import FollowerCountNote from '@/components/merchant/FollowerCountNote';
 
 // Define the 4 Possible Mock States
 const MOCK_STATES = {
@@ -66,7 +67,7 @@ function deriveVotingReasons(logs) {
 }
 
 export default function MerchantDashboard() {
-    const { user, businesses, supabase, showToast } = useTagdeer();
+    const { user, businesses, supabase, showToast, lang } = useTagdeer();
     const { activeBusiness: myBusiness, isLoadingBusinesses } = useActiveBusiness();
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -202,17 +203,34 @@ export default function MerchantDashboard() {
                     .order('created_at', { ascending: false })
                     .limit(5);
 
+                // Used coupons come from the append-only redemption log (P1), one row per
+                // coupon used at the counter. claimed_count only counts coupons handed out.
+                const campaignIds = (campaigns || []).map(c => c.id);
+                const usedByProgram = {};
+                if (campaignIds.length > 0) {
+                    const { data: events } = await supabase
+                        .from('redemption_events')
+                        .select('program_id')
+                        .in('program_id', campaignIds);
+                    (events || []).forEach(e => { usedByProgram[e.program_id] = (usedByProgram[e.program_id] || 0) + 1; });
+                }
+
                 if (campaigns) {
                     setActiveCampaigns(campaigns.map(c => ({
                         name: c.title || 'Campaign',
-                        redeemed: `${c.claimed_count || 0}/${c.initial_quantity || 0}`,
+                        given: c.claimed_count || 0,
+                        total: c.initial_quantity || 0,
+                        used: usedByProgram[c.id] || 0,
                         status: c.status === 'active' ? 'Active' : (c.claimed_count >= (c.initial_quantity || 0) ? 'Exhausted' : 'Paused')
                     })));
-
-                    // Sum redeemed coupons
-                    const totalRedeemed = campaigns.reduce((sum, c) => sum + (c.claimed_count || 0), 0);
-                    setCouponsRedeemed(totalRedeemed);
                 }
+
+                // All coupons used at this business, every program, not only the last five.
+                const { count: usedCount } = await supabase
+                    .from('redemption_events')
+                    .select('id', { count: 'exact', head: true })
+                    .eq('business_id', myBusiness.id);
+                setCouponsRedeemed(usedCount || 0);
             } catch (err) {
                 console.error('Dashboard data fetch error:', err);
             }
@@ -653,8 +671,8 @@ export default function MerchantDashboard() {
                         disabled={!myBusiness}
                         className="w-full sm:w-auto border-emerald-200 text-emerald-700 hover:bg-emerald-50 rounded-full h-11 px-4"
                     >
-                        <Printer className="w-4 h-4 mr-2" />
-                        QR Standee Kit
+                        <Printer className="w-4 h-4 me-2" />
+                        {lang === 'ar' ? 'كود QR والمشاركة' : 'QR Kit & Sharing'}
                     </Button>
                     <Button
                         onClick={() => setIsScannerOpen(true)}
@@ -693,6 +711,9 @@ export default function MerchantDashboard() {
                     </Link>
                 </div>
             )}
+
+            {/* F1: followers (count only) */}
+            {myBusiness?.id && <FollowerCountNote businessId={myBusiness.id} lang={lang} />}
 
             {/* 2. Pulse Cards (5 Column Grid) */}
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
@@ -743,7 +764,7 @@ export default function MerchantDashboard() {
                             <Ticket className="w-5 h-5" />
                         </div>
                         <div className="text-3xl font-bold text-slate-800 mb-1">{metrics.couponsRedeemed}</div>
-                        <div className="text-xs text-slate-500 font-medium">Coupons Redeemed</div>
+                        <div className="text-xs text-slate-500 font-medium">{lang === 'ar' ? 'كوبونات استُخدمت عندك' : 'Coupons used at your place'}</div>
                     </CardContent>
                 </Card>
 
@@ -922,7 +943,11 @@ export default function MerchantDashboard() {
                                     </div>
                                     <div>
                                         <p className="text-sm font-semibold text-slate-800">{camp.name}</p>
-                                        <p className="text-xs text-slate-500">Redeemed: {camp.redeemed}</p>
+                                        <p className="text-xs text-slate-500">
+                                            {lang === 'ar'
+                                                ? `وُزّع ${camp.given} من ${camp.total} · استُخدم ${camp.used}`
+                                                : `Given ${camp.given} of ${camp.total} · Used ${camp.used}`}
+                                        </p>
                                     </div>
                                 </div>
                                 <Button size="icon" variant="ghost" className={`h-8 w-8 rounded-full ${camp.status === 'Active' ? 'text-amber-500 hover:text-amber-600 hover:bg-amber-50' : 'text-slate-400'} `}>
@@ -947,6 +972,7 @@ export default function MerchantDashboard() {
                 isOpen={isQrKitOpen}
                 onClose={() => setIsQrKitOpen(false)}
                 business={myBusiness}
+                lang={lang}
             />
 
         </div>

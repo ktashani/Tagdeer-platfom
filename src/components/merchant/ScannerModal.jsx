@@ -6,27 +6,35 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Gift, XCircle, Scan, Keyboard } from 'lucide-react';
+import { CheckCircle2, Gift, XCircle, Scan, Keyboard, Megaphone } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { parseScanInput, describeSkippedGader, campaignLabel, LEGACY_PASS_MESSAGE } from '@/lib/gaderPass';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { isCounterMechanic, mechanicLabel, describeRules, stampProgress } from '@/lib/loyaltyMechanics';
 import { toast } from 'sonner';
+import { normalizePromotionCode } from '@/lib/promotionCodes';
 
 export default function ScannerModal({ isOpen, onClose, businessId }) {
     const { user } = useTagdeer();
     const scannerRef = useRef(null);
 
-    const [scanMode, setScanMode] = useState('qr'); // 'qr' or 'manual'
+    const [scanMode, setScanMode] = useState('qr'); // 'qr', 'manual' or 'promo' (F2: a public promotion code)
     const [otpCode, setOtpCode] = useState('');
     const [scanStatus, setScanStatus] = useState('scanning'); // scanning, processing, success, error
     const [scannedUserId, setScannedUserId] = useState(null);
     const [errorMessage, setErrorMessage] = useState('');
-    const [showCoupons, setShowCoupons] = useState(false);
+    // L1g: one scan, one list of everything this customer can get on this visit.
+    const [counterList, setCounterList] = useState({ loading: false, error: '', offers: [] });
+    const [busyId, setBusyId] = useState(null);
     const [scanResult, setScanResult] = useState(null);
     const [customer, setCustomer] = useState(null);
     // P4: a Buy X get Y redemption or counter offer waiting for the cashier to confirm the basket.
     const [basketCheck, setBasketCheck] = useState(null);
+    // F2: the promotion a public code was just used on.
+    const [promoCode, setPromoCode] = useState('');
+    const [promoResult, setPromoResult] = useState(null);
+    // C: the customer's own coupons for this business, used from the list (no code needed).
+    const [walletList, setWalletList] = useState({ loading: false, error: '', coupons: [] });
 
     useEffect(() => {
         let scanner = null;
@@ -91,10 +99,78 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setCustomer(data.customer || null);
         setScannedUserId(data.customer?.id || null);
         setScanStatus('success');
+        if (data.customer?.id) {
+            loadCounterList(data.customer.id);
+            loadWalletCoupons(data.customer.id);
+        }
         if (data.points_awarded > 0) {
             toast.success(`Gader awarded! (+${data.points_awarded})`);
         } else if (!data.replay) {
             toast.message(describeSkippedGader(data.points_skipped_reason));
+        }
+    };
+
+    const loadCounterList = async (customerId) => {
+        setCounterList((prev) => ({ ...prev, loading: true, error: '' }));
+        try {
+            const { data, error } = await supabase.rpc('counter_offers_for_visit', {
+                p_business_id: businessId,
+                p_customer_id: customerId,
+            });
+            if (error) throw error;
+            if (!data?.success) {
+                setCounterList({ loading: false, error: data?.error || 'Could not load the offers for this visit.', offers: [] });
+                return;
+            }
+            setCounterList({ loading: false, error: '', offers: Array.isArray(data.offers) ? data.offers : [] });
+        } catch (err) {
+            setCounterList({ loading: false, error: err.message || 'Could not load the offers for this visit.', offers: [] });
+        }
+    };
+
+    // The list stays hidden when it can't load: the counter list above still works,
+    // and an older database without this function just shows no wallet coupons.
+    const loadWalletCoupons = async (customerId) => {
+        setWalletList((prev) => ({ ...prev, loading: true, error: '' }));
+        try {
+            const { data, error } = await supabase.rpc('wallet_coupons_for_visit', {
+                p_business_id: businessId,
+                p_customer_id: customerId,
+            });
+            if (error || !data?.success) {
+                setWalletList({ loading: false, error: '', coupons: [] });
+                return;
+            }
+            setWalletList({ loading: false, error: '', coupons: Array.isArray(data.coupons) ? data.coupons : [] });
+        } catch {
+            setWalletList({ loading: false, error: '', coupons: [] });
+        }
+    };
+
+    // C: use one of the customer's coupons. The server checks the fresh scan,
+    // the coupon's owner, its status and the basket.
+    const handleUseWalletCoupon = async (coupon, basketConfirmed = false) => {
+        setBusyId(coupon.id);
+        try {
+            const { data, error } = await supabase.rpc('redeem_wallet_coupon', {
+                p_business_id: businessId,
+                p_customer_id: scannedUserId,
+                p_coupon_id: coupon.id,
+                ...(basketConfirmed ? { p_basket_confirmed: true } : {}),
+            });
+            if (error) throw error;
+            if (data?.error_code === 'basket_confirmation_required') {
+                setBasketCheck({ kind: 'wallet', coupon, message: data.error || data.message });
+                return;
+            }
+            if (!data?.success) throw new Error(data?.error || data?.message || 'Could not use the coupon');
+            setBasketCheck(null);
+            toast.success(`Coupon used: ${campaignLabel(coupon)}`);
+            await loadWalletCoupons(scannedUserId);
+        } catch (err) {
+            toast.error(err.message || 'Could not use the coupon');
+        } finally {
+            setBusyId(null);
         }
     };
 
@@ -129,6 +205,29 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         await processInput(otpCode);
     };
 
+    // F2: a public promotion code the customer says at the till. Anyone can
+    // use it, so no customer is recorded and no Gader is given.
+    const handlePromoSubmit = async (e) => {
+        e.preventDefault();
+        const code = normalizePromotionCode(promoCode);
+        if (code.length < 4) {
+            toast.error('Please enter the promotion code.');
+            return;
+        }
+        setScanStatus('processing');
+        try {
+            const { data, error } = await supabase.rpc('use_promotion_code', { p_business_id: businessId, p_code: code });
+            if (error) throw error;
+            if (!data?.success) throw new Error(data?.error || 'This code could not be used.');
+            setPromoResult(data);
+            setScanStatus('promo_done');
+            toast.success(`Promotion applied: ${campaignLabel(data)}`);
+        } catch (err) {
+            setErrorMessage(err.message || 'This code could not be used.');
+            setScanStatus('error');
+        }
+    };
+
     const onScanFailure = () => {
         // html5-qrcode triggers this constantly while seeking a QR code. Ignore it to prevent console spam.
     };
@@ -140,13 +239,18 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setCustomer(null);
         setErrorMessage('');
         setOtpCode('');
-        setShowCoupons(false);
+        setCounterList({ loading: false, error: '', offers: [] });
+        setBusyId(null);
         setBasketCheck(null);
+        setPromoCode('');
+        setPromoResult(null);
+        setWalletList({ loading: false, error: '', coupons: [] });
     };
 
     const handleAllocateCoupon = async (coupon) => {
         const couponName = campaignLabel(coupon);
 
+        setBusyId(coupon.id);
         try {
             // Walk-in coupon: VIP_SCAN campaigns only, within 10 minutes of this scan, verified customers only.
             const { data, error } = await supabase.rpc('grant_direct_coupon', {
@@ -158,10 +262,12 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
             if (error) throw error;
             if (!data.success) throw new Error(data.error);
 
-            toast.success(`🎟️ Coupon "${couponName}" sent to ${data.user_name}'s coupons!`);
-            onClose();
+            toast.success(`Coupon "${couponName}" sent to ${data.user_name}'s coupons`);
+            await loadCounterList(scannedUserId);
         } catch (err) {
             toast.error(err.message || "Failed to allocate coupon");
+        } finally {
+            setBusyId(null);
         }
     };
 
@@ -175,6 +281,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
             });
             return;
         }
+        setBusyId(program.id);
         try {
             const { data, error } = await supabase.rpc('apply_walk_in_offer', {
                 p_program_id: program.id,
@@ -185,9 +292,11 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
             if (!data?.success) throw new Error(data?.error || 'Could not apply the offer');
             setBasketCheck(null);
             toast.success(`Applied: ${campaignLabel(program)}`);
-            onClose();
+            await loadCounterList(scannedUserId);
         } catch (err) {
             toast.error(err.message || 'Could not apply the offer');
+        } finally {
+            setBusyId(null);
         }
     };
 
@@ -195,6 +304,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         const pending = basketCheck;
         if (!pending) return;
         if (pending.kind === 'offer') return handleApplyCounterOffer(pending.program, true);
+        if (pending.kind === 'wallet') return handleUseWalletCoupon(pending.coupon, true);
         setBasketCheck(null);
         setScanStatus('processing');
         try {
@@ -205,30 +315,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         }
     };
 
-    const [realCoupons, setRealCoupons] = useState([]);
-    const [isLoadingCoupons, setIsLoadingCoupons] = useState(false);
-
-    useEffect(() => {
-        if (showCoupons && businessId) {
-            const fetchCoupons = async () => {
-                setIsLoadingCoupons(true);
-                const { data, error } = await supabase
-                    .from('merchant_coupons')
-                    .select('*')
-                    .eq('business_id', businessId)
-                    .eq('status', 'active')
-                    .eq('distribution_rule', 'VIP_SCAN')
-                    .gt('remaining_quantity', 0);
-
-                if (!error && data) {
-                    // Stamp cards fill up by themselves on each scan, so they are not offered here.
-                    setRealCoupons(data.filter(c => (c.mechanic || 'coupon') !== 'stamp_card'));
-                }
-                setIsLoadingCoupons(false);
-            };
-            fetchCoupons();
-        }
-    }, [showCoupons, businessId]);
+    const readyCount = counterList.offers.filter(o => o.state === 'ready').length;
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -258,9 +345,33 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                 >
                                     <Keyboard className="w-4 h-4" /> Enter Code
                                 </button>
+                                <button
+                                    onClick={() => setScanMode('promo')}
+                                    className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium rounded-md transition-all ${scanMode === 'promo' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    <Megaphone className="w-4 h-4" /> Promotion
+                                </button>
                             </div>
 
-                            {scanMode === 'qr' ? (
+                            {scanMode === 'promo' ? (
+                                <form onSubmit={handlePromoSubmit} className="w-full flex flex-col items-center pt-8 animate-in fade-in duration-300" data-testid="promo-form">
+                                    <p className="text-sm text-slate-500 mb-4 text-center">Type the promotion code the customer gives you. Members can also show their Gader Pass instead.</p>
+                                    <div className="flex gap-2 w-full max-w-[250px] mb-6">
+                                        <Input
+                                            value={promoCode}
+                                            onChange={(e) => setPromoCode(normalizePromotionCode(e.target.value))}
+                                            placeholder="e.g. SUMMER20"
+                                            className="text-center text-lg tracking-widest uppercase py-6 font-bold"
+                                            maxLength={20}
+                                            dir="ltr"
+                                            aria-label="Promotion code"
+                                        />
+                                    </div>
+                                    <Button type="submit" className="w-full max-w-[250px]" disabled={!promoCode}>
+                                        Use code
+                                    </Button>
+                                </form>
+                            ) : scanMode === 'qr' ? (
                                 <div className="w-full flex justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-800">
                                     <div id="reader" className="w-full max-w-[300px]" />
                                 </div>
@@ -356,75 +467,136 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                 <p className="text-slate-500 mb-6 font-medium">Coupon redeemed.</p>
                             )}
 
-                            <div className="w-full space-y-3">
-                                {!showCoupons ? (
-                                    <>
-                                        {scannedUserId && (
-                                        <Button
-                                            onClick={() => setShowCoupons(true)}
-                                            disabled={customer && !customer.phone_verified}
-                                            className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white h-11"
-                                        >
-                                            <Gift className="w-4 h-4 mr-2" />
-                                            Give walk-in offer
-                                        </Button>
-                                        )}
-
-                                        <Button variant="outline" onClick={handleReset} className="w-full h-11">
-                                            Scan Next Customer
-                                        </Button>
-                                    </>
-                                ) : (
-                                    <div className="w-full border rounded-xl overflow-hidden animate-in slide-in-from-bottom-2 duration-300 bg-slate-50/50">
-                                        <div className="p-3 bg-slate-100 border-b text-sm font-semibold text-slate-700">
-                                            Select walk-in campaign
-                                        </div>
-                                        {basketCheck?.kind === 'offer' && (
-                                            <div className="p-3 border-b bg-amber-50 text-sm space-y-2" data-testid="basket-check">
-                                                <p className="text-amber-800">{basketCheck.message}</p>
-                                                <div className="flex gap-2">
-                                                    <Button size="sm" onClick={confirmBasket}>Basket confirmed, apply</Button>
-                                                    <Button size="sm" variant="outline" onClick={() => setBasketCheck(null)}>Cancel</Button>
-                                                </div>
+                            {scannedUserId && walletList.coupons.length > 0 && (
+                                <div className="w-full border rounded-xl overflow-hidden mb-4 text-left bg-emerald-50/40" data-testid="wallet-list">
+                                    <div className="p-3 bg-emerald-100/60 border-b text-sm font-semibold text-emerald-900 flex justify-between">
+                                        <span>Their coupons here</span>
+                                        {walletList.coupons.length > 0 && <span className="text-xs font-medium">{walletList.coupons.length}</span>}
+                                    </div>
+                                    {(
+                                        walletList.coupons.map(coupon => (
+                                            <div key={coupon.id} data-testid={`wallet-coupon-${coupon.id}`} className="flex items-center justify-between gap-3 p-3 border-b last:border-0">
+                                                <span className="min-w-0">
+                                                    <span className="block font-semibold text-slate-800 truncate">{campaignLabel(coupon)}</span>
+                                                    <span className="block text-xs text-slate-500">
+                                                        {coupon.title || mechanicLabel(coupon.mechanic || 'coupon')}
+                                                        {coupon.valid_until ? ` · until ${new Date(coupon.valid_until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Tripoli' })}` : ''}
+                                                    </span>
+                                                </span>
+                                                <Button
+                                                    size="sm"
+                                                    data-testid={`wallet-use-${coupon.id}`}
+                                                    disabled={busyId !== null}
+                                                    onClick={() => handleUseWalletCoupon(coupon)}
+                                                >
+                                                    Use
+                                                </Button>
                                             </div>
-                                        )}
-                                        {isLoadingCoupons ? (
-                                            <div className="p-6 text-center text-slate-500">Loading active coupons...</div>
-                                        ) : realCoupons.length === 0 ? (
-                                            <div className="p-6 text-center text-slate-500 italic">No active walk-in (Gader Card) campaigns. Create one in Coupons.</div>
-                                        ) : (
-                                            realCoupons.map(coupon => {
-                                                const couponName = campaignLabel(coupon);
-                                                return (
-                                                    <button
-                                                        key={coupon.id}
-                                                        data-testid={`walk-in-${coupon.id}`}
-                                                        onClick={() => (isCounterMechanic(coupon.mechanic) ? handleApplyCounterOffer(coupon) : handleAllocateCoupon(coupon))}
-                                                        className="w-full flex items-center justify-between p-4 border-b last:border-0 hover:bg-indigo-50 transition-colors group"
-                                                    >
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                                                <Gift className="w-4 h-4" />
-                                                            </div>
-                                                            <span className="text-left">
-                                                                <span className="block font-semibold text-slate-800">{couponName}</span>
-                                                                {isCounterMechanic(coupon.mechanic) && (
-                                                                    <span className="block text-xs text-slate-500">
-                                                                        {mechanicLabel(coupon.mechanic)} · {describeRules(coupon.mechanic, coupon.rules || {}, coupon.target_tier)}
-                                                                    </span>
-                                                                )}
-                                                            </span>
-                                                        </div>
-                                                        <Badge variant="secondary" className="bg-indigo-50 text-indigo-700 pointer-events-none">
-                                                            {coupon.remaining_quantity} left
-                                                        </Badge>
-                                                    </button>
-                                                );
-                                            })
+                                        ))
+                                    )}
+                                </div>
+                            )}
+
+                            {scannedUserId && (
+                                <div className="w-full border rounded-xl overflow-hidden mb-4 text-left bg-slate-50/50" data-testid="counter-list">
+                                    <div className="p-3 bg-slate-100 border-b text-sm font-semibold text-slate-700 flex justify-between">
+                                        <span>For this visit</span>
+                                        {!counterList.loading && !counterList.error && counterList.offers.length > 0 && (
+                                            <span className="text-xs font-medium text-slate-500" data-testid="counter-ready-count">{readyCount} ready</span>
                                         )}
                                     </div>
+                                    {basketCheck && (basketCheck.kind === 'offer' || basketCheck.kind === 'wallet') && (
+                                        <div className="p-3 border-b bg-amber-50 text-sm space-y-2" data-testid="basket-check">
+                                            <p className="text-amber-800">{basketCheck.message}</p>
+                                            <div className="flex gap-2">
+                                                <Button size="sm" onClick={confirmBasket}>Basket confirmed, apply</Button>
+                                                <Button size="sm" variant="outline" onClick={() => setBasketCheck(null)}>Cancel</Button>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {counterList.loading && counterList.offers.length === 0 ? (
+                                        <div className="p-4 text-center text-sm text-slate-500">Checking offers for this customer...</div>
+                                    ) : counterList.error ? (
+                                        <div className="p-4 text-center text-sm text-amber-700" data-testid="counter-error">{counterList.error}</div>
+                                    ) : counterList.offers.length === 0 ? (
+                                        <div className="p-4 text-center text-sm text-slate-500 italic">No walk-in offers right now. Create one in Coupons.</div>
+                                    ) : (
+                                        counterList.offers.map(offer => {
+                                            const name = campaignLabel(offer);
+                                            const isApply = offer.action === 'apply' && isCounterMechanic(offer.mechanic);
+                                            return (
+                                                <div
+                                                    key={offer.id}
+                                                    data-testid={`counter-offer-${offer.id}`}
+                                                    className={`flex items-center justify-between gap-3 p-3 border-b last:border-0 ${offer.state === 'blocked' ? 'opacity-60' : ''}`}
+                                                >
+                                                    <div className="flex items-center gap-3 min-w-0">
+                                                        <div className="w-8 h-8 shrink-0 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                                                            <Gift className="w-4 h-4" />
+                                                        </div>
+                                                        <span className="min-w-0">
+                                                            <span className="block font-semibold text-slate-800 truncate">{name}</span>
+                                                            {isApply && (
+                                                                <span className="block text-xs text-slate-500">
+                                                                    {mechanicLabel(offer.mechanic)} · {describeRules(offer.mechanic, offer.rules || {}, offer.target_tier)}
+                                                                </span>
+                                                            )}
+                                                            {offer.state === 'blocked' && offer.reason && (
+                                                                <span className="block text-xs text-amber-700" data-testid={`counter-reason-${offer.id}`}>{offer.reason}</span>
+                                                            )}
+                                                        </span>
+                                                    </div>
+                                                    {offer.state === 'ready' ? (
+                                                        <Button
+                                                            size="sm"
+                                                            data-testid={`counter-act-${offer.id}`}
+                                                            disabled={busyId !== null}
+                                                            onClick={() => (isApply ? handleApplyCounterOffer(offer) : handleAllocateCoupon(offer))}
+                                                        >
+                                                            {isApply ? 'Apply' : 'Give coupon'}
+                                                        </Button>
+                                                    ) : offer.state === 'done' ? (
+                                                        <span className="flex items-center gap-1 text-xs font-medium text-emerald-700 shrink-0" data-testid={`counter-done-${offer.id}`}>
+                                                            <CheckCircle2 className="w-4 h-4" /> Done
+                                                        </span>
+                                                    ) : (
+                                                        <Badge variant="secondary" className="shrink-0 pointer-events-none">Not now</Badge>
+                                                    )}
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            )}
+
+                            <div className="w-full space-y-3">
+                                {scannedUserId && (
+                                    <Button onClick={onClose} className="w-full h-11" data-testid="counter-finish">
+                                        Done
+                                    </Button>
                                 )}
+                                <Button variant="outline" onClick={handleReset} className="w-full h-11">
+                                    Scan Next Customer
+                                </Button>
                             </div>
+                        </div>
+                    )}
+
+                    {scanStatus === 'promo_done' && promoResult && (
+                        <div className="flex flex-col items-center text-center animate-in zoom-in duration-300" data-testid="promo-done">
+                            <div className="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-full flex items-center justify-center mb-4">
+                                <CheckCircle2 className="w-10 h-10" />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Give the customer:</h3>
+                            <p className="text-2xl font-bold text-emerald-700 mb-2">{campaignLabel(promoResult)}</p>
+                            <p className="text-sm text-slate-500 mb-6">
+                                {Number(promoResult.uses_left) > 0
+                                    ? `${promoResult.uses_left} uses left on this promotion.`
+                                    : 'That was the last use. The promotion has ended.'}
+                            </p>
+                            <Button variant="outline" onClick={handleReset} className="w-full h-11">
+                                Next customer
+                            </Button>
                         </div>
                     )}
 

@@ -7,6 +7,33 @@ import { generateCouponSerial } from './serialCodeGenerator';
 // (platform_config.min_gader_for_rewards); this is the fallback.
 export const DEFAULT_MIN_GADER_FOR_REWARDS = 500;
 
+// Pool coupons a week by member tier (G3). Admins change it in Tier rules
+// (platform_config.pool_coupons_per_week_by_tier); this is the fallback.
+export const DEFAULT_POOL_COUPONS_PER_WEEK = Object.freeze({ Guest: 1, Bronze: 1, Silver: 2, Gold: 3, VIP: 4 });
+
+/** Reads platform_config.pool_coupons_per_week_by_tier into a clean tier -> count map. */
+export function parsePoolCouponsPerWeek(value) {
+    let raw = value;
+    if (typeof raw === 'string') {
+        try { raw = JSON.parse(raw); } catch { raw = null; }
+    }
+    const out = { ...DEFAULT_POOL_COUPONS_PER_WEEK };
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        for (const [tier, n] of Object.entries(raw)) {
+            const num = Number(n);
+            if (Number.isFinite(num) && num >= 0) out[tier] = Math.floor(num);
+        }
+    }
+    return out;
+}
+
+/** How many pool coupons a week a member of this tier can get (1 when unknown). */
+export function poolCouponsPerWeekFor(map, tier) {
+    const m = map || DEFAULT_POOL_COUPONS_PER_WEEK;
+    const n = m[tier] ?? m.Bronze ?? 1;
+    return Number.isFinite(Number(n)) ? Number(n) : 1;
+}
+
 // Eligibility Rules — Gader Barrier + Phone Gate
 const ELIGIBILITY = {
     minGaderPoints: DEFAULT_MIN_GADER_FOR_REWARDS,
