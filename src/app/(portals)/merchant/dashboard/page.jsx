@@ -670,8 +670,8 @@ export default function MerchantDashboard() {
                         disabled={!myBusiness}
                         className="w-full sm:w-auto border-emerald-200 text-emerald-700 hover:bg-emerald-50 rounded-full h-11 px-4"
                     >
-                        <Printer className="w-4 h-4 mr-2" />
-                        QR Standee Kit
+                        <Printer className="w-4 h-4 me-2" />
+                        {lang === 'ar' ? 'كود QR والمشاركة' : 'QR Kit & Sharing'}
                     </Button>
                     <Button
                         onClick={() => setIsScannerOpen(true)}
@@ -968,6 +968,7 @@ export default function MerchantDashboard() {
                 isOpen={isQrKitOpen}
                 onClose={() => setIsQrKitOpen(false)}
                 business={myBusiness}
+                lang={lang}
             />
 
         </div>
