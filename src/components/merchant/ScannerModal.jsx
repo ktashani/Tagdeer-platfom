@@ -13,6 +13,7 @@ import { useTagdeer } from '@/context/TagdeerContext';
 import { isCounterMechanic, mechanicLabel, describeRules, stampProgress } from '@/lib/loyaltyMechanics';
 import { toast } from 'sonner';
 import { normalizePromotionCode } from '@/lib/promotionCodes';
+import { isGiftVoucher, parseBillAmount, splitVoucher, giftVoucherTerms } from '@/lib/giftVouchers';
 
 export default function ScannerModal({ isOpen, onClose, businessId }) {
     const { user } = useTagdeer();
@@ -35,6 +36,8 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
     const [promoResult, setPromoResult] = useState(null);
     // C: the customer's own coupons for this business, used from the list (no code needed).
     const [walletList, setWalletList] = useState({ loading: false, error: '', coupons: [] });
+    // V1 gift vouchers: staff enter the bill before the voucher is used.
+    const [billCheck, setBillCheck] = useState(null);
 
     useEffect(() => {
         let scanner = null;
@@ -77,6 +80,9 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
             setBasketCheck({ kind: 'redeem', serial, message: data.error || data.message });
             setScanStatus('basket');
             return;
+        }
+        if (data?.error_code === 'bill_amount_required') {
+            throw new Error('This is a gift voucher. Scan the customer\'s Gader Pass and use it from their coupon list, where you enter the bill.');
         }
         if (!data?.success) throw new Error(data?.error || data?.message || 'Redemption failed');
 
@@ -149,7 +155,12 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
 
     // C: use one of the customer's coupons. The server checks the fresh scan,
     // the coupon's owner, its status and the basket.
-    const handleUseWalletCoupon = async (coupon, basketConfirmed = false) => {
+    const handleUseWalletCoupon = async (coupon, basketConfirmed = false, billAmount = null) => {
+        // A gift voucher needs the bill first.
+        if (isGiftVoucher(coupon) && billAmount === null) {
+            setBillCheck({ coupon, amount: '' });
+            return;
+        }
         setBusyId(coupon.id);
         try {
             const { data, error } = await supabase.rpc('redeem_wallet_coupon', {
@@ -157,15 +168,26 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                 p_customer_id: scannedUserId,
                 p_coupon_id: coupon.id,
                 ...(basketConfirmed ? { p_basket_confirmed: true } : {}),
+                ...(billAmount !== null ? { p_bill_amount: billAmount } : {}),
             });
             if (error) throw error;
             if (data?.error_code === 'basket_confirmation_required') {
                 setBasketCheck({ kind: 'wallet', coupon, message: data.error || data.message });
                 return;
             }
+            if (data?.error_code === 'bill_amount_required') {
+                setBillCheck({ coupon, amount: '' });
+                return;
+            }
             if (!data?.success) throw new Error(data?.error || data?.message || 'Could not use the coupon');
             setBasketCheck(null);
-            toast.success(`Coupon used: ${campaignLabel(coupon)}`);
+            setBillCheck(null);
+            if (data.gift_voucher) {
+                const lost = Number(data.value_unused) > 0 ? ` ${data.value_unused} LYD of it is not used and is lost.` : '';
+                toast.success(`Gift voucher used: ${data.value_used} LYD off the bill.${lost}`);
+            } else {
+                toast.success(`Coupon used: ${campaignLabel(coupon)}`);
+            }
             await loadWalletCoupons(scannedUserId);
         } catch (err) {
             toast.error(err.message || 'Could not use the coupon');
@@ -242,6 +264,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setCounterList({ loading: false, error: '', offers: [] });
         setBusyId(null);
         setBasketCheck(null);
+        setBillCheck(null);
         setPromoCode('');
         setPromoResult(null);
         setWalletList({ loading: false, error: '', coupons: [] });
@@ -473,6 +496,41 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                         <span>Their coupons here</span>
                                         {walletList.coupons.length > 0 && <span className="text-xs font-medium">{walletList.coupons.length}</span>}
                                     </div>
+                                    {billCheck && (() => {
+                                        const bill = parseBillAmount(billCheck.amount);
+                                        const split = bill ? splitVoucher(billCheck.coupon.discount_value, bill) : null;
+                                        return (
+                                            <div className="p-3 border-b bg-amber-50 text-sm space-y-2" data-testid="bill-check">
+                                                <p className="font-semibold text-amber-900">{campaignLabel(billCheck.coupon)}</p>
+                                                <p className="text-amber-800">Enter the bill for this visit. {giftVoucherTerms()}</p>
+                                                <Input
+                                                    inputMode="decimal"
+                                                    placeholder="Bill in LYD"
+                                                    aria-label="Bill in LYD"
+                                                    data-testid="bill-amount"
+                                                    value={billCheck.amount}
+                                                    onChange={(e) => setBillCheck({ ...billCheck, amount: e.target.value })}
+                                                />
+                                                {split && (
+                                                    <p className="text-amber-900" data-testid="bill-split">
+                                                        {split.used} LYD off. Customer pays {split.toPay} LYD.
+                                                        {split.unused > 0 ? ` ${split.unused} LYD of the voucher is lost.` : ''}
+                                                    </p>
+                                                )}
+                                                <div className="flex gap-2">
+                                                    <Button
+                                                        size="sm"
+                                                        data-testid="bill-confirm"
+                                                        disabled={!bill || busyId !== null}
+                                                        onClick={() => handleUseWalletCoupon(billCheck.coupon, false, bill)}
+                                                    >
+                                                        Use voucher
+                                                    </Button>
+                                                    <Button size="sm" variant="outline" onClick={() => setBillCheck(null)}>Cancel</Button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })()}
                                     {(
                                         walletList.coupons.map(coupon => (
                                             <div key={coupon.id} data-testid={`wallet-coupon-${coupon.id}`} className="flex items-center justify-between gap-3 p-3 border-b last:border-0">

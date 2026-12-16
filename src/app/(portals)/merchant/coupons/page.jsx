@@ -26,6 +26,7 @@ import { rulesForFamily, ruleWithinFamily, familyOfRule, summarizeRedemptions, t
 import { canHavePublicCode, promotionCodeProblem, normalizePromotionCode } from '@/lib/promotionCodes';
 import { PERK_TIERS, DEFAULT_RULES, mechanicLabel, mechanicsForRule, buildRules, validateProgram, describeRules } from '@/lib/loyaltyMechanics';
 import { parseCodeFile, stockByProgram } from '@/lib/importedCodes';
+import { GIFT_VOUCHER_VALIDITY_DAYS, giftVoucherError, giftVoucherTerms, giftVoucherLabel } from '@/lib/giftVouchers';
 import ImportedCodesStock from '@/components/merchant/ImportedCodesStock';
 import TillCodesDialog from '@/components/merchant/TillCodesDialog';
 import RejectedCodesList from '@/components/merchant/RejectedCodesList';
@@ -85,6 +86,7 @@ export default function CouponCommandCenter() {
         rules: { ...DEFAULT_RULES.promotion, ...DEFAULT_RULES.buy_x_get_y, ...DEFAULT_RULES.stamp_card },
         validityDays: '14', // days a wallet coupon stays valid after it is issued (3–90)
         publicCode: '', // F2: optional code anyone can see, walk-in promotions only
+        giftVoucher: false, // V1: a fixed LYD value for one visit, the rest is lost
         expiryDate: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString().split('T')[0]
     };
 
@@ -288,7 +290,17 @@ export default function CouponCommandCenter() {
         const discountVal = parseFloat(newCoupon.value) || null;
         const rule = ruleWithinFamily(newCoupon.distributionRule, activeTab);
         const mechanic = mechanicsForRule(rule).includes(newCoupon.mechanic) ? newCoupon.mechanic : 'coupon';
-        const programRules = buildRules(mechanic, newCoupon.rules, { walkIn: rule === 'VIP_SCAN' });
+        const baseRules = buildRules(mechanic, newCoupon.rules, { walkIn: rule === 'VIP_SCAN' });
+        // V1: a gift voucher is a fixed-value coupon marked in its rules.
+        const isGift = newCoupon.giftVoucher && newCoupon.offerType === 'fixed' && mechanic === 'coupon';
+        if (isGift) {
+            const giftProblem = giftVoucherError({ offerType: newCoupon.offerType, mechanic, value: newCoupon.value });
+            if (giftProblem) {
+                showToast(giftProblem);
+                return;
+            }
+        }
+        const programRules = isGift ? { ...baseRules, gift_voucher: true } : baseRules;
         const programTier = mechanic === 'tier_perk' && !PERK_TIERS.includes(effectiveTier) ? 'GOLD_ONLY' : effectiveTier;
 
         const problem = validateProgram({ mechanic, distributionRule: rule, rules: programRules, targetTier: programTier, expiryDate: newCoupon.expiryDate });
@@ -968,8 +980,31 @@ export default function CouponCommandCenter() {
                                         )}
                                         {newCoupon.offerType === 'fixed' && (
                                             <div className="space-y-2 col-span-2">
-                                                <Label>Discount Amount (LYD)</Label>
+                                                <Label>{newCoupon.giftVoucher && newCoupon.mechanic === 'coupon' ? 'Gift voucher value (LYD)' : 'Discount Amount (LYD)'}</Label>
                                                 <Input type="number" placeholder="e.g. 15" value={newCoupon.value} onChange={(e) => setNewCoupon({ ...newCoupon, value: e.target.value })} />
+                                                {newCoupon.mechanic === 'coupon' && (
+                                                    <label className="flex items-start gap-2 pt-2 text-sm cursor-pointer">
+                                                        <input
+                                                            type="checkbox"
+                                                            className="mt-1"
+                                                            data-testid="gift-voucher-toggle"
+                                                            checked={newCoupon.giftVoucher}
+                                                            onChange={(e) => setNewCoupon({
+                                                                ...newCoupon,
+                                                                giftVoucher: e.target.checked,
+                                                                validityDays: e.target.checked ? String(GIFT_VOUCHER_VALIDITY_DAYS) : initialCouponState.validityDays,
+                                                            })}
+                                                        />
+                                                        <span>
+                                                            <span className="block font-medium">{isRTL ? 'قسيمة هدية' : 'Gift voucher'}</span>
+                                                            <span className="block text-xs text-slate-500">
+                                                                {isRTL
+                                                                    ? `مجانية للعميل، بقيمة ثابتة. ${giftVoucherTerms('ar')} لا تُباع.`
+                                                                    : `Free to the customer, worth a fixed amount off their bill. ${giftVoucherTerms('en')} Never sold.`}
+                                                            </span>
+                                                        </span>
+                                                    </label>
+                                                )}
                                             </div>
                                         )}
                                         {newCoupon.offerType === 'free_item' && (
@@ -1153,6 +1188,12 @@ export default function CouponCommandCenter() {
                                     <div className="mt-2 flex flex-wrap items-center gap-2" data-testid={`mechanic-${campaign.id}`}>
                                         <Badge variant="secondary" className="text-[10px]">{mechanicLabel(campaign.mechanic, lang || 'ar')}</Badge>
                                         <span className="text-xs text-slate-500">{describeRules(campaign.mechanic, campaign.rules, campaign.targetTier)}</span>
+                                    </div>
+                                )}
+                                {campaign.rules?.gift_voucher === true && (
+                                    <div className="mt-2 flex flex-wrap items-center gap-2" data-testid={`gift-voucher-${campaign.id}`}>
+                                        <Badge variant="secondary" className="text-[10px]">{giftVoucherLabel(campaign.value, isRTL ? 'ar' : 'en')}</Badge>
+                                        <span className="text-xs text-slate-500">{giftVoucherTerms(isRTL ? 'ar' : 'en')}</span>
                                     </div>
                                 )}
                                 {campaign.mechanic === 'promotion' && campaign.rule === 'VIP_SCAN' && !['archived', 'expired', 'exhausted'].includes(campaign.status) && (

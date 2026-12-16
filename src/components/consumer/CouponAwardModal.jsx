@@ -3,6 +3,7 @@ import { Gift, X, CheckCircle, Copy } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import confetti from 'canvas-confetti';
 import FirstCouponPushCard from '@/components/pwa/FirstCouponPushCard';
+import { isGiftVoucher, giftVoucherLabel } from '@/lib/giftVouchers';
 
 export function CouponAwardModal({ isOpen, onClose, data, t, isRTL, showToast }) {
     useEffect(() => {
@@ -64,7 +65,9 @@ export function CouponAwardModal({ isOpen, onClose, data, t, isRTL, showToast })
                         
                         <div className="text-3xl font-black text-slate-800 dark:text-white my-3 flex items-center justify-center gap-2">
                             {String(data.offer_type || '').toLowerCase() === 'percentage' && `${data.discount_value}% OFF`}
-                            {String(data.offer_type || '').toLowerCase() === 'fixed' && `${data.discount_value} LYD OFF`}
+                            {String(data.offer_type || '').toLowerCase() === 'fixed' && (isGiftVoucher(data)
+                                ? giftVoucherLabel(data.discount_value, isRTL ? 'ar' : 'en')
+                                : `${data.discount_value} LYD OFF`)}
                             {String(data.offer_type || '').toLowerCase() === 'free_item' && (data.item_name || data.title || 'FREE ITEM')}
                         </div>
 

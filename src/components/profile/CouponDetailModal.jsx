@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ScanLine } from 'lucide-react';
 import { GaderPassModal } from './GaderPassModal';
+import { isGiftVoucher, giftVoucherLabel, giftVoucherTerms } from '@/lib/giftVouchers';
 
 /** Does this wallet coupon hide its code? Imported codes are the shop's own and always show. */
 export function isScanOnlyCoupon(coupon, scanOnlyOn = true) {
@@ -14,6 +15,7 @@ export function isScanOnlyCoupon(coupon, scanOnlyOn = true) {
 
 function offerTitle(c, lang) {
     const mc = c?.merchant_coupons;
+    if (isGiftVoucher(mc)) return giftVoucherLabel(mc.discount_value, lang === 'ar' ? 'ar' : 'en');
     if (mc?.offer_type === 'free_item') return mc.item_name || mc.title || (lang === 'ar' ? 'هدية مجانية' : 'Free Item');
     return `${mc?.discount_value}${mc?.offer_type === 'percentage' ? '%' : ' LYD'} Off`;
 }
@@ -53,6 +55,9 @@ export default function CouponDetailModal({ coupon, user, lang = 'ar', scanOnlyO
                         ✕
                     </button>
                     <h3 className="text-2xl font-black text-white mb-2">{offerTitle(coupon, lang)}</h3>
+                    {isGiftVoucher(coupon?.merchant_coupons) && (
+                        <p className="text-emerald-100 text-sm mb-2" data-testid="gift-voucher-terms">{giftVoucherTerms(isAr ? 'ar' : 'en')}</p>
+                    )}
                     <p className="text-indigo-100 font-medium bg-black/20 inline-block px-3 py-1 rounded-full text-sm">
                         {coupon.merchant_coupons?.businesses?.name}
                     </p>

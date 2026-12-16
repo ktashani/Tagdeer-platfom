@@ -9,6 +9,8 @@
  *   https://tagdeer.app/redeem/<serial>, TAG-…
  */
 
+import { isGiftVoucher, giftVoucherLabel } from './giftVouchers';
+
 const SHORT_CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/;
 const TOKEN_RE = /^[A-Za-z0-9_-]{24,64}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -68,6 +70,7 @@ export const LEGACY_PASS_MESSAGE = {
 
 export function campaignLabel(coupon) {
     if (!coupon) return '';
+    if (isGiftVoucher(coupon)) return giftVoucherLabel(coupon.discount_value);
     if (coupon.offer_type === 'free_item') return coupon.item_name || coupon.title || 'Free item';
     return `${coupon.discount_value}${coupon.offer_type === 'percentage' ? '%' : ' LYD'} Off`;
 }
