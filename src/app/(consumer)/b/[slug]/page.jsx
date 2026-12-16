@@ -16,6 +16,7 @@ import StorefrontGalleryUI from '@/components/consumer/StorefrontGalleryUI';
 import StorefrontProductsUI from '@/components/consumer/StorefrontProductsUI';
 import WhatsAppShareButton from '@/components/consumer/WhatsAppShareButton';
 import ReportListingButton from '@/components/consumer/ReportListingButton';
+import StampCardOffer from '@/components/consumer/StampCardOffer';
 import {
     buildFaqJsonLd,
     buildStorefrontBreadcrumbJsonLd,
@@ -610,6 +611,9 @@ export default async function PublicStorefront({ params, searchParams }) {
                     theme={theme}
                     labels={{ ...t, rateDesc: t.rateDesc.replace('{name}', business.name) }}
                 />
+
+                {/* ─── Stamp cards this business offers (L1c) ── */}
+                <StampCardOffer businessId={business.id} isRTL={isRTL} />
 
                 {/* ─── Inline Review Block (remains separate for vote form) ── */}
                 <div id="storefront-vote-section" className="mt-4 [&>div]:shadow-none [&>div]:border-0 [&>div]:p-0 [&>div]:rounded-none">
