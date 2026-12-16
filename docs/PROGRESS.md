@@ -94,6 +94,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 | Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
 | Claude (Tagdeer channel thread, business logic task) | V1 business gift vouchers | `claude/business-gift-vouchers` | 2026-12-16 | `redeem_coupon`, `redeem_wallet_coupon`, `merchant_coupons` check; `ScannerModal`, merchant coupons page, `WalletTab`, `CouponDetailModal`, `src/lib/giftVouchers.js` |
+| Claude (business claim thread) | CL-C claim links (admin claim invites) | `claude/claim-invites` | 2026-12-16 | `claim_invites` table, `redeem_claim_invite`, `business_claims.invite_id`; `/admin/claim-links`, `/api/admin/claim-invites`, `/claim/invite/<token>`, `ClaimInvitePanel`, merchant onboarding/login/dashboard |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
