@@ -81,6 +81,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 | Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
+| Claude (loyalty best-practice thread) | F2 public promotion codes | `claude/public-promotions` | 2026-12-16 | `supabase/migrations/20270105000100_public_promotions.sql`, `src/components/consumer/PromotionOffers.jsx`, `src/components/merchant/ProgramMechanicPicker.jsx`, `src/components/merchant/ScannerModal.jsx`, `src/app/(portals)/merchant/coupons/page.jsx`, `src/components/consumer/BusinessCard.jsx`, `src/context/providers/BusinessDataProvider.jsx` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
