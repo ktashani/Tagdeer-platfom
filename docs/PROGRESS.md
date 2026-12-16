@@ -56,6 +56,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | G4 | Coupon level: Gader needed for pool coupons is an admin setting (Tier rules), 500 by default (was 200 in code); wallet says when the pool is empty; wallet text 1 to 4 a week by tier | **Built, PR into Staging** (2026-12-15) | | `docs/releases/2026-12-15-coupon-level.md`. Migration `20261225000100` tested locally only |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
+| L1f | Loyalty push limits: one loyalty push a day, none 22:00 to 09:00 Libya time (held ones go out after 09:00), counter receipts never limited | **In review** | `claude/loyalty-notify-limits` | Toolkit phase 1. Migration `20270102000100` (gate trigger, `release_held_loyalty_pushes` cron every 10 min, redefines W1 `_push_on_notification`), admin setting `platform_config.loyalty_push_rules`. Release note `docs/releases/2026-12-15-loyalty-push-limits-l1f.md`. No edge-function change |
+
 | L1e | Merchant studio templates by category (cafe, restaurant, salon, gym, shop, car wash, wedding hall, general) that fill the create form, grouped by goal, Pro programs shown locked on Free; cost line before launch | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-category-templates-l1e.md`. No database change. Merge after L1b (#94) and L1c (#95): their rules (first visit, hours, starter stamps) are only saved once those are in |
 
 | L1d | Rewards hub on /wallet: Near me (counter offers in your city, with their rules and whether you can use them now), My coupons (unchanged), My level (coupon and next-level Migdar bars, level table from Tier rules) | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-rewards-hub-l1d.md`. Migration `20270101000100` (read-only `get_offers_near_me`) tested locally only. Missions tab waits for phase 2 |
@@ -130,6 +132,8 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-15 (L1f loyalty push limits) · Claude (loyalty best-practice thread):** new BEFORE INSERT gate on `notifications` limits loyalty pushes to one a day and holds them at night; held ones are released by pg_cron every 10 min. W1's `_push_on_notification` is redefined (HTTP call moved to `_dispatch_push`). Admins tune `platform_config.loyalty_push_rules`. The DB text of `coupon_granted` still says "محفظة الكوبونات" (not changed here). Migration not applied anywhere yet.
 
 - **2026-12-15 (L1e category templates) · Claude (loyalty thread):**
   - Owner said "Start building" phases 0 and 1 of the loyalty toolkit. This is the category templates item from phase 1.
