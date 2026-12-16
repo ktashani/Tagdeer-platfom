@@ -7,11 +7,11 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { AlertCircle, Clock, Gift, Loader2, Lock, Phone, ShieldCheck, Store, Ticket, Zap } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
 import { getBarrierProgress, poolCouponsPerWeekFor } from '@/lib/couponEngine';
 import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { PlatformHelp } from './PlatformHelp';
 import StampCardsSection from './StampCardsSection';
+import CouponDetailModal from './CouponDetailModal';
 import FirstCouponPushCard from '@/components/pwa/FirstCouponPushCard';
 
 export function WalletTab() {
@@ -24,7 +24,7 @@ export function WalletTab() {
     const [walletTab, setWalletTab] = useState('ACTIVE'); // 'ACTIVE' | 'REDEEMED' | 'EXPIRED'
 
     // Barrier + Phone Gate (coupon level from Tier rules + phone_verified)
-    const { minGaderForRewards, poolCouponsPerWeekByTier } = usePlatformConfig();
+    const { minGaderForRewards, poolCouponsPerWeekByTier, couponScanOnly } = usePlatformConfig();
     // Pool coupons a week for this member's tier (Tier rules), shown in the empty wallet.
     const weeklyPoolCoupons = poolCouponsPerWeekFor(poolCouponsPerWeekByTier, user?.vipTier);
     const barrierProgress = getBarrierProgress(user, minGaderForRewards);
@@ -60,7 +60,7 @@ export function WalletTab() {
                     const { data, error } = await supabase
                         .from('user_coupons')
                         .select(`
-                            id, serial_code, generated_at, valid_until, redeemed_at, merchant_verified_at, redemption_metadata, status, source,
+                            id, serial_code, code_inventory_id, generated_at, valid_until, redeemed_at, merchant_verified_at, redemption_metadata, status, source,
                             merchant_coupons:campaign_id (
                                 id, title, offer_type, discount_value, item_name,
                                 businesses:business_id ( name, region, category )
@@ -327,53 +327,7 @@ export function WalletTab() {
                 </div>
                 <PlatformHelp defaultTab="consumer" role="consumer" />
                 {selectedCoupon && (
-                    <div
-                        className="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
-                        onClick={() => setSelectedCoupon(null)}
-                    >
-                        <div
-                            className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2rem] overflow-hidden shadow-2xl relative"
-                            onClick={e => e.stopPropagation()}
-                        >
-                            <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-8 text-center relative">
-                                <button
-                                    onClick={() => setSelectedCoupon(null)}
-                                    className="absolute top-4 right-4 w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-colors"
-                                >
-                                    ✕
-                                </button>
-                                <h3 className="text-2xl font-black text-white mb-2">
-                                    {selectedCoupon.merchant_coupons?.offer_type === 'free_item'
-                                        ? (selectedCoupon.merchant_coupons.item_name || selectedCoupon.merchant_coupons.title || (lang === 'ar' ? 'هدية مجانية' : 'Free Item'))
-                                        : `${selectedCoupon.merchant_coupons?.discount_value}${selectedCoupon.merchant_coupons?.offer_type === 'percentage' ? '%' : ' LYD'} Off`}
-                                </h3>
-                                <p className="text-indigo-100 font-medium bg-black/20 inline-block px-3 py-1 rounded-full text-sm">
-                                    {selectedCoupon.merchant_coupons?.businesses?.name}
-                                </p>
-                            </div>
-                            <div className="p-8 flex flex-col items-center bg-white relative">
-                                <p className="text-slate-500 text-sm mb-6 text-center">
-                                    {lang === 'ar' ? 'أظهر هذا الرمز للتاجر عند الدفع' : 'Show this QR code to the merchant at checkout'}
-                                </p>
-                                <div className="p-4 rounded-3xl bg-white shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] border border-slate-100 mb-6">
-                                    <QRCodeSVG
-                                        value={`https://tagdeer.app/redeem/${selectedCoupon.serial_code}`}
-                                        size={200}
-                                        fgColor="#0f172a"
-                                        level="H"
-                                    />
-                                </div>
-                                <div className="text-center w-full bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300">
-                                    <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">
-                                        {lang === 'ar' ? 'رمز القسيمة' : 'Coupon Code'}
-                                    </p>
-                                    <p className="text-xl font-mono font-black tracking-widest text-slate-800">
-                                        {selectedCoupon.serial_code}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <CouponDetailModal coupon={selectedCoupon} user={user} lang={lang} scanOnlyOn={couponScanOnly} onClose={() => setSelectedCoupon(null)} />
                 )}
             </div>
         );
@@ -475,59 +429,8 @@ export function WalletTab() {
 
             {/* Modal for QR Code Display */}
             {selectedCoupon && (
-                <div
-                    className="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in"
-                    onClick={() => setSelectedCoupon(null)}
-                >
-                    <div
-                        className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2rem] overflow-hidden shadow-2xl relative"
-                        onClick={e => e.stopPropagation()}
-                    >
-                        {/* Header */}
-                        <div className="bg-gradient-to-br from-indigo-500 to-purple-600 p-8 text-center relative">
-                            <button
-                                onClick={() => setSelectedCoupon(null)}
-                                className="absolute top-4 right-4 w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-colors"
-                            >
-                                ✕
-                            </button>
-                            <h3 className="text-2xl font-black text-white mb-2">
-                                {selectedCoupon.merchant_coupons?.offer_type === 'free_item'
-                                    ? (selectedCoupon.merchant_coupons.item_name || selectedCoupon.merchant_coupons.title || (lang === 'ar' ? 'هدية مجانية' : 'Free Item'))
-                                    : `${selectedCoupon.merchant_coupons?.discount_value}${selectedCoupon.merchant_coupons?.offer_type === 'percentage' ? '%' : ' LYD'} Off`}
-                            </h3>
-                            <p className="text-indigo-100 font-medium bg-black/20 inline-block px-3 py-1 rounded-full text-sm">
-                                {selectedCoupon.merchant_coupons?.businesses?.name}
-                            </p>
-                        </div>
-
-                        {/* QR Section */}
-                        <div className="p-8 flex flex-col items-center bg-white relative">
-                            <p className="text-slate-500 text-sm mb-6 text-center">
-                                {lang === 'ar' ? 'أظهر هذا الرمز للتاجر عند الدفع' : 'Show this QR code to the merchant at checkout'}
-                            </p>
-
-                            <div className="p-4 rounded-3xl bg-white shadow-[0_0_40px_-10px_rgba(0,0,0,0.1)] border border-slate-100 mb-6">
-                                <QRCodeSVG
-                                    value={`https://tagdeer.app/redeem/${selectedCoupon.serial_code}`}
-                                    size={200}
-                                    fgColor="#0f172a"
-                                    level="H"
-                                />
-                            </div>
-
-                            <div className="text-center w-full bg-slate-50 p-3 rounded-xl border border-dashed border-slate-300">
-                                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider mb-1">
-                                    {lang === 'ar' ? 'رمز القسيمة' : 'Coupon Code'}
-                                </p>
-                                <p className="text-xl font-mono font-black tracking-widest text-slate-800">
-                                    {selectedCoupon.serial_code}
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
+                    <CouponDetailModal coupon={selectedCoupon} user={user} lang={lang} scanOnlyOn={couponScanOnly} onClose={() => setSelectedCoupon(null)} />
+                )}
         </div>
     );
 }

@@ -20,8 +20,13 @@ let stampCards = [];
 let poolStatus = { pool_open: true, min_gader: 500 };
 
 let mockPoolPerWeek = undefined;
+let mockScanOnly = true;
 vi.mock('@/hooks/usePlatformConfig', () => ({
-    usePlatformConfig: () => ({ minGaderForRewards: mockMinGader, poolCouponsPerWeekByTier: mockPoolPerWeek }),
+    usePlatformConfig: () => ({ minGaderForRewards: mockMinGader, poolCouponsPerWeekByTier: mockPoolPerWeek, couponScanOnly: mockScanOnly }),
+}));
+
+vi.mock('./GaderPassModal', () => ({
+    GaderPassModal: () => <div data-testid="gader-pass-modal" />,
 }));
 
 vi.mock('next/navigation', () => ({
@@ -116,6 +121,7 @@ describe('WalletTab — Active, Used History & Direct Grants', () => {
         mockOrder.mockResolvedValue({ data: sampleCoupons, error: null });
         mockMinGader = 500;
         mockPoolPerWeek = undefined;
+        mockScanOnly = true;
         stampCards = [];
         poolStatus = { pool_open: true, min_gader: 500 };
         mockRpc.mockImplementation((name) => Promise.resolve(
@@ -199,8 +205,22 @@ describe('WalletTab — Active, Used History & Direct Grants', () => {
 
         fireEvent.click(screen.getByText('15 LYD Off'));
         await waitFor(() => {
-            expect(screen.getByText('TAG-DIR-333333')).toBeInTheDocument();
+            expect(screen.getByTestId('coupon-scan-only')).toBeInTheDocument();
         });
+        // C: a Tagdeer coupon shows no code to copy; the member shows their Gader Pass.
+        expect(screen.queryByText('TAG-DIR-333333')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('qr-svg')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByTestId('open-gader-pass'));
+        expect(screen.getByTestId('gader-pass-modal')).toBeInTheDocument();
+    });
+
+    it('shows the code again when an admin turns scan-only off', async () => {
+        mockScanOnly = false;
+        currentUserState = { id: 'user-low', gader: 20, phone_verified: true, status: 'Active' };
+        render(<WalletTab />);
+        await waitFor(() => expect(screen.getByText('15 LYD Off')).toBeInTheDocument());
+        fireEvent.click(screen.getByText('15 LYD Off'));
+        await waitFor(() => expect(screen.getByText('TAG-DIR-333333')).toBeInTheDocument());
     });
 
     it('shows stamp cards to members below the coupon level too', async () => {

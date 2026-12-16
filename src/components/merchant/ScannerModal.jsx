@@ -33,6 +33,8 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
     // F2: the promotion a public code was just used on.
     const [promoCode, setPromoCode] = useState('');
     const [promoResult, setPromoResult] = useState(null);
+    // C: the customer's own coupons for this business, used from the list (no code needed).
+    const [walletList, setWalletList] = useState({ loading: false, error: '', coupons: [] });
 
     useEffect(() => {
         let scanner = null;
@@ -97,7 +99,10 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setCustomer(data.customer || null);
         setScannedUserId(data.customer?.id || null);
         setScanStatus('success');
-        if (data.customer?.id) loadCounterList(data.customer.id);
+        if (data.customer?.id) {
+            loadCounterList(data.customer.id);
+            loadWalletCoupons(data.customer.id);
+        }
         if (data.points_awarded > 0) {
             toast.success(`Gader awarded! (+${data.points_awarded})`);
         } else if (!data.replay) {
@@ -120,6 +125,52 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
             setCounterList({ loading: false, error: '', offers: Array.isArray(data.offers) ? data.offers : [] });
         } catch (err) {
             setCounterList({ loading: false, error: err.message || 'Could not load the offers for this visit.', offers: [] });
+        }
+    };
+
+    // The list stays hidden when it can't load: the counter list above still works,
+    // and an older database without this function just shows no wallet coupons.
+    const loadWalletCoupons = async (customerId) => {
+        setWalletList((prev) => ({ ...prev, loading: true, error: '' }));
+        try {
+            const { data, error } = await supabase.rpc('wallet_coupons_for_visit', {
+                p_business_id: businessId,
+                p_customer_id: customerId,
+            });
+            if (error || !data?.success) {
+                setWalletList({ loading: false, error: '', coupons: [] });
+                return;
+            }
+            setWalletList({ loading: false, error: '', coupons: Array.isArray(data.coupons) ? data.coupons : [] });
+        } catch {
+            setWalletList({ loading: false, error: '', coupons: [] });
+        }
+    };
+
+    // C: use one of the customer's coupons. The server checks the fresh scan,
+    // the coupon's owner, its status and the basket.
+    const handleUseWalletCoupon = async (coupon, basketConfirmed = false) => {
+        setBusyId(coupon.id);
+        try {
+            const { data, error } = await supabase.rpc('redeem_wallet_coupon', {
+                p_business_id: businessId,
+                p_customer_id: scannedUserId,
+                p_coupon_id: coupon.id,
+                ...(basketConfirmed ? { p_basket_confirmed: true } : {}),
+            });
+            if (error) throw error;
+            if (data?.error_code === 'basket_confirmation_required') {
+                setBasketCheck({ kind: 'wallet', coupon, message: data.error || data.message });
+                return;
+            }
+            if (!data?.success) throw new Error(data?.error || data?.message || 'Could not use the coupon');
+            setBasketCheck(null);
+            toast.success(`Coupon used: ${campaignLabel(coupon)}`);
+            await loadWalletCoupons(scannedUserId);
+        } catch (err) {
+            toast.error(err.message || 'Could not use the coupon');
+        } finally {
+            setBusyId(null);
         }
     };
 
@@ -193,6 +244,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setBasketCheck(null);
         setPromoCode('');
         setPromoResult(null);
+        setWalletList({ loading: false, error: '', coupons: [] });
     };
 
     const handleAllocateCoupon = async (coupon) => {
@@ -252,6 +304,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         const pending = basketCheck;
         if (!pending) return;
         if (pending.kind === 'offer') return handleApplyCounterOffer(pending.program, true);
+        if (pending.kind === 'wallet') return handleUseWalletCoupon(pending.coupon, true);
         setBasketCheck(null);
         setScanStatus('processing');
         try {
@@ -414,6 +467,36 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                 <p className="text-slate-500 mb-6 font-medium">Coupon redeemed.</p>
                             )}
 
+                            {scannedUserId && walletList.coupons.length > 0 && (
+                                <div className="w-full border rounded-xl overflow-hidden mb-4 text-left bg-emerald-50/40" data-testid="wallet-list">
+                                    <div className="p-3 bg-emerald-100/60 border-b text-sm font-semibold text-emerald-900 flex justify-between">
+                                        <span>Their coupons here</span>
+                                        {walletList.coupons.length > 0 && <span className="text-xs font-medium">{walletList.coupons.length}</span>}
+                                    </div>
+                                    {(
+                                        walletList.coupons.map(coupon => (
+                                            <div key={coupon.id} data-testid={`wallet-coupon-${coupon.id}`} className="flex items-center justify-between gap-3 p-3 border-b last:border-0">
+                                                <span className="min-w-0">
+                                                    <span className="block font-semibold text-slate-800 truncate">{campaignLabel(coupon)}</span>
+                                                    <span className="block text-xs text-slate-500">
+                                                        {coupon.title || mechanicLabel(coupon.mechanic || 'coupon')}
+                                                        {coupon.valid_until ? ` · until ${new Date(coupon.valid_until).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Africa/Tripoli' })}` : ''}
+                                                    </span>
+                                                </span>
+                                                <Button
+                                                    size="sm"
+                                                    data-testid={`wallet-use-${coupon.id}`}
+                                                    disabled={busyId !== null}
+                                                    onClick={() => handleUseWalletCoupon(coupon)}
+                                                >
+                                                    Use
+                                                </Button>
+                                            </div>
+                                        ))
+                                    )}
+                                </div>
+                            )}
+
                             {scannedUserId && (
                                 <div className="w-full border rounded-xl overflow-hidden mb-4 text-left bg-slate-50/50" data-testid="counter-list">
                                     <div className="p-3 bg-slate-100 border-b text-sm font-semibold text-slate-700 flex justify-between">
@@ -422,7 +505,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                             <span className="text-xs font-medium text-slate-500" data-testid="counter-ready-count">{readyCount} ready</span>
                                         )}
                                     </div>
-                                    {basketCheck?.kind === 'offer' && (
+                                    {basketCheck && (basketCheck.kind === 'offer' || basketCheck.kind === 'wallet') && (
                                         <div className="p-3 border-b bg-amber-50 text-sm space-y-2" data-testid="basket-check">
                                             <p className="text-amber-800">{basketCheck.message}</p>
                                             <div className="flex gap-2">
