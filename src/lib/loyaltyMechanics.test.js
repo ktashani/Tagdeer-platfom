@@ -91,6 +91,7 @@ describe('loyaltyMechanics', () => {
         expect(offerOpenNow({ hours: { from: 22, to: 2 } }, new Date('2027-01-04T22:30:00Z'))).toBe(true);
         expect(offerOpenNow({ hours: { from: 22, to: 2 } }, new Date('2027-01-04T01:00:00Z'))).toBe(false);
         expect(offerOpenNow({})).toBe(true);
+    });
 
     it('handles starter stamps on stamp cards', () => {
         expect(buildRules('stamp_card', { stamps_required: '10', card_validity_days: '90', starter_stamps: 1 }))
