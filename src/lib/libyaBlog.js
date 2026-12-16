@@ -30,6 +30,8 @@ export const BLOG_CATEGORIES = [
     { id: 'lifestyle', ar: 'الفنادق والعائلة', en: 'Stay & Family' },
     { id: 'occasions', ar: 'رمضان والأفراح والمناسبات', en: 'Ramadan, Weddings & Occasions' },
     { id: 'shipping', ar: 'الشحن والتسوق من الخارج', en: 'Shipping & Shopping from Abroad' },
+    { id: 'internet', ar: 'الإنترنت والاتصالات', en: 'Internet & Mobile' },
+    { id: 'money', ar: 'المصارف والدفع الإلكتروني', en: 'Banks & Payments' },
 ];
 
 export const LIBYA_BLOG_POSTS = [

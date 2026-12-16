@@ -29,7 +29,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
     });
 
     it('contains 12 complete bilingual editorial tourism, food-culture, international dining & women lifestyle articles with real openly-licensed photos', () => {
-        expect(LIBYA_BLOG_POSTS.length).toBe(18);
+        expect(LIBYA_BLOG_POSTS.length).toBe(21);
         const slugs = new Set();
         for (const post of LIBYA_BLOG_POSTS) {
             expect(post.slug).toBeTruthy();
@@ -172,6 +172,31 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         expect(rentalBlog?.category).toBe('transport');
         expect(rentalBlog?.sections.some((s) => s.tryAtPlaces?.some((p) => p.slug === 'sixt-tripoli-mitiga-libya'))).toBe(true);
         expect(rentalBlog?.faqs.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('includes the S6 answer guides: internet packages, e-wallets, and bank account and Visa', () => {
+        const internet = getBlogPostBySlug('internet-packages-libya-libyana-almadar-ltt-guide');
+        const wallets = getBlogPostBySlug('e-wallets-libya-how-to-pay-electronically-guide');
+        const bank = getBlogPostBySlug('open-bank-account-visa-card-libya-guide');
+
+        expect(internet?.category).toBe('internet');
+        expect(wallets?.category).toBe('money');
+        expect(bank?.category).toBe('money');
+
+        expect(internet.keywords).toContain('باقات الانترنت ليبيانا');
+        expect(wallets.keywords).toContain('محفظة الكترونية ليبيا');
+        expect(bank.keywords).toContain('الاغراض الشخصية ليبيا');
+
+        for (const post of [internet, wallets, bank]) {
+            expect(post.faqs.length).toBeGreaterThanOrEqual(3);
+            const text = JSON.stringify(post);
+            // Gader is never called points.
+            expect(text).not.toMatch(/نقاط|نقطة|points/i);
+            // Prices change often, so the guides quote no package or card prices.
+            expect(text).not.toMatch(/\d+\s*(د\.ل|دينار ليبي|LYD)\s*(للباقة|per package)/);
+            const { faqJsonLd } = buildBlogPostJsonLd(post, [], 'ar');
+            expect(faqJsonLd?.mainEntity).toHaveLength(post.faqs.length);
+        }
     });
 
     it('includes the S2 seasonal search pages: Ramadan 2027, wedding halls and shipping to Libya', () => {
