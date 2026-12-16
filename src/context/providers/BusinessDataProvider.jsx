@@ -88,12 +88,19 @@ export function BusinessDataProvider({ children }) {
                 }
 
                 // Execute primary queries in parallel (no waterfall)
-                const [mainRes, couponsRes, ribbonsRes, ownedRes, claimsRes] = await Promise.all([
+                // F2: businesses with a public promotion running. A failure here
+                // only hides the mark, never the list.
+                const promotionsQuery = typeof supabase.rpc === 'function'
+                    ? Promise.resolve(supabase.rpc('businesses_with_public_promotions')).catch(() => ({ data: [] }))
+                    : Promise.resolve({ data: [] });
+
+                const [mainRes, couponsRes, ribbonsRes, ownedRes, claimsRes, promotionsRes] = await Promise.all([
                     mainQuery,
                     supabase.from('merchant_coupons').select('business_id').eq('status', 'active'),
                     supabase.from('business_ribbons').select('*').eq('is_active', true),
                     ownedQuery ? ownedQuery : Promise.resolve({ data: [] }),
-                    claimsQuery ? claimsQuery : Promise.resolve({ data: [] })
+                    claimsQuery ? claimsQuery : Promise.resolve({ data: [] }),
+                    promotionsQuery,
                 ]);
 
                 if (cancelled) return;
@@ -112,6 +119,8 @@ export function BusinessDataProvider({ children }) {
                 const claimRows = claimsRes.data || [];
 
                 const activeCouponBizIds = new Set(coupons.map(c => c.business_id));
+                // SETOF uuid comes back as plain ids.
+                const promotionBizIds = new Set((promotionsRes?.data || []).map(r => (typeof r === 'string' ? r : r?.businesses_with_public_promotions || r?.id)).filter(Boolean));
                 const nowMs = Date.now();
                 const ribbonsMap = {};
                 ribbons.forEach(r => {
@@ -171,6 +180,7 @@ export function BusinessDataProvider({ children }) {
                         google_maps_url: b.google_maps_url || null,
                         logo_url: b.logo_url || null,
                         hasActiveDiscount: activeCouponBizIds.has(b.id),
+                        hasPromotion: promotionBizIds.has(b.id),
                         recommends: b.recommends ?? derivedRecommends,
                         complains: b.complains ?? derivedComplains,
                         shadow_score: b.shadow_score,

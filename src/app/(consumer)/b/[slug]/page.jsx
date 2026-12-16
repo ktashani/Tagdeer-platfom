@@ -17,6 +17,7 @@ import StorefrontProductsUI from '@/components/consumer/StorefrontProductsUI';
 import WhatsAppShareButton from '@/components/consumer/WhatsAppShareButton';
 import ReportListingButton from '@/components/consumer/ReportListingButton';
 import StampCardOffer from '@/components/consumer/StampCardOffer';
+import PromotionOffers from '@/components/consumer/PromotionOffers';
 import FollowButton from '@/components/consumer/FollowButton';
 import {
     buildFaqJsonLd,
@@ -615,6 +616,7 @@ export default async function PublicStorefront({ params, searchParams }) {
                 />
 
                 {/* ─── Stamp cards this business offers (L1c) ── */}
+                <PromotionOffers businessId={business.id} isRTL={isRTL} />
                 <StampCardOffer businessId={business.id} isRTL={isRTL} />
 
                 {/* ─── Inline Review Block (remains separate for vote form) ── */}
