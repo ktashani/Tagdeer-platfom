@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Store, UploadCloud, AlertCircle, Clock, Check, Crown, ShieldAlert, ShieldCheck, CreditCard, CheckCircle2, User, FileText, Search, MapPin, Lock, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { getPresignedUploadUrl } from '@/app/actions/storage';
+import { claimErrorMessage } from '@/lib/businessClaims';
 
 export default function MerchantOnboarding() {
     const router = useRouter();
@@ -32,7 +33,8 @@ export default function MerchantOnboarding() {
     };
 
     // Block admin accounts from onboarding — they should never claim via this flow
-    if (!loading && user && user.role === 'admin') {
+    const ADMIN_ROLES = ['super_admin', 'admin', 'assistant_admin', 'support_agent'];
+    if (!loading && user && ADMIN_ROLES.includes(user.role)) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
                 <div className="max-w-md text-center">
@@ -60,7 +62,7 @@ export default function MerchantOnboarding() {
                 supabase.from('subscriptions').select('quotas').eq('profile_id', user.id).eq('status', 'Active').maybeSingle(),
                 supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('claimed_by', user.id),
                 supabase.from('business_claims').select('id', { count: 'exact', head: true })
-                    .eq('user_id', user.id).in('status', ['pending'])
+                    .eq('user_id', user.id).in('status', ['pending', 'missing_docs'])
             ]);
 
             const activeCount = bizCountRes.count || 0;
@@ -189,23 +191,8 @@ export default function MerchantOnboarding() {
 
     const selectExistingBusiness = async (business) => {
         if (business.claimed_by) return; // Already claimed (approved)
-
-        // Check if ANY user has a pending/approved claim for this business
-        try {
-            const { count } = await supabase
-                .from('business_claims')
-                .select('id', { count: 'exact', head: true })
-                .eq('business_id', business.id)
-                .in('status', ['pending', 'approved']);
-
-            if ((count || 0) > 0) {
-                toast.error(lang === 'ar' ? 'هذا النشاط لديه طلب مطالبة معلق بالفعل.' : 'This business already has a pending claim.');
-                return;
-            }
-        } catch (err) {
-            console.warn('Claim conflict check failed:', err);
-            // Proceed anyway — DB trigger will catch it
-        }
+        // Other people's open claims are not a reason to stop: the admin sees
+        // every claim on a business side by side and confirms the real owner.
 
         setSelectedExisting(business);
         setBusinessData({
@@ -294,13 +281,8 @@ export default function MerchantOnboarding() {
 
             if (selectedExisting) {
                 // Claiming an existing unclaimed business
+                // Nothing on the business changes until an admin approves the claim.
                 businessId = selectedExisting.id;
-                await supabase
-                    .from('businesses')
-                    .update({
-                        is_shielded: shieldLevel > 0,
-                    })
-                    .eq('id', businessId);
             } else {
                 // Creating a new business
                 const { data: businessObj, error: bError } = await supabase
@@ -320,30 +302,17 @@ export default function MerchantOnboarding() {
                 businessId = businessObj.id;
             }
 
-            // 3. Create or Update the Business Claim (Handles retries / duplicate clicks)
-            const { error: claimError } = await supabase
-                .from('business_claims')
-                .upsert([{
-                    business_id: businessId,
-                    user_id: activeUser.id,
-                    status: 'pending',
-                    document_url: documentUrl,
-                    file_size: fileMetadata.size,
-                    mime_type: fileMetadata.type
-                }], { onConflict: 'business_id,user_id' });
+            // 3. Submit (or resubmit) the claim. The database checks the
+            //    document, the owner and the plan's locations.
+            const { error: claimError } = await supabase.rpc('submit_business_claim', {
+                p_business_id: businessId,
+                p_document_url: documentUrl,
+                p_file_size: fileMetadata.size,
+                p_mime_type: fileMetadata.type
+            });
 
             if (claimError) {
-                if (claimError.message?.includes('CLAIM_CONFLICT')) {
-                    throw new Error(lang === 'ar'
-                        ? 'هذا النشاط لديه طلب مطالبة معلق بالفعل من تاجر آخر.'
-                        : 'This business already has a pending claim from another merchant.');
-                }
-                if (claimError.message?.includes('QUOTA_EXCEEDED')) {
-                    throw new Error(lang === 'ar'
-                        ? 'لقد وصلت إلى الحد الأقصى لعدد المواقع في باقتك. قم بترقية باقتك للمطالبة بمواقع أكثر.'
-                        : 'You have reached your tier limit. Upgrade your plan to claim more businesses.');
-                }
-                throw new Error("Claim submission failed: " + claimError.message);
+                throw new Error(claimErrorMessage(claimError, lang));
             }
 
             // 4. Record the requested Financial Upgrade (if applicable)
@@ -393,8 +362,8 @@ export default function MerchantOnboarding() {
                 }]);
             }
 
-            // NOTE: Role elevation to 'merchant' happens when admin approves
-            // the claim via admin_resolve_claim RPC — not here during onboarding.
+            // NOTE: The owner link, publishing and the merchant role are set when an
+            // admin approves the claim (admin_decide_claim), not here.
 
             setStep(4);
 

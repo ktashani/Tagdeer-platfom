@@ -1,9 +1,11 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { CheckCircle2, XCircle, FileImage, Search, ArrowLeft } from 'lucide-react'
+import { CheckCircle2, XCircle, FileImage, Search, ArrowLeft, Users } from 'lucide-react'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { SkeletonList } from '@/components/ui/SkeletonLoaders'
+import { mapAdminClaims, CLOSED_CLAIM_STATUSES } from '@/lib/businessClaims'
+import ClaimVerdict from '@/components/admin/ClaimVerdict'
 
 export default function RequestsPage() {
     const { businesses, supabase, showToast } = useTagdeer()
@@ -12,6 +14,8 @@ export default function RequestsPage() {
     const [searchQuery, setSearchQuery] = useState('')
     const [mobileStatusTab, setMobileStatusTab] = useState('pending')
     const [isLoading, setIsLoading] = useState(true)
+
+    const [reloadKey, setReloadKey] = useState(0)
 
     useEffect(() => {
         if (!supabase) {
@@ -31,37 +35,14 @@ export default function RequestsPage() {
                 }
 
                 const { claims, profiles: profilesList } = await resp.json();
-
-                if (claims && claims.length > 0) {
-                    const profilesMap = Object.fromEntries(
-                        (profilesList || []).map(p => [p.id, p])
-                    );
-
-                    const mapped = claims.map(c => {
-                        const business = businesses.find(b => b.id === c.business_id)
-                        const profile = profilesMap[c.user_id]
-                        return {
-                            id: c.id,
-                            businessName: business?.name || c.business_name || 'Unknown Business',
-                            requester: profile?.full_name || 'Anonymous',
-                            phone: profile?.phone || 'No Phone',
-                            email: profile?.email || 'No Email',
-                            status: c.status || c.claim_status || 'pending',
-                            date: new Date(c.created_at).toLocaleDateString(),
-                            documentUrl: c.document_url || null,
-                            mimeType: c.mime_type || '',
-                            notes: (c.status === 'missing_docs' || c.claim_status === 'missing_docs') ? 'License is unreadable' : ''
-                        }
-                    })
-                    setRequests(mapped)
-                }
+                setRequests(mapAdminClaims(claims || [], profilesList || [], businesses || []))
             } catch (err) {
                 console.error('Error loading claims:', err);
             }
             setIsLoading(false)
         }
         loadClaims()
-    }, [supabase, businesses])
+    }, [supabase, businesses, reloadKey])
 
     const filteredRequests = requests.filter(r =>
         r.businessName.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -71,32 +52,48 @@ export default function RequestsPage() {
     const pending = filteredRequests.filter(r => r.status === 'pending')
     const missingDocs = filteredRequests.filter(r => r.status === 'missing_docs')
     const approved = filteredRequests.filter(r => r.status === 'approved')
+    const closed = filteredRequests.filter(r => CLOSED_CLAIM_STATUSES.includes(r.status))
 
-    const updateStatus = async (id, newStatus) => {
+    const [isSaving, setIsSaving] = useState(false)
+
+    const updateStatus = async (id, newStatus, note = '') => {
+        if (newStatus !== 'approved' && !note.trim()) {
+            showToast('Write a short note for the business owner first.', 'error')
+            return false
+        }
+        setIsSaving(true)
         try {
             const res = await fetch('/api/admin/claims/update', {
                 method: 'POST',
-                headers: { 
+                headers: {
                     'Content-Type': 'application/json',
                     'X-Requested-With': 'TagdeerAdmin'
                 },
-                body: JSON.stringify({ claimId: id, status: newStatus })
+                body: JSON.stringify({ claimId: id, status: newStatus, note: note.trim() })
             });
 
+            const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-                const data = await res.json();
-                console.error("Update failed:", data.error);
-                showToast(data.error || "Failed to update status. Migrations needed?", "error");
-                return;
+                console.error('Update failed:', data.error);
+                showToast(data.error || 'Could not save the decision.', 'error');
+                return false
             }
 
-            setRequests(requests.map(r => r.id === id ? { ...r, status: newStatus } : r));
-            if (selectedRequest?.id === id) setSelectedRequest(null);
-            showToast(`Claim marked as ${newStatus}`);
-
+            setSelectedRequest(null)
+            const closedOthers = data?.result?.other_claims_closed || 0
+            const label = newStatus === 'approved' ? 'approved' : newStatus === 'rejected' ? 'rejected' : 'sent back for a document'
+            showToast(closedOthers > 0
+                ? `Claim ${label}. ${closedOthers} other claim(s) on this business were closed.`
+                : `Claim ${label}.`)
+            // Approval closes other claims on the same business, so reload the queue.
+            setReloadKey(k => k + 1)
+            return true
         } catch (err) {
             console.error(err);
-            showToast("An unexpected error occurred.", "error");
+            showToast('An unexpected error occurred.', 'error');
+            return false
+        } finally {
+            setIsSaving(false)
         }
     }
 
@@ -118,7 +115,9 @@ export default function RequestsPage() {
             ? missingDocs
             : mobileStatusTab === 'approved'
                 ? approved
-                : pending
+                : mobileStatusTab === 'closed'
+                    ? closed
+                    : pending
 
     return (
         <div className="animate-in fade-in duration-500 min-h-[calc(100vh-8rem)] md:h-[calc(100vh-8rem)] flex flex-col">
@@ -143,11 +142,12 @@ export default function RequestsPage() {
             </div>
 
             {/* Mobile Status Tabs */}
-            <div className="md:hidden grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800 mb-4 shrink-0">
+            <div className="md:hidden grid grid-cols-4 gap-1.5 bg-slate-950/70 p-1 rounded-xl border border-slate-800 mb-4 shrink-0">
                 {[
                     { id: 'pending', label: 'Pending', count: pending.length, activeClass: 'bg-amber-500/20 text-amber-300 border-amber-500/30' },
                     { id: 'missing_docs', label: 'Missing', count: missingDocs.length, activeClass: 'bg-red-500/20 text-red-300 border-red-500/30' },
                     { id: 'approved', label: 'Approved', count: approved.length, activeClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' },
+                    { id: 'closed', label: 'Closed', count: closed.length, activeClass: 'bg-slate-500/20 text-slate-200 border-slate-500/30' },
                 ].map((tab) => (
                     <button
                         key={tab.id}
@@ -235,6 +235,22 @@ export default function RequestsPage() {
                             ))}
                         </div>
                     </div>
+
+                    {/* Closed Column: rejected or expired */}
+                    <div className="flex-1 min-w-[320px] bg-slate-800/20 border border-slate-700/50 rounded-2xl flex flex-col opacity-60 hover:opacity-100 transition-opacity">
+                        <div className="p-4 border-b border-slate-700/50 flex items-center justify-between shrink-0">
+                            <h2 className="font-semibold text-white flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-slate-400"></span>
+                                Rejected / Expired
+                            </h2>
+                            <span className="bg-slate-800 text-slate-300 text-xs py-1 px-2.5 rounded-full font-medium">{closed.length}</span>
+                        </div>
+                        <div className="p-4 flex-1 overflow-y-auto space-y-4">
+                            {closed.map(req => (
+                                <RequestCard key={req.id} req={req} onClick={() => setSelectedRequest(req)} isSelected={selectedRequest?.id === req.id} />
+                            ))}
+                        </div>
+                    </div>
                 </div>
 
                 {/* Verification Tool Sidebar (Full-screen sheet on mobile, split pane on md+) */}
@@ -309,35 +325,38 @@ export default function RequestsPage() {
                                 )}
                             </div>
 
-                            {selectedRequest.status === 'missing_docs' && (
-                                <div className="mb-8 bg-red-950/30 border border-red-900/50 rounded-lg p-4">
-                                    <h4 className="text-sm font-medium text-red-400 mb-1">Rejection Reason</h4>
-                                    <p className="text-sm text-red-300/80">{selectedRequest.notes}</p>
+                            {selectedRequest.otherOpenClaims > 0 && (
+                                <div className="mb-6 bg-amber-950/30 border border-amber-800/50 rounded-lg p-4 flex gap-3">
+                                    <Users className="w-5 h-5 text-amber-400 shrink-0" />
+                                    <p className="text-sm text-amber-200/90">
+                                        {selectedRequest.otherOpenClaims} other {selectedRequest.otherOpenClaims === 1 ? 'person also claims' : 'people also claim'} this business.
+                                        Approving this claim closes theirs.
+                                    </p>
+                                </div>
+                            )}
+
+                            {selectedRequest.note && (
+                                <div className="mb-8 bg-slate-900 border border-slate-700 rounded-lg p-4">
+                                    <h4 className="text-sm font-medium text-slate-300 mb-1">Last note to the owner</h4>
+                                    <p className="text-sm text-slate-400">{selectedRequest.note}</p>
+                                    {selectedRequest.reviewer && (
+                                        <p className="text-xs text-slate-500 mt-2">
+                                            {selectedRequest.reviewer}{selectedRequest.reviewedAt ? `, ${selectedRequest.reviewedAt}` : ''}
+                                            {selectedRequest.status === 'missing_docs' && selectedRequest.expiresAt ? ` · closes ${selectedRequest.expiresAt} without a new document` : ''}
+                                        </p>
+                                    )}
                                 </div>
                             )}
 
                         </div>
 
                         {/* Verdict Actions */}
-                        {selectedRequest.status !== 'approved' && (
-                            <div className="p-4 md:p-6 pb-[calc(1rem+env(safe-area-inset-bottom))] border-t border-slate-700 bg-slate-950 md:bg-slate-800/80 shrink-0">
-                                <div className="flex flex-col sm:flex-row gap-3">
-                                    <button
-                                        onClick={() => updateStatus(selectedRequest.id, 'approved')}
-                                        className="flex-1 bg-emerald-500 hover:bg-emerald-400 text-white font-semibold py-3 flex items-center justify-center gap-2 rounded-xl transition-colors"
-                                    >
-                                        <CheckCircle2 className="w-5 h-5" /> Approve & Verify
-                                    </button>
-                                    <button
-                                        onClick={() => updateStatus(selectedRequest.id, 'missing_docs')}
-                                        className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 flex items-center justify-center gap-2 rounded-xl transition-colors border border-slate-600"
-                                    >
-                                        <XCircle className="w-5 h-5" /> Request Docs
-                                    </button>
-                                </div>
-                                <p className="text-xs text-center text-slate-500 mt-3">An automated email will be sent to the requester based on your decision.</p>
-                            </div>
-                        )}
+                        <ClaimVerdict
+                            key={selectedRequest.id}
+                            request={selectedRequest}
+                            isSaving={isSaving}
+                            onDecide={(decision, note) => updateStatus(selectedRequest.id, decision, note)}
+                        />
                     </div>
                 )}
             </div>
@@ -361,9 +380,22 @@ function RequestCard({ req, onClick, isSelected }) {
                     <CheckCircle2 className={`w-3 h-3 ${req.status === 'approved' ? 'text-emerald-500' : 'text-slate-600'}`} />
                     {req.date}
                 </span>
-                {req.status === 'missing_docs' && (
-                    <span className="text-red-400 bg-red-400/10 px-2 py-0.5 rounded text-[10px] font-medium border border-red-500/20">Missing Docs</span>
-                )}
+                <span className="flex items-center gap-1.5">
+                    {req.otherOpenClaims > 0 && (
+                        <span className="text-amber-300 bg-amber-400/10 px-2 py-0.5 rounded text-[10px] font-medium border border-amber-500/20">
+                            {req.otherOpenClaims + 1} claimants
+                        </span>
+                    )}
+                    {req.status === 'missing_docs' && (
+                        <span className="text-red-400 bg-red-400/10 px-2 py-0.5 rounded text-[10px] font-medium border border-red-500/20">Missing Docs</span>
+                    )}
+                    {req.status === 'rejected' && (
+                        <span className="text-slate-300 bg-slate-400/10 px-2 py-0.5 rounded text-[10px] font-medium border border-slate-500/20">Rejected</span>
+                    )}
+                    {req.status === 'expired' && (
+                        <span className="text-slate-300 bg-slate-400/10 px-2 py-0.5 rounded text-[10px] font-medium border border-slate-500/20">Expired</span>
+                    )}
+                </span>
             </div>
         </div>
     )

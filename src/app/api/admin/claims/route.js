@@ -31,7 +31,7 @@ export async function GET() {
         // Fetch all claims
         const { data: claims, error: claimsError } = await supabaseAdmin
             .from('business_claims')
-            .select('*')
+            .select('*, businesses(name)')
             .order('created_at', { ascending: false });
 
         if (claimsError) {
@@ -50,11 +50,13 @@ export async function GET() {
                     console.error('Failed to presign URL for', documentUrl, e);
                 }
             }
-            return { ...c, document_url: documentUrl };
+            const { businesses: biz, ...rest } = c;
+            return { ...rest, business_name: biz?.name || null, document_url: documentUrl };
         }));
 
         // Fetch associated profiles
-        const userIds = [...new Set((claimsWithUrls || []).map(c => c.user_id).filter(Boolean))];
+        // Claimants and the admins who decided, so the queue can show both names.
+        const userIds = [...new Set((claimsWithUrls || []).flatMap(c => [c.user_id, c.reviewed_by]).filter(Boolean))];
         let profiles = [];
         if (userIds.length > 0) {
             const { data } = await supabaseAdmin
