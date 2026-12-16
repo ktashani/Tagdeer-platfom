@@ -14,6 +14,7 @@ import {
     Crown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DEFAULT_MIN_GADER_FOR_REWARDS } from '@/lib/couponEngine';
 
 /**
  * Bilingual Merchant Loyalty Coupons Playbook ("كيف تجذب كوبونات الولاء زواراً جدداً ومبيعات؟")
@@ -31,6 +32,8 @@ export default function LoyaltyCouponsPlaybook({
     walkInCount = null,
     onCreateClick = null,
     defaultExpanded = true,
+    // Gader a member needs before pool coupons reach them (Tier rules setting).
+    minGader = DEFAULT_MIN_GADER_FOR_REWARDS,
 }) {
     const isRTL = lang === 'ar';
     const [expanded, setExpanded] = useState(defaultExpanded);
@@ -48,7 +51,7 @@ export default function LoyaltyCouponsPlaybook({
               {
                   icon: Sparkles,
                   title: '2. توزيع محايد عبر صندوق المجتمع',
-                  desc: 'يُرسل تقدير كوبونك تلقائياً للأعضاء الموثّقين (200+ قَدْر وهاتف موثّق) مع أولوية لمن لم يزوروا نشاطك من قبل.',
+                  desc: `يُرسل تقدير كوبونك تلقائياً للأعضاء الموثّقين (${minGader}+ قَدْر وهاتف موثّق) مع أولوية لمن لم يزوروا نشاطك من قبل.`,
               },
               {
                   icon: Users,
@@ -70,7 +73,7 @@ export default function LoyaltyCouponsPlaybook({
               {
                   icon: Sparkles,
                   title: '2. Neutral Community Discovery Drop',
-                  desc: 'Tagdeer automatically drops your coupon into unlocked members’ wallets (200+ Gader & verified phone), prioritizing people who have never visited you before.',
+                  desc: `Tagdeer automatically drops your coupon into unlocked members’ wallets (${minGader}+ Gader & verified phone), prioritizing people who have never visited you before.`,
               },
               {
                   icon: Users,

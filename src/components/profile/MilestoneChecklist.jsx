@@ -1,13 +1,19 @@
 'use client';
 
-import React from 'react';
-import { Trophy, Star, Flame, Phone, User, Lock, CheckCircle2, Bell } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Trophy, Star, Phone, User, Lock, CheckCircle2, Bell } from 'lucide-react';
+import { DEFAULT_MIN_GADER_FOR_REWARDS } from '@/lib/couponEngine';
 
 /**
  * MilestoneChecklist — shows the user's milestone progress toward
  * the Gader barrier and reward eligibility, using brand-aligned terminology.
+ *
+ * Every milestone listed here is paid once by claim_profile_milestones()
+ * (migration 20261229000100), except the push opt-in, which the push
+ * subscription itself pays. Amounts come from the server when it answers;
+ * the numbers below are only what shows before it does.
  */
-const MILESTONES = [
+export const MILESTONES = [
     {
         key: 'phone_verified',
         icon: Phone,
@@ -33,51 +39,72 @@ const MILESTONES = [
         check: (user) => !!(user?.full_name && user?.city && user?.gender)
     },
     {
-        key: 'unique_5',
+        key: 'places_5',
         icon: Star,
         bonus: 5,
-        labelEn: 'Vote on 5 unique businesses',
-        labelAr: 'قيّم 5 أنشطة تجارية مختلفة',
-        check: (user) => (user?.unique_businesses_count || 0) >= 5 || user?.milestones_completed?.unique_5
+        labelEn: 'Rate 5 different places',
+        labelAr: 'قيّم 5 أماكن مختلفة',
+        check: () => false
     },
     {
-        key: 'unique_15',
+        key: 'places_15',
         icon: Star,
         bonus: 10,
-        labelEn: 'Vote on 15 unique businesses',
-        labelAr: 'قيّم 15 نشاطاً تجارياً مختلفاً',
-        check: (user) => (user?.unique_businesses_count || 0) >= 15 || user?.milestones_completed?.unique_15
+        labelEn: 'Rate 15 different places',
+        labelAr: 'قيّم 15 مكاناً مختلفاً',
+        check: () => false
     },
     {
-        key: 'unique_30',
+        key: 'places_30',
         icon: Trophy,
         bonus: 15,
-        labelEn: 'Vote on 30 unique businesses',
-        labelAr: 'قيّم 30 نشاطاً تجارياً مختلفاً',
-        check: (user) => (user?.unique_businesses_count || 0) >= 30 || user?.milestones_completed?.unique_30
-    },
-    {
-        key: 'streak_7',
-        icon: Flame,
-        bonus: 10,
-        labelEn: '7-day voting streak',
-        labelAr: 'سلسلة تقييمات لمدة 7 أيام متتالية',
-        check: (user) => (user?.longest_streak || 0) >= 7 || user?.milestones_completed?.streak_7
-    },
-    {
-        key: 'streak_30',
-        icon: Flame,
-        bonus: 25,
-        labelEn: '30-day voting streak',
-        labelAr: 'سلسلة تقييمات لمدة 30 يوماً متتالية',
-        check: (user) => (user?.longest_streak || 0) >= 30 || user?.milestones_completed?.streak_30
+        labelEn: 'Rate 30 different places',
+        labelAr: 'قيّم 30 مكاناً مختلفاً',
+        check: () => false
     },
 ];
 
-export function MilestoneChecklist({ user, lang = 'en', barrierProgress }) {
+export function MilestoneChecklist({ user, lang = 'en', barrierProgress, supabase, setUser }) {
     const isRTL = lang === 'ar';
-    const completedCount = MILESTONES.filter(m => m.check(user)).length;
-    const totalBonus = MILESTONES.filter(m => m.check(user)).reduce((sum, m) => sum + m.bonus, 0);
+    // Server answer from claim_profile_milestones(): { milestones: [{key, bonus, met, paid}], newly_paid, places }
+    const [server, setServer] = useState(null);
+    const userId = user?.id;
+
+    useEffect(() => {
+        if (!supabase || !userId) return;
+        let cancelled = false;
+        (async () => {
+            try {
+                const { data, error } = await supabase.rpc('claim_profile_milestones');
+                if (cancelled || error || !data || data.error) return;
+                setServer(data);
+                const gained = (data.newly_paid || []).reduce((sum, m) => sum + (Number(m.amount) || 0), 0);
+                if (gained > 0 && typeof setUser === 'function') {
+                    setUser(prev => prev ? {
+                        ...prev,
+                        gader: (prev.gader || 0) + gained,
+                        ...(prev.gader_points != null ? { gader_points: prev.gader_points + gained } : {}),
+                    } : prev);
+                }
+            } catch {
+                // Keep the local view when the server can't be reached.
+            }
+        })();
+        return () => { cancelled = true; };
+    }, [supabase, userId, setUser]);
+
+    const byKey = Object.fromEntries((server?.milestones || []).map(m => [m.key, m]));
+    const rows = MILESTONES.map(m => {
+        const s = byKey[m.key];
+        return {
+            ...m,
+            bonus: s && Number.isFinite(Number(s.bonus)) ? Number(s.bonus) : m.bonus,
+            completed: s ? !!(s.paid || s.met) : m.check(user),
+        };
+    });
+    const completedCount = rows.filter(m => m.completed).length;
+    const totalBonus = rows.filter(m => m.completed).reduce((sum, m) => sum + m.bonus, 0);
+    const required = barrierProgress?.required || DEFAULT_MIN_GADER_FOR_REWARDS;
 
     return (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-8">
@@ -91,13 +118,13 @@ export function MilestoneChecklist({ user, lang = 'en', barrierProgress }) {
                         </h3>
                         <p className="text-indigo-200 text-sm mt-1">
                             {isRTL
-                                ? `اجمع ${barrierProgress?.required || 200} قدر لتفتح المكافآت`
-                                : `Collect ${barrierProgress?.required || 200} Gader to unlock rewards`}
+                                ? `اجمع ${required} قدر لتفتح المكافآت`
+                                : `Collect ${required} Gader to unlock rewards`}
                         </p>
                     </div>
                     <div className="text-right">
                         <span className="text-3xl font-black text-amber-300">{barrierProgress?.current || 0}</span>
-                        <span className="text-indigo-200 text-lg font-medium"> / {barrierProgress?.required || 200}</span>
+                        <span className="text-indigo-200 text-lg font-medium"> / {required}</span>
                     </div>
                 </div>
 
@@ -133,13 +160,13 @@ export function MilestoneChecklist({ user, lang = 'en', barrierProgress }) {
                         {isRTL ? 'الإنجازات' : 'Milestones'}
                     </h4>
                     <span className="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-full">
-                        {completedCount}/{MILESTONES.length} • +{totalBonus} {isRTL ? 'قدر' : 'Gader'}
+                        {completedCount}/{rows.length} • +{totalBonus} {isRTL ? 'قدر' : 'Gader'}
                     </span>
                 </div>
 
                 <div className="space-y-3">
-                    {MILESTONES.map((milestone) => {
-                        const completed = milestone.check(user);
+                    {rows.map((milestone) => {
+                        const completed = milestone.completed;
                         const Icon = milestone.icon;
 
                         return (

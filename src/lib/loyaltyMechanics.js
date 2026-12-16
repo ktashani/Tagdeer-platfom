@@ -44,7 +44,7 @@ export const DEFAULT_RULES = {
     coupon: {},
     promotion: { per_person_limit: 1 },
     buy_x_get_y: { buy_quantity: 2, buy_item: '', get_quantity: 1, get_item: '' },
-    stamp_card: { stamps_required: 10, card_validity_days: 90 },
+    stamp_card: { stamps_required: 10, card_validity_days: 90, starter_stamps: 1 },
     tier_perk: {},
 };
 
@@ -104,11 +104,16 @@ export function buildRules(mechanic, values = {}, { walkIn = false } = {}) {
             if (getItem) rules.get_item = getItem;
             return { ...rules, ...(walkIn ? buildTimingRules(values) : {}) };
         }
-        case 'stamp_card':
-            return {
+        case 'stamp_card': {
+            const rules = {
                 stamps_required: Number(values.stamps_required),
                 card_validity_days: Number(values.card_validity_days),
             };
+            // L1c: starter stamps every new card begins with (0 to 2).
+            const starter = Number(values.starter_stamps ?? 0);
+            if (starter > 0) rules.starter_stamps = starter;
+            return rules;
+        }
         default:
             return {};
     }
@@ -212,6 +217,10 @@ export function validateProgram({ mechanic = 'coupon', distributionRule, rules =
         case 'stamp_card':
             if (!wholeBetween(rules.stamps_required, 3, 20)) return 'A stamp card needs from 3 to 20 stamps.';
             if (!wholeBetween(rules.card_validity_days, 14, 365)) return 'A stamp card lasts from 14 to 365 days.';
+            if (rules.starter_stamps !== undefined) {
+                if (!wholeBetween(rules.starter_stamps, 0, 2)) return 'Starter stamps must be 0, 1 or 2.';
+                if (Number(rules.stamps_required) - Number(rules.starter_stamps) < 2) return 'Leave at least 2 stamps to earn by visiting.';
+            }
             return null;
         case 'tier_perk':
             if (!PERK_TIERS.includes(targetTier)) return 'A tier perk is for Silver, Gold or VIP members.';
@@ -241,8 +250,12 @@ function describeMechanicRules(mechanic, rules = {}, targetTier) {
             const get = rules.get_item ? `${rules.get_quantity} × ${rules.get_item}` : `${rules.get_quantity} free`;
             return `Buy ${rules.buy_quantity} × ${rules.buy_item}, get ${get}`;
         }
-        case 'stamp_card':
-            return `${rules.stamps_required} stamps, card lasts ${rules.card_validity_days} days`;
+        case 'stamp_card': {
+            const starter = Number(rules.starter_stamps || 0);
+            const base = `${rules.stamps_required} stamps, card lasts ${rules.card_validity_days} days`;
+            if (!starter) return base;
+            return `${base}, starts with ${starter} free ${starter === 1 ? 'stamp' : 'stamps'}`;
+        }
         case 'tier_perk':
             return `For ${tierName(targetTier)} members and above`;
         default:
@@ -265,4 +278,17 @@ export function stampProgress(card) {
     const required = Math.max(1, Number(card?.stamps_required) || 1);
     const count = Math.min(required, Math.max(0, Number(card?.stamps_count) || 0));
     return { count, required, remaining: required - count, percent: Math.round((count / required) * 100) };
+}
+
+/**
+ * Whole days left on a stamp card before it ends (0 on its last day),
+ * or null when the card has no end date or is not active.
+ */
+export function stampCardDaysLeft(card, now = new Date()) {
+    if (!card?.expires_at || (card.status && card.status !== 'active')) return null;
+    const end = new Date(card.expires_at).getTime();
+    if (Number.isNaN(end)) return null;
+    const ms = end - now.getTime();
+    if (ms <= 0) return 0;
+    return Math.floor(ms / 86400000);
 }

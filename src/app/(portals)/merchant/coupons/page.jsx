@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Gift, QrCode, Sparkles, MessageCircle, Play, Pause, Trash2, Edit, Upload, FileUp, Archive } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { useTagdeer } from '@/context/TagdeerContext';
+import { usePlatformConfig } from '@/hooks/usePlatformConfig';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import { useEffect } from 'react';
 import Pagination from '@/components/ui/PaginationNav';
@@ -18,6 +19,8 @@ import { clampValidityDays } from '@/lib/gaderPass';
 import { usePathname } from 'next/navigation';
 import CampaignChannelTabs from '@/components/merchant/CampaignChannelTabs';
 import ProgramMechanicPicker from '@/components/merchant/ProgramMechanicPicker';
+import ProgramTemplatePicker from '@/components/merchant/ProgramTemplatePicker';
+import { applyTemplate, campaignCostLine } from '@/lib/programTemplates';
 import { rulesForFamily, ruleWithinFamily, familyOfRule, summarizeRedemptions, totalRedemptions } from '@/lib/campaignChannels';
 import { PERK_TIERS, DEFAULT_RULES, mechanicLabel, mechanicsForRule, buildRules, validateProgram, describeRules } from '@/lib/loyaltyMechanics';
 import { parseCodeFile, stockByProgram } from '@/lib/importedCodes';
@@ -29,6 +32,7 @@ import { callOdooSync, isEnterprise } from '@/lib/odooConnection';
 
 export default function CouponCommandCenter() {
     const { user, supabase, showToast, lang } = useTagdeer();
+    const { minGaderForRewards } = usePlatformConfig();
     const isRTL = lang === 'ar';
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
@@ -82,6 +86,8 @@ export default function CouponCommandCenter() {
     };
 
     const [newCoupon, setNewCoupon] = useState(initialCouponState);
+    // L1e: the template that last filled the create form, if any.
+    const [appliedTemplateId, setAppliedTemplateId] = useState(null);
     const [editingCampaign, setEditingCampaign] = useState(null);
 
     const [campaigns, setCampaigns] = useState([]);
@@ -207,6 +213,7 @@ export default function CouponCommandCenter() {
     const openForm = (setOpen) => (open) => {
         if (open) {
             setNewCoupon(prev => ({ ...prev, distributionRule: ruleWithinFamily(prev.distributionRule, activeTab) }));
+            setAppliedTemplateId(null);
         }
         setOpen(open);
     };
@@ -326,6 +333,7 @@ export default function CouponCommandCenter() {
 
         setIsCreateOpen(false);
         setNewCoupon(initialCouponState);
+        setAppliedTemplateId(null);
     };
 
     const handleFileUpload = (e) => {
@@ -846,6 +854,18 @@ export default function CouponCommandCenter() {
                                 </DialogHeader>
 
                                 <form onSubmit={handleCreateCoupon} className="space-y-6 mt-4">
+                                    <ProgramTemplatePicker
+                                        category={myBusiness?.category}
+                                        family={activeTab}
+                                        merchantTier={merchantTier}
+                                        lang={lang || 'ar'}
+                                        appliedId={appliedTemplateId}
+                                        onApply={(template) => {
+                                            setNewCoupon(prev => ({ ...prev, ...applyTemplate(template, prev.rules, { lang: lang || 'ar' }) }));
+                                            setAppliedTemplateId(template.id);
+                                        }}
+                                    />
+
                                     {/* Basics */}
                                     <div className="space-y-3">
                                         <Label className="text-base font-semibold">1. Campaign Details</Label>
@@ -943,6 +963,11 @@ export default function CouponCommandCenter() {
                                                     ? (isRTL ? 'الحد الأقصى لحملة البداية المجانية: 25 كوبوناً.' : 'Free Starter limit: up to 25 coupons.')
                                                     : (isRTL ? 'كم عدد الكوبونات المتاحة في هذه الحملة؟' : 'How many coupons to offer in this campaign?')}
                                             </p>
+                                            {campaignCostLine(newCoupon, lang || 'ar') && (
+                                                <p className="text-xs font-medium text-slate-700 dark:text-slate-300" data-testid="campaign-cost-line">
+                                                    {campaignCostLine(newCoupon, lang || 'ar')}
+                                                </p>
+                                            )}
                                         </div>
                                         <div className="space-y-2">
                                             <Label>Expiry Date</Label>
@@ -1050,6 +1075,7 @@ export default function CouponCommandCenter() {
                 {/* Bilingual Merchant Loyalty Coupons Playbook & Anti-Bias Explainer */}
                 <LoyaltyCouponsPlaybook
                     lang={lang || 'ar'}
+                    minGader={minGaderForRewards}
                     tier={merchantTier}
                     activeCampaignCount={activeCampaignCount}
                     poolCount={channelCounts.pool}

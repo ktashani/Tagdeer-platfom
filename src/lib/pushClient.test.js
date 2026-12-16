@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { subscribeCurrentDevice, detectPushState } from './pushClient';
+import {
+    subscribeCurrentDevice,
+    detectPushState,
+    releaseForeignDeviceSubscription,
+    unsubscribeCurrentDevice,
+} from './pushClient';
 
 /**
  * Simulates a Supabase PostgREST builder: a custom thenable with `.then()`
@@ -99,5 +104,74 @@ describe('pushClient subscribeCurrentDevice & detectPushState', () => {
         const state = await detectPushState();
         expect(state.state).toBe('on');
         expect(state.subscription).toBe(mockSub);
+    });
+
+    describe('per-account state on a shared phone', () => {
+        function ownershipClient(result) {
+            const maybeSingle = vi.fn().mockResolvedValue(result);
+            const eq = vi.fn(() => ({ maybeSingle }));
+            const select = vi.fn(() => ({ eq }));
+            return { from: vi.fn(() => ({ select })), eq, maybeSingle };
+        }
+
+        function withBrowserSubscription(sub) {
+            const reg = { pushManager: { getSubscription: vi.fn().mockResolvedValue(sub) } };
+            navigator.serviceWorker.getRegistration = vi.fn().mockResolvedValue(reg);
+        }
+
+        it('reads "on" only when the endpoint is saved for the signed-in account', async () => {
+            withBrowserSubscription(mockSub);
+            const supabase = ownershipClient({ data: { id: 'row-1' }, error: null });
+
+            const res = await detectPushState({ supabase });
+            expect(res.state).toBe('on');
+            expect(supabase.from).toHaveBeenCalledWith('push_subscriptions');
+            expect(supabase.eq).toHaveBeenCalledWith('endpoint', mockSub.endpoint);
+        });
+
+        it('reads "off" when another account on this phone owns the subscription', async () => {
+            withBrowserSubscription(mockSub);
+            const supabase = ownershipClient({ data: null, error: null });
+
+            const res = await detectPushState({ supabase });
+            expect(res.state).toBe('off');
+            expect(res.linkedElsewhere).toBe(true);
+        });
+
+        it('keeps the browser answer when the ownership check fails', async () => {
+            withBrowserSubscription(mockSub);
+            const supabase = ownershipClient({ data: null, error: { message: 'offline' } });
+
+            const res = await detectPushState({ supabase });
+            expect(res.state).toBe('on');
+        });
+
+        it('stops another account\'s subscription in the browser after sign-in', async () => {
+            const sub = { endpoint: 'https://web.push.apple.com/other', unsubscribe: vi.fn().mockResolvedValue(true) };
+            withBrowserSubscription(sub);
+
+            const res = await releaseForeignDeviceSubscription(ownershipClient({ data: null, error: null }));
+            expect(res.released).toBe(true);
+            expect(sub.unsubscribe).toHaveBeenCalled();
+        });
+
+        it('leaves the subscription alone when it is this account\'s or the check fails', async () => {
+            const sub = { endpoint: 'https://web.push.apple.com/mine', unsubscribe: vi.fn().mockResolvedValue(true) };
+            withBrowserSubscription(sub);
+
+            expect((await releaseForeignDeviceSubscription(ownershipClient({ data: { id: 'x' }, error: null }))).released).toBe(false);
+            expect((await releaseForeignDeviceSubscription(ownershipClient({ data: null, error: { message: 'offline' } }))).released).toBe(false);
+            expect(sub.unsubscribe).not.toHaveBeenCalled();
+        });
+
+        it('unsubscribes the browser even while the database cleanup is still waiting', async () => {
+            const sub = { endpoint: 'https://web.push.apple.com/slow', unsubscribe: vi.fn().mockResolvedValue(true) };
+            withBrowserSubscription(sub);
+            const never = new Promise(() => {});
+            const supabase = { from: vi.fn(() => ({ delete: () => ({ eq: () => never }) })) };
+
+            unsubscribeCurrentDevice({ supabase });
+            await vi.waitFor(() => expect(sub.unsubscribe).toHaveBeenCalled());
+        });
     });
 });

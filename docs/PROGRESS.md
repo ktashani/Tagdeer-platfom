@@ -40,7 +40,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | P3 | Vote audit: signals, nightly risk score, auto-confirm (≥3 signals incl. shared device/IP), admin review + reverse, ban + rollback | **P3a done, live on both** (DB applied 2026-12-13); **P3b done, live on both** (DB applied 2026-12-13) | PR #29, #35 | `docs/releases/2026-12-15-vote-audit-p3a.md`, `docs/releases/2026-12-15-vote-audit-p3b.md`. Also fixes the Gader Index trigger (weights + flags count). Switch: `platform_config.vote_audit_auto_confirm` | Can run alongside P2 |
 | S1 | SEO: per-page canonicals, noindex utility pages and portals, server-rendered home directory links, no empty hubs in the index | **Done, live** | PR #31, #33 | `docs/releases/2026-12-13-seo-indexing.md`; Search Console steps for the owner are in the note |
 | S2 | Free search pages for what Libyans search: Ramadan 2027 guide, wedding halls guide + `wedding-halls` directory category, shipping from Turkey/China to Libya guide | **Done** (live via release #70, 2026-12-15) | | Owner asked 2026-12-15 ("Build the top 3"). Release note `docs/releases/2026-12-15-seo-search-pages.md`. No DB or env change. Wedding hall hubs stay noindex until a hall is listed with a matching category |
-| S3 | Any-language search on Discover: category and city words in Arabic (including Libyan dialect only, no Tunisian, Egyptian or Algerian words: كوشة, حانوت, كروت شحن, سيولة...), English, Turkish, French, Italian, German and Spanish; names matched across Arabic and Latin letters (`src/lib/multilingualSearch.js`) | **In review** (PR into Staging) | | Owner chose "Any-language search" 2026-12-15. Runs in the browser, no outside service, no DB or env change |
+| S3 | Any-language search on Discover: category and city words in Arabic (including Libyan dialect only, no Tunisian, Egyptian or Algerian words: كوشة, حانوت, كروت شحن, سيولة...), English, Turkish, French, Italian, German and Spanish; names matched across Arabic and Latin letters (`src/lib/multilingualSearch.js`) | **Done, live** (release #83, 2026-12-15) | PR #82 | Owner chose "Any-language search" 2026-12-15. Runs in the browser, no outside service, no DB or env change |
+| S4 | Richer `/discover` hub pages: intro written from the hub's own listings (counts, rated count, top areas or categories), "highest rated" list (rated, unshielded only), choosing tips per category in Arabic and English, common questions answered from the hub's data (`src/lib/hubContent.js`) | **In review** (PR into Staging) | | Owner chose "Build hub pages" 2026-12-15 from the SEO plan. No DB or env change. No FAQ structured data, because Google stopped showing FAQ results in May 2026 |
 | A1 | Site analytics: GA4 site-wide (public site only), key events `tagdeer_given`, `coupon_received`, `login`, `share` | **Done, live** (2026-12-14) | PR #38, #39 | `docs/releases/2026-12-13-ga4-analytics.md`. Property `G-Y9TXLXJ237` (Libya time, USD: GA4 has no LYD), linked to Search Console. Still open: star the key events once they first reach GA4 |
 | W1 | Installable web app (PWA) + Web Push notifications to the device (service worker, `push_subscriptions`, send from the existing `notifications` table) | **Done, live on both** (2026-12-14) | PR #42, #41 | `docs/releases/2026-12-14-pwa-web-push.md`. DB migration (`20261216000100`), `pg_net`, Vault secrets, VAPID keys, and `push-dispatch` live on Staging and Production |
 | W1b | Push UX fixes (RTL `<Switch />`, nav & profile links to `/notifications`), one-time Push Opt-In Gader milestone (+25 Gader, multi-phone safe, auto clawback), and Admin Targeted Broadcast panel (`/admin/notifications`) | **Done, live on both** (2026-12-15) | PR #49 | `docs/releases/2026-12-15-push-gader-and-admin-broadcasts.md`. DB migration `20261218000100` + `push-dispatch` v2 live on Staging and Production |
@@ -56,7 +57,19 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
 | L1g | One-scan counter list: after a Gader Pass scan the scanner lists every walk-in offer for this visit (ready first, done, or greyed with the reason) and staff apply several without the window closing | **In review** | `claude/loyalty-counter-list` | Toolkit phase 1. Stacked on L1b (#94). Migration `20270103000100` (read-only staff RPC `counter_offers_for_visit`). Release note `docs/releases/2026-12-15-counter-list-l1g.md`. Combined visit notification and 2-hour rating ask not built |
+
+| L1f | Loyalty push limits: one loyalty push a day, none 22:00 to 09:00 Libya time (held ones go out after 09:00), counter receipts never limited | **In review** | `claude/loyalty-notify-limits` | Toolkit phase 1. Migration `20270102000100` (gate trigger, `release_held_loyalty_pushes` cron every 10 min, redefines W1 `_push_on_notification`), admin setting `platform_config.loyalty_push_rules`. Release note `docs/releases/2026-12-15-loyalty-push-limits-l1f.md`. No edge-function change |
+
+| L1e | Merchant studio templates by category (cafe, restaurant, salon, gym, shop, car wash, wedding hall, general) that fill the create form, grouped by goal, Pro programs shown locked on Free; cost line before launch | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-category-templates-l1e.md`. No database change. Merge after L1b (#94) and L1c (#95): their rules (first visit, hours, starter stamps) are only saved once those are in |
+
+| L1d | Rewards hub on /wallet: Near me (counter offers in your city, with their rules and whether you can use them now), My coupons (unchanged), My level (coupon and next-level Migdar bars, level table from Tier rules) | **In review, PR into Staging** (2026-12-15) | — | `docs/releases/2026-12-15-rewards-hub-l1d.md`. Migration `20270101000100` (read-only `get_offers_near_me`) tested locally only. Missions tab waits for phase 2 |
+
 | L1b | Loyalty phase 1: welcome offer (first visit only) and quiet-hours offer (Libya-time window) for walk-in promotions and Buy X get Y | **In review** (PR into Staging, 2026-12-15) | | `docs/releases/2026-12-15-welcome-quiet-hours-l1b.md`. Migration `20261230000100` tested locally only |
+
+| L1a | Swipeable stamp card wallet: one card in view, business initial, stamp dots, Migdar bar, days left, dots to jump | **In review** (PR into Staging) | `claude/loyalty-stamp-wallet` | Owner asked for a swipe wallet and said "Start building" 2026-12-15. `docs/releases/2026-12-15-stamp-card-wallet-l1a.md`. No DB |
+| L1c | Loyalty phase 1: members save a business's stamp card from its page before visiting; starter stamps (0-2); business logo on wallet cards | **In review** (PR into Staging, stacked on L1a, 2026-12-15) | | `docs/releases/2026-12-15-collect-stamp-cards-l1c.md`. Migration `20261231000100` tested locally only |
+
+| L0 | Loyalty fixes (phase 0 of the loyalty toolkit): stamp cards for every member, profile milestones actually paid (`claim_profile_milestones`, ledger reason `milestone`), streaks removed, merchant dashboard counts real used coupons, live numbers for weekly pool coupons / coupon level / member-since | **In review** (PR into Staging) | `claude/loyalty-phase0` | Owner said "Start building" 2026-12-15. `docs/releases/2026-12-15-loyalty-fixes-l0.md`. Migration `20261229000100` tested locally only; no DB applied |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -67,6 +80,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
+| Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -122,10 +136,47 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
 
 - **2026-12-15 (L1g one-scan counter list) · Claude (loyalty best-practice thread):** `ScannerModal` now calls `counter_offers_for_visit` after a pass scan and shows one list; the old "Give walk-in offer" picker and its `merchant_coupons` query are gone. The RPC mirrors `apply_walk_in_offer` (L1b version) and `grant_direct_coupon`; if either changes its checks, change the list too. Migration not applied anywhere yet.
+
+- **2026-12-15 (L1f loyalty push limits) · Claude (loyalty best-practice thread):** new BEFORE INSERT gate on `notifications` limits loyalty pushes to one a day and holds them at night; held ones are released by pg_cron every 10 min. W1's `_push_on_notification` is redefined (HTTP call moved to `_dispatch_push`). Admins tune `platform_config.loyalty_push_rules`. The DB text of `coupon_granted` still says "محفظة الكوبونات" (not changed here). Migration not applied anywhere yet.
+
+- **2026-12-15 (L1e category templates) · Claude (loyalty thread):**
+  - Owner said "Start building" phases 0 and 1 of the loyalty toolkit. This is the category templates item from phase 1.
+  - `src/lib/programTemplates.js` holds the templates (from the toolkit doc's "Templates by category" table) and `campaignCostLine`. `ProgramTemplatePicker.jsx` sits at the top of the create form and only fills form fields; the usual plan, channel and rule checks still run.
+  - Category comes from `businesses.category` via `resolveCategoryByDbName`, with keyword fallbacks (wedding hall, salon, gym, car wash) for names the SEO list doesn't know yet.
+  - Templates use L1b and L1c rule keys (`first_visit_only`, `hours_*`, `starter_stamps`). On Staging today `buildRules` drops them, so merge #94 and #95 first.
+
+- **2026-12-15 (L1d Rewards hub) · Claude (loyalty thread):**
+  - Owner said "Start building" phases 0 and 1 of the loyalty toolkit. This is the Rewards hub from phase 1.
+  - `/wallet` renders `RewardsHub` (tabs Near me / My coupons / My level). `WalletTab` is untouched so phase 0 (PR #90) merges cleanly.
+  - New `get_offers_near_me` (read only), `src/lib/rewardsHub.js`, `NearMeOffers.jsx`, `LevelTab.jsx`. Level numbers come from `platform_config` Tier rules keys, with the G3 defaults as fallback.
+  - The menu label stays "My coupons" / كوبوناتي (glossary guard); renaming it to "My rewards" / مكافآتي is the owner's call.
+
+- **2026-12-15 (L1c collect stamp cards) · Claude (loyalty task thread):**
+  - Members can save a stamp card from `/b/<slug>` (`StampCardOffer`) before visiting. Saving writes `saved_stamp_programs` only; the first Gader Pass scan starts the real card and reserves the reward, as before, then deletes the saved row.
+  - `rules.starter_stamps` (0-2, at least 2 left to earn) is checked by its own trigger `trg_validate_stamp_starter`, not in `_validate_program_mechanic`, so it does not clash with L1b's replacement of that function.
+  - `get_my_stamp_cards` now returns `business_logo_url` (from `storefronts.logo_url`), `starter_stamps` and saved cards (`status: 'saved'`, `id: 'saved-<program_id>'`); `id` is text now.
+  - Branch is stacked on L1a (#91): merge #91 first.
+
 - **2026-12-15 (L1b welcome and quiet-hours offers) · Claude (loyalty task thread):**
   - Owner said "Start building" loyalty phases 0 and 1. This PR: walk-in promotions and Buy X get Y can be first-visit-only (welcome) and/or run only between two hours, Libya time.
   - Rules live in `merchant_coupons.rules`: `first_visit_only` (boolean) and `hours` `{from,to}` (0–23, end not included, may pass midnight). Checked in `apply_walk_in_offer`; validated in `_validate_program_mechanic` and `validateProgram`. Helpers in `src/lib/loyaltyMechanics.js` (`offerOpenNow`, `offerHoursLabel`, `buildTimingRules`).
   - "Returning" = an earlier scanned walk-in there or a redeemed coupon of that business (`_is_returning_customer`, service role only). Pool promotions can't take these rules, since only the counter checks them.
+
+- **2026-12-15 (L1a stamp card wallet) · Claude (loyalty best-practice thread):**
+  - Stamp cards in the wallet became a swipe row (`StampCardsSection.jsx`), keeping the old test ids and texts. Logo upload and add-a-card-before-visiting need DB changes and come in a later phase 1 PR.
+
+- **2026-12-15 (L0 loyalty fixes) · Claude (loyalty best-practice thread):**
+  - Owner asked for a best-practice check of the loyalty program, then a toolkit, then said "Start building" phases 0 and 1. This is phase 0, one PR into Staging; phase 1 follows in smaller PRs.
+  - Profile milestones were promised but never paid (only push +25 was real). New `claim_profile_milestones()` pays phone +25, profile +10, places 5/15/30 +5/+10/+15 once each (amounts in `platform_config.profile_milestone_bonuses`), outside the earning caps like the push bonus, held by the stop switch. Streak items dropped (no streak tracking exists; `longest_streak`, `milestones_completed`, `unique_businesses_count` columns exist on hosted profiles but nothing writes them).
+  - Merchant dashboard: `lang` was undefined (the no-campaign banner threw). Used-coupon count now from `redemption_events`.
+  - Wallet weekly number reads `pool_coupons_per_week_by_tier` through `usePlatformConfig().poolCouponsPerWeekByTier`.
+  - No vote/score files touched. No DB applied anywhere.
+
+- **2026-12-15 (Push state per account on a shared phone) · Claude (Tagdeer channel thread, PWA task):**
+  - Owner reported: a second account signed in on the same phone showed notifications as on and "+25 Gader active", though that account never turned them on. Production check: the second account had no push row and no bonus; the phone's row still belonged to the first account, so the first account's alerts kept arriving while the second was signed in (the sign-out cleanup had not finished).
+  - Cause: `detectPushState()` only looked at the browser's subscription and permission, which every account on the phone shares, and the profile badge showed "earned" whenever that was on.
+  - Fix (client only, no database change): `detectPushState({ supabase })` asks `push_subscriptions` (own rows only, by RLS) whether the endpoint is this account's; not this account's reads as off. The badge uses `push_gader_awarded_amount` only. `ServiceWorkerRegister` calls `releaseForeignDeviceSubscription()` on sign-in, which stops another account's subscription in the browser (never on a failed check); push-dispatch then drops the dead row on its next send and the old account's bonus follows the existing reconcile rule. `unsubscribeCurrentDevice()` now runs the browser unsubscribe and the row delete side by side so a slow sign-out still stops the browser.
+  - The bonus logic itself was already per account (`_reconcile_push_gader`, one row per endpoint, moved by `save_push_subscription`). No overlap with PR #90 (L0 loyalty), which leaves the push milestone to the subscription.
 
 - **2026-12-15 (S3 any-language search) · Claude (search pages thread):**
   - Owner asked for the site to be searchable by people writing in Turkish or other languages, and chose "Any-language search".
