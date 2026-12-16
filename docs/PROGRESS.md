@@ -57,6 +57,8 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | G4 | Coupon level: Gader needed for pool coupons is an admin setting (Tier rules), 500 by default (was 200 in code); wallet says when the pool is empty; wallet text 1 to 4 a week by tier | **Built, PR into Staging** (2026-12-15) | | `docs/releases/2026-12-15-coupon-level.md`. Migration `20261225000100` tested locally only |
 | U1 | UX quick wins (Phase A of the UI/UX redesign proposal): mobile bottom tab bar, first-rating prompts instead of zero counts, RTL fixes, accessibility basics | **Done, live** (2026-12-14) | PR #43, #45, #41 | Owner chose "quick wins first" (2026-12-14). Release note `docs/releases/2026-12-14-ux-quick-wins.md`. Promoted to production in PR #41 |
 | U2 | Home page layout and slow-network loading: real businesses under the search, category shortcuts, one merchant section, small WebP blog photos, no blog/guide text in the home JS | **Done, live on both** (2026-12-15) | PR #57, #59 | Owner asked 2026-12-14. Release note `docs/releases/2026-12-15-home-page-and-slow-networks.md`. No DB or env change |
+| C | Scan-only coupons: wallet hides a Tagdeer coupon's QR and written code and shows the Gader Pass instead; scanner lists the customer's coupons after a pass scan (Use button); `redeem_coupon` refuses a Tagdeer code unless the owner's pass was scanned at that business in the last 10 minutes. Imported/Odoo codes unchanged | **In review, PR into Staging** (2026-12-16) | `claude/scan-only-coupons` | Owner said "Construct the whole thing" 2026-12-16. Migration `20270106000100`, admin switch `platform_config.coupon_redeem_needs_pass`. Release note `docs/releases/2026-12-16-scan-only-coupons-c.md`. Not applied anywhere |
+
 | L1g | One-scan counter list: after a Gader Pass scan the scanner lists every walk-in offer for this visit (ready first, done, or greyed with the reason) and staff apply several without the window closing | **In review** | `claude/loyalty-counter-list` | Toolkit phase 1. Stacked on L1b (#94). Migration `20270103000100` (read-only staff RPC `counter_offers_for_visit`). Release note `docs/releases/2026-12-15-counter-list-l1g.md`. Combined visit notification and 2-hour rating ask not built |
 
 | L1f | Loyalty push limits: one loyalty push a day, none 22:00 to 09:00 Libya time (held ones go out after 09:00), counter receipts never limited | **In review** | `claude/loyalty-notify-limits` | Toolkit phase 1. Migration `20270102000100` (gate trigger, `release_held_loyalty_pushes` cron every 10 min, redefines W1 `_push_on_notification`), admin setting `platform_config.loyalty_push_rules`. Release note `docs/releases/2026-12-15-loyalty-push-limits-l1f.md`. No edge-function change |
@@ -108,6 +110,7 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-17 | 2026-12-13 | Confirmed fraud also takes back the Gader the account earned from Tagdeer and pool redemptions; reversing gives it back (answer to Q-05). |
 | D-18 | 2026-12-14 | Gader stays non-cash and non-transferable: never bought, sold, exchanged for money or moved between accounts. Build now: Gader ledger with caps (G1) and terms + naming (G2). |
 | D-19 | 2026-12-15 | Make tiers harder and worth more: Silver needs a verified phone, 14 days and 5 places; VIP at 30,000 Gader; higher tiers get higher caps, more pool coupons a week and a first look. All tier rules are admin settings. |
+| D-22 | 2026-12-16 | Keep viewable codes and scan-required coupons apart: a personal Tagdeer coupon is used only with its owner's Gader Pass scan, its written code is not shown; public promotion codes are the visible kind. Coupon gifting left out for now. |
 
 ## 5. Open questions for the owner
 
@@ -135,6 +138,8 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-16 (C scan-only coupons) · Claude (loyalty best-practice thread):** `redeem_coupon` (P4 copy) now checks `_pass_scanned_recently` for Tagdeer codes; service role and imported codes skip it. New `CouponDetailModal` replaces the two duplicated QR blocks in `WalletTab`. Scanner calls `wallet_coupons_for_visit` after a pass scan and `redeem_wallet_coupon` on Use (hidden quietly if the RPC is missing). Any later change to `redeem_coupon` must keep the check. Migration not applied anywhere yet.
 
 - **2026-12-15 (L1g one-scan counter list) · Claude (loyalty best-practice thread):** `ScannerModal` now calls `counter_offers_for_visit` after a pass scan and shows one list; the old "Give walk-in offer" picker and its `merchant_coupons` query are gone. The RPC mirrors `apply_walk_in_offer` (L1b version) and `grant_direct_coupon`; if either changes its checks, change the list too. Migration not applied anywhere yet.
 

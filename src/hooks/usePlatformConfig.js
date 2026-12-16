@@ -23,6 +23,8 @@ export function usePlatformConfig() {
         minGaderForRewards: DEFAULT_MIN_GADER_FOR_REWARDS,
         poolCouponsPerWeekByTier: DEFAULT_POOL_COUPONS_PER_WEEK,
         commentBonus: DEFAULT_COMMENT_BONUS,
+        // C: Tagdeer coupons are used by scanning the owner's Gader Pass, not by their code.
+        couponScanOnly: true,
         adminRoles: ['super_admin', 'admin', 'assistant_admin', 'support_agent'],
         loading: true,
         error: null
@@ -57,6 +59,7 @@ export function usePlatformConfig() {
                         if (row.key === 'min_gader_for_rewards') acc.minGaderForRewards = parseMinGader(row.value);
                         if (row.key === 'pool_coupons_per_week_by_tier') acc.poolCouponsPerWeekByTier = parsePoolCouponsPerWeek(row.value);
                         if (row.key === 'comment_bonus') acc.commentBonus = parseCommentBonus(row.value);
+                        if (row.key === 'coupon_redeem_needs_pass') acc.couponScanOnly = String(row.value).replace(/"/g, '').toLowerCase() !== 'false';
                         return acc;
                     }, {});
 

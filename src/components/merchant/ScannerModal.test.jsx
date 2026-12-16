@@ -217,4 +217,76 @@ describe('ScannerModal', () => {
         fireEvent.click(screen.getByText('Verify Code'));
         await waitFor(() => expect(screen.getByText(/already used/)).toBeInTheDocument());
     });
+
+    describe('scan-only coupons (C)', () => {
+        it("lists the customer's coupons after a pass scan and uses one without a code", async () => {
+            let used = false;
+            mockRpc.mockImplementation((fn) => {
+                if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer }, error: null });
+                if (fn === 'counter_offers_for_visit') return Promise.resolve({ data: { success: true, offers: [] }, error: null });
+                if (fn === 'wallet_coupons_for_visit') return Promise.resolve({ data: { success: true, coupons: used ? [] : [
+                    { id: 'uc-1', title: 'Coffee 20%', offer_type: 'percentage', discount_value: 20, mechanic: 'coupon', source: 'POOL' },
+                ] }, error: null });
+                if (fn === 'redeem_wallet_coupon') { used = true; return Promise.resolve({ data: { success: true, coupon_details: { title: 'Coffee 20%' } }, error: null }); }
+                return Promise.resolve({ data: null, error: null });
+            });
+            openManual();
+            fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
+            fireEvent.click(screen.getByText('Verify Code'));
+
+            await waitFor(() => expect(screen.getByTestId('wallet-coupon-uc-1')).toBeInTheDocument());
+            expect(mockRpc).toHaveBeenCalledWith('wallet_coupons_for_visit', { p_business_id: 'biz-1', p_customer_id: 'cust-1' });
+            // The list never shows a written code.
+            expect(screen.getByTestId('wallet-list')).not.toHaveTextContent('TAG-');
+
+            fireEvent.click(screen.getByTestId('wallet-use-uc-1'));
+            await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('redeem_wallet_coupon', {
+                p_business_id: 'biz-1', p_customer_id: 'cust-1', p_coupon_id: 'uc-1',
+            }));
+            await waitFor(() => expect(screen.queryByTestId('wallet-coupon-uc-1')).not.toBeInTheDocument());
+        });
+
+        it('asks for basket confirmation before using a Buy X get Y coupon from the list', async () => {
+            let calls = 0;
+            mockRpc.mockImplementation((fn, args) => {
+                if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 0, customer }, error: null });
+                if (fn === 'counter_offers_for_visit') return Promise.resolve({ data: { success: true, offers: [] }, error: null });
+                if (fn === 'wallet_coupons_for_visit') return Promise.resolve({ data: { success: true, coupons: [
+                    { id: 'uc-2', title: 'Coffee deal', offer_type: 'bogo', discount_value: 0, mechanic: 'bxgy', source: 'DIRECT' },
+                ] }, error: null });
+                if (fn === 'redeem_wallet_coupon') {
+                    calls += 1;
+                    if (!args.p_basket_confirmed) return Promise.resolve({ data: { success: false, error_code: 'basket_confirmation_required', error: 'Confirm the basket first: the customer buys 2 × coffee.' }, error: null });
+                    return Promise.resolve({ data: { success: true }, error: null });
+                }
+                return Promise.resolve({ data: null, error: null });
+            });
+            openManual();
+            fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
+            fireEvent.click(screen.getByText('Verify Code'));
+
+            fireEvent.click(await screen.findByTestId('wallet-use-uc-2'));
+            await waitFor(() => expect(screen.getByTestId('basket-check')).toHaveTextContent('buys 2 × coffee'));
+            fireEvent.click(screen.getByText('Basket confirmed, apply'));
+            await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('redeem_wallet_coupon', {
+                p_business_id: 'biz-1', p_customer_id: 'cust-1', p_coupon_id: 'uc-2', p_basket_confirmed: true,
+            }));
+            expect(calls).toBe(2);
+        });
+
+        it('shows no coupon list when the customer has none or it cannot load', async () => {
+            mockRpc.mockImplementation((fn) => {
+                if (fn === 'scan_gader_pass') return Promise.resolve({ data: { success: true, points_awarded: 5, customer }, error: null });
+                if (fn === 'counter_offers_for_visit') return Promise.resolve({ data: { success: true, offers: [] }, error: null });
+                if (fn === 'wallet_coupons_for_visit') return Promise.resolve({ data: null, error: { message: 'function does not exist' } });
+                return Promise.resolve({ data: null, error: null });
+            });
+            openManual();
+            fireEvent.change(screen.getByLabelText('Pass or coupon code'), { target: { value: 'K7M2QX' } });
+            fireEvent.click(screen.getByText('Verify Code'));
+            await waitFor(() => expect(screen.getByTestId('scanned-customer')).toBeInTheDocument());
+            await waitFor(() => expect(mockRpc).toHaveBeenCalledWith('wallet_coupons_for_visit', expect.anything()));
+            expect(screen.queryByTestId('wallet-list')).not.toBeInTheDocument();
+        });
+    });
 });
