@@ -78,6 +78,7 @@ Design reference: *Tagdeer loyalty target design* (owner's artifact) and `docs/h
 | L0 | Loyalty fixes (phase 0 of the loyalty toolkit): stamp cards for every member, profile milestones actually paid (`claim_profile_milestones`, ledger reason `milestone`), streaks removed, merchant dashboard counts real used coupons, live numbers for weekly pool coupons / coupon level / member-since | **In review** (PR into Staging) | `claude/loyalty-phase0` | Owner said "Start building" 2026-12-15. `docs/releases/2026-12-15-loyalty-fixes-l0.md`. Migration `20261229000100` tested locally only; no DB applied |
 
 | F1 | Business Follow: Follow button and bell on the business page, Places you follow in Near me, follower count for the merchant (count only), one push to followers when a walk-in promotion, Buy X get Y or stamp card goes live (counts toward the L1f daily limit) | **In review** (PR into Staging, 2026-12-16) | `claude/business-follow` | `docs/releases/2026-12-16-business-follow-f1.md`. Migration `20270104000100` tested locally only. `push-dispatch` needs a deploy for the routing change |
+| V1 | Business gift vouchers: a free voucher worth a fixed LYD amount, used once at the business that gave it; staff enter the bill at the till, the rest is lost (no change, no cash); given through walk-in scan, the pool or apology | **In review** (PR into Staging, 2026-12-16) | `claude/business-gift-vouchers` | Owner said "Build V1" of the gift vouchers plan. `docs/releases/2026-12-16-gift-vouchers-v1.md`. Migration `20270107000100` tested locally only. V2 (gift once to another member) and V3 (Tagdeer-paid vouchers settled against the shop's bill) not started |
 
 Status words: **Planned**, **Next**, **In progress**, **In review** (PR open), **Done** (merged), **Live** (applied on hosted DB/app), **Blocked** (say on what).
 
@@ -89,6 +90,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 | --- | --- | --- | --- | --- |
 | Claude (Tagdeer channel thread, UI/UX task) | U2 home page layout + slow-network loading | `claude/home-ux-slow-network` | 2026-12-15 | `src/app/(consumer)/HomeClient.jsx`, `page.jsx`, `src/components/Hero/Hero.jsx`, `src/components/consumer/Home*.jsx`, `src/lib/homeContent.js`, `public/images/covers/` |
 | Claude (Tagdeer channel thread, PWA task) | Push state per account on a shared phone | `claude/push-per-account` | 2026-12-15 | `src/lib/pushClient.js`, `src/components/pwa/PushToggle.jsx`, `src/components/pwa/ServiceWorkerRegister.jsx` (+ tests) |
+| Claude (Tagdeer channel thread, business logic task) | V1 business gift vouchers | `claude/business-gift-vouchers` | 2026-12-16 | `redeem_coupon`, `redeem_wallet_coupon`, `merchant_coupons` check; `ScannerModal`, merchant coupons page, `WalletTab`, `CouponDetailModal`, `src/lib/giftVouchers.js` |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
@@ -118,11 +120,13 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 | D-20 | 2026-12-16 | Members can follow a business and get told when it publishes a counter offer (owner: "So are we adding business follow? For followers to receive promotions when published?", then "Construct the whole thing"). Opt-in by the member, so it is not the "my customers" audience D-01 rules out; pool coupons still never go to followers. |
 | D-21 | 2026-12-16 | Public promotions: a business may share one written code per walk-in promotion; anyone sees the offer, signed-in members see the code (owner: "to see the code signup? Seems logical", then "Construct the whole thing"). Code uses pay no Gader and record no customer. |
 | D-22 | 2026-12-16 | Keep viewable codes and scan-required coupons apart: a personal Tagdeer coupon is used only with its owner's Gader Pass scan, its written code is not shown; public promotion codes are the visible kind. Coupon gifting left out for now. |
+| D-23 | 2026-12-16 | Business gift vouchers (owner: a voucher "that has a value of x ... One use", then "Build V1"): free to the member, a fixed LYD value, one visit at the giving business, the rest is lost, never sold or cashed out (D-10, D-18). Given only through the existing channels (walk-in scan, pool, apology) under D-01. |
 
 ## 5. Open questions for the owner
 
 | # | Raised | Question | Raised by |
 | --- | --- | --- | --- |
+| Q-V1 | 2026-12-16 | Should a business be able to send gift vouchers to its followers or to members it picks? Today it can't (D-01, D-20), so V1 gives them only at the till, through the pool or as an apology. | Claude (business logic thread) |
 
 ## 6. Environment facts and gotchas
 
@@ -145,6 +149,8 @@ Before claiming: check nobody else holds an item touching the same tables or fil
 ## 7. Session log (newest first)
 
 Append one entry per working session: date, who, what changed, where (PR/commit), anything the next agent must know.
+
+- **2026-12-16 (V1 business gift vouchers) · Claude (business logic thread):** a gift voucher is a `coupon` program with `offer_type 'fixed'` and `rules.gift_voucher = true` (new check `merchant_coupons_gift_voucher_check`, max 1000 LYD, not for imported codes), so pool, walk-in grant and apology issuing are unchanged. `redeem_coupon` and `redeem_wallet_coupon` gained `p_bill_amount numeric DEFAULT NULL`; the old signatures are dropped and re-granted. A gift voucher without a bill returns `bill_amount_required`; the bill, used and lost amounts go into `redemption_metadata` and so `redemption_events.metadata`. `merchant_verify_coupon` still calls the 2-argument form. Any later copy of `redeem_coupon` must keep the gift voucher block and the scan check. Migration not applied anywhere yet.
 
 - **2026-12-16 (C scan-only coupons) · Claude (loyalty best-practice thread):** `redeem_coupon` (P4 copy) now checks `_pass_scanned_recently` for Tagdeer codes; service role and imported codes skip it. New `CouponDetailModal` replaces the two duplicated QR blocks in `WalletTab`. Scanner calls `wallet_coupons_for_visit` after a pass scan and `redeem_wallet_coupon` on Use (hidden quietly if the RPC is missing). Any later change to `redeem_coupon` must keep the check. Migration not applied anywhere yet.
 
