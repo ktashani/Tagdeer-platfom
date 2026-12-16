@@ -75,6 +75,20 @@ describe('pushRouting notification type-to-app table', () => {
         expect(route.tag).toBe('codes_low_stock:mc-3');
     });
 
+    it('opens the business page for a follower offer push', () => {
+        const route = resolvePushRoute({
+            id: 'n-f1',
+            type: 'loyalty_offer',
+            metadata: { source: 'FOLLOW', business_id: 'b-9', url: '/b/cafe-one' },
+        });
+        expect(route.apps).toEqual(['public']);
+        expect(route.urls).toEqual({ public: '/b/cafe-one' });
+        expect(route.tag).toBe('loyalty_offer:b-9');
+
+        const unsafe = resolvePushRoute({ id: 'n-f2', type: 'loyalty_offer', metadata: { url: '//evil.test' } });
+        expect(unsafe.urls).toEqual({ public: '/wallet?tab=near' });
+    });
+
     it('routes system_announcement to both public and merchant apps', () => {
         const route = resolvePushRoute({ id: 'n-6', type: 'system_announcement' });
         expect(route.apps).toEqual(['public', 'merchant']);
@@ -123,8 +137,8 @@ describe('pushRouting notification type-to-app table', () => {
         expect(route.ttl).toBe(DEFAULT_TTL_SECONDS);
     });
 
-    it('covers all 15 notification types routed for push (codes_low_stock added in P5)', () => {
-        expect(Object.keys(NOTIFICATION_PUSH_ROUTES)).toHaveLength(15);
+    it('covers all 16 notification types routed for push (loyalty_offer added in F1)', () => {
+        expect(Object.keys(NOTIFICATION_PUSH_ROUTES)).toHaveLength(16);
     });
 
     it('replaces alerts for the same item with deterministic tag', () => {

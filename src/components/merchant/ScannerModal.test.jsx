@@ -217,6 +217,27 @@ describe('ScannerModal', () => {
         fireEvent.click(screen.getByText('Verify Code'));
         await waitFor(() => expect(screen.getByText(/already used/)).toBeInTheDocument());
     });
+    it('uses a public promotion code at the till without recording a customer', async () => {
+        mockRpc.mockResolvedValue({ data: { success: true, program_id: 'pr1', title: 'Summer', offer_type: 'percentage', discount_value: 20, uses_left: 76 }, error: null });
+        render(<ScannerModal isOpen onClose={() => {}} businessId="biz-1" />);
+        fireEvent.click(screen.getByText('Promotion'));
+        fireEvent.change(screen.getByLabelText('Promotion code'), { target: { value: 'summer 20' } });
+        fireEvent.click(screen.getByText('Use code'));
+        await waitFor(() => expect(screen.getByTestId('promo-done')).toBeInTheDocument());
+        expect(mockRpc).toHaveBeenCalledWith('use_promotion_code', { p_business_id: 'biz-1', p_code: 'SUMMER20' });
+        expect(screen.getByText('20% Off')).toBeInTheDocument();
+        expect(screen.getByText('76 uses left on this promotion.')).toBeInTheDocument();
+        expect(screen.queryByTestId('counter-list')).not.toBeInTheDocument();
+    });
+
+    it('shows why a promotion code cannot be used', async () => {
+        mockRpc.mockResolvedValue({ data: { success: false, error_code: 'ended', error: 'This promotion has ended.' }, error: null });
+        render(<ScannerModal isOpen onClose={() => {}} businessId="biz-1" />);
+        fireEvent.click(screen.getByText('Promotion'));
+        fireEvent.change(screen.getByLabelText('Promotion code'), { target: { value: 'OLD-CODE' } });
+        fireEvent.click(screen.getByText('Use code'));
+        await waitFor(() => expect(screen.getByText('This promotion has ended.')).toBeInTheDocument());
+    });
 
     describe('scan-only coupons (C)', () => {
         it("lists the customer's coupons after a pass scan and uses one without a code", async () => {

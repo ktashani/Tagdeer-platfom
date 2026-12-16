@@ -6,18 +6,19 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Gift, XCircle, Scan, Keyboard } from 'lucide-react';
+import { CheckCircle2, Gift, XCircle, Scan, Keyboard, Megaphone } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { parseScanInput, describeSkippedGader, campaignLabel, LEGACY_PASS_MESSAGE } from '@/lib/gaderPass';
 import { useTagdeer } from '@/context/TagdeerContext';
 import { isCounterMechanic, mechanicLabel, describeRules, stampProgress } from '@/lib/loyaltyMechanics';
 import { toast } from 'sonner';
+import { normalizePromotionCode } from '@/lib/promotionCodes';
 
 export default function ScannerModal({ isOpen, onClose, businessId }) {
     const { user } = useTagdeer();
     const scannerRef = useRef(null);
 
-    const [scanMode, setScanMode] = useState('qr'); // 'qr' or 'manual'
+    const [scanMode, setScanMode] = useState('qr'); // 'qr', 'manual' or 'promo' (F2: a public promotion code)
     const [otpCode, setOtpCode] = useState('');
     const [scanStatus, setScanStatus] = useState('scanning'); // scanning, processing, success, error
     const [scannedUserId, setScannedUserId] = useState(null);
@@ -29,6 +30,9 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
     const [customer, setCustomer] = useState(null);
     // P4: a Buy X get Y redemption or counter offer waiting for the cashier to confirm the basket.
     const [basketCheck, setBasketCheck] = useState(null);
+    // F2: the promotion a public code was just used on.
+    const [promoCode, setPromoCode] = useState('');
+    const [promoResult, setPromoResult] = useState(null);
     // C: the customer's own coupons for this business, used from the list (no code needed).
     const [walletList, setWalletList] = useState({ loading: false, error: '', coupons: [] });
 
@@ -201,6 +205,29 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         await processInput(otpCode);
     };
 
+    // F2: a public promotion code the customer says at the till. Anyone can
+    // use it, so no customer is recorded and no Gader is given.
+    const handlePromoSubmit = async (e) => {
+        e.preventDefault();
+        const code = normalizePromotionCode(promoCode);
+        if (code.length < 4) {
+            toast.error('Please enter the promotion code.');
+            return;
+        }
+        setScanStatus('processing');
+        try {
+            const { data, error } = await supabase.rpc('use_promotion_code', { p_business_id: businessId, p_code: code });
+            if (error) throw error;
+            if (!data?.success) throw new Error(data?.error || 'This code could not be used.');
+            setPromoResult(data);
+            setScanStatus('promo_done');
+            toast.success(`Promotion applied: ${campaignLabel(data)}`);
+        } catch (err) {
+            setErrorMessage(err.message || 'This code could not be used.');
+            setScanStatus('error');
+        }
+    };
+
     const onScanFailure = () => {
         // html5-qrcode triggers this constantly while seeking a QR code. Ignore it to prevent console spam.
     };
@@ -215,6 +242,8 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setCounterList({ loading: false, error: '', offers: [] });
         setBusyId(null);
         setBasketCheck(null);
+        setPromoCode('');
+        setPromoResult(null);
         setWalletList({ loading: false, error: '', coupons: [] });
     };
 
@@ -316,9 +345,33 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                 >
                                     <Keyboard className="w-4 h-4" /> Enter Code
                                 </button>
+                                <button
+                                    onClick={() => setScanMode('promo')}
+                                    className={`flex-1 flex items-center justify-center gap-2 py-2 text-sm font-medium rounded-md transition-all ${scanMode === 'promo' ? 'bg-white shadow-sm text-slate-900' : 'text-slate-500 hover:text-slate-700'}`}
+                                >
+                                    <Megaphone className="w-4 h-4" /> Promotion
+                                </button>
                             </div>
 
-                            {scanMode === 'qr' ? (
+                            {scanMode === 'promo' ? (
+                                <form onSubmit={handlePromoSubmit} className="w-full flex flex-col items-center pt-8 animate-in fade-in duration-300" data-testid="promo-form">
+                                    <p className="text-sm text-slate-500 mb-4 text-center">Type the promotion code the customer gives you. Members can also show their Gader Pass instead.</p>
+                                    <div className="flex gap-2 w-full max-w-[250px] mb-6">
+                                        <Input
+                                            value={promoCode}
+                                            onChange={(e) => setPromoCode(normalizePromotionCode(e.target.value))}
+                                            placeholder="e.g. SUMMER20"
+                                            className="text-center text-lg tracking-widest uppercase py-6 font-bold"
+                                            maxLength={20}
+                                            dir="ltr"
+                                            aria-label="Promotion code"
+                                        />
+                                    </div>
+                                    <Button type="submit" className="w-full max-w-[250px]" disabled={!promoCode}>
+                                        Use code
+                                    </Button>
+                                </form>
+                            ) : scanMode === 'qr' ? (
                                 <div className="w-full flex justify-center overflow-hidden rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-800">
                                     <div id="reader" className="w-full max-w-[300px]" />
                                 </div>
@@ -526,6 +579,24 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                     Scan Next Customer
                                 </Button>
                             </div>
+                        </div>
+                    )}
+
+                    {scanStatus === 'promo_done' && promoResult && (
+                        <div className="flex flex-col items-center text-center animate-in zoom-in duration-300" data-testid="promo-done">
+                            <div className="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 rounded-full flex items-center justify-center mb-4">
+                                <CheckCircle2 className="w-10 h-10" />
+                            </div>
+                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-1">Give the customer:</h3>
+                            <p className="text-2xl font-bold text-emerald-700 mb-2">{campaignLabel(promoResult)}</p>
+                            <p className="text-sm text-slate-500 mb-6">
+                                {Number(promoResult.uses_left) > 0
+                                    ? `${promoResult.uses_left} uses left on this promotion.`
+                                    : 'That was the last use. The promotion has ended.'}
+                            </p>
+                            <Button variant="outline" onClick={handleReset} className="w-full h-11">
+                                Next customer
+                            </Button>
                         </div>
                     )}
 
