@@ -621,13 +621,18 @@ export default function MerchantDashboard() {
                 <div className="w-24 h-24 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 rounded-full flex items-center justify-center mb-8 border-4 border-white dark:border-slate-950 shadow-xl">
                     <Store className="w-10 h-10" />
                 </div>
-                <h2 className="text-4xl font-black text-slate-900 dark:text-white mb-4">Welcome to Tagdeer!</h2>
-                <p className="text-xl text-slate-500 dark:text-slate-400 max-w-lg mx-auto mb-10">
-                    You don't have a business on the platform yet. Claim or register your business to unlock the full merchant dashboard.
+                <h2 className="text-4xl font-black text-slate-900 dark:text-white mb-4" dir="auto">
+                    {lang === 'en' ? 'Welcome to Tagdeer!' : 'أهلاً بك في تقدير!'}
+                </h2>
+                <p className="text-xl text-slate-500 dark:text-slate-400 max-w-lg mx-auto mb-10" dir="auto">
+                    {lang === 'en'
+                        ? "You don't have a business on the platform yet. Claim or register your business to unlock the full merchant dashboard."
+                        : 'لا يوجد لديك نشاط على المنصة بعد. استلم نشاطك أو سجّله لتفتح لوحة التاجر كاملة.'}
                 </p>
                 <Link href={offerToken ? `/merchant/onboarding?offer=${encodeURIComponent(offerToken)}` : '/merchant/onboarding'}>
                     <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-full h-14 px-10 text-lg shadow-lg shadow-emerald-600/20 font-bold">
-                        Start Your Business Claim Process <ArrowUpRight className="w-5 h-5 ml-2" />
+                        {lang === 'en' ? 'Start Your Business Claim Process' : 'ابدأ استلام نشاطك'}
+                        <ArrowUpRight className={`w-5 h-5 ${lang === 'en' ? 'ml-2' : 'mr-2 -scale-x-100'}`} />
                     </Button>
                 </Link>
             </div>

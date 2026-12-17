@@ -38,7 +38,7 @@ export default function MerchantOnboarding() {
     // Block admin accounts from onboarding — they should never claim via this flow
     const ADMIN_ROLES = ['super_admin', 'admin', 'assistant_admin', 'support_agent'];
     const adminBlocked = !loading && user && ADMIN_ROLES.includes(user.role);
-    const adminView = (
+    const renderAdminView = () => (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
                 <div className="max-w-md text-center">
                     <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -80,7 +80,8 @@ export default function MerchantOnboarding() {
 
     // Block if quota exceeded
     const quotaBlocked = quotaData && !hasQuota;
-    const quotaView = (
+    // Built only when shown: quotaData is still null on the first render.
+    const renderQuotaView = () => (
             <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 p-6">
                 <div className="max-w-md text-center">
                     <div className="w-16 h-16 bg-amber-100 dark:bg-amber-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -414,9 +415,9 @@ export default function MerchantOnboarding() {
 
     // Every hook above runs on every render; the blocked screens are chosen
     // only here, so React never sees a different number of hooks.
-    if (adminBlocked) return adminView;
+    if (adminBlocked) return renderAdminView();
     if (inviteToken) return <ClaimInvitePanel token={inviteToken} onDone={() => setInviteToken(null)} />;
-    if (quotaBlocked && step !== 4) return quotaView;
+    if (quotaBlocked && step !== 4) return renderQuotaView();
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col items-center pt-8 pb-20 px-4" dir={isRTL ? 'rtl' : 'ltr'}>
