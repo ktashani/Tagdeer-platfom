@@ -29,7 +29,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
     });
 
     it('contains 12 complete bilingual editorial tourism, food-culture, international dining & women lifestyle articles with real openly-licensed photos', () => {
-        expect(LIBYA_BLOG_POSTS.length).toBe(24);
+        expect(LIBYA_BLOG_POSTS.length).toBe(25);
         const slugs = new Set();
         for (const post of LIBYA_BLOG_POSTS) {
             expect(post.slug).toBeTruthy();
@@ -172,6 +172,19 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         expect(rentalBlog?.category).toBe('transport');
         expect(rentalBlog?.sections.some((s) => s.tryAtPlaces?.some((p) => p.slug === 'sixt-tripoli-mitiga-libya'))).toBe(true);
         expect(rentalBlog?.faqs.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('includes the S8 Libyan Airlines guide targeting Berniq, Afriqiyah, Buraq & Medsky', () => {
+        const airlines = getBlogPostBySlug('libyan-airlines-guide-berniq-afriqiyah-buraq-medsky');
+        expect(airlines?.category).toBe('travel');
+        expect(airlines.keywords).toContain('berniq airways');
+        expect(airlines.keywords).toContain('afriqiyah airways');
+        expect(airlines.keywords).toContain('شركات الطيران في ليبيا');
+        expect(airlines.faqs.length).toBeGreaterThanOrEqual(4);
+        const text = JSON.stringify(airlines);
+        expect(text).not.toMatch(/نقاط|نقطة|points/i);
+        const { faqJsonLd } = buildBlogPostJsonLd(airlines, [], 'ar');
+        expect(faqJsonLd?.mainEntity).toHaveLength(airlines.faqs.length);
     });
 
     it('includes the S7 high-intent guides: dental clinics & labs, solar power & inverters, and travel & Umrah agencies', () => {
