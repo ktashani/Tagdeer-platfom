@@ -47,9 +47,10 @@ export function useVoteSubmission({
      * @param {string} type - 'recommend' or 'complain'
      * @param {string} reasonText - Optional reason text
      * @param {boolean} isClaimed - Whether the business is claimed
+     * @param {string|null} receiptKey - Uploaded receipt photo key, for shops that ask for one
      * @returns {Promise<boolean|object>} result object if successful, false if blocked
      */
-    const submitVote = useCallback(async (businessId, type, reasonText = '', isClaimed = false) => {
+    const submitVote = useCallback(async (businessId, type, reasonText = '', isClaimed = false, receiptKey = null) => {
         // Phase 1e: Mutex — prevent double submission
         if (isSubmitting.current) return false;
         isSubmitting.current = true;
@@ -100,7 +101,7 @@ export function useVoteSubmission({
                 p_profile_id: user?.id || null,
                 p_fingerprint: fingerprint,
                 p_is_flagged: isFlagged,
-                p_receipt_url: null,
+                p_receipt_url: receiptKey || null,
             };
             console.log('[submit_vote] calling RPC with:', rpcParams);
             let { data: result, error: rpcError } = await supabase.rpc('submit_vote', rpcParams);
@@ -136,15 +137,22 @@ export function useVoteSubmission({
                         return { error: 'phone_verification_required' };
                     }
                     showToast(lang === 'ar'
-                        ? 'هذا النشاط محمي بدرع الثقة. يرجى تسجيل الدخول وتوثيق رقم هاتفك لتقديم شكوى.'
-                        : 'This business is protected by Trust Shield. Please sign in and verify your phone number to submit a complaint.'
+                        ? 'هذا المحل يطلب من كل مقيّم تسجيل الدخول برقم هاتف موثّق.'
+                        : 'This shop asks every reviewer to sign in with a verified phone.'
                     );
                     return false;
                 }
                 if (result.error === 'shield_requires_receipt') {
                     showToast(lang === 'ar'
-                        ? 'هذا النشاط محمي بدرع الفاتورة. يرجى إرفاق صورة الفاتورة لتقديم شكوى.'
-                        : 'This business is protected by Fatora Shield. Please attach a receipt to submit a complaint.'
+                        ? 'هذا المحل يطلب صورة الفاتورة مع كل تقدير. يرجى إرفاقها.'
+                        : 'This shop asks for a receipt photo with every review. Please attach one.'
+                    );
+                    return false;
+                }
+                if (result.error === 'invalid_receipt') {
+                    showToast(lang === 'ar'
+                        ? 'تعذّر قبول صورة الفاتورة. أرفقها مرة أخرى.'
+                        : 'The receipt photo could not be accepted. Please attach it again.'
                     );
                     return false;
                 }

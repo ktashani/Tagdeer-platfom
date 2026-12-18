@@ -9,8 +9,11 @@ import LogItem from './LogItem';
 import { useVoteSubmission } from '@/hooks/useVoteSubmission';
 import { formatGaderPercent } from '@/lib/gaderScore';
 import { CommentBonusHint } from './CommentBonusHint';
+import { ReceiptField } from '@/components/consumer/ReceiptField';
+import { receiptCheckLevel, receiptCheckCopy } from '@/lib/receiptChecks';
 import { formatBusinessLocation } from '@/lib/locationDisplay';
 import { ux } from '@/i18n/uxStrings';
+import { claimHref } from '@/lib/businessClaims';
 
 function BusinessCard({
     business,
@@ -25,7 +28,7 @@ function BusinessCard({
     activeRegionFilter = 'All',
     onSelectNeighborhood = null,
 }) {
-    const { voteReason, setVoteReason, user, supabase, anonInteractions, setAnonInteractions, setUser, showToast, setShowLimitModal, setBusinesses } = useTagdeer();
+    const { voteReason, setVoteReason, user, supabase, anonInteractions, setAnonInteractions, setUser, showToast, setShowLimitModal, setShowLoginModal, setBusinesses } = useTagdeer();
     const { submitVote } = useVoteSubmission({ user, supabase, lang, anonInteractions, setAnonInteractions, setUser, showToast, setShowLimitModal, setBusinesses });
     const { rawRecommends, rawComplains } = calculateBusinessScore(business.logs || []);
     const totalVotes = rawRecommends + rawComplains;
@@ -35,6 +38,20 @@ function BusinessCard({
     const [inlineSubmitting, setInlineSubmitting] = useState(false);
     const [inlineReason, setInlineReason] = useState('');
     const [inlineConsent, setInlineConsent] = useState(false);
+    const [inlineReceiptKey, setInlineReceiptKey] = useState(null);
+    // Receipt checks (D-24): the same rule for praise and complaints.
+    const checkLevel = receiptCheckLevel(business);
+    const missingReceipt = checkLevel === 2 && !inlineReceiptKey;
+    const openInlineVote = (type) => {
+        if (inlineVoteType !== type && checkLevel >= 1 && !user) {
+            showToast?.(lang === 'ar'
+                ? 'هذا المحل يطلب من كل مقيّم تسجيل الدخول برقم هاتف موثّق.'
+                : 'This shop asks every reviewer to sign in with a verified phone.');
+            setShowLoginModal?.(true);
+            return;
+        }
+        toggleInlineVote(business.id, type);
+    };
 
     // Contact icons data
     const contactLinks = [
@@ -213,7 +230,7 @@ function BusinessCard({
                     </button>
                     {/* The Shield rendering logic: Level 1 (Trust) and Level 2 (Fatora) */}
                     {business.shield_level > 0 && (
-                        <div className={`p-2 rounded-full border ${business.shield_level === 2 ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`} title={business.shield_level === 2 ? "Fatora Shield (Receipts Required)" : "Trust Shield (SMS Verified)"}>
+                        <div className={`p-2 rounded-full border ${business.shield_level === 2 ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200'}`} title={business.shield_level === 2 ? "Receipt checks: receipt photo needed" : "Receipt checks: verified phone needed"}>
                             <BadgeCheck className={`h-5 w-5 ${business.shield_level === 2 ? 'text-amber-500' : 'text-slate-500'}`} />
                         </div>
                     )}
@@ -290,7 +307,7 @@ function BusinessCard({
             <div className="flex gap-2.5 sm:gap-3 mb-3">
                 <button
                     type="button"
-                    onClick={() => toggleInlineVote(business.id, 'recommend')}
+                    onClick={() => openInlineVote('recommend')}
                     disabled={inlineSubmitting}
                     className={`flex-1 min-h-[46px] py-3 px-2 rounded-xl font-semibold text-sm sm:text-base flex justify-center items-center gap-1.5 sm:gap-2 transition-all border ${inlineSubmitting ? 'opacity-50 cursor-not-allowed' : ''} ${inlineVoteType === 'recommend'
                         ? 'bg-green-100 text-green-800 border-green-300 shadow-inner'
@@ -301,7 +318,7 @@ function BusinessCard({
                 </button>
                 <button
                     type="button"
-                    onClick={() => toggleInlineVote(business.id, 'complain')}
+                    onClick={() => openInlineVote('complain')}
                     disabled={inlineSubmitting}
                     className={`flex-1 min-h-[46px] py-3 px-2 rounded-xl font-semibold text-sm sm:text-base flex justify-center items-center gap-1.5 sm:gap-2 transition-all border ${inlineSubmitting ? 'opacity-50 cursor-not-allowed' : ''} ${inlineVoteType === 'complain'
                         ? 'bg-red-100 text-red-800 border-red-300 shadow-inner'
@@ -330,6 +347,14 @@ function BusinessCard({
                         dir={isRTL ? 'rtl' : 'ltr'}
                     />
                     <CommentBonusHint text={inlineReason} user={user} lang={lang} />
+                    {checkLevel > 0 && (
+                        <p className="text-xs text-slate-500 mt-2">{receiptCheckCopy(checkLevel, lang)}</p>
+                    )}
+                    {checkLevel === 2 && (
+                        <div className="mt-2">
+                            <ReceiptField value={inlineReceiptKey} onChange={setInlineReceiptKey} lang={lang} />
+                        </div>
+                    )}
 
                     {/* Anti-Defamation & Legal Consent */}
                     {(!user?.id || !user?.tos_accepted_at) ? (
@@ -366,15 +391,16 @@ function BusinessCard({
                             onClick={async () => {
                                 setInlineSubmitting(true);
                                 setVoteReason(inlineReason);
-                                await submitVote(business.id, inlineVoteType, inlineReason, business.isClaimed);
+                                await submitVote(business.id, inlineVoteType, inlineReason, business.isClaimed, checkLevel === 2 ? inlineReceiptKey : null);
                                 setInlineReason('');
+                                setInlineReceiptKey(null);
                                 setInlineConsent(false);
                                 toggleInlineVote(business.id, inlineVoteType);
                                 setInlineSubmitting(false);
                             }}
-                            disabled={inlineSubmitting || ((!user?.id || !user?.tos_accepted_at) && !inlineConsent)}
+                            disabled={inlineSubmitting || missingReceipt || ((!user?.id || !user?.tos_accepted_at) && !inlineConsent)}
                             className={`flex-1 min-h-[44px] py-2.5 rounded-lg font-bold text-sm text-white transition-colors ${inlineVoteType === 'recommend' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'
-                                } ${(inlineSubmitting || ((!user?.id || !user?.tos_accepted_at) && !inlineConsent)) ? 'opacity-50 cursor-not-allowed' : ''}`}
+                                } ${(inlineSubmitting || missingReceipt || ((!user?.id || !user?.tos_accepted_at) && !inlineConsent)) ? 'opacity-50 cursor-not-allowed' : ''}`}
                         >
                             {inlineSubmitting
                                 ? (lang === 'ar' ? 'جارٍ الإرسال...' : 'Submitting...')
@@ -382,7 +408,7 @@ function BusinessCard({
                         </button>
                         <button
                             type="button"
-                            onClick={() => { setInlineReason(''); setInlineConsent(false); toggleInlineVote(business.id, inlineVoteType); }}
+                            onClick={() => { setInlineReason(''); setInlineConsent(false); setInlineReceiptKey(null); toggleInlineVote(business.id, inlineVoteType); }}
                             className="min-h-[44px] px-4 py-2.5 rounded-lg font-bold text-sm text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 transition-colors"
                         >
                             {lang === 'ar' ? 'إلغاء' : 'Cancel'}
@@ -438,7 +464,7 @@ function BusinessCard({
                                 )}
                             </p>
                         </div>
-                        <a href="/merchant/login" className="w-full sm:w-auto text-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg whitespace-nowrap transition-colors">
+                        <a href={claimHref(business)} rel="nofollow" className="w-full sm:w-auto text-center px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg whitespace-nowrap transition-colors">
                             {lang === 'ar' ? 'وثّق نشاطك الآن' : 'Claim Now'}
                         </a>
                     </div>

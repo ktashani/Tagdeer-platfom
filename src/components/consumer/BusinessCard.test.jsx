@@ -24,6 +24,10 @@ vi.mock('@/hooks/usePlatformConfig', () => ({
     usePlatformConfig: () => ({ commentBonus: { gader: 5, weight: 1.25, min_chars: 30 } }),
 }));
 
+vi.mock('@/app/actions/storage', () => ({
+    getPresignedUploadUrl: vi.fn(),
+}));
+
 vi.mock('@/hooks/useVoteSubmission', () => ({
     useVoteSubmission: () => ({
         submitVote: vi.fn(),
@@ -283,5 +287,44 @@ describe('BusinessCard — claim banner without the private score', () => {
         unmount();
         renderCard({ ...sampleBusiness, display_score: 90, isClaimed: true, recommends: 1, logs: votedLogs });
         expect(screen.queryByText(/may score higher than 70%/)).toBeNull();
+    });
+});
+
+describe('BusinessCard — receipt checks apply to praise and complaints alike (PL-2)', () => {
+    const base = {
+        voteReason: '', setVoteReason: vi.fn(), user: null, supabase: null, anonInteractions: 0,
+        setAnonInteractions: vi.fn(), setUser: vi.fn(), showToast: vi.fn(), setShowLimitModal: vi.fn(), setBusinesses: vi.fn(),
+    };
+    const renderCard = (business, toggleInlineVote, inlineVoteType = null) =>
+        render(
+            <BusinessCard
+                business={business}
+                t={mockT}
+                lang="en"
+                isRTL={false}
+                shareToFacebook={vi.fn()}
+                expandedLogs={{}}
+                toggleLogs={vi.fn()}
+                inlineVoteType={inlineVoteType}
+                toggleInlineVote={toggleInlineVote}
+                activeRegionFilter="All"
+            />
+        );
+
+    it('asks a signed-out visitor to sign in before praising a shop with checks on', () => {
+        const setShowLoginModal = vi.fn();
+        mockUseTagdeer.mockReturnValue({ ...base, setShowLoginModal });
+        const toggleInlineVote = vi.fn();
+        renderCard({ ...sampleBusiness, shield_level: 1 }, toggleInlineVote);
+        fireEvent.click(screen.getByRole('button', { name: 'أنصح به' }));
+        expect(setShowLoginModal).toHaveBeenCalledWith(true);
+        expect(toggleInlineVote).not.toHaveBeenCalled();
+    });
+
+    it('keeps Submit off until a receipt photo is attached at level 2', () => {
+        mockUseTagdeer.mockReturnValue({ ...base, user: { id: 'u1', tos_accepted_at: '2026-01-01' }, setShowLoginModal: vi.fn() });
+        renderCard({ ...sampleBusiness, shield_level: 2 }, vi.fn(), 'recommend');
+        expect(screen.getByText(/receipt photo/)).toBeTruthy();
+        expect(screen.getByRole('button', { name: 'Submit' })).toBeDisabled();
     });
 });

@@ -4,11 +4,13 @@ import { useState, useEffect, useRef } from 'react'
 import { Grid, MapPin, DollarSign, Lock, Plus, Edit2, Check, X, ChevronRight, Save, Trash2, Users, AlertTriangle, ShieldAlert, Tag, CreditCard } from 'lucide-react'
 import { useTagdeer } from '@/context/TagdeerContext'
 
+// Core plans: subscriptions store their internal name, so it stays fixed.
+const CORE_PLAN_IDS = ['free', 'pro', 'enterprise']
+
 export default function SettingsPage() {
     const {
         categories: configCategories,
         regions: configRegions,
-        shieldPricing: configShieldPricing,
         tierPricing: configTierPricing,
         adminRoles: configAdminRoles,
         refreshConfig,
@@ -25,7 +27,6 @@ export default function SettingsPage() {
     // Local mutable state for editing
     const [categories, setCategories] = useState([])
     const [regions, setRegions] = useState([])
-    const [shieldPricing, setShieldPricing] = useState({ trust: 20, fatora: 50 })
     const [tierPricing, setTierPricing] = useState([])
     const [adminUsers, setAdminUsers] = useState([])
     const [paymentGateways, setPaymentGateways] = useState([])
@@ -70,9 +71,8 @@ export default function SettingsPage() {
         // The context now provides the raw objects from the DB.
         if (configCategories?.length > 0) setCategories(configCategories)
         if (configRegions?.length > 0) setRegions(configRegions)
-        if (configShieldPricing) setShieldPricing(configShieldPricing)
         if (configTierPricing?.length > 0) setTierPricing(configTierPricing)
-    }, [configCategories, configRegions, configShieldPricing, configTierPricing])
+    }, [configCategories, configRegions, configTierPricing])
 
     // Load Admins from profiles
     const ADMIN_ROLES_FALLBACK = ['super_admin', 'admin', 'assistant_admin', 'support_agent'];
@@ -157,10 +157,6 @@ export default function SettingsPage() {
     }
 
     // --- Pricing Handlers ---
-    const handleSaveShieldPricing = () => {
-        saveConfig('shield_pricing', shieldPricing)
-    }
-
     const handleTierChange = (id, field, value) => {
         const updated = tierPricing.map(t => {
             if (t.id === id) {
@@ -195,12 +191,14 @@ export default function SettingsPage() {
             description: 'Short description for pricing page',
             description_ar: 'الوصف المختصر لصفحة الباقات',
             price: 0,
+            price_yearly: 0,
             duration: 'monthly',
             allocations: {
                 max_locations: 1,
-                max_shields: 0,
                 max_campaigns: 0,
+                max_ribbons: 0,
                 max_storefronts: 0,
+                max_team: 0,
                 gader_points: 5
             },
             features: ['New Feature'],
@@ -484,34 +482,9 @@ export default function SettingsPage() {
                             </div>
                             <div className="p-6 overflow-y-auto flex-1 space-y-8">
 
-                                {/* Shields */}
-                                <div className="bg-slate-900/50 border border-slate-700 rounded-xl p-6">
-                                    <h3 className="text-lg font-bold text-white mb-4 flex items-center justify-between">
-                                        Shield Upgrades (LYD)
-                                        <button onClick={handleSaveShieldPricing} disabled={isSaving} className="text-emerald-400 hover:text-emerald-300 text-sm flex items-center gap-1">
-                                            <Save className="w-4 h-4" /> Save Shields
-                                        </button>
-                                    </h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
-                                            <label className="text-sm text-slate-400 block mb-2">Trust Shield (Level 1)</label>
-                                            <input
-                                                type="number"
-                                                value={shieldPricing.trust}
-                                                onChange={e => setShieldPricing({ ...shieldPricing, trust: parseInt(e.target.value) || 0 })}
-                                                className="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white text-xl font-bold"
-                                            />
-                                        </div>
-                                        <div className="bg-slate-800 border border-slate-700 rounded-lg p-4">
-                                            <label className="text-sm text-slate-400 block mb-2">Fatora Shield (Level 2)</label>
-                                            <input
-                                                type="number"
-                                                value={shieldPricing.fatora}
-                                                onChange={e => setShieldPricing({ ...shieldPricing, fatora: parseInt(e.target.value) || 0 })}
-                                                className="w-full bg-slate-900 border border-slate-600 rounded p-2 text-white text-xl font-bold"
-                                            />
-                                        </div>
-                                    </div>
+                                {/* Receipt checks are free for every shop (D-24): no shield prices. */}
+                                <div className="bg-slate-900/50 border border-slate-700 rounded-xl p-4 text-sm text-slate-300">
+                                    Receipt checks (verified phone, receipt photo) are free for every shop and apply to praise and complaints alike, so they have no price here.
                                 </div>
 
                                 {/* Tiers */}
@@ -537,8 +510,17 @@ export default function SettingsPage() {
                                                                 type="text"
                                                                 value={tier.name}
                                                                 onChange={e => handleTierChange(tier.id, 'name', e.target.value)}
-                                                                className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white font-bold text-lg focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                                                                placeholder="Tier Name (EN)"
+                                                                readOnly={CORE_PLAN_IDS.includes(tier.id)}
+                                                                title={CORE_PLAN_IDS.includes(tier.id) ? 'Internal name of a core plan. Subscriptions store it, so it cannot change.' : 'Internal name'}
+                                                                className={`bg-slate-900 border border-slate-700 rounded px-2 py-1 font-bold text-lg focus:outline-none focus:ring-1 focus:ring-emerald-500 ${CORE_PLAN_IDS.includes(tier.id) ? 'text-slate-400 cursor-not-allowed' : 'text-white'}`}
+                                                                placeholder="Internal name"
+                                                            />
+                                                            <input
+                                                                type="text"
+                                                                value={tier.label || ''}
+                                                                onChange={e => handleTierChange(tier.id, 'label', e.target.value)}
+                                                                className="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white text-sm focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                                                                placeholder="Shown to shops as (EN)"
                                                             />
                                                         </div>
                                                         <div className="flex items-center gap-2">
@@ -608,16 +590,16 @@ export default function SettingsPage() {
                                                                 />
                                                             </div>
                                                             <div className="space-y-1">
-                                                                <label className="text-[9px] text-slate-500 uppercase font-bold tracking-wider block">Included Shields</label>
+                                                                <label className="text-[9px] text-slate-500 uppercase font-bold tracking-wider block" title="-1 for Unlimited">Team Members</label>
                                                                 <input
                                                                     type="number"
-                                                                    value={tier.allocations?.max_shields ?? 0}
-                                                                    onChange={e => handleTierChange(tier.id, 'allocations.max_shields', parseInt(e.target.value) || 0)}
+                                                                    value={tier.allocations?.max_team ?? 0}
+                                                                    onChange={e => handleTierChange(tier.id, 'allocations.max_team', parseInt(e.target.value) || 0)}
                                                                     className="w-full bg-slate-900 border border-slate-600 rounded p-1.5 text-slate-300 text-xs focus:outline-none focus:border-emerald-500"
                                                                 />
                                                             </div>
                                                             <div className="space-y-1">
-                                                                <label className="text-[9px] text-slate-500 uppercase font-bold tracking-wider block" title="-1 for Unlimited">Campaigns/Branch</label>
+                                                                <label className="text-[9px] text-slate-500 uppercase font-bold tracking-wider block" title="-1 for Unlimited">Campaigns</label>
                                                                 <input
                                                                     type="number"
                                                                     value={tier.allocations?.max_campaigns ?? 0}
@@ -644,7 +626,7 @@ export default function SettingsPage() {
                                                                 />
                                                             </div>
                                                             <div className="space-y-1">
-                                                                <label className="text-[9px] text-slate-500 uppercase font-bold tracking-wider block">Ribbons / Biz</label>
+                                                                <label className="text-[9px] text-slate-500 uppercase font-bold tracking-wider block">Ribbons</label>
                                                                 <input
                                                                     type="number"
                                                                     value={tier.allocations?.max_ribbons ?? 0}
@@ -660,42 +642,35 @@ export default function SettingsPage() {
                                                                 type="number"
                                                                 value={tier.price}
                                                                 onChange={e => handleTierChange(tier.id, 'price', parseInt(e.target.value) || 0)}
-                                                                className={`w-24 bg-slate-900 border border-slate-600 rounded p-2 text-xl font-bold text-right focus:outline-none focus:ring-1 focus:ring-emerald-500 ${tier.isFreebie ? 'text-slate-500 line-through' : 'text-white'}`}
-                                                                disabled={tier.isFreebie}
+                                                                className="w-24 bg-slate-900 border border-slate-600 rounded p-2 text-xl font-bold text-right text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
                                                             />
                                                             <span className="text-slate-400 font-bold">LYD / mo</span>
                                                         </div>
-                                                        {tier.isFreebie && (
-                                                            <div className="text-[10px] text-emerald-400 font-bold bg-emerald-400/10 px-2 py-0.5 rounded animate-pulse">
-                                                                🎁 FREEBIE MODE ACTIVE
-                                                            </div>
-                                                        )}
                                                         <div className="flex items-center gap-2">
-                                                            <button
-                                                                onClick={() => {
-                                                                    if (!tier.isFreebie) {
-                                                                        handleTierChange(tier.id, 'originalPrice', tier.price);
-                                                                        handleTierChange(tier.id, 'isFreebie', true);
-                                                                    } else {
-                                                                        handleTierChange(tier.id, 'isFreebie', false);
-                                                                    }
-                                                                }}
-                                                                className={`text-xs px-3 py-1.5 rounded font-bold transition-all ${tier.isFreebie ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/50' : 'bg-slate-700 text-slate-400 hover:text-slate-200'}`}
-                                                            >
-                                                                {tier.isFreebie ? '🎁 Freebie ON' : 'Set Freebie'}
-                                                            </button>
+                                                            <input
+                                                                type="number"
+                                                                value={tier.price_yearly ?? 0}
+                                                                onChange={e => handleTierChange(tier.id, 'price_yearly', parseInt(e.target.value) || 0)}
+                                                                className="w-24 bg-slate-900 border border-slate-600 rounded p-1.5 text-base font-bold text-right text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                                                                title="0 = 10 months of the monthly price"
+                                                            />
+                                                            <span className="text-slate-400 text-sm font-bold">LYD / yr</span>
+                                                        </div>
+                                                        <div className="flex items-center gap-2">
                                                             <button
                                                                 onClick={() => handleTierChange(tier.id, 'isActive', !tier.isActive)}
                                                                 className={`text-xs px-3 py-1.5 rounded font-bold transition-all ${tier.isActive ? 'bg-red-500/10 text-red-400 hover:bg-red-500/20' : 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'}`}
                                                             >
                                                                 {tier.isActive ? 'Disable' : 'Enable'}
                                                             </button>
+                                                            {!CORE_PLAN_IDS.includes(tier.id) && (
                                                             <button
                                                                 onClick={() => handleDeleteTier(tier.id)}
                                                                 className="text-xs px-3 py-1.5 rounded font-bold bg-red-500/10 text-red-400 hover:bg-red-500/30 transition-all flex items-center gap-1"
                                                             >
                                                                 <Trash2 className="w-3 h-3" /> Delete
                                                             </button>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>

@@ -5,6 +5,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { Loader2, Ban, AlertTriangle, Mail } from 'lucide-react'
 import LockedFeatureOverlay from './LockedFeatureOverlay'
+import PlanOfferClaimer from './PlanOfferClaimer'
 
 export default function MerchantGuard({ children }) {
     const { user, loading, supabase } = useTagdeer()
@@ -256,5 +257,5 @@ export default function MerchantGuard({ children }) {
         )
     }
 
-    return <>{children}</>
+    return <><PlanOfferClaimer />{children}</>
 }

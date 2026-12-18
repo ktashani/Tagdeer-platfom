@@ -16,17 +16,22 @@ function createMockSupabase() {
             getUser: vi.fn(() => Promise.resolve({ data: { user: { id: 'merchant-1' } } })),
         },
         from: vi.fn((table) => {
-            if (table === 'subscription_tiers') {
+            if (table === 'platform_config') {
                 return {
                     select: () => ({
-                        order: () =>
-                            Promise.resolve({
-                                data: [
-                                    { id: 't1', name: 'Free', price: 0, is_active: true },
-                                    { id: 't2', name: 'Growth', name_ar: 'نمو', price: 99, description: 'Growth plan', is_active: true },
-                                ],
-                                error: null,
-                            }),
+                        eq: () => ({
+                            maybeSingle: () =>
+                                Promise.resolve({
+                                    data: {
+                                        value: [
+                                            { id: 'free', name: 'Free', price: 0, isActive: true },
+                                            { id: 'pro', name: 'Pro', name_ar: 'برو', price: 99, price_yearly: 990, description: 'Pro plan', isActive: true },
+                                            { id: 'enterprise', name: 'Enterprise', label: 'Business', price: 299, isActive: true },
+                                        ],
+                                    },
+                                    error: null,
+                                }),
+                        }),
                     }),
                 };
             }
@@ -64,10 +69,11 @@ describe('UpgradeRequestForm (Request-Only Mode)', () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByText('Growth')).toBeInTheDocument();
+            expect(screen.getByText('Pro')).toBeInTheDocument();
+            expect(screen.getByText('Business')).toBeInTheDocument();
         });
 
-        fireEvent.click(screen.getByText('Growth'));
+        fireEvent.click(screen.getByText('Pro'));
         expect(screen.getByText(/No Upfront Payment Required/i)).toBeInTheDocument();
 
         fireEvent.change(screen.getByLabelText(/Preferred WhatsApp/i), {
@@ -82,8 +88,9 @@ describe('UpgradeRequestForm (Request-Only Mode)', () => {
         expect(insertSpy.mock.calls[0][0][0]).toMatchObject({
             owner_id: 'merchant-1',
             business_id: 'biz-123',
-            requested_tier: 'Growth',
+            requested_tier: 'Pro',
             amount: 99,
+            duration: '1 Month',
             currency: 'LYD',
             payment_method: 'contact_request',
             payment_gateway: 'contact_sales',
@@ -95,5 +102,18 @@ describe('UpgradeRequestForm (Request-Only Mode)', () => {
 
         expect(await screen.findByText(/Subscription Request Received/i)).toBeInTheDocument();
         expect(onSuccess).toHaveBeenCalled();
+    });
+
+    it('asks for a yearly plan at 10 months of the price', async () => {
+        const mockSupabase = createMockSupabase();
+        render(
+            <UpgradeRequestForm currentTier="Free" businessId="biz-123" lang="en" defaultOpen={true} supabaseClient={mockSupabase} />
+        );
+        await waitFor(() => expect(screen.getByText('Pro')).toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: /Yearly/i }));
+        fireEvent.click(screen.getByText('Pro'));
+        fireEvent.click(screen.getByRole('button', { name: /Submit Subscription Request/i }));
+        await waitFor(() => expect(insertSpy).toHaveBeenCalledTimes(1));
+        expect(insertSpy.mock.calls[0][0][0]).toMatchObject({ requested_tier: 'Pro', amount: 990, duration: 'Year 1' });
     });
 });

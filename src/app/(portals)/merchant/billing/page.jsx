@@ -14,6 +14,8 @@ import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
 import UpgradeRequestForm from '@/components/merchant/UpgradeRequestForm';
 import { resolveReceiptHref } from '@/lib/paymentGateways';
+import { planLabel } from '@/lib/plans';
+import { offerBillingNote } from '@/lib/planOffers';
 
 const STATUS_CONFIG = {
     pending:   { label: 'Request Received', labelAr: 'تم استلام الطلب', color: 'bg-amber-500/10 text-amber-600 border-amber-500/20', icon: Clock },
@@ -31,12 +33,13 @@ const GATEWAY_LABELS = {
 };
 
 export default function MerchantBilling() {
-    const { user, supabase, showToast, lang = 'en' } = useTagdeer();
+    const { user, supabase, showToast, lang = 'en', tierPricing = [] } = useTagdeer();
     const { activeBusiness } = useActiveBusiness();
     const isAr = lang === 'ar';
 
     const [isLoading, setIsLoading] = useState(true);
     const [subscription, setSubscription] = useState(null);
+    const [offerRedemption, setOfferRedemption] = useState(null);
     const [transactions, setTransactions] = useState([]);
     const [quotaUsage, setQuotaUsage] = useState({ locationsUsed: 0, shieldsAssigned: 0, storefrontsAssigned: 0 });
     const [showUpgradePanel, setShowUpgradePanel] = useState(false);
@@ -49,7 +52,7 @@ export default function MerchantBilling() {
 
         setIsLoading(true);
         try {
-            const [subRes, txnRes, quotaRes] = await Promise.all([
+            const [subRes, txnRes, quotaRes, offerRes] = await Promise.all([
                 supabase
                     .from('subscriptions')
                     .select('*')
@@ -67,9 +70,18 @@ export default function MerchantBilling() {
                     supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'shield').eq('status', 'active'),
                     supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'storefront').eq('status', 'active'),
                 ]),
+                supabase
+                    .from('offer_redemptions')
+                    .select('status, tier, ends_at, ended_at')
+                    .eq('profile_id', user.id)
+                    .in('status', ['started', 'ended'])
+                    .order('started_at', { ascending: false })
+                    .limit(1)
+                    .maybeSingle(),
             ]);
 
             if (subRes.data) setSubscription(subRes.data);
+            setOfferRedemption(offerRes?.data || null);
             if (txnRes.data) setTransactions(txnRes.data);
 
             const [bizCount, shieldCount, storefrontCount] = quotaRes;
@@ -97,8 +109,8 @@ export default function MerchantBilling() {
                         if (t.status === 'completed') {
                             showToast?.(
                                 isAr
-                                    ? `تمت الموافقة على طلب الترقية إلى ${t.requested_tier}! 🎉`
-                                    : `Your upgrade to ${t.requested_tier} was approved! 🎉`
+                                    ? `تمت الموافقة على طلب ${planLabel(t.requested_tier, 'ar')}! 🎉`
+                                    : `Your request for ${planLabel(t.requested_tier, 'en')} was approved! 🎉`
                             );
                         } else if (t.status === 'rejected') {
                             showToast?.(
@@ -124,8 +136,8 @@ export default function MerchantBilling() {
     }, [fetchBillingData]);
 
     const quotas = subscription?.quotas || {};
+    const offerNote = offerRedemption ? offerBillingNote(offerRedemption, offerRedemption.tier, isAr ? 'ar' : 'en') : null;
     const maxLocations = quotas.max_locations ?? 1;
-    const maxShields = quotas.max_shields ?? 0;
     const maxStorefronts = quotas.max_storefronts ?? 0;
 
     if (isLoading) {
@@ -188,13 +200,16 @@ export default function MerchantBilling() {
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div>
                                     <h3 className="text-2xl font-bold text-slate-800">
-                                        {subscription.tier}
+                                        {planLabel(subscription.tier, lang, tierPricing)}
                                     </h3>
                                     <p className="text-sm text-slate-500 mt-1">
-                                        {subscription.status === 'Active' && subscription.expires_at
-                                            ? `${isAr ? 'ينتهي في' : 'Expires'} ${new Date(subscription.expires_at).toLocaleDateString()}`
+                                        {['Active', 'Expiring Soon', 'Grace Period'].includes(subscription.status) && subscription.expires_at
+                                            ? `${isAr ? 'ينتهي في' : 'Ends on'} ${new Date(subscription.expires_at).toLocaleDateString()}`
                                             : subscription.status}
                                     </p>
+                                    {offerNote && (
+                                        <p className="text-sm text-indigo-700 mt-2 max-w-md" data-testid="offer-billing-note">{offerNote}</p>
+                                    )}
                                 </div>
                                 <Badge
                                     className={`text-sm px-3 py-1 ${
@@ -209,18 +224,12 @@ export default function MerchantBilling() {
                                 </Badge>
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <QuotaBar
                                     icon={Store}
                                     label={isAr ? 'المواقع' : 'Locations'}
                                     used={quotaUsage.locationsUsed}
                                     max={maxLocations}
-                                />
-                                <QuotaBar
-                                    icon={ShieldCheck}
-                                    label={isAr ? 'الدروع' : 'Shields'}
-                                    used={quotaUsage.shieldsAssigned}
-                                    max={maxShields}
                                 />
                                 <QuotaBar
                                     icon={Store}
@@ -240,9 +249,12 @@ export default function MerchantBilling() {
                             </p>
                             <p className="text-sm text-slate-400 mt-1">
                                 {isAr
-                                    ? 'قم بترقية باقتك للحصول على الدروع وواجهات العرض الموثقة'
-                                    : 'Upgrade your plan to unlock Trust Shields and verified storefronts.'}
+                                    ? 'رقِّ باقتك لتحصل على فروع وحملات أكثر وواجهة عرض وأشرطة إعلانية.'
+                                    : 'Upgrade for more branches and campaigns, a storefront and advert ribbons.'}
                             </p>
+                            {offerNote && (
+                                <p className="text-sm text-indigo-700 mt-3 max-w-md mx-auto" data-testid="offer-billing-note">{offerNote}</p>
+                            )}
                         </div>
                     )}
                 </CardContent>
@@ -296,7 +308,7 @@ export default function MerchantBilling() {
                                                             {txn.upgrade_from_tier} →{' '}
                                                         </span>
                                                     )}
-                                                    {txn.requested_tier}
+                                                    {planLabel(txn.requested_tier, lang, tierPricing)}
                                                 </p>
                                                 <p className="text-xs text-slate-400 mt-0.5">
                                                     {new Date(txn.created_at).toLocaleDateString()} • {txn.duration} •{' '}
@@ -374,8 +386,8 @@ export default function MerchantBilling() {
                             </div>
                             <p className="text-xs text-slate-500 leading-relaxed">
                                 {isAr
-                                    ? 'فور التأكيد يتم تفعيل دروع الثقة وواجهة العرض وحصص المواقع لحسابك مباشرة.'
-                                    : 'Once confirmed, your Trust Shields, Storefront Builder, and branch quotas are activated immediately.'}
+                                    ? 'فور التأكيد تُفعَّل باقتك وحدودها، مثل الفروع والحملات والأشرطة، مباشرة.'
+                                    : 'Once confirmed, your plan and its limits (branches, campaigns, ribbons) start right away.'}
                             </p>
                         </div>
                     </div>

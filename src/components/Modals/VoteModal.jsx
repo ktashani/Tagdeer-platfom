@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { X, ThumbsUp, ThumbsDown } from 'lucide-react';
 import Link from 'next/link';
 import { CommentBonusHint } from '../consumer/CommentBonusHint';
+import { ReceiptField } from '../consumer/ReceiptField';
+import { receiptCheckCopy } from '@/lib/receiptChecks';
 
-export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit, t, type, isAnonymous, lang, user }) {
+export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit, t, type, isAnonymous, lang, user, checkLevel = 0, receiptKey = null, setReceiptKey }) {
   const [tosAccepted, setTosAccepted] = useState(false);
 
   if (!isOpen) return null;
@@ -15,8 +17,11 @@ export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit
     onClose();
   };
 
+  const missingReceipt = checkLevel === 2 && !receiptKey;
+
   const handleSubmit = () => {
     if (isAnonymous && !tosAccepted) return;
+    if (missingReceipt) return;
     onSubmit();
     setTosAccepted(false);
   };
@@ -46,6 +51,13 @@ export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit
           placeholder={t('vote_reason')}
         ></textarea>
         <div className="-mt-3 mb-4"><CommentBonusHint text={voteReason} user={user} lang={lang} /></div>
+
+        {checkLevel > 0 && (
+          <p className="text-xs text-slate-500 mb-3">{receiptCheckCopy(checkLevel, lang)}</p>
+        )}
+        {checkLevel === 2 && (
+          <ReceiptField value={receiptKey} onChange={setReceiptKey} lang={lang} />
+        )}
 
         {/* ═══ ANTI-DEFAMATION & LEGAL CONSENT ═══ */}
         {isAnonymous ? (
@@ -80,9 +92,9 @@ export function VoteModal({ isOpen, onClose, voteReason, setVoteReason, onSubmit
           </button>
           <button 
             onClick={handleSubmit}
-            disabled={isAnonymous && !tosAccepted}
+            disabled={(isAnonymous && !tosAccepted) || missingReceipt}
             className={`flex-1 text-white py-4 rounded-xl font-bold transition-all ${
-              (isAnonymous && !tosAccepted)
+              ((isAnonymous && !tosAccepted) || missingReceipt)
                 ? 'bg-slate-300 cursor-not-allowed' 
                 : type === 'recommend' 
                   ? 'bg-green-600 hover:bg-green-700' 

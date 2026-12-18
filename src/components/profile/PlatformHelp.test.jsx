@@ -48,7 +48,7 @@ describe('PlatformHelp Component', () => {
 
         // Merchant specific elements should NOT be visible initially
         expect(screen.queryByText('Subscription Tiers & Capabilities')).toBeNull();
-        expect(screen.queryByText('Trust Shield & The Resolution Inbox')).toBeNull();
+        expect(screen.queryByText('Receipt checks & talking to customers')).toBeNull();
     });
 
     it('mounts successfully and displays the default tab (Merchant Guide) in English', () => {
@@ -60,7 +60,7 @@ describe('PlatformHelp Component', () => {
         // Merchant specific elements should be visible
         expect(screen.getByText('Gader Index')).toBeDefined();
         expect(screen.getByText('Subscription Tiers & Capabilities')).toBeDefined();
-        expect(screen.getByText('Trust Shield & The Resolution Inbox')).toBeDefined();
+        expect(screen.getByText('Receipt checks & talking to customers')).toBeDefined();
 
         // Consumer specific elements should NOT be visible
         expect(screen.queryByText('Your Gader and coupons')).toBeNull();
@@ -127,11 +127,11 @@ describe('PlatformHelp Component', () => {
         expect(screen.getByText('الميزة / القدرة')).toBeDefined();
         expect(screen.getByText('الباقة المجانية')).toBeDefined();
         expect(screen.getByText('باقة برو')).toBeDefined();
-        expect(screen.getByText('باقة المؤسسة')).toBeDefined();
+        expect(screen.getByText('باقة أعمال')).toBeDefined();
 
-        // Trust Shield info
-        expect(screen.getByText('درع الحماية وصندوق الحلول (Trust Shield)')).toBeDefined();
-        expect(screen.getByText(/عند قيام زبون موثق بتقديم شكوى سلبية/)).toBeDefined();
+        // Receipt checks info
+        expect(screen.getByText('فحص الفواتير والرد على الزبائن')).toBeDefined();
+        expect(screen.getByText(/القاعدة نفسها تنطبق على المدح والشكوى/)).toBeDefined();
     });
 
     it('hides the tab switcher and shows only the Consumer Guide when role="consumer"', () => {
@@ -150,7 +150,7 @@ describe('PlatformHelp Component', () => {
 
         // Merchant specific elements should NOT be visible
         expect(screen.queryByText('Subscription Tiers & Capabilities')).toBeNull();
-        expect(screen.queryByText('Trust Shield & The Resolution Inbox')).toBeNull();
+        expect(screen.queryByText('Receipt checks & talking to customers')).toBeNull();
     });
 
     it('hides the tab switcher and shows only the Merchant Guide when role="merchant"', () => {
@@ -166,7 +166,7 @@ describe('PlatformHelp Component', () => {
         // Merchant specific elements should be visible
         expect(screen.getByText('Gader Index')).toBeDefined();
         expect(screen.getByText('Subscription Tiers & Capabilities')).toBeDefined();
-        expect(screen.getByText('Trust Shield & The Resolution Inbox')).toBeDefined();
+        expect(screen.getByText('Receipt checks & talking to customers')).toBeDefined();
 
         // Consumer specific elements should NOT be visible
         expect(screen.queryByText('Your Gader and coupons')).toBeNull();

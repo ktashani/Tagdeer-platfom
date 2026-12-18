@@ -9,18 +9,25 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
-import { ShieldAlert, ShieldCheck, Mail, Phone, Lock, UserPlus, Users, Store, Crown, Building, Trash2, CheckCircle2, ArrowUpRight, Loader2, Sparkles, Tag, Clock } from "lucide-react";
+import { ShieldCheck, Mail, Phone, Lock, UserPlus, Users, Store, Crown, Building, Trash2, CheckCircle2, ArrowUpRight, Loader2, Sparkles, Tag, Clock } from "lucide-react";
 import { useTagdeer } from '@/context/TagdeerContext';
 import { useActiveBusiness } from '@/context/providers/ActiveBusinessProvider';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Globe, Bell } from 'lucide-react';
 import PushToggle from '@/components/pwa/PushToggle';
+import { planLabel, planRequest, yearlyPrice } from '@/lib/plans';
+import { receiptCheckLevel } from "@/lib/receiptChecks";
+
+
+const RECEIPT_CHECK_OPTIONS = [
+    { level: 0, title: 'Open', text: 'Anyone can review, with the usual limits for visitors who are not signed in.' },
+    { level: 1, title: 'Verified phone', text: 'Every reviewer signs in with a verified phone number.' },
+    { level: 2, title: 'Verified phone and receipt photo', text: 'Every reviewer also attaches a photo of their receipt.' },
+];
 
 export default function MerchantSettings() {
     const { user, businesses, supabase, showToast, setUser, tierPricing = [], lang = 'en' } = useTagdeer();
     const router = useRouter();
-    const searchParams = useSearchParams();
-    const trialCampaignId = searchParams.get('trial_campaign');
 
     const { activeBusiness: myBusiness, claimStatuses } = useActiveBusiness();
 
@@ -44,7 +51,7 @@ export default function MerchantSettings() {
     const [accountTier, setAccountTier] = useState('Free'); // 'Free', 'Pro', 'Enterprise'
     const [subscription, setSubscription] = useState(null);
     const [pendingUpgrade, setPendingUpgrade] = useState(null);
-    const [quotaUsage, setQuotaUsage] = useState({ locationsUsed: 0, shieldsAssigned: 0, storefrontsAssigned: 0 });
+    const [quotaUsage, setQuotaUsage] = useState({ locationsUsed: 0, storefrontsAssigned: 0 });
     const [personalInfo, setPersonalInfo] = useState({
         name: '',
         email: '',
@@ -77,16 +84,14 @@ export default function MerchantSettings() {
                     .maybeSingle();
 
                 // Calculate Quota Usage and Addons
-                const [bizCountRes, shieldCountRes, storefrontCountRes, addonsRes] = await Promise.all([
+                const [bizCountRes, storefrontCountRes, addonsRes] = await Promise.all([
                     supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('claimed_by', user.id),
-                    supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'shield').eq('status', 'active'),
                     supabase.from('feature_allocations').select('id', { count: 'exact', head: true }).eq('profile_id', user.id).eq('feature_type', 'storefront').eq('status', 'active'),
                     supabase.from('merchant_addons').select('addon_type, quantity').eq('profile_id', user.id).eq('status', 'active').or('expires_at.is.null,expires_at.gt.now()')
                 ]);
 
                 setQuotaUsage({
                     locationsUsed: bizCountRes.count || 0,
-                    shieldsAssigned: shieldCountRes.count || 0,
                     storefrontsAssigned: storefrontCountRes.count || 0
                 });
 
@@ -177,70 +182,6 @@ export default function MerchantSettings() {
         }
     };
 
-    // --- Trial Campaign Logic ---
-    const [campaignData, setCampaignData] = useState(null);
-    const [isClaiming, setIsClaiming] = useState(false);
-
-    useEffect(() => {
-        if (trialCampaignId && supabase && myBusiness && accountTier === 'Free') {
-            const fetchCampaign = async () => {
-                const { data, error } = await supabase
-                    .from('trial_campaigns')
-                    .select('*')
-                    .eq('id', trialCampaignId)
-                    .single();
-
-                if (!error && data && data.is_active && data.current_redemptions < data.max_redemptions) {
-                    setCampaignData(data);
-                }
-            };
-            fetchCampaign();
-        }
-    }, [trialCampaignId, supabase, myBusiness, accountTier]);
-
-    const handleClaimTrial = async () => {
-        if (!campaignData || !myBusiness || !user) return;
-        setIsClaiming(true);
-        try {
-            const res = await fetch('/api/merchant/trial/claim', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    businessId: myBusiness.id,
-                    campaignId: campaignData.id,
-                    userId: user.id
-                })
-            });
-            const data = await res.json();
-
-            // The API returns { success, error, message }
-            if (!res.ok || (data && !data.success)) {
-                const errorMessage = data?.error || 'Failed to claim trial';
-
-                if (errorMessage.includes('already claimed') || errorMessage.includes('already redeemed')) {
-                    showToast("You have already claimed this trial campaign.", "error");
-                } else if (errorMessage.includes('not active') || errorMessage.includes('limit') || errorMessage.includes('expired')) {
-                    showToast("This campaign has expired or reached its limit.", "error");
-                } else if (errorMessage.includes('paid subscriptions')) {
-                    showToast("You already have an active paid subscription.", "error");
-                } else {
-                    showToast(errorMessage, "error");
-                }
-            } else {
-                showToast("Trial claimed successfully! Welcome to Premium!");
-                // Remove the URL parameter cleanly
-                router.replace('/merchant/settings');
-                // Force a page reload to resync context and subscriptions
-                setTimeout(() => window.location.reload(), 1500);
-            }
-        } catch (err) {
-            console.error(err);
-            showToast("Failed to claim trial.", "error");
-        } finally {
-            setIsClaiming(false);
-        }
-    };
-    // ----------------------------
 
     // Fetch business contact details when business is found
     useEffect(() => {
@@ -283,54 +224,8 @@ export default function MerchantSettings() {
     };
 
     const handleTierUpgrade = async (tier) => {
-        if (tier.isFreebie) {
-            // Bypass payment — create subscription directly
-            try {
-                const { error } = await supabase.from('subscriptions').upsert({
-                    profile_id: user.id,
-                    tier: tier.name,
-                    status: 'Active',
-                    quotas: tier.allocations || {},
-                    is_trial: false,
-                    started_at: new Date().toISOString(),
-                    expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
-                }, { onConflict: 'profile_id' });
-
-                if (error) {
-                    console.error('Tier upgrade upsert error:', error);
-                    showToast(
-                        lang === 'ar'
-                            ? 'فشل تفعيل الباقة. تواصل مع الدعم.'
-                            : `Failed to activate tier: ${error.message}`,
-                        'error'
-                    );
-                    return;
-                }
-
-                // Update local state directly instead of reload to avoid MerchantGuard race
-                setAccountTier(tier.name);
-                setSubscription(prev => ({
-                    ...prev,
-                    tier: tier.name,
-                    status: 'Active',
-                    quotas: tier.allocations || {},
-                }));
-                showToast(
-                    lang === 'ar'
-                        ? 'تم تفعيل الباقة! استمتع بخدماتك المجانية. 🎁'
-                        : 'Tier activated! Enjoy your free access. 🎁'
-                );
-            } catch (err) {
-                console.error('Tier upgrade exception:', err);
-                showToast(
-                    lang === 'ar'
-                        ? 'حدث خطأ غير متوقع. حاول مرة أخرى.'
-                        : 'An unexpected error occurred. Please try again.',
-                    'error'
-                );
-            }
-            return;
-        }
+        // Free plans are given through offer links, never self-activated here.
+        if (!tier || Number(tier.price || 0) <= 0) return;
 
         // Paid tier upgrade — create pending transaction for admin review
         if (!myBusiness) {
@@ -342,12 +237,10 @@ export default function MerchantSettings() {
             const { error } = await supabase.from('transactions').insert([{
                 owner_id: user.id,
                 business_id: myBusiness.id,
-                amount: tier.price || 0,
+                ...planRequest(tier, 'monthly'),
                 status: 'pending',
                 payment_method: 'contact_request',
-                requested_tier: tier.name,
                 upgrade_from_tier: accountTier || 'Free',
-                duration: '1 Month',
                 currency: 'LYD',
                 payment_gateway: 'contact_sales'
             }]);
@@ -356,8 +249,8 @@ export default function MerchantSettings() {
             setPendingUpgrade({ id: null, tier: tier.name, date: new Date().toLocaleDateString() });
             showToast(
                 lang === 'ar'
-                    ? `تم استلام طلب الاشتراك في باقة ${tier.name_ar || tier.name}! لا يُطلب دفع حالياً — سيتواصل معك فريق تقدير قريباً لإتمام التفعيل.`
-                    : `Subscription request for ${tier.name} received! No upfront payment required — our team will contact you shortly to complete activation.`,
+                    ? `تم استلام طلب الاشتراك في باقة ${planLabel(tier, 'ar')}. لا يُطلب دفع حالياً، وسيتواصل معك فريق تقدير لإتمام التفعيل.`
+                    : `Request for the ${planLabel(tier, 'en')} plan received. No payment is needed now; the Tagdeer team will contact you to finish activation.`,
                 'success'
             );
         } catch (err) {
@@ -399,7 +292,9 @@ export default function MerchantSettings() {
     };
 
     // Business Level (Contextual)
-    const [businessShield, setBusinessShield] = useState(0); // 0 = None, 1 = Trust, 2 = Fatora
+    // Receipt checks (D-24): free for every shop, same rule for praise and complaints.
+    const [receiptLevel, setReceiptLevel] = useState(0); // 0 = open, 1 = verified phone, 2 = + receipt photo
+    const [savingReceiptLevel, setSavingReceiptLevel] = useState(false);
     const [businessStorefront, setBusinessStorefront] = useState(false);
 
     // Ribbon state
@@ -420,16 +315,13 @@ export default function MerchantSettings() {
     useEffect(() => {
         if (myBusiness && user) {
             const fetchBusinessState = async () => {
-                const { data: shieldData } = await supabase
-                    .from('feature_allocations')
-                    .select('id')
-                    .eq('business_id', myBusiness.id)
-                    .eq('profile_id', user.id)
-                    .eq('feature_type', 'shield')
-                    .eq('status', 'active')
+                const { data: checkData } = await supabase
+                    .from('businesses')
+                    .select('shield_level, is_shielded')
+                    .eq('id', myBusiness.id)
                     .maybeSingle();
 
-                setBusinessShield(shieldData ? 1 : 0);
+                setReceiptLevel(receiptCheckLevel({ shield_level: checkData?.shield_level, isShielded: checkData?.is_shielded }));
 
                 const { data: storefrontData } = await supabase
                     .from('feature_allocations')
@@ -458,52 +350,19 @@ export default function MerchantSettings() {
         }
     }, [myBusiness, user]);
 
-    const handleShieldToggle = async (level) => {
-        if (!myBusiness || !supabase || !user) return;
+    const handleReceiptLevel = async (level) => {
+        if (!myBusiness || !supabase || level === receiptLevel) return;
+        setSavingReceiptLevel(true);
         try {
-            const activating = level > 0;
-
-            if (activating) {
-                // Check quota
-                const maxShields = subscription?.quotas?.max_shields || 0;
-                if (maxShields !== -1 && quotaUsage.shieldsAssigned >= maxShields) {
-                    if (showToast) showToast(`You have reached your allocation limit of ${maxShields} Shields. Requesting Addon purchase...`, 'error');
-                    await requestAddonPurchase('Shield');
-                    return;
-                }
-
-                const { error } = await supabase
-                    .from('feature_allocations')
-                    .insert({
-                        profile_id: user.id,
-                        business_id: myBusiness.id,
-                        feature_type: 'shield',
-                        status: 'active'
-                    });
-                if (error) {
-                    if (error.code === '23505') {
-                        // Already exists, just make sure it's active
-                        await supabase.from('feature_allocations').update({ status: 'active' }).eq('business_id', myBusiness.id).eq('profile_id', user.id).eq('feature_type', 'shield');
-                    } else throw error;
-                }
-                setQuotaUsage(prev => ({ ...prev, shieldsAssigned: prev.shieldsAssigned + 1 }));
-            } else {
-                // Revoke
-                const { error } = await supabase
-                    .from('feature_allocations')
-                    .update({ status: 'revoked' })
-                    .eq('profile_id', user.id)
-                    .eq('business_id', myBusiness.id)
-                    .eq('feature_type', 'shield');
-                if (error) throw error;
-                setQuotaUsage(prev => ({ ...prev, shieldsAssigned: Math.max(0, prev.shieldsAssigned - 1) }));
-            }
-
-            setBusinessShield(level ? 1 : 0);
-            if (showToast) showToast(activating ? 'Trust Shield Allocated to this branch!' : 'Trust Shield Revoked.');
+            const { error } = await supabase.rpc('set_receipt_check', { p_business_id: myBusiness.id, p_level: level });
+            if (error) throw error;
+            setReceiptLevel(level);
+            if (showToast) showToast(level === 0 ? 'Receipt checks turned off.' : 'Receipt checks updated. They apply to praise and complaints alike.');
         } catch (err) {
             console.error(err);
-            if (showToast) showToast('Failed to update shield settings.', 'error');
+            if (showToast) showToast('Could not update receipt checks.', 'error');
+        } finally {
+            setSavingReceiptLevel(false);
         }
     };
 
@@ -704,9 +563,9 @@ export default function MerchantSettings() {
                     <div>
                         <h1 className="text-3xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent flex items-center gap-3">
                             Platform Settings
-                            {accountTier === 'Free' && <Badge variant="secondary" className="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">Free Tier</Badge>}
-                            {accountTier === 'Pro' && <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300 border-none shadow-sm"><CheckCircle2 className="w-3 h-3 mr-1" /> Pro Tier</Badge>}
-                            {accountTier === 'Enterprise' && <Badge className="bg-gradient-to-r from-purple-600 to-indigo-600 border-none text-white shadow-md shadow-purple-500/20"><Crown className="w-3 h-3 mr-1" /> Enterprise Tier</Badge>}
+                            {accountTier === 'Free' && <Badge variant="secondary" className="bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">{planLabel('Free', lang, tierPricing)}</Badge>}
+                            {accountTier === 'Pro' && <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300 border-none shadow-sm"><CheckCircle2 className="w-3 h-3 mr-1" /> {planLabel('Pro', lang, tierPricing)}</Badge>}
+                            {accountTier === 'Enterprise' && <Badge className="bg-gradient-to-r from-purple-600 to-indigo-600 border-none text-white shadow-md shadow-purple-500/20"><Crown className="w-3 h-3 mr-1" /> {planLabel('Enterprise', lang, tierPricing)}</Badge>}
                         </h1>
                         <p className="text-slate-500 mt-1">Manage your personal account, business features, and team access.</p>
                     </div>
@@ -747,34 +606,6 @@ export default function MerchantSettings() {
                         ========================================== */}
                         <TabsContent value="account" className="space-y-6 m-0 animate-in fade-in duration-300 outline-none">
 
-                            {/* Trial Campaign Banner */}
-                            {campaignData && accountTier === 'Free' && (
-                                <div className="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-2xl p-1 shadow-xl animate-in zoom-in-95 duration-500">
-                                    <div className="bg-white dark:bg-slate-900 rounded-xl p-6 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none"></div>
-                                        <div className="relative z-10 flex-1">
-                                            <div className="flex items-center gap-2 text-indigo-500 font-bold mb-2">
-                                                <Sparkles className="w-5 h-5" /> Special Invitation
-                                            </div>
-                                            <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">
-                                                Claim your {campaignData.trial_months}-Month {campaignData.tier} Trial
-                                            </h2>
-                                            <p className="text-slate-500 dark:text-slate-400">
-                                                You've been invited via <strong>{campaignData.name}</strong> to experience the Tagdeer Platform risk-free. Hurry, only {campaignData.max_redemptions - campaignData.current_redemptions} spots left!
-                                            </p>
-                                        </div>
-                                        <Button
-                                            onClick={handleClaimTrial}
-                                            disabled={isClaiming}
-                                            size="lg"
-                                            className="w-full md:w-auto shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white font-bold h-14 px-8 rounded-xl shadow-lg shadow-indigo-500/30"
-                                        >
-                                            {isClaiming ? <Loader2 className="w-5 h-5 animate-spin mr-2" /> : null}
-                                            Claim {campaignData.tier} Trial Now
-                                        </Button>
-                                    </div>
-                                </div>
-                            )}
 
                             {/* Tier Subscription Card */}
                             <Card className={`overflow-hidden transition-colors ${accountTier === 'Enterprise' ? 'border-purple-500/50 bg-purple-50/30 dark:bg-purple-950/20' : ''}`}>
@@ -809,8 +640,8 @@ export default function MerchantSettings() {
                                                     </p>
                                                     <p className="text-sm text-amber-600 dark:text-amber-400">
                                                         {lang === 'ar'
-                                                            ? `تم طلب الترقية إلى ${pendingUpgrade.tier} بتاريخ ${pendingUpgrade.date}. بانتظار تأكيد الدفع.`
-                                                            : `Requested ${pendingUpgrade.tier} on ${pendingUpgrade.date}. Awaiting payment confirmation.`
+                                                            ? `تم طلب الترقية إلى ${planLabel(pendingUpgrade.tier, 'ar', tierPricing)} بتاريخ ${pendingUpgrade.date}. بانتظار تأكيد الدفع.`
+                                                            : `Requested ${planLabel(pendingUpgrade.tier, 'en', tierPricing)} on ${pendingUpgrade.date}. Awaiting payment confirmation.`
                                                         }
                                                     </p>
                                                 </div>
@@ -850,17 +681,16 @@ export default function MerchantSettings() {
                                                         <div>
                                                             <h3 className="font-bold flex items-center gap-2">
                                                                 {isEnterprise && <Crown className="w-4 h-4 text-purple-500" />}
-                                                                {lang === 'ar' && tier.name_ar ? tier.name_ar : tier.name}
+                                                                {planLabel(tier, lang)}
                                                             </h3>
-                                                            {tier.isFreebie ? (
-                                                                <div className="flex items-baseline gap-2">
-                                                                    <span className="text-lg line-through text-slate-400">{tier.originalPrice || tier.price} LYD</span>
-                                                                    <span className="text-2xl font-black text-emerald-600">Free</span>
-                                                                    <Badge className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-0 text-xs">🎁 LIMITED OFFER</Badge>
-                                                                </div>
-                                                            ) : (
-                                                                <p className={`text-sm font-semibold ${isEnterprise ? 'text-purple-600' : isPro ? 'text-emerald-700' : 'text-slate-500'}`}>
-                                                                    {tier.price} {lang === 'ar' ? 'د.ل / شهرياً' : 'LYD / month'}
+                                                            <p className={`text-sm font-semibold ${isEnterprise ? 'text-purple-600' : isPro ? 'text-emerald-700' : 'text-slate-500'}`}>
+                                                                {Number(tier.price || 0) > 0
+                                                                    ? `${tier.price} ${lang === 'ar' ? 'د.ل / شهرياً' : 'LYD / month'}`
+                                                                    : (lang === 'ar' ? 'مجاناً' : 'Free')}
+                                                            </p>
+                                                            {yearlyPrice(tier) > 0 && (
+                                                                <p className="text-xs text-slate-500">
+                                                                    {lang === 'ar' ? `أو ${yearlyPrice(tier)} د.ل سنوياً` : `or ${yearlyPrice(tier)} LYD a year`}
                                                                 </p>
                                                             )}
                                                         </div>
@@ -873,7 +703,7 @@ export default function MerchantSettings() {
                                                             </li>
                                                         ))}
                                                     </ul>
-                                                    {!isActiveTier && (
+                                                    {!isActiveTier && Number(tier.price || 0) > 0 && (
                                                         <Button
                                                             onClick={() => handleTierUpgrade(tier)}
                                                             disabled={pendingUpgrade?.tier === tier.name}
@@ -889,7 +719,7 @@ export default function MerchantSettings() {
                                                         >
                                                             {pendingUpgrade?.tier === tier.name
                                                                 ? (lang === 'ar' ? '⏳ بانتظار التأكيد' : '⏳ Awaiting Confirmation')
-                                                                : `${lang === 'ar' ? 'ترقية إلى' : 'Upgrade to'} ${lang === 'ar' && tier.name_ar ? tier.name_ar : tier.name}`
+                                                                : `${lang === 'ar' ? 'ترقية إلى' : 'Upgrade to'} ${planLabel(tier, lang)}`
                                                             }
                                                         </Button>
                                                     )}
@@ -923,18 +753,21 @@ export default function MerchantSettings() {
                                             <p className="text-xs text-slate-500">Upgrade your tier to manage more business branches.</p>
                                         </div>
 
-                                        {/* Shields Quota */}
+                                        {/* Ribbons Quota */}
                                         <div className="space-y-3 p-5 rounded-xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
                                             <div className="flex justify-between items-center">
                                                 <div className="flex items-center gap-2 font-semibold">
-                                                    <ShieldCheck className="w-5 h-5 text-emerald-500" /> Trust Shields
+                                                    <Tag className="w-5 h-5 text-amber-500" /> {lang === 'ar' ? 'الأشرطة' : 'Ribbons'}
                                                 </div>
                                                 <span className="text-sm font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded">
-                                                    {subscription?.quotas?.max_shields === -1 ? 'Unlimited' : `${quotaUsage.shieldsAssigned} / ${subscription?.quotas?.max_shields || 0}`}
+                                                    {subscription?.quotas?.max_ribbons === -1 ? (lang === 'ar' ? 'غير محدود' : 'Unlimited') : (subscription?.quotas?.max_ribbons || 0)}
                                                 </span>
                                             </div>
-                                            <Progress value={subscription?.quotas?.max_shields === -1 ? 100 : subscription?.quotas?.max_shields ? (quotaUsage.shieldsAssigned / subscription.quotas.max_shields) * 100 : 0} className="h-2 bg-slate-100" indicatorClassName={subscription?.quotas?.max_shields === -1 ? 'bg-emerald-500' : quotaUsage.shieldsAssigned >= (subscription?.quotas?.max_shields || 0) ? 'bg-amber-500' : 'bg-emerald-500'} />
-                                            <p className="text-xs text-slate-500">Allocate shields to your branches globally.</p>
+                                            <p className="text-xs text-slate-500">
+                                                {lang === 'ar'
+                                                    ? 'عدد الأشرطة الإعلانية التي يمكنك عرضها على فروعك. أضف المزيد كإضافة.'
+                                                    : 'Advert ribbons you can show on your branches. Add more as an add-on.'}
+                                            </p>
                                         </div>
 
                                         {/* Storefronts Quota */}
@@ -1065,58 +898,30 @@ export default function MerchantSettings() {
                             <Card>
                                 <CardHeader>
                                     <div className="flex items-center gap-2">
-                                        <ShieldAlert className="w-5 h-5 text-indigo-600" />
-                                        <CardTitle>Shield Subscriptions (Per-Business)</CardTitle>
+                                        <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                                        <CardTitle>Receipt checks</CardTitle>
+                                        <Badge variant="outline" className="text-xs">Free</Badge>
                                     </div>
-                                    <CardDescription>Filter out fake reviews and enable the Dispute Manager for this specific location.</CardDescription>
+                                    <CardDescription>Choose who can review this branch. The same rule applies to praise and complaints, so the score stays fair.</CardDescription>
                                 </CardHeader>
-                                <CardContent className="space-y-4">
-                                    {/* Shield 1 */}
-                                    <div className={`p-5 rounded-xl border-2 transition-all ${businessShield >= 1 ? 'border-amber-400 bg-amber-50/30 dark:bg-amber-900/10' : 'border-slate-200 dark:border-slate-800'}`}>
-                                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                                            <div className="flex gap-4 items-center">
-                                                <div className={`p-3 rounded-full ${businessShield >= 1 ? 'bg-amber-100 text-amber-600' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}`}>
-                                                    <ShieldCheck className="w-6 h-6" />
-                                                </div>
-                                                <div>
-                                                    <h3 className="font-bold flex items-center gap-2">
-                                                        Tagdeer Trust Shield
-                                                        <Badge variant="outline" className="text-xs">Level 1</Badge>
-                                                    </h3>
-                                                    <p className="text-sm text-slate-500 mt-1 max-w-md">Forces all incoming interactions to originate from SMS-verified accounts.</p>
-                                                </div>
+                                <CardContent className="space-y-3">
+                                    {RECEIPT_CHECK_OPTIONS.map((opt) => (
+                                        <button
+                                            key={opt.level}
+                                            type="button"
+                                            onClick={() => handleReceiptLevel(opt.level)}
+                                            disabled={savingReceiptLevel}
+                                            aria-pressed={receiptLevel === opt.level}
+                                            className={`w-full text-left p-4 rounded-xl border-2 transition-all disabled:opacity-60 ${receiptLevel === opt.level ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-900/10' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'}`}
+                                        >
+                                            <div className="flex items-center justify-between gap-3">
+                                                <h3 className="font-bold">{opt.title}</h3>
+                                                {receiptLevel === opt.level && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
                                             </div>
-                                            <Switch
-                                                checked={businessShield >= 1}
-                                                onCheckedChange={(c) => handleShieldToggle(c ? (businessShield === 2 ? 2 : 1) : 0)}
-                                                className="data-[state=checked]:bg-amber-500 shrink-0"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    {/* Shield 2 */}
-                                    <div className={`p-5 rounded-xl border-2 transition-all ${businessShield === 2 ? 'border-emerald-500 bg-emerald-50/30 dark:bg-emerald-900/10' : 'border-slate-200 dark:border-slate-800'}`}>
-                                        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                                            <div className="flex gap-4 items-center">
-                                                <div className={`p-3 rounded-full ${businessShield === 2 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-400 dark:bg-slate-800'}`}>
-                                                    <ShieldAlert className="w-6 h-6" />
-                                                </div>
-                                                <div>
-                                                    <h3 className="font-bold flex items-center gap-2">
-                                                        Tagdeer Fatora Shield
-                                                        <Badge variant="outline" className="bg-emerald-100 text-emerald-700 border-0">Level 2</Badge>
-                                                    </h3>
-                                                    <p className="text-sm text-slate-500 mt-1 max-w-md">Requires physical receipt uploads for complaints. Unlocks the <strong className="text-slate-700 dark:text-slate-300">Dispute Manager</strong>.</p>
-                                                </div>
-                                            </div>
-                                            <Switch
-                                                checked={businessShield === 2}
-                                                onCheckedChange={(c) => handleShieldToggle(c ? 2 : 1)}
-                                                disabled={businessShield === 0}
-                                                className="data-[state=checked]:bg-emerald-600 shrink-0"
-                                            />
-                                        </div>
-                                    </div>
+                                            <p className="text-sm text-slate-500 mt-1">{opt.text}</p>
+                                        </button>
+                                    ))}
+                                    <p className="text-xs text-slate-500">Receipt photos are seen only by the Tagdeer team, never by you or the public.</p>
                                 </CardContent>
                             </Card>
 

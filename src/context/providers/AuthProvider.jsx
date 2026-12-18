@@ -413,7 +413,7 @@ export function AuthProvider({ children }) {
         }
     };
 
-    const loginWithEmail = async (email, redirectFrom, trialCampaign, options = {}) => {
+    const loginWithEmail = async (email, redirectFrom, offerToken, options = {}) => {
         const { tosAccepted = false } = options;
         if (!supabase) {
             showToast(lang === 'ar' ? 'فشل الاتصال بقاعدة البيانات' : 'Database connection failed');
@@ -436,7 +436,7 @@ export function AuthProvider({ children }) {
             let callbackUrl = rootOrigin + '/auth/callback';
             const params = new URLSearchParams();
             if (redirectFrom) params.set('from', redirectFrom);
-            if (trialCampaign) params.set('trial_campaign', trialCampaign);
+            if (offerToken) params.set('offer', offerToken);
             if (params.toString()) callbackUrl += '?' + params.toString();
 
             const { error } = await supabase.auth.signInWithOtp({

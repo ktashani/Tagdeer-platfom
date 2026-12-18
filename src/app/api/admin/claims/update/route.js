@@ -3,35 +3,47 @@ import { NextResponse } from 'next/server';
 import { verifyAdmin } from '@/lib/adminAuth';
 import { validateCsrfHeader } from '@/lib/csrf';
 
+const DECISIONS = new Set(['approved', 'rejected', 'missing_docs']);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Error codes raised by admin_decide_claim that the admin can act on.
+const KNOWN_ERRORS = ['NOTE_REQUIRED', 'BAD_STATE', 'ALREADY_CLAIMED', 'CLAIM_NOT_FOUND', 'BAD_DECISION', 'NOT_ADMIN'];
+
 /**
  * POST /api/admin/claims/update
- * Updates a business claim status using the service role key (bypasses RLS).
- * Required because the admin portal uses cookie-based auth, preventing
- * client-side Supabase RPCs from passing the `auth.uid()` check inside Postgres.
+ * Body: { claimId, status: 'approved' | 'rejected' | 'missing_docs', note? }
+ *
+ * The admin portal uses cookie auth, so auth.uid() is empty inside Postgres.
+ * We verify the admin here and pass their id to admin_decide_claim, which
+ * only the service role may call. The function does the whole decision in one
+ * transaction: claim status, owner, publishing, merchant role, closing other
+ * claims, notifications, and who decided and why.
  */
 export async function POST(req) {
     try {
-        // Verify admin cookie UUID against the database
         const admin = await verifyAdmin();
         if (!admin) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        // CSRF protection
         if (!validateCsrfHeader(req)) {
             return NextResponse.json({ error: 'Invalid request origin' }, { status: 403 });
         }
 
-        const body = await req.json();
-        const { claimId, status } = body;
+        const body = await req.json().catch(() => ({}));
+        const claimId = body?.claimId;
+        const status = body?.status;
+        const note = typeof body?.note === 'string' ? body.note.trim().slice(0, 1000) : '';
 
-        if (!claimId || !status) {
-            return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+        if (!claimId || !UUID_RE.test(claimId) || !DECISIONS.has(status)) {
+            return NextResponse.json({ error: 'Missing or invalid fields' }, { status: 400 });
+        }
+        if (status !== 'approved' && !note) {
+            return NextResponse.json({ error: 'Write a short note for the business owner.' }, { status: 400 });
         }
 
         const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
         const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
         if (!supabaseUrl || !serviceRoleKey) {
             return NextResponse.json({ error: 'Server configuration error' }, { status: 500 });
         }
@@ -40,54 +52,25 @@ export async function POST(req) {
             auth: { autoRefreshToken: false, persistSession: false }
         });
 
-        console.log(`[Admin] Updating claim ${claimId} to status: ${status}`);
-
-        // Try the RPC first (which handles business publishing & role elevation for 'approved')
-        const { error: rpcError } = await supabaseAdmin.rpc('admin_resolve_claim', {
+        const { data, error } = await supabaseAdmin.rpc('admin_decide_claim', {
             p_claim_id: claimId,
-            p_status: status
+            p_decision: status,
+            p_note: note || null,
+            p_admin_id: admin.id
         });
 
-        if (rpcError) {
-            // If the RPC throws because `auth.uid()` is null (since we are using service role without user session),
-            // or if the RPC doesn't exist, fallback to manual direct updates
-
-            console.warn("[Admin] RPC failed/skipped, falling back to manual update:", rpcError);
-
-            // 1. Update the claim itself
-            const { data: claim, error: claimError } = await supabaseAdmin
-                .from('business_claims')
-                .update({ status: status })
-                .eq('id', claimId)
-                .select('business_id, user_id')
-                .single();
-
-            if (claimError) throw claimError;
-
-            // 2. If approved, process side-effects manually
-            if (status === 'approved' && claim) {
-                // Publish business
-                await supabaseAdmin
-                    .from('businesses')
-                    .update({
-                        claimed_by: claim.user_id,
-                        status: 'published',
-                        updated_at: new Date().toISOString()
-                    })
-                    .eq('id', claim.business_id);
-
-                // Re-attempt to elevate role using the init-role RPC or direct update
-                // The init_merchant_role handles the type casting issues with user_role
-                await supabaseAdmin.rpc('init_merchant_role', {
-                    p_user_id: claim.user_id
-                });
+        if (error) {
+            const known = KNOWN_ERRORS.find((code) => error.message?.startsWith(code));
+            if (known) {
+                return NextResponse.json({ error: error.message.replace(/^[A-Z_]+:\s*/, ''), code: known }, { status: 409 });
             }
+            console.error('[Admin] admin_decide_claim failed:', error);
+            return NextResponse.json({ error: 'Could not save the decision' }, { status: 500 });
         }
 
-        return NextResponse.json({ success: true });
-
+        return NextResponse.json({ success: true, result: data });
     } catch (err) {
         console.error('Admin update claim exception:', err);
-        return NextResponse.json({ error: err.message || 'Internal server error' }, { status: 500 });
+        return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }
