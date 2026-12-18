@@ -29,7 +29,7 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
     });
 
     it('contains 12 complete bilingual editorial tourism, food-culture, international dining & women lifestyle articles with real openly-licensed photos', () => {
-        expect(LIBYA_BLOG_POSTS.length).toBe(21);
+        expect(LIBYA_BLOG_POSTS.length).toBe(24);
         const slugs = new Set();
         for (const post of LIBYA_BLOG_POSTS) {
             expect(post.slug).toBeTruthy();
@@ -172,6 +172,29 @@ describe('Tagdeer Libya Editorial Blog & Visitor Advisory', () => {
         expect(rentalBlog?.category).toBe('transport');
         expect(rentalBlog?.sections.some((s) => s.tryAtPlaces?.some((p) => p.slug === 'sixt-tripoli-mitiga-libya'))).toBe(true);
         expect(rentalBlog?.faqs.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('includes the S7 high-intent guides: dental clinics & labs, solar power & inverters, and travel & Umrah agencies', () => {
+        const dental = getBlogPostBySlug('dental-clinics-medical-labs-libya-guide');
+        const solar = getBlogPostBySlug('solar-power-inverters-libya-guide');
+        const travel = getBlogPostBySlug('travel-agencies-umrah-visas-libya-guide');
+
+        expect(dental?.category).toBe('health');
+        expect(solar?.category).toBe('home-energy');
+        expect(travel?.category).toBe('travel');
+
+        expect(dental.keywords).toContain('افضل عيادة اسنان في طرابلس');
+        expect(solar.keywords).toContain('تركيب الطاقة الشمسية في ليبيا');
+        expect(travel.keywords).toContain('مكاتب العمرة في طرابلس');
+
+        for (const post of [dental, solar, travel]) {
+            expect(post.faqs.length).toBeGreaterThanOrEqual(3);
+            const text = JSON.stringify(post);
+            // Gader is never called points.
+            expect(text).not.toMatch(/نقاط|نقطة|points/i);
+            const { faqJsonLd } = buildBlogPostJsonLd(post, [], 'ar');
+            expect(faqJsonLd?.mainEntity).toHaveLength(post.faqs.length);
+        }
     });
 
     it('includes the S6 answer guides: internet packages, e-wallets, and bank account and Visa', () => {
