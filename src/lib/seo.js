@@ -74,21 +74,21 @@ export function buildStorefrontMetadata({ slug, storefront, business, lang = 'ar
         : name;
 
     const defaultArTitle = hasScore
-        ? `تقييم ${name} ${arLocation.seoInPhrase} — مؤشر القَدْر ${roundedScore}% وآراء العملاء | تقدير`
-        : `تقييم ${displayNameWithAlias} ${arLocation.seoInPhrase} — الآراء والمعلومات | تقدير`;
+        ? `تقييم ${name} ${arLocation.seoInPhrase} — مؤشر القَدْر ${roundedScore}%، الهاتف وتجارب الزبائن | تقدير`
+        : `${displayNameWithAlias} ${arLocation.seoInPhrase} — الهاتف، العنوان وتجارب الزبائن | تقدير`;
 
     const defaultEnTitle = hasScore
-        ? `${displayNameWithAlias} ${enLocation.seoInPhrase} — ${roundedScore}% Gader Index & Community Tagdeer | Tagdeer`
-        : `${displayNameWithAlias} ${enLocation.seoInPhrase} — Evaluations & Info | Tagdeer`;
+        ? `${displayNameWithAlias} ${enLocation.seoInPhrase} — ${roundedScore}% Gader Index, Phone & Tagdeer | Tagdeer`
+        : `${displayNameWithAlias} ${enLocation.seoInPhrase} — Phone, Location & Customer Tagdeer | Tagdeer`;
 
     const defaultArDesc =
         storefront?.description ||
-        `اطلع على تقييمات وتجارب عملاء ${displayNameWithAlias}${categoryInfo ? ` (${categoryInfo.ar})` : ''} ${arLocation.seoInPhrase}، مؤشر القَدْر الموثّق، وطرق التواصل، وشاركنا تقديرك الحقيقي على منصة تقدير ليبيا.`;
+        `رقم الهاتف، الموقع وطرق التواصل مع ${displayNameWithAlias}${categoryInfo ? ` (${categoryInfo.ar})` : ''} ${arLocation.seoInPhrase}. اقرأ تجارب الزبائن الحقيقية ومؤشر القَدْر وشارك تقديرك على تقدير ليبيا.`;
 
     const defaultEnDesc =
         seo.description_en ||
         storefront?.description ||
-        `Read verified community Tagdeer evaluations for ${displayNameWithAlias} ${enLocation.seoInPhrase}, check its live Gader Index, and share your real experience on Tagdeer Libya.`;
+        `Find contact info, location, and real customer Tagdeer for ${displayNameWithAlias} ${enLocation.seoInPhrase}. Check its live Gader Index and share your experience on Tagdeer Libya.`;
 
     const title = seo.title || (isEn ? defaultEnTitle : defaultArTitle);
     const description = seo.description || (isEn ? defaultEnDesc : defaultArDesc);
