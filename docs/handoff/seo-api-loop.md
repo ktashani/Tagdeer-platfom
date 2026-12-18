@@ -1,23 +1,25 @@
 # Headless Search Console + GA4 SEO Loop
 
-Run weekly SEO & analytics reports directly against official Google REST APIs — **no Chrome, no OAuth popups, no third-party plugins, and zero extra npm packages**.
+Run weekly SEO & analytics reports directly against official Google REST APIs — **no Chrome after one-time consent, no third-party plugins, and zero extra npm packages**.
 
-## One-Time Setup (~3 minutes)
+## One-Time Setup (OAuth2 Desktop Client — Recommended)
 
-1. Open **Google Cloud Console** (https://console.cloud.google.com) and select/create a project (e.g., `tagdeer-analytics`).
-2. Enable these APIs in **APIs & Services → Library**:
+1. In **Google Cloud Console** (`tagdeer-analytics`), enable:
    - **Google Search Console API**
    - **Google Analytics Data API**
-   - **Google Analytics Admin API** *(optional — only needed for `--sync-key-events`)*
-3. Go to **IAM & Admin → Service Accounts → Create Service Account**:
-   - Name: `tagdeer-seo-bot`
-   - Click **Keys → Add Key → Create new key → JSON** and save it outside the repo at:
-     `~/.config/tagdeer/gsc-ga4-sa.json` *(never commit this file to git)*.
-4. Copy the service account email (`tagdeer-seo-bot@....iam.gserviceaccount.com`) and grant it access in:
-   - **Google Search Console** (`sc-domain:tagdeer.app`) → **Settings → Users and permissions → Add user** (**Restricted** or **Full**).
-   - **Google Analytics 4** (Property `569752115`) → **Admin → Property Access Management → Add users** (**Viewer**, or **Editor** if using `--sync-key-events`).
+   - **Google Analytics Admin API** *(for `--sync-key-events`)*
+2. In **Google Auth Platform → Branding / Audience**:
+   - Configure External consent screen (`Tagdeer SEO Loop`) and add your own Google account email under **Test users**.
+3. In **Google Auth Platform → Clients**:
+   - Create a **Desktop app** OAuth client (`tagdeer-seo-cli`) and download the JSON to:
+     `~/.config/tagdeer/gsc-ga4-client.json` (`chmod 600`, outside git).
+4. Run the one-time consent flow once:
+   ```bash
+   node scripts/seo-loop-report.mjs --auth
+   ```
+   Open the printed URL, approve with your Search Console + GA4 owner account, and the refresh token is saved securely to `~/.config/tagdeer/gsc-ga4-oauth.json` (`chmod 600`).
 
-## Running the Loop
+## Running Headlessly (Zero Chrome Forever)
 
 ```bash
 # Print 28-day CTR leaks, Page-2 quick wins, and GA4 top pages
