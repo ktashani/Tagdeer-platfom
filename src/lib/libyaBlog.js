@@ -32,6 +32,8 @@ export const BLOG_CATEGORIES = [
     { id: 'shipping', ar: 'الشحن والتسوق من الخارج', en: 'Shipping & Shopping from Abroad' },
     { id: 'internet', ar: 'الإنترنت والاتصالات', en: 'Internet & Mobile' },
     { id: 'money', ar: 'المصارف والدفع الإلكتروني', en: 'Banks & Payments' },
+    { id: 'health', ar: 'الصحة والعيادات', en: 'Health & Clinics' },
+    { id: 'home-energy', ar: 'الطاقة الشمسية وخدمات المنزل', en: 'Solar & Home Services' },
 ];
 
 export const LIBYA_BLOG_POSTS = [
