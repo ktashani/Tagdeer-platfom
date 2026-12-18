@@ -70,9 +70,9 @@ INSERT INTO public.subscriptions (profile_id, business_id, tier, status, expires
   ('00000000-0000-0000-0000-0000000f4005', NULL, 'Pro', 'Active', now() - interval '5 days', true, 3);
 
 -- Active ribbon for u4 (Pro includes 1 ribbon -> should pause when Expired -> Free 0 ribbons)
-INSERT INTO public.business_ribbons (business_id, text_en, text_ar, color, is_active, source) VALUES
-  ('00000000-0000-0000-0000-0000000b4004', 'Hot Deal', 'عرض ساخن', 'emerald', true, 'merchant'),
-  ('00000000-0000-0000-0000-0000000b4006', 'Addon Ribbon', 'شريط إضافي', 'emerald', true, 'merchant');
+INSERT INTO public.business_ribbons (business_id, ribbon_type, label, is_active, source) VALUES
+  ('00000000-0000-0000-0000-0000000b4004', 'custom', 'Hot Deal', true, 'merchant'),
+  ('00000000-0000-0000-0000-0000000b4006', 'custom', 'Addon Ribbon', true, 'merchant');
 
 -- Expired ribbon add-on for u6 (Free plan -> 0 ribbons once add-on expires)
 INSERT INTO public.merchant_addons (profile_id, addon_type, quantity, status, expires_at) VALUES
