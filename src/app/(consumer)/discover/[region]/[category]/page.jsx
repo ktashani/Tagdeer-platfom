@@ -41,12 +41,12 @@ export async function generateMetadata({ params, searchParams }) {
     const selfCanonical = isEn ? `${baseUrl}?lang=en` : baseUrl;
 
     const title = isEn
-        ? `Best ${category.en} ${region.enIn} — Verified Gader Index & Tagdeer | Tagdeer`
-        : `أفضل ${category.ar} ${region.arIn} — تقييمات وتجارب حقيقية ومؤشر القَدْر | تقدير`;
+        ? `Best ${category.en} ${region.enIn} (2027) — Phone, Location & Gader Index | Tagdeer`
+        : `أفضل ${category.ar} ${region.arIn} (دليل 2027) — العناوين وتجارب الزبائن | تقدير`;
 
     const description = isEn
-        ? `${category.introEn} Compare top ${category.en.toLowerCase()} ${region.enIn} on Tagdeer Libya.`
-        : `${category.introAr} قارن واكتشف أعلى ${category.ar} قدراً ${region.arIn} على منصة تقدير ليبيا.`;
+        ? `${category.introEn} Compare top ${category.en.toLowerCase()} ${region.enIn} with phone numbers, locations, and real customer Tagdeer.`
+        : `${category.introAr} قارن أفضل ${category.ar} ${region.arIn} مع طرق التواصل والعناوين وتجارب الزبائن الحقيقية على تقدير ليبيا.`;
 
     const ogImage = `${siteUrl}/api/og?name=${encodeURIComponent(isEn ? `${category.en} ${region.enIn}` : `${category.ar} ${region.arIn}`)}&region=${encodeURIComponent(isEn ? region.en : region.ar)}&category=${encodeURIComponent(isEn ? 'Gader Index' : 'مؤشر القَدْر')}`;
 
