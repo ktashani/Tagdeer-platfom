@@ -81,6 +81,8 @@ export default function MerchantSettings() {
                     .select('*')
                     .eq('profile_id', user.id)
                     .in('status', ['Active', 'Expiring Soon', 'Grace Period', 'Pending'])
+                    .order('created_at', { ascending: false })
+                    .limit(1)
                     .maybeSingle();
 
                 // Calculate Quota Usage and Addons
