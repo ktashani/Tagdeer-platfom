@@ -61,7 +61,7 @@ export default function MerchantOnboarding() {
         if (!user || !supabase) return;
         const checkQuota = async () => {
             const [subsRes, bizCountRes, pendingCountRes] = await Promise.all([
-                supabase.from('subscriptions').select('quotas').eq('profile_id', user.id).eq('status', 'Active').maybeSingle(),
+                supabase.from('subscriptions').select('quotas').eq('profile_id', user.id).in('status', ['Active', 'Expiring Soon', 'Grace Period']).order('created_at', { ascending: false }).limit(1).maybeSingle(),
                 supabase.from('businesses').select('id', { count: 'exact', head: true }).eq('claimed_by', user.id),
                 supabase.from('business_claims').select('id', { count: 'exact', head: true })
                     .eq('user_id', user.id).in('status', ['pending', 'missing_docs'])

@@ -13,6 +13,7 @@ import {
     Wallet,
     Settings,
     QrCode,
+    Trophy,
     LogOut,
     Lock,
     ChevronRight,
@@ -75,6 +76,13 @@ export default function MerchantBottomNav() {
     ];
 
     const secondaryLinks = [
+        {
+            href: `${basePath}/draws`,
+            icon: Trophy,
+            label: 'Verified Draws',
+            description: 'Run giveaways and counter live displays',
+            requiresBusiness: true,
+        },
         {
             href: `${basePath}/verify`,
             icon: QrCode,

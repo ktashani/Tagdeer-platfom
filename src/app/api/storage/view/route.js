@@ -15,6 +15,7 @@ const PUBLIC_ASSET_FOLDERS = new Set([
     'storefront_logo',
     'storefront_banner',
     'storefront_products',
+    'draw_images',
     'avatars',
 ]);
 const ALLOWED_VIEW_FOLDERS = new Set([

@@ -129,9 +129,10 @@ describe('PlatformHelp Component', () => {
         expect(screen.getByText('باقة برو')).toBeDefined();
         expect(screen.getByText('باقة أعمال')).toBeDefined();
 
-        // Receipt checks info
+        // Receipt checks info (free for all 3 tiers per D-24)
         expect(screen.getByText('فحص الفواتير والرد على الزبائن')).toBeDefined();
         expect(screen.getByText(/القاعدة نفسها تنطبق على المدح والشكوى/)).toBeDefined();
+        expect(screen.getAllByText('مجاناً')).toHaveLength(3);
     });
 
     it('hides the tab switcher and shows only the Consumer Guide when role="consumer"', () => {

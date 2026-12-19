@@ -18,6 +18,7 @@ import WhatsAppShareButton from '@/components/consumer/WhatsAppShareButton';
 import ReportListingButton from '@/components/consumer/ReportListingButton';
 import StampCardOffer from '@/components/consumer/StampCardOffer';
 import PromotionOffers from '@/components/consumer/PromotionOffers';
+import BusinessDraws from '@/components/consumer/BusinessDraws';
 import FollowButton from '@/components/consumer/FollowButton';
 import {
     buildFaqJsonLd,
@@ -615,7 +616,8 @@ export default async function PublicStorefront({ params, searchParams }) {
                     labels={{ ...t, rateDesc: t.rateDesc.replace('{name}', business.name) }}
                 />
 
-                {/* ─── Stamp cards this business offers (L1c) ── */}
+                {/* ─── Stamp cards, promotions & verified draws ── */}
+                <BusinessDraws businessId={business.id} isRTL={isRTL} />
                 <PromotionOffers businessId={business.id} isRTL={isRTL} />
                 <StampCardOffer businessId={business.id} isRTL={isRTL} />
 

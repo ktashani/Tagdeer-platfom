@@ -80,6 +80,7 @@ export default function MerchantDashboard() {
     // Real data state
     const [pendingDisputes, setPendingDisputes] = useState([]);
     const [activeCampaigns, setActiveCampaigns] = useState([]);
+    const [campaignsLoaded, setCampaignsLoaded] = useState(false);
     const [couponsRedeemed, setCouponsRedeemed] = useState(0);
     const [pendingClaim, setPendingClaim] = useState(null);
     const [pendingClaimId, setPendingClaimId] = useState(null); // Keep track of the claim ID for updates
@@ -135,6 +136,7 @@ export default function MerchantDashboard() {
             setClaimNote('');
             setPendingDisputes([]);
             setActiveCampaigns([]);
+            setCampaignsLoaded(false);
             setCouponsRedeemed(0);
             setActiveFeatures([]);
 
@@ -177,6 +179,8 @@ export default function MerchantDashboard() {
                     .from('subscriptions')
                     .select('status, tier, expires_at')
                     .eq('profile_id', user.id)
+                    .order('created_at', { ascending: false })
+                    .limit(1)
                     .maybeSingle();
 
                 if (subData) {
@@ -250,6 +254,7 @@ export default function MerchantDashboard() {
                         used: usedByProgram[c.id] || 0,
                         status: c.status === 'active' ? 'Active' : (c.claimed_count >= (c.initial_quantity || 0) ? 'Exhausted' : 'Paused')
                     })));
+                    setCampaignsLoaded(true);
                 }
 
                 // All coupons used at this business, every program, not only the last five.
@@ -264,7 +269,7 @@ export default function MerchantDashboard() {
         };
 
         fetchDashboardData();
-    }, [supabase, myBusiness?.id, user?.id, myBusiness]);
+    }, [supabase, myBusiness?.id, user?.id]);
 
     // ==========================================
     // LOADING GUARD (must be AFTER all hooks)
@@ -725,8 +730,8 @@ export default function MerchantDashboard() {
                 </div>
             </div>
 
-            {/* 1b. Post-Claim Starter Loyalty Campaign Growth Banner (shown when merchant has 0 active campaigns) */}
-            {myBusiness && activeCampaigns.length === 0 && (
+            {/* 1b. Post-Claim Starter Loyalty Campaign Growth Banner (shown after load when merchant has 0 active campaigns) */}
+            {campaignsLoaded && myBusiness && !activeCampaigns.some((c) => c.status === 'Active') && (
                 <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-start gap-3.5">
                         <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
