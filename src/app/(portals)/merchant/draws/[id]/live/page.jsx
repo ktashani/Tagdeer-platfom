@@ -17,7 +17,7 @@ import {
     RefreshCw,
 } from 'lucide-react';
 import { useTagdeer } from '@/context/TagdeerContext';
-import { describeChanceRules, describeEntryMode, formatCountdown } from '@/lib/verifiedDraws';
+import { describeChanceRules, describeEntryMode, formatCountdown, resolveDrawImageUrl } from '@/lib/verifiedDraws';
 
 /**
  * Full-screen Counter / TV / Social Livestream Display for Merchant Verified Draws.
@@ -142,6 +142,15 @@ export default function MerchantLiveDrawDisplay() {
             {/* Main Counter Stage */}
             <main className="max-w-6xl w-full mx-auto grid lg:grid-cols-3 gap-6 items-center my-8">
                 <div className="lg:col-span-2 space-y-6">
+                    {resolveDrawImageUrl(draw.image_url) && (
+                        <div className="rounded-3xl overflow-hidden border border-white/15 shadow-2xl h-48 sm:h-64 w-full bg-slate-900">
+                            <img
+                                src={resolveDrawImageUrl(draw.image_url)}
+                                alt={draw.prize_title_ar || draw.title_ar}
+                                className="w-full h-full object-cover"
+                            />
+                        </div>
+                    )}
                     <div>
                         <div className="text-emerald-300 font-bold text-sm mb-2">
                             {draw.business_name || 'سحب تقدير الرسمي'}

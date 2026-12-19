@@ -8,6 +8,8 @@ import {
     describeMinTier,
     formatCountdown,
     mapDrawRpcError,
+    drawImageFileProblem,
+    resolveDrawImageUrl,
 } from './verifiedDraws';
 
 describe('verifiedDraws domain helpers (D-25)', () => {
@@ -59,6 +61,19 @@ describe('verifiedDraws domain helpers (D-25)', () => {
         expect(mapDrawRpcError('SCAN_ONLY: visit counter', 'en')).toContain('Gader Pass');
         expect(mapDrawRpcError('PLAN_REQUIRED: pro needed', 'en')).toContain('Pro');
         expect(mapDrawRpcError('OWNER_CANNOT_JOIN: own shop', 'en')).toContain('owners cannot enter');
+        expect(mapDrawRpcError('BAD_IMAGE_URL: invalid', 'ar')).toContain('https://');
         expect(mapDrawRpcError('UNKNOWN_ERR', 'en')).toContain('Please try again');
+    });
+
+    it('validates and resolves optional draw images safely', () => {
+        expect(resolveDrawImageUrl('draw_images/prize-1.jpg')).toBe('/api/storage/view?key=draw_images%2Fprize-1.jpg');
+        expect(resolveDrawImageUrl('/api/storage/view?key=draw_images/prize-1.jpg')).toBe('/api/storage/view?key=draw_images/prize-1.jpg');
+        expect(resolveDrawImageUrl('https://cdn.tagdeer.app/prize.webp')).toBe('https://cdn.tagdeer.app/prize.webp');
+        expect(resolveDrawImageUrl('javascript:alert(1)')).toBeNull();
+        expect(resolveDrawImageUrl('http://insecure.example/a.jpg')).toBeNull();
+
+        expect(drawImageFileProblem({ type: 'image/jpeg', size: 1024 })).toBeNull();
+        expect(drawImageFileProblem({ type: 'image/svg+xml', size: 1024 })).toBe('type');
+        expect(drawImageFileProblem({ type: 'image/png', size: 6 * 1024 * 1024 })).toBe('size');
     });
 });

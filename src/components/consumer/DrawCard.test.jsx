@@ -85,4 +85,10 @@ describe('DrawCard (D1+D2)', () => {
         expect(screen.queryByTestId(`join-draw-${sampleDraw.id}`)).not.toBeInTheDocument();
         expect(screen.getByText(/Gader Pass at the counter/i)).toBeInTheDocument();
     });
+
+    it('renders optional draw banner image when image_url is provided', () => {
+        render(<DrawCard draw={{ ...sampleDraw, image_url: 'https://cdn.tagdeer.app/dinner.jpg' }} />);
+        const img = screen.getByRole('img', { name: 'Dinner for two' });
+        expect(img).toHaveAttribute('src', 'https://cdn.tagdeer.app/dinner.jpg');
+    });
 });

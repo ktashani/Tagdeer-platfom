@@ -18,6 +18,7 @@ const KNOWN_ERRORS = [
     'BAD_MIN_TIER',
     'BAD_WINNERS',
     'BAD_END_DATE',
+    'BAD_IMAGE_URL',
     'DRAW_NOT_FOUND',
     'BAD_STATE',
     'WINNER_NOT_FOUND',
@@ -65,6 +66,7 @@ export async function POST(req) {
         const prizeTitleAr = typeof body?.prizeTitleAr === 'string' ? body.prizeTitleAr.trim() : '';
         const prizeTitleEn = typeof body?.prizeTitleEn === 'string' ? body.prizeTitleEn.trim() : null;
         const prizeDescription = typeof body?.prizeDescription === 'string' ? body.prizeDescription.trim() : null;
+        const imageUrl = typeof body?.imageUrl === 'string' ? body.imageUrl.trim() : null;
         const entryMode = body?.entryMode === 'community_votes' ? 'community_votes' : 'free_opt_in';
         const chanceMode = body?.chanceMode === 'equal' ? 'equal' : 'tier_weighted';
         const minTier = ['ALL', 'SILVER_ONLY', 'GOLD_ONLY', 'VIP_ONLY'].includes(body?.minTier) ? body.minTier : 'ALL';
@@ -101,6 +103,7 @@ export async function POST(req) {
             p_title_en: titleEn || null,
             p_prize_title_en: prizeTitleEn || null,
             p_prize_description: prizeDescription || null,
+            p_image_url: imageUrl || null,
         });
 
         if (error) {
