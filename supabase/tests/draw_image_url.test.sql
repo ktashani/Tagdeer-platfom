@@ -76,6 +76,9 @@ BEGIN
         (v_details->>'image_url') = '/api/storage/view?key=draw_images/prize-123.jpg',
         'get_draw_details returns image_url'
     );
+
+    -- Cancel so the Pro merchant has a free slot for the unsafe URL test below
+    PERFORM public.cancel_business_draw((v_res->>'draw_id')::uuid);
 END $$;
 
 -- 2. Unsafe URL schemes rejected
