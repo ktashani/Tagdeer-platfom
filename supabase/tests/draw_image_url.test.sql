@@ -116,4 +116,26 @@ BEGIN
     );
 END $$;
 
+-- 4. Regression: real profiles have status = 'Active' (capital A) and must be allowed to join
+INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-0000000e0003', 'drwimg_cap@t.test');
+DELETE FROM public.profiles WHERE id = '00000000-0000-0000-0000-0000000e0003';
+INSERT INTO public.profiles (id, email, full_name, role, phone, phone_verified, status) VALUES
+  ('00000000-0000-0000-0000-0000000e0003', 'drwimg_cap@t.test', 'Capital Active', 'user', '+218910001003', true, 'Active');
+
+SELECT tests_drw_img.login('00000000-0000-0000-0000-0000000e0003');
+DO $$
+DECLARE
+    v_draw_id uuid;
+    v_join jsonb;
+BEGIN
+    SELECT (el->>'id')::uuid INTO v_draw_id
+    FROM jsonb_array_elements(public.list_public_draws(NULL, 'platform')) el
+    LIMIT 1;
+    v_join := public.join_draw(v_draw_id);
+    PERFORM tests_drw_img.ok(
+        (v_join->>'success')::boolean = true,
+        'Member with status = ''Active'' (capital A) can join a draw cleanly'
+    );
+END $$;
+
 ROLLBACK;

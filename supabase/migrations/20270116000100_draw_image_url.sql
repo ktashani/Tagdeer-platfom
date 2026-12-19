@@ -395,5 +395,221 @@ END; $$;
 REVOKE ALL ON FUNCTION public.merchant_list_draws(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.merchant_list_draws(uuid) TO authenticated, service_role;
 
+-- ── Fix case-sensitive profiles.status checks (production/staging use 'Active') ─
+-- Tagdeer profiles use 'Active' (capital A), 'Banned', or 'Restricted'.
+-- Normalize with lower(COALESCE(status, 'active')) = 'active' so real active
+-- accounts are never falsely rejected as ACCOUNT_SUSPENDED, while Banned /
+-- Restricted / suspended accounts remain strictly blocked.
+CREATE OR REPLACE FUNCTION public.join_draw(p_draw_id uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+    v_uid uuid := auth.uid(); v_draw public.draws%ROWTYPE; v_profile record;
+    v_tier text; v_weight int; v_existing int;
+    v_today date := (now() AT TIME ZONE 'Africa/Tripoli')::date;
+    v_ticket text; v_total_p int; v_total_t int;
+BEGIN
+    IF v_uid IS NULL THEN RAISE EXCEPTION 'NOT_SIGNED_IN: Please sign in first' USING ERRCODE = '42501'; END IF;
+    SELECT * INTO v_draw FROM public.draws WHERE id = p_draw_id;
+    IF NOT FOUND THEN RAISE EXCEPTION 'DRAW_NOT_FOUND: This draw does not exist' USING ERRCODE = 'P0002'; END IF;
+    IF v_draw.status <> 'active' OR v_draw.ends_at <= now() THEN RAISE EXCEPTION 'DRAW_CLOSED: Entries for this draw are closed' USING ERRCODE = '22023'; END IF;
+    IF v_draw.entry_mode = 'walk_in_scan' THEN RAISE EXCEPTION 'SCAN_ONLY: Visit the counter and scan your Gader Pass to enter this draw' USING ERRCODE = '22023'; END IF;
+    SELECT status, COALESCE(phone_verified, false) AS phone_verified, role::text AS role INTO v_profile FROM public.profiles WHERE id = v_uid;
+    IF lower(COALESCE(v_profile.status, 'active')) <> 'active' THEN RAISE EXCEPTION 'ACCOUNT_SUSPENDED: Suspended accounts cannot join draws' USING ERRCODE = '42501'; END IF;
+    IF NOT v_profile.phone_verified THEN RAISE EXCEPTION 'PHONE_NOT_VERIFIED: Verify your phone on WhatsApp to join draws' USING ERRCODE = '42501'; END IF;
+    IF v_draw.scope = 'business' AND EXISTS (SELECT 1 FROM public.businesses b WHERE b.id = v_draw.business_id AND b.claimed_by = v_uid) THEN
+        RAISE EXCEPTION 'OWNER_CANNOT_JOIN: Business owners cannot enter their own draw' USING ERRCODE = '42501';
+    END IF;
+    v_tier := COALESCE(public.member_tier_of(v_uid), 'Bronze');
+    IF NOT public._draw_tier_meets_min(v_tier, v_draw.min_tier) THEN
+        RAISE EXCEPTION 'TIER_REQUIRED: Higher Gader tier is required for this draw' USING ERRCODE = '42501';
+    END IF;
+    SELECT count(*) INTO v_existing FROM public.draw_entries WHERE draw_id = p_draw_id AND profile_id = v_uid;
+    IF v_existing > 0 AND v_draw.entry_mode IN ('free_opt_in', 'follow_opt_in') THEN
+        SELECT ticket_code, weight INTO v_ticket, v_weight FROM public.draw_entries WHERE draw_id = p_draw_id AND profile_id = v_uid ORDER BY created_at DESC LIMIT 1;
+        SELECT count(DISTINCT profile_id), COALESCE(SUM(weight), 0) INTO v_total_p, v_total_t FROM public.draw_entries WHERE draw_id = p_draw_id;
+        RETURN jsonb_build_object('success', true, 'already_entered', true, 'ticket_code', v_ticket, 'weight', v_weight, 'participants', v_total_p, 'tickets', v_total_t);
+    END IF;
+    IF v_existing >= v_draw.max_entries_per_person THEN RAISE EXCEPTION 'MAX_ENTRIES: You already reached the maximum entries for this draw' USING ERRCODE = '22023'; END IF;
+    IF EXISTS (SELECT 1 FROM public.draw_entries WHERE draw_id = p_draw_id AND profile_id = v_uid AND entry_day = v_today) THEN
+        SELECT ticket_code, weight INTO v_ticket, v_weight FROM public.draw_entries WHERE draw_id = p_draw_id AND profile_id = v_uid AND entry_day = v_today LIMIT 1;
+        RETURN jsonb_build_object('success', true, 'already_entered', true, 'ticket_code', v_ticket, 'weight', v_weight);
+    END IF;
+    IF v_draw.scope = 'business' AND v_draw.entry_mode = 'follow_opt_in' THEN
+        INSERT INTO public.business_follows (profile_id, business_id) VALUES (v_uid, v_draw.business_id) ON CONFLICT (profile_id, business_id) DO NOTHING;
+    END IF;
+    v_weight := public._draw_entry_weight(v_draw.chance_mode, v_draw.tier_weights, v_tier);
+    v_ticket := public._draw_make_code('TG-DRW');
+    INSERT INTO public.draw_entries (draw_id, profile_id, source, entry_day, weight, ticket_code) VALUES (p_draw_id, v_uid, 'opt_in', v_today, v_weight, v_ticket);
+    SELECT count(DISTINCT profile_id), COALESCE(SUM(weight), 0) INTO v_total_p, v_total_t FROM public.draw_entries WHERE draw_id = p_draw_id;
+    RETURN jsonb_build_object('success', true, 'already_entered', false, 'ticket_code', v_ticket, 'weight', v_weight, 'tier', v_tier, 'participants', v_total_p, 'tickets', v_total_t);
+END; $$;
+REVOKE ALL ON FUNCTION public.join_draw(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.join_draw(uuid) TO authenticated;
+
+CREATE OR REPLACE FUNCTION public.award_walk_in_draw_entry(p_draw_id uuid, p_customer_id uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+    v_staff uuid := auth.uid(); v_draw public.draws%ROWTYPE; v_is_staff boolean; v_profile record;
+    v_tier text; v_weight int; v_existing int;
+    v_today date := (now() AT TIME ZONE 'Africa/Tripoli')::date; v_ticket text;
+BEGIN
+    IF v_staff IS NULL THEN RAISE EXCEPTION 'NOT_SIGNED_IN: Please sign in first' USING ERRCODE = '42501'; END IF;
+    SELECT * INTO v_draw FROM public.draws WHERE id = p_draw_id;
+    IF NOT FOUND OR v_draw.scope <> 'business' OR v_draw.entry_mode <> 'walk_in_scan' THEN RETURN jsonb_build_object('success', false, 'error', 'not_a_walk_in_draw'); END IF;
+    IF v_draw.status <> 'active' OR v_draw.ends_at <= now() THEN RETURN jsonb_build_object('success', false, 'error', 'draw_closed'); END IF;
+    SELECT (b.claimed_by = v_staff OR EXISTS (SELECT 1 FROM public.business_team_members m WHERE m.business_id = b.id AND m.profile_id = v_staff) OR public.is_platform_admin())
+    INTO v_is_staff FROM public.businesses b WHERE b.id = v_draw.business_id;
+    IF NOT COALESCE(v_is_staff, false) THEN RETURN jsonb_build_object('success', false, 'error', 'not_business_staff'); END IF;
+    IF NOT public._pass_scanned_recently(p_customer_id, v_draw.business_id) THEN RETURN jsonb_build_object('success', false, 'error', 'scan_required'); END IF;
+    SELECT status, COALESCE(phone_verified, false) AS phone_verified INTO v_profile FROM public.profiles WHERE id = p_customer_id;
+    IF lower(COALESCE(v_profile.status, 'active')) <> 'active' THEN RETURN jsonb_build_object('success', false, 'error', 'account_suspended'); END IF;
+    IF NOT v_profile.phone_verified THEN RETURN jsonb_build_object('success', false, 'error', 'phone_not_verified'); END IF;
+    v_tier := COALESCE(public.member_tier_of(p_customer_id), 'Bronze');
+    IF NOT public._draw_tier_meets_min(v_tier, v_draw.min_tier) THEN RETURN jsonb_build_object('success', false, 'error', 'tier_required'); END IF;
+    IF EXISTS (SELECT 1 FROM public.draw_entries WHERE draw_id = p_draw_id AND profile_id = p_customer_id AND entry_day = v_today) THEN
+        RETURN jsonb_build_object('success', false, 'error', 'already_entered_today');
+    END IF;
+    SELECT count(*) INTO v_existing FROM public.draw_entries WHERE draw_id = p_draw_id AND profile_id = p_customer_id;
+    IF v_existing >= v_draw.max_entries_per_person THEN RETURN jsonb_build_object('success', false, 'error', 'max_entries_reached'); END IF;
+    v_weight := public._draw_entry_weight(v_draw.chance_mode, v_draw.tier_weights, v_tier);
+    v_ticket := public._draw_make_code('TG-DRW');
+    INSERT INTO public.draw_entries (draw_id, profile_id, source, entry_day, weight, ticket_code) VALUES (p_draw_id, p_customer_id, 'walk_in_scan', v_today, v_weight, v_ticket);
+    RETURN jsonb_build_object('success', true, 'ticket_code', v_ticket, 'weight', v_weight, 'entries_total', v_existing + 1);
+END; $$;
+REVOKE ALL ON FUNCTION public.award_walk_in_draw_entry(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.award_walk_in_draw_entry(uuid, uuid) TO authenticated, service_role;
+
+CREATE OR REPLACE FUNCTION public.platform_draw_on_vote()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_profile record; v_tier text; v_today date := (now() AT TIME ZONE 'Africa/Tripoli')::date; d public.draws%ROWTYPE; v_cnt int; v_weight int;
+BEGIN
+    IF NEW.profile_id IS NULL OR COALESCE(NEW.is_flagged, false) THEN RETURN NEW; END IF;
+    SELECT status, COALESCE(phone_verified, false) AS phone_verified INTO v_profile FROM public.profiles WHERE id = NEW.profile_id;
+    IF lower(COALESCE(v_profile.status, 'active')) <> 'active' OR NOT v_profile.phone_verified THEN RETURN NEW; END IF;
+    v_tier := COALESCE(public.member_tier_of(NEW.profile_id), 'Bronze');
+    FOR d IN SELECT * FROM public.draws WHERE scope = 'platform' AND entry_mode = 'community_votes' AND status = 'active' AND ends_at > now() LOOP
+        IF NOT public._draw_tier_meets_min(v_tier, d.min_tier) THEN CONTINUE; END IF;
+        SELECT count(*) INTO v_cnt FROM public.draw_entries WHERE draw_id = d.id AND profile_id = NEW.profile_id;
+        IF v_cnt >= d.max_entries_per_person THEN CONTINUE; END IF;
+        v_weight := public._draw_entry_weight(d.chance_mode, d.tier_weights, v_tier);
+        INSERT INTO public.draw_entries (draw_id, profile_id, source, entry_day, weight, ticket_code)
+        VALUES (d.id, NEW.profile_id, 'community_vote', v_today, v_weight, public._draw_make_code('TG-DRW'))
+        ON CONFLICT (draw_id, profile_id, entry_day) DO NOTHING;
+    END LOOP;
+    RETURN NEW;
+EXCEPTION WHEN others THEN RETURN NEW;
+END; $$;
+REVOKE ALL ON FUNCTION public.platform_draw_on_vote() FROM PUBLIC, anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.execute_draw(p_draw_id uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE
+    v_draw public.draws%ROWTYPE; v_seed text; v_elig_people int := 0; v_elig_tickets int := 0;
+    v_rank int := 0; v_claim_exp timestamptz; v_winner_ids text := ''; v_audit_hash text;
+    v_biz_owner uuid; v_biz_name text; w record; v_claim_code text;
+BEGIN
+    SELECT * INTO v_draw FROM public.draws WHERE id = p_draw_id FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'DRAW_NOT_FOUND: Draw not found' USING ERRCODE = 'P0002'; END IF;
+    IF v_draw.status <> 'active' THEN RETURN jsonb_build_object('success', false, 'status', v_draw.status, 'reason', 'not_active'); END IF;
+    v_seed := encode(sha256(convert_to(p_draw_id::text || ':' || gen_random_uuid()::text || ':' || clock_timestamp()::text, 'UTF8')), 'hex');
+    v_claim_exp := now() + make_interval(days => v_draw.claim_deadline_days);
+    SELECT count(DISTINCT e.profile_id), COALESCE(SUM(e.weight), 0) INTO v_elig_people, v_elig_tickets
+    FROM public.draw_entries e JOIN public.profiles p ON p.id = e.profile_id
+    WHERE e.draw_id = p_draw_id AND lower(COALESCE(p.status, 'active')) = 'active' AND COALESCE(p.phone_verified, false) = true;
+    FOR w IN
+        WITH agg AS (
+            SELECT e.profile_id, SUM(e.weight)::double precision AS total_weight,
+                   (ARRAY_AGG(e.id ORDER BY e.created_at ASC))[1] AS first_entry_id,
+                   (ARRAY_AGG(e.ticket_code ORDER BY e.created_at ASC))[1] AS ticket_code,
+                   p.full_name, p.user_id AS member_code
+            FROM public.draw_entries e JOIN public.profiles p ON p.id = e.profile_id
+            WHERE e.draw_id = p_draw_id AND lower(COALESCE(p.status, 'active')) = 'active' AND COALESCE(p.phone_verified, false) = true
+            GROUP BY e.profile_id, p.full_name, p.user_id
+        ),
+        scored AS (
+            SELECT a.*, ((('x' || substr(encode(sha256(convert_to(v_seed || ':' || a.profile_id::text, 'UTF8')), 'hex'), 1, 8))::bit(32)::bigint + 1.0) / 4294967297.0) AS u
+            FROM agg a
+        )
+        SELECT profile_id, first_entry_id, ticket_code, full_name, member_code, (-ln(u) / GREATEST(total_weight, 1.0)) AS ares_key
+        FROM scored ORDER BY ares_key ASC, profile_id ASC LIMIT v_draw.winner_count
+    LOOP
+        v_rank := v_rank + 1;
+        v_claim_code := public._draw_make_code('WIN');
+        v_winner_ids := v_winner_ids || CASE WHEN v_winner_ids = '' THEN '' ELSE ',' END || w.profile_id::text;
+        INSERT INTO public.draw_winners (draw_id, profile_id, entry_id, rank, masked_name, member_code, ticket_code, claim_code, status, claim_expires_at)
+        VALUES (p_draw_id, w.profile_id, w.first_entry_id, v_rank, public._mask_winner_name(w.full_name), w.member_code, w.ticket_code, v_claim_code, 'pending_claim', v_claim_exp);
+        INSERT INTO public.notifications (profile_id, type, title, message, metadata)
+        VALUES (w.profile_id, 'draw_won', 'مبروك! فزت في السحب الموثّق 🎉',
+                'فزت بجائزة «' || v_draw.prize_title_ar || '» — كود الاستلام: ' || v_claim_code || '. افتح صفحة السحب للتفاصيل.',
+                jsonb_build_object('draw_id', p_draw_id, 'rank', v_rank, 'claim_code', v_claim_code, 'url', '/draws/' || p_draw_id::text));
+    END LOOP;
+    v_audit_hash := encode(sha256(convert_to(p_draw_id::text || '|' || v_seed || '|' || v_elig_people::text || '|' || v_elig_tickets::text || '|' || v_winner_ids, 'UTF8')), 'hex');
+    UPDATE public.draws SET status = 'drawn', drawn_at = now(), draw_seed = v_seed, audit_hash = v_audit_hash,
+        eligible_participants = v_elig_people, eligible_tickets = v_elig_tickets, updated_at = now()
+    WHERE id = p_draw_id;
+    IF v_draw.scope = 'business' AND v_draw.business_id IS NOT NULL THEN
+        SELECT claimed_by, name INTO v_biz_owner, v_biz_name FROM public.businesses WHERE id = v_draw.business_id;
+        IF v_biz_owner IS NOT NULL THEN
+            INSERT INTO public.notifications (profile_id, type, title, message, metadata)
+            VALUES (v_biz_owner, 'draw_completed', 'تم سحب الفائزين تلقائياً ✅',
+                    'اكتمل سحب «' || v_draw.title_ar || '» (' || v_rank || ' فائز من ' || v_elig_people || ' مشارك). اعرض النتيجة الموثّقة الآن.',
+                    jsonb_build_object('draw_id', p_draw_id, 'business_id', v_draw.business_id, 'winners_count', v_rank, 'url', '/merchant/draws/' || p_draw_id::text || '/live', 'target_app', 'merchant'));
+        END IF;
+    END IF;
+    RETURN jsonb_build_object('success', true, 'draw_id', p_draw_id, 'winners_drawn', v_rank, 'eligible_participants', v_elig_people, 'eligible_tickets', v_elig_tickets, 'audit_hash', v_audit_hash);
+END; $$;
+REVOKE ALL ON FUNCTION public.execute_draw(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.execute_draw(uuid) TO service_role;
+
+CREATE OR REPLACE FUNCTION public.redraw_expired_winner(p_winner_id uuid)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_uid uuid := auth.uid(); v_old public.draw_winners%ROWTYPE; v_draw public.draws%ROWTYPE; v_allowed boolean := false; v_seed text; v_pick record; v_claim_code text; v_claim_exp timestamptz;
+BEGIN
+    SELECT * INTO v_old FROM public.draw_winners WHERE id = p_winner_id FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'WINNER_NOT_FOUND: Winner record not found' USING ERRCODE = 'P0002'; END IF;
+    SELECT * INTO v_draw FROM public.draws WHERE id = v_old.draw_id FOR UPDATE;
+    IF COALESCE(auth.role(), '') = 'service_role' OR current_user IN ('service_role', 'postgres') OR public.is_platform_admin() THEN
+        v_allowed := true;
+    ELSIF v_draw.scope = 'business' AND v_uid IS NOT NULL THEN
+        SELECT (b.claimed_by = v_uid) INTO v_allowed FROM public.businesses b WHERE b.id = v_draw.business_id;
+    END IF;
+    IF NOT COALESCE(v_allowed, false) THEN RAISE EXCEPTION 'UNAUTHORIZED: Only the host or admin can redraw' USING ERRCODE = '42501'; END IF;
+    IF v_old.status = 'pending_claim' AND v_old.claim_expires_at <= now() THEN
+        UPDATE public.draw_winners SET status = 'expired' WHERE id = v_old.id;
+        v_old.status := 'expired';
+    END IF;
+    IF v_old.status <> 'expired' THEN RAISE EXCEPTION 'NOT_EXPIRED: Only an expired unclaimed winner can be redrawn' USING ERRCODE = '22023'; END IF;
+    v_seed := encode(sha256(convert_to(v_old.id::text || ':' || gen_random_uuid()::text || ':' || clock_timestamp()::text, 'UTF8')), 'hex');
+    WITH agg AS (
+        SELECT e.profile_id, SUM(e.weight)::double precision AS total_weight,
+               (ARRAY_AGG(e.id ORDER BY e.created_at ASC))[1] AS first_entry_id,
+               (ARRAY_AGG(e.ticket_code ORDER BY e.created_at ASC))[1] AS ticket_code,
+               p.full_name, p.user_id AS member_code
+        FROM public.draw_entries e JOIN public.profiles p ON p.id = e.profile_id
+        WHERE e.draw_id = v_draw.id AND lower(COALESCE(p.status, 'active')) = 'active' AND COALESCE(p.phone_verified, false) = true
+          AND NOT EXISTS (SELECT 1 FROM public.draw_winners w WHERE w.draw_id = v_draw.id AND w.profile_id = e.profile_id)
+        GROUP BY e.profile_id, p.full_name, p.user_id
+    ),
+    scored AS (
+        SELECT a.*, ((('x' || substr(encode(sha256(convert_to(v_seed || ':' || a.profile_id::text, 'UTF8')), 'hex'), 1, 8))::bit(32)::bigint + 1.0) / 4294967297.0) AS u
+        FROM agg a
+    )
+    SELECT profile_id, first_entry_id, ticket_code, full_name, member_code INTO v_pick
+    FROM scored ORDER BY (-ln(u) / GREATEST(total_weight, 1.0)) ASC, profile_id ASC LIMIT 1;
+    IF NOT FOUND THEN RETURN jsonb_build_object('success', false, 'error', 'no_remaining_eligible_participants'); END IF;
+    UPDATE public.draw_winners SET status = 'redrawn' WHERE id = v_old.id;
+    v_claim_code := public._draw_make_code('WIN');
+    v_claim_exp := now() + make_interval(days => v_draw.claim_deadline_days);
+    INSERT INTO public.draw_winners (draw_id, profile_id, entry_id, rank, masked_name, member_code, ticket_code, claim_code, status, claim_expires_at, redraw_of)
+    VALUES (v_draw.id, v_pick.profile_id, v_pick.first_entry_id, v_old.rank, public._mask_winner_name(v_pick.full_name), v_pick.member_code, v_pick.ticket_code, v_claim_code, 'pending_claim', v_claim_exp, v_old.id);
+    INSERT INTO public.notifications (profile_id, type, title, message, metadata)
+    VALUES (v_pick.profile_id, 'draw_won', 'مبروك! فزت في إعادة السحب الموثّق 🎉',
+            'فزت بجائزة «' || v_draw.prize_title_ar || '» — كود الاستلام: ' || v_claim_code,
+            jsonb_build_object('draw_id', v_draw.id, 'rank', v_old.rank, 'claim_code', v_claim_code, 'url', '/draws/' || v_draw.id::text));
+    RETURN jsonb_build_object('success', true, 'new_masked_name', public._mask_winner_name(v_pick.full_name), 'ticket_code', v_pick.ticket_code);
+END; $$;
+REVOKE ALL ON FUNCTION public.redraw_expired_winner(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.redraw_expired_winner(uuid) TO authenticated, service_role;
+
 COMMIT;
 NOTIFY pgrst, 'reload schema';
