@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useTagdeer } from '@/context/TagdeerContext'
 import { Loader2, Ban, AlertTriangle, Mail } from 'lucide-react'
-import LockedFeatureOverlay from './LockedFeatureOverlay'
 import PlanOfferClaimer from './PlanOfferClaimer'
 
 export default function MerchantGuard({ children }) {
@@ -104,11 +103,13 @@ export default function MerchantGuard({ children }) {
         if (isAuthorized && user && supabase) {
             const checkSub = async () => {
                 try {
-                    const { data, error } = await supabase
+                    const { data } = await supabase
                         .from('subscriptions')
                         .select('tier')
                         .eq('profile_id', user.id)
-                        .eq('status', 'Active')
+                        .in('status', ['Active', 'Expiring Soon', 'Grace Period'])
+                        .order('created_at', { ascending: false })
+                        .limit(1)
                         .maybeSingle();
 
                     if (isMounted.current) setSubTier(data?.tier || 'Free');
@@ -187,23 +188,9 @@ export default function MerchantGuard({ children }) {
         )
     }
 
-    // Tier Gating Logic
-    const FREE_GATED_ROUTES = ['/merchant/coupons', '/merchant/inbox'];
-    const GATED_LABELS = {
-        '/merchant/coupons': { title: 'Unlock Campaigns & Coupons', description: 'Loyalty distribution is only available for Pro and Enterprise merchants.' },
-        '/merchant/inbox': { title: 'Unlock Resolution Inbox', description: 'The dispute resolution inbox and customer chat is available for Pro and Enterprise tiers.' },
-    };
-    if (subTier === 'Free' && FREE_GATED_ROUTES.some(r => pathname === r)) {
-        const labels = GATED_LABELS[pathname] || GATED_LABELS['/merchant/coupons'];
-        return (
-            <div className="flex h-screen w-full relative bg-[#F8F9FB] p-8">
-                <LockedFeatureOverlay
-                    title={labels.title}
-                    description={labels.description}
-                />
-            </div>
-        )
-    }
+    // Free tier includes 1 starter pool campaign (<=25 coupons, ALL tier),
+    // 1 walk-in campaign, and complaint/apology inbox replies (D-08, D-24).
+    // Individual pages enforce plan limits inside their own UIs + DB RPCs.
 
     // Block screen for banned/restricted merchants
     if (user?.status === 'Banned' || user?.status === 'Restricted') {
