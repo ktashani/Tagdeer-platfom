@@ -184,7 +184,7 @@ END $$;
 
 -- ── 3. Auto-pull via process_ended_draws() + winner notification + claim ─────
 SELECT tests_drw.as_server();
-UPDATE public.draws SET ends_at = now() - interval '1 minute' WHERE id = current_setting('tests_drw.biz_draw_id')::uuid;
+UPDATE public.draws SET starts_at = now() - interval '2 days', ends_at = now() - interval '1 minute' WHERE id = current_setting('tests_drw.biz_draw_id')::uuid;
 
 DO $$
 DECLARE
