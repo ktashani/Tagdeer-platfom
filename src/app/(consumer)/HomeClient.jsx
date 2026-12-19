@@ -9,6 +9,7 @@ import { ShieldCheck, ThumbsUp, TrendingUp, TrendingDown, HeartHandshake, BadgeC
 import LeaderCard from '@/components/consumer/LeaderCard';
 import HomeBlogShowcase from '@/components/consumer/HomeBlogShowcase';
 import HomeTopBusinesses from '@/components/consumer/HomeTopBusinesses';
+import HomePlatformDrawBanner from '@/components/consumer/HomePlatformDrawBanner';
 import { buildFaqJsonLd, serializeJsonLd } from '@/lib/seo';
 
 /**
@@ -117,6 +118,9 @@ export default function HomePage({ topBusinesses = [], categoryShortcuts = [], b
 
             {/* 2. Real businesses, rendered on the server */}
             <HomeTopBusinesses businesses={topBusinesses} lang={lang} isRTL={isRTL} />
+
+            {/* 2b. Tagdeer Verified Platform Draws (renders only when an active draw exists) */}
+            <HomePlatformDrawBanner />
 
             {/* 3. Leader banners: 72-hour window, at least 3 businesses */}
             {topRecommended.length >= 3 && (

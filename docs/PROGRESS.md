@@ -98,6 +98,7 @@ One row per agent/person currently working. Remove your row when you finish or s
 
 | Who (agent / session) | Item | Branch | Started | Expected touch points |
 | --- | --- | --- | --- | --- |
+| Antigravity agent | D1+D2 Verified Draws (platform + business) | `feat/verified-draws` | 2026-12-19 | Migration `20270115000100_verified_draws` (+ rollback, SQL test), `notifications_type_check`, push routing, `/draws`, `/admin/draws`, `/merchant/draws`, `DrawCard`, `ScannerModal`, merchant/admin nav. **Stopped at:** code complete, unit tests + build green; migration not yet run through `supabase/tests/replay.sh`, not applied anywhere; decision D-25 referenced in code but not yet in §4; no PR yet |
 
 Before claiming: check nobody else holds an item touching the same tables or files. If someone does, coordinate in §5 or pick another item.
 
