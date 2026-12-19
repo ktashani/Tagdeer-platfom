@@ -96,6 +96,21 @@ const ROUTES: Record<string, { apps: PushApp[]; urls: Partial<Record<PushApp, st
         urls: { public: '/wallet?tab=near' },
         ttl: DEFAULT_TTL_SECONDS,
     },
+    draw_won: {
+        apps: ['public'],
+        urls: { public: '/draws' },
+        ttl: DEFAULT_TTL_SECONDS,
+    },
+    draw_open: {
+        apps: ['public'],
+        urls: { public: '/draws' },
+        ttl: DEFAULT_TTL_SECONDS,
+    },
+    draw_completed: {
+        apps: ['merchant'],
+        urls: { merchant: '/draws' },
+        ttl: DEFAULT_TTL_SECONDS,
+    },
     system_announcement: {
         apps: ['public', 'merchant'],
         urls: { public: '/notifications', merchant: '/dashboard' },

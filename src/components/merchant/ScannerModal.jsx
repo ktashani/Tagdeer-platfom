@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle2, Gift, XCircle, Scan, Keyboard, Megaphone } from 'lucide-react';
+import { CheckCircle2, Gift, XCircle, Scan, Keyboard, Megaphone, Trophy } from 'lucide-react';
 import { supabase } from '@/lib/supabaseClient';
 import { parseScanInput, describeSkippedGader, campaignLabel, LEGACY_PASS_MESSAGE } from '@/lib/gaderPass';
 import { useTagdeer } from '@/context/TagdeerContext';
@@ -36,6 +36,8 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
     const [promoResult, setPromoResult] = useState(null);
     // C: the customer's own coupons for this business, used from the list (no code needed).
     const [walletList, setWalletList] = useState({ loading: false, error: '', coupons: [] });
+    // D1+D2: active walk-in verified draws eligible for a daily counter ticket on this scan.
+    const [drawList, setDrawList] = useState({ loading: false, draws: [] });
     // V1 gift vouchers: staff enter the bill before the voucher is used.
     const [billCheck, setBillCheck] = useState(null);
 
@@ -108,6 +110,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         if (data.customer?.id) {
             loadCounterList(data.customer.id);
             loadWalletCoupons(data.customer.id);
+            loadCounterDraws(data.customer.id);
         }
         if (data.points_awarded > 0) {
             toast.success(`Gader awarded! (+${data.points_awarded})`);
@@ -150,6 +153,51 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
             setWalletList({ loading: false, error: '', coupons: Array.isArray(data.coupons) ? data.coupons : [] });
         } catch {
             setWalletList({ loading: false, error: '', coupons: [] });
+        }
+    };
+
+    // D1+D2: walk-in draws stay hidden when none exist or on older databases.
+    const loadCounterDraws = async (customerId) => {
+        setDrawList((prev) => ({ ...prev, loading: true }));
+        try {
+            const { data, error } = await supabase.rpc('counter_draws_for_visit', {
+                p_business_id: businessId,
+                p_customer_id: customerId,
+            });
+            if (error || !data?.success) {
+                setDrawList({ loading: false, draws: [] });
+                return;
+            }
+            setDrawList({ loading: false, draws: Array.isArray(data.draws) ? data.draws : [] });
+        } catch {
+            setDrawList({ loading: false, draws: [] });
+        }
+    };
+
+    const handleAwardDrawEntry = async (draw) => {
+        setBusyId(`draw-${draw.id}`);
+        try {
+            const { data, error } = await supabase.rpc('award_walk_in_draw_entry', {
+                p_draw_id: draw.id,
+                p_customer_id: scannedUserId,
+            });
+            if (error) throw error;
+            if (!data?.success) {
+                const errMap = {
+                    already_entered_today: 'Customer already received today\'s ticket for this draw.',
+                    max_entries_reached: 'Customer reached the maximum tickets for this draw.',
+                    phone_not_verified: 'Customer must verify their phone via WhatsApp first.',
+                    tier_required: 'Customer does not meet the minimum Gader tier for this draw.',
+                    scan_required: 'Please re-scan the customer\'s Gader Pass.',
+                };
+                throw new Error(errMap[data?.error] || data?.error || 'Could not grant draw ticket');
+            }
+            toast.success(`Draw ticket granted! (${data.ticket_code}${data.weight > 1 ? ` · ${data.weight}×` : ''})`);
+            await loadCounterDraws(scannedUserId);
+        } catch (err) {
+            toast.error(err.message || 'Could not grant draw ticket');
+        } finally {
+            setBusyId(null);
         }
     };
 
@@ -268,6 +316,7 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
         setPromoCode('');
         setPromoResult(null);
         setWalletList({ loading: false, error: '', coupons: [] });
+        setDrawList({ loading: false, draws: [] });
     };
 
     const handleAllocateCoupon = async (coupon) => {
@@ -552,6 +601,47 @@ export default function ScannerModal({ isOpen, onClose, businessId }) {
                                             </div>
                                         ))
                                     )}
+                                </div>
+                            )}
+
+                            {scannedUserId && drawList.draws.length > 0 && (
+                                <div className="w-full border rounded-xl overflow-hidden mb-4 text-left bg-amber-50/50" data-testid="counter-draws-list">
+                                    <div className="p-3 bg-amber-100/70 border-b text-sm font-semibold text-amber-950 flex justify-between items-center">
+                                        <span className="flex items-center gap-1.5">
+                                            <Trophy className="w-4 h-4 text-amber-700" />
+                                            Walk-in Verified Draws
+                                        </span>
+                                        <span className="text-xs font-medium">{drawList.draws.length}</span>
+                                    </div>
+                                    {drawList.draws.map((draw) => {
+                                        const maxed = Number(draw.entries_used || 0) >= Number(draw.max_entries_per_person || 1);
+                                        return (
+                                            <div key={draw.id} data-testid={`counter-draw-${draw.id}`} className="flex items-center justify-between gap-3 p-3 border-b last:border-0">
+                                                <span className="min-w-0">
+                                                    <span className="block font-semibold text-slate-900 truncate" dir="rtl">{draw.title_ar}</span>
+                                                    <span className="block text-xs text-slate-600 truncate" dir="rtl">
+                                                        {draw.prize_title_ar} · {draw.entries_used || 0}/{draw.max_entries_per_person}
+                                                    </span>
+                                                </span>
+                                                {draw.entered_today ? (
+                                                    <span className="flex items-center gap-1 text-xs font-medium text-emerald-700 shrink-0" data-testid={`counter-draw-done-${draw.id}`}>
+                                                        <CheckCircle2 className="w-4 h-4" /> Entered today
+                                                    </span>
+                                                ) : maxed ? (
+                                                    <Badge variant="secondary" className="shrink-0 pointer-events-none">Max reached</Badge>
+                                                ) : (
+                                                    <Button
+                                                        size="sm"
+                                                        data-testid={`counter-draw-act-${draw.id}`}
+                                                        disabled={busyId !== null}
+                                                        onClick={() => handleAwardDrawEntry(draw)}
+                                                    >
+                                                        Give ticket
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             )}
 

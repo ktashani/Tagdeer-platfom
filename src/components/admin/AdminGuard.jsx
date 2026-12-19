@@ -22,6 +22,8 @@ const RESTRICTED_ROUTES = [
     // Giving plans away is for admins only (the database checks this too).
     '/plan-offers',
     '/admin/plan-offers',
+    '/draws',
+    '/admin/draws',
 ]
 const ELEVATED_ADMIN_ROLES = ['super_admin', 'admin']
 
