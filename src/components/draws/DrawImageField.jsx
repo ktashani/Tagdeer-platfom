@@ -13,6 +13,7 @@ import { drawImageFileProblem, resolveDrawImageUrl } from '@/lib/verifiedDraws';
 export default function DrawImageField({ value, onChange, theme = 'dark' }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const [previewFailed, setPreviewFailed] = useState(false);
     const [showUrlInput, setShowUrlInput] = useState(false);
 
     const previewUrl = resolveDrawImageUrl(value);
@@ -47,6 +48,7 @@ export default function DrawImageField({ value, onChange, theme = 'dark' }) {
                 body: file,
             });
             if (!put.ok) throw new Error('upload failed');
+            setPreviewFailed(false);
             onChange?.(`/api/storage/view?key=${encodeURIComponent(init.objectKey)}`);
         } catch {
             setError('Could not upload image. Try a smaller file or paste an https:// link.');
@@ -76,17 +78,22 @@ export default function DrawImageField({ value, onChange, theme = 'dark' }) {
                 </button>
             </div>
 
-            {previewUrl ? (
+            {previewUrl && !previewFailed ? (
                 <div className="relative rounded-xl overflow-hidden border border-emerald-500/40 aspect-[16/9] max-h-48 w-full bg-slate-950">
                     <img
                         src={previewUrl}
                         alt="Draw banner preview"
+                        onError={() => {
+                            setPreviewFailed(true);
+                            setError('Could not load this image URL. Check the link or upload the photo directly.');
+                        }}
                         className="w-full h-full object-cover"
                     />
                     <button
                         type="button"
                         onClick={() => {
                             onChange?.('');
+                            setPreviewFailed(false);
                             setError('');
                         }}
                         className="absolute top-2 right-2 px-2.5 py-1.5 rounded-lg bg-slate-950/80 hover:bg-rose-700 text-white text-xs font-semibold inline-flex items-center gap-1 backdrop-blur-sm"
@@ -125,6 +132,7 @@ export default function DrawImageField({ value, onChange, theme = 'dark' }) {
                     value={value || ''}
                     onChange={(e) => {
                         setError('');
+                        setPreviewFailed(false);
                         onChange?.(e.target.value);
                     }}
                     placeholder="https://example.com/prize-banner.jpg"
