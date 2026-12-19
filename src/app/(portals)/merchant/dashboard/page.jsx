@@ -731,7 +731,7 @@ export default function MerchantDashboard() {
             </div>
 
             {/* 1b. Post-Claim Starter Loyalty Campaign Growth Banner (shown after load when merchant has 0 active campaigns) */}
-            {campaignsLoaded && myBusiness && activeCampaigns.length === 0 && (
+            {campaignsLoaded && myBusiness && !activeCampaigns.some((c) => c.status === 'Active') && (
                 <div className="rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 text-white p-5 sm:p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-start gap-3.5">
                         <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
