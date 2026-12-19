@@ -94,7 +94,7 @@ const dict = {
     consumerGaderDesc: "To unlock the neutral Community Discovery reward pool, you need at least {min} Gader and a verified phone. Every honest evaluation (Tagdeer) earns up to +10 Gader, less when you rate the same place again within 30 days. Pool coupons drop automatically (1 to 4 a week depending on your tier and partner availability; Gold and VIP see new ones first) for businesses you haven’t visited yet — never in exchange for a Tagdeer on a store.",
     
     consumerScanTitle: "QR Code Scanning",
-    consumerScanDesc: "Scan the in-store placard to earn Gader instantly: Free tier store (+5 Gader), Pro tier store (+15 Gader), Enterprise tier store (+30 Gader & instant coupon drop).",
+    consumerScanDesc: "Scan the in-store placard to earn Gader instantly: Free tier store (+5 Gader), Pro tier store (+15 Gader), Business tier store (+30 Gader & instant coupon drop).",
     
     consumerAntiCheatTitle: "Fair Use & Platform Integrity",
     consumerAntiCheatDesc: "To ensure absolute fairness and a reliable experience for all members, please note the following usage guidelines:",
@@ -357,9 +357,24 @@ export function PlatformHelp({ defaultTab = 'consumer', role = 'both' }) {
                                         </tr>
                                         <tr className="hover:bg-slate-50/50">
                                             <td className="px-4 py-3 font-semibold text-slate-800 dark:text-slate-250 text-right">{t.tierShield}</td>
-                                            <td className="px-4 py-3 text-center text-slate-400"><XCircle className="w-4 h-4 mx-auto text-slate-300" /></td>
-                                            <td className="px-4 py-3 text-center text-slate-400"><XCircle className="w-4 h-4 mx-auto text-slate-300" /></td>
-                                            <td className="px-4 py-3 text-center text-indigo-600"><CheckCircle2 className="w-4 h-4 mx-auto text-indigo-500" /></td>
+                                            <td className="px-4 py-3 text-center text-emerald-700 font-semibold">
+                                                <span className="inline-flex items-center justify-center gap-1">
+                                                    <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                                                    <span>{t.tierShieldFree}</span>
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3 text-center text-emerald-700 font-semibold">
+                                                <span className="inline-flex items-center justify-center gap-1">
+                                                    <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                                                    <span>{t.tierShieldPro}</span>
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3 text-center text-emerald-700 font-semibold">
+                                                <span className="inline-flex items-center justify-center gap-1">
+                                                    <CheckCircle2 className="w-4 h-4 text-emerald-600" aria-hidden="true" />
+                                                    <span>{t.tierShieldEnterprise}</span>
+                                                </span>
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>

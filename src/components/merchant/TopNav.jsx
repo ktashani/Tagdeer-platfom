@@ -45,7 +45,9 @@ export default function TopNav() {
                 .from('subscriptions')
                 .select('tier')
                 .eq('profile_id', user.id)
-                .eq('status', 'Active')
+                .in('status', ['Active', 'Expiring Soon', 'Grace Period'])
+                .order('created_at', { ascending: false })
+                .limit(1)
                 .maybeSingle();
 
             if (data?.tier) setSubTier(data.tier);
@@ -393,7 +395,7 @@ export default function TopNav() {
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <div className="flex items-center gap-2 pl-2 border-l border-slate-700 cursor-pointer hover:bg-slate-800 p-1.5 rounded-full pr-3 transition-colors outline-none focus:ring-0">
-                            <img src="https://flagcdn.com/w20/ly.png" alt="Libya" className="w-5 h-3.5 rounded-sm object-cover hidden sm:block" />
+                            <span role="img" aria-label="Libya" className="text-sm leading-none hidden sm:inline-block select-none">🇱🇾</span>
                             <Avatar className="w-8 h-8 border border-slate-700">
                                 <AvatarFallback className="bg-gradient-to-br from-indigo-500 to-purple-600 text-white text-xs">
                                     {user?.full_name?.substring(0, 2).toUpperCase() || 'TG'}
