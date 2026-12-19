@@ -24,6 +24,7 @@ import {
     describeMinTier,
     formatCountdown,
     mapDrawRpcError,
+    resolveDrawImageUrl,
 } from '@/lib/verifiedDraws';
 
 /**
@@ -164,7 +165,18 @@ export default function DrawDetailPage() {
                 </div>
             )}
 
-            <section className="rounded-3xl bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white p-6 sm:p-8 shadow-xl border border-emerald-700/40">
+            <section className="rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white shadow-xl border border-emerald-700/40">
+                {resolveDrawImageUrl(draw.image_url) && (
+                    <div className="relative h-56 sm:h-72 w-full overflow-hidden">
+                        <img
+                            src={resolveDrawImageUrl(draw.image_url)}
+                            alt={prize || title}
+                            className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent" />
+                    </div>
+                )}
+                <div className="p-6 sm:p-8">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 px-3 py-1 rounded-full">
                         <Trophy className="w-3.5 h-3.5" aria-hidden="true" />
@@ -259,6 +271,7 @@ export default function DrawDetailPage() {
                         </div>
                     </div>
                 )}
+                </div>
             </section>
 
             {/* Winners & Provable Fairness Section */}

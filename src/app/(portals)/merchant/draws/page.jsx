@@ -29,7 +29,9 @@ import {
     describeChanceRules,
     formatCountdown,
     mapDrawRpcError,
+    resolveDrawImageUrl,
 } from '@/lib/verifiedDraws';
+import DrawImageField from '@/components/draws/DrawImageField';
 
 function defaultEndDateTime(days = 7) {
     const dt = new Date(Date.now() + days * 24 * 3600 * 1000);
@@ -78,6 +80,7 @@ export default function MerchantDrawsPage() {
         prizeTitleAr: '',
         prizeTitleEn: '',
         prizeDescription: '',
+        imageUrl: '',
         entryMode: 'follow_opt_in',
         chanceMode: 'equal',
         tierWeights: { ...DEFAULT_TIER_WEIGHTS },
@@ -149,6 +152,7 @@ export default function MerchantDrawsPage() {
                 p_title_en: form.titleEn.trim() || null,
                 p_prize_title_en: form.prizeTitleEn.trim() || null,
                 p_prize_description: form.prizeDescription.trim() || null,
+                p_image_url: form.imageUrl.trim() || null,
             });
             if (error) {
                 toast(mapDrawRpcError(error.message, 'en'), 'error');
@@ -162,6 +166,7 @@ export default function MerchantDrawsPage() {
                 prizeTitleAr: '',
                 prizeTitleEn: '',
                 prizeDescription: '',
+                imageUrl: '',
                 endsAt: defaultEndDateTime(7),
             }));
             await loadDraws();
@@ -401,6 +406,12 @@ export default function MerchantDrawsPage() {
                         />
                     </label>
 
+                    <DrawImageField
+                        value={form.imageUrl}
+                        onChange={(val) => field('imageUrl', val)}
+                        theme="dark"
+                    />
+
                     {/* Entry Mode Selector */}
                     <div>
                         <div className="text-xs font-semibold text-slate-300 mb-2">How Customers Enter</div>
@@ -618,6 +629,13 @@ export default function MerchantDrawsPage() {
                                     </div>
                                     <h3 className="font-bold text-white text-base" dir="rtl">{d.title_ar}</h3>
                                     <p className="text-sm font-semibold text-emerald-400" dir="rtl">{d.prize_title_ar}</p>
+                                    {resolveDrawImageUrl(d.image_url) && (
+                                        <img
+                                            src={resolveDrawImageUrl(d.image_url)}
+                                            alt={d.prize_title_ar}
+                                            className="mt-2 h-24 w-44 object-cover rounded-xl border border-slate-700"
+                                        />
+                                    )}
                                 </div>
 
                                 <div className="flex flex-wrap gap-2">

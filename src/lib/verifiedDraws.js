@@ -143,5 +143,36 @@ export function mapDrawRpcError(errorMessage = '', lang = 'ar') {
     if (msg.includes('MAX_ENTRIES')) {
         return ar ? 'وصلت للحد الأقصى للتذاكر في هذا السحب.' : 'Maximum entries reached for this draw.';
     }
+    if (msg.includes('BAD_IMAGE_URL')) {
+        return ar
+            ? 'استخدم صورة مرفوعة للسحب أو رابطاً يبدأ بـ https:// فقط.'
+            : 'Use an uploaded draw image or an https:// image URL only.';
+    }
     return ar ? 'تعذّر إتمام الطلب، حاول مرة أخرى.' : 'Could not complete the request. Please try again.';
+}
+
+export const DRAW_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+export function drawImageFileProblem(file) {
+    if (!file) return 'missing';
+    const type = String(file.type || '').toLowerCase();
+    const okType = type.startsWith('image/') && !type.includes('svg');
+    if (!okType) return 'type';
+    if (file.size > DRAW_IMAGE_MAX_BYTES) return 'size';
+    return null;
+}
+
+export function resolveDrawImageUrl(raw) {
+    const clean = String(raw || '').trim();
+    if (!clean) return null;
+    if (/^draw_images\/[A-Za-z0-9._-]+$/.test(clean)) {
+        return `/api/storage/view?key=${encodeURIComponent(clean)}`;
+    }
+    if (clean.startsWith('/api/storage/view?key=draw_images/')) {
+        return clean;
+    }
+    if (/^https:\/\//i.test(clean) && clean.length <= 500) {
+        return clean;
+    }
+    return null;
 }

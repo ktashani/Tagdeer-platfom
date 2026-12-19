@@ -18,6 +18,7 @@ const ALLOWED_FOLDERS = new Set([
     "storefront_logo",
     "storefront_banner",
     "storefront_products",
+    "draw_images",
     "avatars",
     "documents",
     "review_receipts",

@@ -22,7 +22,9 @@ import {
     describeEntryMode,
     describeChanceRules,
     formatCountdown,
+    resolveDrawImageUrl,
 } from '@/lib/verifiedDraws';
+import DrawImageField from '@/components/draws/DrawImageField';
 
 const ADMIN_HEADERS = { 'Content-Type': 'application/json', 'X-Requested-With': 'TagdeerAdmin' };
 
@@ -62,6 +64,7 @@ export default function AdminDrawsPage() {
         prizeTitleAr: '',
         prizeTitleEn: '',
         prizeDescription: '',
+        imageUrl: '',
         entryMode: 'free_opt_in',
         chanceMode: 'tier_weighted',
         tierWeights: { ...DEFAULT_TIER_WEIGHTS },
@@ -116,6 +119,7 @@ export default function AdminDrawsPage() {
                 prizeTitleAr: '',
                 prizeTitleEn: '',
                 prizeDescription: '',
+                imageUrl: '',
                 endsAt: defaultEndDateTime(14),
             }));
             load();
@@ -270,6 +274,12 @@ export default function AdminDrawsPage() {
                         className="w-full mt-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-slate-100"
                     />
                 </label>
+
+                <DrawImageField
+                    value={form.imageUrl}
+                    onChange={(val) => field('imageUrl', val)}
+                    theme="dark"
+                />
 
                 <div className="grid md:grid-cols-4 gap-3">
                     <label className="text-xs text-slate-400">
@@ -465,6 +475,13 @@ export default function AdminDrawsPage() {
                                         </div>
                                         <h3 className="font-bold text-base text-white" dir="rtl">{d.title_ar}</h3>
                                         <p className="text-sm text-emerald-400 font-semibold" dir="rtl">{d.prize_title_ar}</p>
+                                        {resolveDrawImageUrl(d.image_url) && (
+                                            <img
+                                                src={resolveDrawImageUrl(d.image_url)}
+                                                alt={d.prize_title_ar}
+                                                className="mt-2 h-24 w-44 object-cover rounded-xl border border-slate-700"
+                                            />
+                                        )}
                                     </div>
 
                                     <div className="flex flex-wrap gap-2">
